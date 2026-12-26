@@ -98,7 +98,7 @@ class Engine : public TabStripModelObserver {
 
   // Chromium's window is going away, because its last tab closed or the app quits. The interface may keep its own and
   // open a page in it later. Then it gets another one.
-  void WindowGone(SelancarWindowID id);
+  void WindowGone(SelancarWindowID id, const SelancarWindow* window);
 
   void Quit();
   // The hook for a quit that did not come from the interface.

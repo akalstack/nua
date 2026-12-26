@@ -40,6 +40,7 @@
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/unload_controller.h"
 #include "chrome/common/pref_names.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -1141,11 +1142,19 @@ SelancarWindow* Engine::MakeWindow(SelancarWindowID id) {
     base::AutoReset<SelancarWindowID> making(&making_, id);
     CreateBrowserWindow(BrowserWindowCreateParams(*profile, /*from_user_gesture=*/true));
   }
+  // Its last page closed a moment ago, and with it Chromium began to close the window. The next one is coming, so it stays.
+  // Without this, closing any tab of it later would close all of them.
+  if (SelancarWindow* window = found->second.window; window && TabsOf(id)->empty()) {
+    if (auto* unload = UnloadController::From(window->browser()); unload->is_attempting_to_close_browser()) {
+      unload->CancelWindowClose();
+    }
+  }
   return found->second.window;
 }
 
-void Engine::WindowGone(SelancarWindowID id) {
-  if (auto found = shells_.find(id); found != shells_.end()) {
+void Engine::WindowGone(SelancarWindowID id, const SelancarWindow* window) {
+  // It may have another one by now.
+  if (auto found = shells_.find(id); found != shells_.end() && found->second.window == window) {
     found->second.window = nullptr;
   }
 }

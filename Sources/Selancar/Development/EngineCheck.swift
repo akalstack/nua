@@ -107,7 +107,13 @@ final class EngineCheck {
         ]
         // `--parts input,crash` runs only these, after the first page has loaded.
         let wanted = LaunchOptions.value(after: "--parts").map { ["loading"] + $0.split(separator: ",").map(String.init) }
-        for (name, part) in parts where wanted?.contains(name) ?? true { await part() }
+        for (name, part) in parts where wanted?.contains(name) ?? true {
+            let start = CACurrentMediaTime()
+            await part()
+            // The runner shares the parts between several starts by these.
+            print("part \(name) took \(String(format: "%.1f", CACurrentMediaTime() - start)) s")
+            fflush(stdout)
+        }
         save()
         shell.windows?.quit()
     }
@@ -535,6 +541,18 @@ final class EngineCheck {
         return (Double(bytes) / 1_048_576, processes.count, seconds)
     }
 
+    /// Also when a window has no page, which would end the check in the middle.
+    private var inView: String {
+        "\(store.activePage?.title ?? "no page"), \(store.tabs.tabs.count) tabs, \(store.models.count) models, active \(store.active != nil)"
+    }
+
+    /// What the parts before this one left open.
+    func leaveOneTab() {
+        // An App stays when it is closed.
+        for tab in store.tabs.tabs where tab.isApp { shell.toggleApp(tab.id, from: .keyboard) }
+        while store.tabs.tabs.count > 1 { store.close(store.tabs.tabs.last!.id, from: .keyboard) }
+    }
+
     private func manyTabs() async {
         let first = store.tabs.activeID!
         for index in 1...5 { store.open(pages.appending(path: "page/\(index)"), activate: index == 5, from: .keyboard) }
@@ -549,19 +567,24 @@ final class EngineCheck {
         let start = CACurrentMediaTime()
         await page.engine.didRenderCurrentSize()
         measure("a tab shows after a switch", since: start)
-        // An App stays when it is closed, and a part before this one can have brought some.
-        for tab in store.tabs.tabs where tab.isApp { shell.toggleApp(tab.id, from: .keyboard) }
-        while store.tabs.tabs.count > 1 { store.close(store.tabs.tabs.last!.id, from: .keyboard) }
+        leaveOneTab()
         let areGone = await wait { self.store.models.values.compactMap(\.page).count == 1 }
         check("tabs close", areGone, "\(store.models.values.compactMap(\.page).count) left")
         store.close(store.tabs.tabs[0].id, from: .keyboard)
         store.load(pages.appending(path: "page/3"), in: store.tabs.activeID!)
-        check("a page opens right after the last one closed", await wait { self.page.title == "Wind forecast" }, page.title)
+        check(
+            "a page opens right after the last one closed", await wait { self.store.activePage?.title == "Wind forecast" }, inView
+        )
+        let kept = store.tabs.tabs.map(\.id), other = store.open(pages.appending(path: "page/1"), from: .keyboard)
+        _ = await wait { self.store.models[other]?.page?.isLoading == false }
+        store.close(other, from: .keyboard)
+        await pause(0.5)
+        check("and stays when another tab closes", store.tabs.tabs.map(\.id) == kept, inView)
         await pause(0.5)
         store.close(store.tabs.tabs[0].id, from: .keyboard)
         await pause(0.5)
         store.load(pages.appending(path: "page/4"), in: store.tabs.activeID!)
-        check("a page opens in a window that was empty", await wait { self.page.title == "Travel notes" }, page.title)
+        check("a page opens in a window that was empty", await wait { self.store.activePage?.title == "Travel notes" }, inView)
         store.reopen(from: .keyboard)
         check("a closed tab comes back", await wait { self.page.title != "" && !self.page.isLoading }, page.title)
     }

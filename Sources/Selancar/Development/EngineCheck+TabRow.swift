@@ -7,6 +7,8 @@ extension EngineCheck {
     func tabRow() async {
         guard let stage = shell.stage as? StageView else { return }
         window.setContentSize(NSSize(width: 1300, height: 800))
+        // With many tabs on top they are narrow, have no cross, and scroll away below the hand.
+        leaveOneTab()
         // The first click into a window that is not in front only brings it there, as everywhere on the Mac.
         window.makeKeyAndOrderFront(nil)
         defer { shell.look.set(TabLayout.vertical) }

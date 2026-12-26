@@ -63,7 +63,7 @@ SelancarWindow::SelancarWindow(BrowserWindowInterface* browser,
 
 SelancarWindow::~SelancarWindow() {
   side_panel_->TearDownPreBrowserWindowDestruction();
-  Engine::Get().WindowGone(id_);
+  Engine::Get().WindowGone(id_, this);
   browser_->GetTabStripModel()->RemoveObserver(&Engine::Get());
   browser_->GetFeatures().TearDownPreBrowserWindowDestruction();
   dialog_observers_.Notify(&web_modal::ModalDialogHostObserver::OnHostDestroying);
@@ -141,6 +141,10 @@ void SelancarWindow::FinishClose(bool because_empty) {
   auto* unload = UnloadController::From(browser_);
   if (unload->HandleBeforeClose()) {
     unload->OnWindowClosing();
+  }
+  // Chromium deletes it a moment later, with every page that is in it by then. The next page gets a new one.
+  if (unload->is_delete_scheduled()) {
+    Engine::Get().WindowGone(id_, this);
   }
 }
 
