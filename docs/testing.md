@@ -21,7 +21,7 @@
 | `movement` | How much is built and laid out while something moves | The real window, and it counts work instead of time |
 | `ai` | Chats, approvals, routines, connectors, several windows and profiles, pages that give orders | The real window, WebKit, the core, and a pretend AI |
 | `core` | The AI core: the gate, hostile pages, AI apps, connectors, routines. Its style and lint too | Rust, with a pretend browser and a pretend model |
-| `engine` | Loading, typing, tabs, crashes, AI on real pages. Each part that needs AI, another app or another language has a start of its own | A built app, only by name |
+| `engine` | Loading, typing, tabs, crashes, AI on real pages. Up to four apps share the parts, see `[engine]` in the map. What measures or needs an even pace comes after them, alone | A built app, only by name |
 | `updates` | A test app that updates itself, also with a wrong signature and with routines that go on after quitting. Only from the login session, such as Terminal | A built app, only by name |
 
 `make test-all` runs all but the last two, with the style, the layers and the scripts. Tests of the installed AI apps are in `core`, and are skipped where an app is not installed.
@@ -41,8 +41,8 @@ The groups of `scripts/testing/map.ini` are files, so a new test file or a new f
 1. Style of the changed files, the layers, and the scripts, side by side.
 2. `rules`, which need only a small part of the build. When they fail, the app is not built.
 3. Builds, one after the other, because two at once need too much memory.
-4. The AI core and the window tests, side by side. Window tests run in as many processes as half the cores of the Mac, from three to six, one test at a time in each. The runner deals the files out by how long they took the last time, so that all end at about the same time. `SELANCAR_LANES` sets another number.
-5. The files of `[in pairs]` in the map, two at a time: they count what is done while something moves, or film it. On a Mac with few cores one after the other.
+4. The AI core and the window tests, side by side. Window tests run in as many processes as two thirds of the cores of the Mac, from three to six, one test at a time in each. The runner deals the files out by how long they took the last time, so that all end at about the same time. `SELANCAR_LANES` sets another number.
+5. The files of `[in pairs]` in the map, two or three at a time: they count what is done while something moves, or film it. On a Mac with few cores one after the other. Long films are in several files, because a file is never divided.
 6. The files of `[alone]`, with no other window test beside them: they measure how long something takes, or need the whole Mac.
 
 **A display that sleeps.** macOS then has only empty pictures of all windows, whatever our code does. So the runner turns the display on and keeps it on while windows are tested. The screen may be locked and stays so. If it stays dark all the same, what is in `[awake]` in the map is left out, named at the end as "NOT RUN" with the command for later, and `make test-all` does not count as passed.
@@ -58,6 +58,8 @@ The groups of `scripts/testing/map.ini` are files, so a new test file or a new f
 **Nothing stays.** Each run has a temporary folder of its own for files, settings and chats, which is removed at the end. What a killed run left is removed by the next one. The pretend AI and the pages take a free port, and end with the test.
 
 **A run that passed is remembered** by `make test-all`, for a hash of every file but words, the versions of Swift, Rust, macOS and the installed AI apps. The same code in another checkout counts too. `make test-all FORCE=1` runs it anyway. A run that failed, was only a part, or had files change meanwhile is never remembered.
+
+**One part of the engine check** is `make test ONLY=engine/peek`, and several in one start are `ONLY=engine/peek+links`. The parts of one start share one window, so a part begins with what the ones before it left open. The runner starts the servers a part needs and ends them with it.
 
 Logs, pictures and the ten slowest tests of each process are in `.build/test/`.
 
@@ -215,6 +217,8 @@ On 2026-12-26 on the same Mac, which nobody else used:
 | All tests of the core | 66 s | 22 s, most of it real AI apps that start |
 | A changed line in the core, until the app can use it | about 170 s | 19 s |
 | 818 tests with a window, three processes against five, and those that count work two at a time | 542 s | about 370 s |
+| All of `make test` but what is only run by name, films looked at on all cores and in three files (2026-12-27) | about 18 min | 9 min 39 s |
+| The whole engine check, up to four apps side by side (2026-12-27) | about 23 min | 7 min 31 s |
 | Everything `make test` can choose, with building. The screen was locked, so without films and drags | 1102 s | 419 s |
 
 ## On GitHub

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Uses the built app to check its web engine: loading, history, typing, resizing, tabs, page control
-# and crash recovery. Takes about a quarter of an hour; with "--parts input,crash" only those.
+# and crash recovery. Takes a few minutes; with "--parts input,crash" only those.
 #   scripts/check-engine.sh <name> [extra app arguments, such as --webkit]
 # APP chooses another app, such as build/chromium-arm64/Selancar.app. Results go to build/check/<name>.json.
 # ENGINE_ARCH=x86_64 runs the Intel half through Rosetta.
@@ -8,29 +8,8 @@ set -eu
 cd "$(dirname "$0")/.."
 name="${1:-engine}"; [ $# -gt 0 ] && shift
 mkdir -p build/check
-# Without --parts everything is tried in our own engine. What needs a pretend AI, another app or another language gets a
-# start of its own, because it leaves tabs, cards and answers behind.
-case " $name $* " in *" --parts "* | *" --webkit "* | " language "*) ;; *)
-  alone="solve several picture drafts shops cards macrotasks outside claude signin replay together bitwarden language"
-  # "realsites" goes to the internet, so it only runs by its name.
-  rest="$(python3 - $alone realsites <<'END'
-import re, sys
-code = open("Sources/Selancar/Development/EngineCheck.swift").read()
-names = re.findall(r'\("(\w+)", \w+\)', code[code.index("let parts:"):code.index("let wanted")])
-assert names and not set(sys.argv[1:]) - set(names), "a part has another name now"
-print(",".join(name for name in names if name not in sys.argv[1:]))
-END
-)"
-  bad=""
-  for part in "$rest" $alone; do
-    of="$name-${part%%,*}"
-    echo "== ${part}"
-    scripts/check-engine.sh "$of" --parts "$part" "$@" || { bad="$bad ${part%%,*}"; echo "FAILED   part ${part%%,*}, again: scripts/check-engine.sh $of --parts $part"; }
-  done
-  [ -z "$bad" ] || { echo "failed:$bad"; exit 1; }
-  echo "every part passed"
-  exit 0 ;;
-esac
+# Without --parts everything is tried in our own engine. The runner shares the parts between several starts side by side.
+case " $name $* " in *" --parts "* | *" --webkit "* | " language "*) ;; *) exec python3 -B scripts/testing/run.py --only engine ;; esac
 python3 Tools/demo/server.py ${CHECK_PORT:-8126} & server=$!
 profile="$(mktemp -d)"
 # A home of its own, with a made-up helper program in it for extensions, as apps put theirs there for Chrome.
@@ -59,10 +38,10 @@ set -- --window-extensions "$home/extensions" "$@"
 bitwarden="${BITWARDEN:-${CHROMIUM_ROOT:-/Volumes/Drive/DeveloperData/selancar-chromium}/extensions/bitwarden}"
 names=""; vault=""; trusted=""
 case " $* " in *bitwarden*) if [ -d "$bitwarden" ]; then
-  python3 -B Tools/demo/vault.py 8127 "$home" & vault=$!
+  python3 -B Tools/demo/vault.py $((${CHECK_PORT:-8126} + 7)) "$home" & vault=$!
   while [ ! -s "$home/vault.key" ]; do kill -0 $vault; sleep 0.2; done
   names=",MAP *.bitwarden.com 127.0.0.1,MAP *.bitwarden.net 127.0.0.1,MAP bitwarden.com 127.0.0.1"
-  set -- --bitwarden "$bitwarden" --vault https://localhost:8127 --vault-log "$home/vault.log" \
+  set -- --bitwarden "$bitwarden" --vault "https://localhost:$((${CHECK_PORT:-8126} + 7))" --vault-log "$home/vault.log" \
     "$@"
   trusted="$(cat "$home/vault.key"),"
 fi ;; esac
@@ -119,9 +98,11 @@ while [ ! -s "$home/trusted.key" ]; do kill -0 $locked; sleep 0.1; done
 set -- "--ignore-certificate-errors-spki-list=$trusted$(cat "$home/trusted.key")" --trusted "https://shop.example:$((port + 12))/" --locked "https://locked.example:$((port + 2))/" "--mark_as_phishing=http://trap.example:$port/page/1" \
   "--mark_as_malware=http://harm.example:$port/page/1" "$@"
 # A made-up proxy, and Chromium's own log of what it asked the network for.
-python3 -B Tools/demo/proxy.py $((port + 3)) "$port" "$home/proxy.log" & proxy=$!
-case " $* " in *proxy*) case " $* " in *" --webkit "*) ;; *) set -- "--log-net-log=$home/net.json" "$@" ;; esac ;; esac
-set -- --proxy $((port + 3)) --proxy-log "$home/proxy.log" "$@"
+case " $name $* " in *proxy* | *" --webkit "*)
+  python3 -B Tools/demo/proxy.py $((port + 3)) "$port" "$home/proxy.log" & proxy=$!
+  case " $* " in *" --webkit "*) ;; *) set -- "--log-net-log=$home/net.json" "$@" ;; esac
+  set -- --proxy $((port + 3)) --proxy-log "$home/proxy.log" "$@" ;;
+esac
 # Made-up sites, for what depends on the name of one. "insecure.example" is not on this Mac, so it counts as plain http.
 # The makers of tests for people are made up here too, so nothing ever reaches the real ones.
 names="$names,MAP www.google.com 127.0.0.1,MAP *.hcaptcha.com 127.0.0.1,MAP challenges.cloudflare.com 127.0.0.1,MAP *.arkoselabs.com 127.0.0.1"

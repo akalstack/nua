@@ -193,6 +193,13 @@ class Lanes(unittest.TestCase):
         self.assertEqual(sorted(sum(run.lanes([*"abcdefg"], times, 3), [])), [*"abcdefg"])
         self.assertEqual(run.lanes(["new"], {}, 3), [["new"]])
 
+    def test_new_times_come_to_the_old_ones(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(run, "LOGS", folder):
+            run.keep_times({"a": 1.0, "b": 2.0})
+            run.keep_times({"b": 3.0})
+            self.assertEqual(run.past_times(), {"a": 1.0, "b": 3.0})
+            self.assertEqual(os.listdir(folder), ["times.json"])
+
     def test_a_group_is_one_line_with_the_failures_of_all_lanes(self):
         one, two = run.Result("window", "2 tests", 3, ["bad"]), run.Result("window", "1 test", 4)
         result, ai = run.merged([run.Result("ai", "1 test", 5), one, two], ["window", "movement", "ai"])
@@ -223,8 +230,34 @@ class Lanes(unittest.TestCase):
         self.assertEqual({os.path.basename(path).removesuffix(".swift") for path in ran[-1][1]}, tests_map.alone)
         pairs = [(name, files) for name, files in ran if name.startswith("app-pair")]
         self.assertEqual({os.path.basename(path).removesuffix(".swift") for _, files in pairs for path in files}, tests_map.pairs)
-        self.assertEqual(len(pairs), 2 if run.LANES > 3 else 1)
+        self.assertEqual(len(pairs), run.PAIRS)
         self.assertEqual(len(ran), run.LANES + len(pairs) + 1)
+
+
+class Engine(unittest.TestCase):
+    """How the parts of the engine check are shared between starts of the app."""
+
+    def test_every_part_runs_once_and_what_measures_runs_after_the_others(self):
+        tests_map = run.Map()
+        beside, alone = run.engine_starts(tests_map, {})
+        parts = [part.split(":")[0] for start in beside + alone for part in start]
+        self.assertEqual(set(parts), set(run.engine_parts()) - set(tests_map.engine["by name"]))
+        self.assertEqual({part for part in parts if parts.count(part) > 1}, {"language"})
+        self.assertEqual({part for start in alone for part in start}, set(tests_map.engine["measures"]))
+        for part in tests_map.engine["own start"]:
+            self.assertTrue(all(len(start) == 1 for start in beside if start[0].split(":")[0] == part), part)
+
+    def test_the_longest_start_begins_first(self):
+        beside, _ = run.engine_starts(run.Map(), {"bitwarden": 900})
+        self.assertEqual(beside[0], ["bitwarden"])
+
+    def test_a_part_can_be_asked_for_by_its_name(self):
+        tests = run.Tests(run.Map())
+        self.assertEqual(tests.find("engine/peek+links").named, ["engine", "peek", "links"])
+        self.assertEqual(run.engine_starts(run.Map(), {}, ["peek"]), ([["peek"]], []))
+        self.assertEqual(run.engine_starts(run.Map(), {}, ["realsites"]), ([["realsites"]], []))
+        with self.assertRaisesRegex(run.Problem, "nothere"):
+            tests.find("engine/nothere")
 
 
 class Remembering(unittest.TestCase):

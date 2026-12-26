@@ -43,8 +43,10 @@ LOOK = 40
 WAIT = int(os.environ.get("SELANCAR_TEST_WAIT", "2400"))
 SWIFT_GROUPS = ("rules", "window", "movement", "ai")
 # As many processes test windows at the same time. There are as many places for the screen, for all checkouts together.
-# Window tests mostly wait, so half the cores is enough for each: three on a small Mac and on GitHub, five with ten cores.
-LANES = int(os.environ.get("SELANCAR_LANES") or min(6, max(3, (os.cpu_count() or 6) // 2)))
+# Window tests mostly wait: three on a small Mac and on GitHub, six with ten cores.
+LANES = int(os.environ.get("SELANCAR_LANES") or min(6, max(3, (os.cpu_count() or 6) * 2 // 3)))
+# Films and counted work need pictures at an even pace, so fewer of them run beside each other.
+PAIRS = 3 if LANES > 5 else 2 if LANES > 3 else 1
 # What did not run, because the display stays dark.
 LEFT = []
 APP_GROUPS = ("window", "movement", "ai")
@@ -95,6 +97,7 @@ class Map:
         self.pairs = set(read["in pairs"])
         self.awake = [name.strip() for name in read["awake"]]
         self.quarantine = dict(read["quarantine"])
+        self.engine = {name: value.split() for name, value in read["engine"].items()}
 
     def files(self, group):
         """The test files of a group, as paths."""
@@ -140,6 +143,8 @@ class Map:
         for name in sorted(self.alone | self.pairs):
             if not glob.glob(os.path.join(self.root, "Tests/*", name + ".swift")):
                 found.append(f"[alone] {name} is gone")
+        there = engine_parts()
+        found += [f"[engine] {name} is no part of the engine check" for key in ("own start", "measures", "by name") for name in self.engine[key] if name not in there]
         for name in self.awake:
             suite, _, test = name.partition("/")
             files = glob.glob(os.path.join(self.root, "Tests/*", suite + ".swift"))
@@ -217,6 +222,12 @@ class Tests:
             return Choice([name])
         if name in self.map.named:
             return Choice([], named=[name])
+        if name.startswith("engine/"):
+            parts, there = name.removeprefix("engine/").split("+"), engine_parts()
+            wrong = [part for part in parts if part not in there]
+            if wrong:
+                raise Problem(f"The engine check has no part {wrong[0]}. It has {', '.join(there)}.")
+            return Choice([], named=["engine", *parts])
         plain = name.replace("`", "").strip()
         swift = [t for t in self.swift if plain in (t[1], os.path.basename(t[0])[:-6])]
         rust = [t for t in self.rust if plain == t[1] or t[1].startswith(plain + "::") or t[1] == plain + "::tests"]
@@ -317,7 +328,8 @@ def stop_all(*_):
     for process in list(running):
         try:
             os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
+        # Over already. macOS says "not permitted" of a group in which only the dead are left.
+        except (ProcessLookupError, PermissionError):
             pass
 
 
@@ -555,6 +567,16 @@ def past_times():
         return {}
 
 
+def keep_times(new):
+    """Several lanes, and runs of other terminals, end at the same time. Nobody may find half a file."""
+    with TIMES:
+        # Read before the file is opened, because that empties it.
+        times, path = {**past_times(), **new}, os.path.join(LOGS, "times.json")
+        with open(f"{path}.{os.getpid()}", "w") as file:
+            json.dump(times, file, indent=1, sort_keys=True)
+        os.replace(f"{path}.{os.getpid()}", path)
+
+
 def lanes(files, times, count=LANES):
     """Deals the files out so that each lane takes about as long. One that never ran here counts as a middle one."""
     known = sorted(times[path] for path in files if path in times)
@@ -615,7 +637,7 @@ def run_app(tests_map, groups, choice, scratch):
             return run_swift(tests_map, mine, choice, folder, name, files, skips)
 
     results = []
-    for title, files, count in (("app", calm, LANES), ("app-pair", pairs, 2 if LANES > 3 else 1)):
+    for title, files, count in (("app", calm, LANES), ("app-pair", pairs, PAIRS)):
         dealt = lanes(files, past_times(), count)
         results += side_by_side([lambda name=f"{title}-{index + 1}", files=files: lane(name, files) for index, files in enumerate(dealt)], quiet=True)
     if measures:
@@ -698,11 +720,7 @@ def run_swift(tests_map, groups, choice, scratch, name, files, without=()):
     # Of a file that ran only in part this says nothing.
     whole = [p for p in files if not choice or choice.swift is None or all(t in choice.swift for t in choice.all if t[0] == p)]
     if ended:
-        with TIMES:
-            times = {path: round(sum(s for t, s in tests.items() if file_of(t) == os.path.basename(path)), 1) for path in whole}
-            times = {**past_times(), **times}
-            with open(os.path.join(LOGS, "times.json"), "w") as file:
-                json.dump(times, file, indent=1, sort_keys=True)
+        keep_times({path: round(sum(s for t, s in tests.items() if file_of(t) == os.path.basename(path)), 1) for path in whole})
     return results
 
 
@@ -975,28 +993,118 @@ def run_groups(tests_map, groups, choice, scratch, checks, is_all=False):
     return end()
 
 
-def run_named(name):
+# ---------------------------------------------------------------- The engine in the built app
+
+
+def engine_parts(root=ROOT):
+    """The parts of the check, in their order, as its own code names them. A new one is in the run by itself."""
+    with open(os.path.join(root, "Sources/Selancar/Development/EngineCheck.swift")) as file:
+        text = file.read()
+    text = text[text.index("let parts:"):text.index("let wanted")]
+    return [name for name in re.findall(r'\("(\w+)", \w+\)', text) if name != "loading"]
+
+
+def engine_starts(tests_map, times, wanted=None):
+    """Which parts share a start of the app: those that run side by side, and those that run alone afterwards."""
+    facts, there = tests_map.engine, engine_parts()
+    parts = [name for name in there if (name in wanted if wanted else name not in facts["by name"])]
+    shared = [name for name in parts if not any(name in facts[key] for key in ("own start", "measures", "by name"))]
+    starts = [[name] for name in parts if name in facts["own start"] or name in facts["by name"]]
+    if "language" in parts:
+        starts.remove(["language"])
+        starts += [[f"language:{window}"] for window in range(int(facts["language windows"][0]))]
+    # Four starts, so each has a few tabs of others before it, as a person has, and none is much longer than the longest.
+    starts += [sorted(lane, key=there.index) for lane in lanes(shared, times, 4)]
+    known = lambda start: sum(times.get(name, 20) for name in start)
+    measures = [name for name in parts if name in facts["measures"]]
+    return sorted(starts, key=known, reverse=True), [measures] if measures else []
+
+
+def free_ports():
+    """The first of forty that nobody uses. The check takes some after it, see scripts/check-engine.sh."""
+    import socket
+
+    with PORTS:
+        for first in range(21000 + os.getpid() % 200 * 40, 60000, 40):
+            if first in given:
+                continue
+            try:
+                for port in range(first, first + 40):
+                    with socket.socket() as probe:
+                        probe.bind(("127.0.0.1", port))
+            except OSError:
+                continue
+            given.add(first)
+            return first
+    raise Problem("No forty ports beside each other are free.")
+
+
+PORTS, given = threading.Lock(), set()
+
+
+def run_engine(tests_map, app, wanted=None):
+    times = {name.removeprefix("engine/"): seconds for name, seconds in past_times().items() if name.startswith("engine/")}
+    beside, alone = engine_starts(tests_map, times, wanted)
+    for old in glob.glob(os.path.join(LOGS, "engine*.log")):
+        os.remove(old)
+
+    def start(parts):
+        first = parts[0].replace(":", "-")
+        command, name = ["scripts/check-engine.sh", f"engine-{first}"], f"engine-{first}"
+        more = ["--parts", ",".join(part.split(":")[0] for part in parts)]
+        if ":" in parts[0]:
+            more += ["--language-window", parts[0].split(":")[1]]
+        begun, log = time.time(), fresh(f"{name}.log")
+        code = program([*command, *more], log, silence=300, env={"APP": app, "CHECK_PORT": str(free_ports())}, waits=True)
+        with open(log, errors="replace") as file:
+            text = file.read()
+        found = re.findall(r"^part (\w+) took ([\d.]+) s$", text, re.M)
+        window = ":" + parts[0].split(":")[1] if ":" in parts[0] else ""
+        keep_times({f"engine/{part}{window}": float(took) for part, took in found if part != "loading"})
+        passed = re.findall(r"^(\d+) of (\d+) checks passed", text, re.M)
+        count = f"{passed[-1][1]} checks" if passed else ""
+        # A check that fails comes after another part when the parts are to blame together, so all of the start is run again.
+        again = "make test ONLY=engine/" + "+".join(dict.fromkeys(part.split(":")[0] for part in parts))
+        wrong = [line[6:].strip() for line in text.splitlines() if line.startswith("FAILED")]
+        failures = [Failure(line, again=again, more=f"log: {os.path.relpath(log, ROOT)}") for line in wrong]
+        done = {part for part, _ in found}
+        if code != 0 and (not failures or not passed):
+            missing = [part for part in parts if part.split(":")[0] not in done]
+            failures.append(Failure(f"It {'hangs' if code is None else 'ended'} in the part {missing[0]}" if missing else "It did not end well", lines=tail(log, 6), again=again, more=f"log: {os.path.relpath(log, ROOT)}"))
+        elif not failures and not passed:
+            failures.append(Failure("Nothing ran", lines=tail(log, 6), again=again))
+        return Result(name, count, time.time() - begun, failures, log)
+
+    # Each is a whole browser with its processes, so fewer than window tests: about 1 GB of memory for each.
+    places = threading.Semaphore(max(1, min(4, LANES - 1)))
+
+    def take(parts):
+        with places:
+            return start(parts)
+
+    results = side_by_side([lambda parts=parts: take(parts) for parts in beside])
+    for parts in alone:
+        results += side_by_side([lambda: start(parts)])
+    return results
+
+
+def run_named(tests_map, named):
+    name = named[0]
     if name == "updates":
         result = simple(name, ["scripts/try-update.sh"], "make test ONLY=updates")
     else:
-        app = next((a for a in ("build/chromium-arm64/Selancar.app", "build/Selancar.app") if os.path.isdir(os.path.join(ROOT, a))), None)
+        asked = os.environ.get("APP")
+        app = asked or next((a for a in ("build/chromium-arm64/Selancar.app", "build/Selancar.app") if os.path.isdir(os.path.join(ROOT, a))), None)
         if not app:
             raise Problem("The engine is checked in a built app. Run make build first.")
         built = datetime.datetime.fromtimestamp(os.path.getmtime(os.path.join(ROOT, app, "Contents/MacOS/Selancar")))
         say(f"Checks {app} as it was built on {built:%Y-%m-%d at %H:%M}")
         check_mac()
         with screen(alone=True):
-            result = simple(name, ["scripts/check-engine.sh", "engine"], "make test ONLY=engine", env={"APP": app, "CHECK_PORT": str(free_port())}, waits=True)
+            keep_awake()
+            return run_engine(tests_map, app, named[1:])
     result.show()
     return [result]
-
-
-def free_port():
-    import socket
-
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
 
 
 def is_dark():
@@ -1117,7 +1225,7 @@ def main():
     try:
         with Lock([os.path.join(LOGS, "run.lock")], "the tests of this checkout"):
             if choice and choice.named:
-                results, built = run_named(choice.named[0]), 0.0
+                results, built = run_named(tests_map, choice.named), 0.0
             else:
                 checks = quick_checks(asked.all, files) if files or asked.all else []
                 results, built = run_groups(tests_map, groups, choice, scratch, checks, asked.all)

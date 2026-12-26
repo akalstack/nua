@@ -139,10 +139,14 @@ nonisolated struct Film {
                 if let image = Camera.picture(of: number) { taken.append((time - 0.12, image)) }
                 try? await Task.sleep(for: .milliseconds(4))
             }
-            // Looked at when all are taken. On a slow Mac each look would cost a picture.
-            return taken.compactMap { time, image in
-                squares(of: image, columns, rows).map { Picture(time: time, squares: $0, image: image) }
+            // Looked at when all are taken, on all cores: it took longer than the film. Before that each look would cost a picture.
+            let seen = OSAllocatedUnfairLock(initialState: [Picture?](repeating: nil, count: taken.count))
+            DispatchQueue.concurrentPerform(iterations: taken.count) { index in
+                let (time, image) = taken[index]
+                let picture = squares(of: image, columns, rows).map { Picture(time: time, squares: $0, image: image) }
+                seen.withLock { $0[index] = picture }
             }
+            return seen.withLock { $0.compactMap(\.self) }
         }
         try await Task.sleep(for: .milliseconds(120))
         try await move()

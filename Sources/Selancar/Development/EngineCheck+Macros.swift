@@ -169,15 +169,22 @@ extension EngineCheck {
 
         // What it costs to wait on a page that never rests.
         await show("macros/quiet")
-        let calm = await busy()
-        macros.save(skip, isOn: true)
-        await pause(1)
-        check("one watcher waits there", page.macros != nil)
-        let waiting = await busy()
+        // In turns, and the quietest of each: whatever else the Mac does only ever adds to one of them.
+        // Many short looks find a quiet moment sooner than a few long ones.
+        var calm = 1.0, waiting = 1.0, watched = 0
+        for _ in 1...10 {
+            await pause(0.2)
+            calm = min(calm, await busy())
+            macros.save(skip, isOn: true)
+            await pause(0.4)
+            if page.macros != nil { watched += 1 }
+            waiting = min(waiting, await busy())
+            _ = macros.remove(skip)
+        }
+        check("one watcher waits there", watched == 10, "\(watched)")
         check(
             "waiting costs little on a page that changes all the time", waiting - calm < 0.03,
             String(format: "%.3f without, %.3f with", calm, waiting))
-        _ = macros.remove(skip)
         _ = macros.remove(report)
         check("without macros the watcher is gone", page.macros == nil)
     }
@@ -234,7 +241,7 @@ extension EngineCheck {
         let said = await say(
             """
             const start = performance.now(); let worked = 0;
-            while (performance.now() - start < 3000) {
+            while (performance.now() - start < 500) {
               const before = performance.now();
               await new Promise(done => { const port = new MessageChannel(); port.port1.onmessage = done; port.port2.postMessage(0); });
               const gap = performance.now() - before;

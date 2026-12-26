@@ -16,10 +16,13 @@ extension EngineCheck {
 
         var english: [String] = [], cut: [String] = [], read: [String: Int] = [:], marks = 0
         // Tabs on both sides, and the smallest window there is.
-        for (tabs, size) in [
+        let windows = [
             (TabLayout.vertical, NSSize(width: 1100, height: 760)), (.horizontal, NSSize(width: 1100, height: 760)),
             (.horizontal, window.contentMinSize), (.vertical, window.contentMinSize),
-        ] {
+        ]
+        // `--language-window 2` is one of them, so four starts can share the work.
+        let one = LaunchOptions.value(after: "--language-window").flatMap(Int.init)
+        for (index, (tabs, size)) in windows.enumerated() where one == nil || one == index {
             shell.look.set(tabs)
             window.setContentSize(size)
             let small = size == window.contentMinSize ? "small " : ""
