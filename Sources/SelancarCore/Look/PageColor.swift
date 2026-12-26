@@ -34,6 +34,9 @@ extension Palette {
         return soft.contrast(to: ground) >= 9 ? soft : .black
     }
 
+    /// Whether what stands on it is light, as in the dark look.
+    public static func isDark(page ground: Shade) -> Bool { ink(on: ground).luminance > 0.5 }
+
     /// Between light and dark there are colors on which nothing is strong enough for Increase Contrast.
     public static func isReadable(onPage ground: Shade, isStrong: Bool) -> Bool {
         max(Shade.white.contrast(to: ground), Shade.black.contrast(to: ground)) >= least(isStrong)

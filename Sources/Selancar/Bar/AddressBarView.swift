@@ -383,8 +383,7 @@ struct AddressSite: View {
         isQuiet: Bool = false
     ) -> some View {
         // No page can choose a color in which these cannot be seen: they bring the ground of the theme along.
-        let isTinted = isOpen ? false : (pane.map(shell.tint) ?? shell.toolbarTint) != nil
-        let plate = isTinted ? shell.space.look : nil
+        let plate = isOpen ? nil : (pane.map(shell.tint) ?? shell.toolbarTint)
         return HStack(spacing: 8) {
             LoadingGlyph(
                 icon: page?.favicon,
@@ -393,9 +392,9 @@ struct AddressSite: View {
             )
             // The ring of one tab does not close over the icon of the next.
             .id(tab ?? shell.store.activeID)
-            if shell.showsNotSecure(tab) { NotSecure(bar: bar).plated(plate) }
+            if shell.showsNotSecure(tab) { NotSecure(bar: bar).plated(shell.space.look, on: plate) }
             if shell.showsPlaybackMark(tab) { PlaybackMark(bar: bar) }
-            if let use = shell.shownUse(tab) { UseMark(use: use).plated(plate) }
+            if let use = shell.shownUse(tab) { UseMark(use: use).plated(shell.space.look, on: plate) }
             HStack(spacing: 0) {
                 Text(isEmpty ? Self.placeholder : shell.addressWords(tab).site)
                     .words(13, .medium).foregroundStyle(isEmpty || isQuiet ? Theme.quiet : Theme.ink).lineLimit(1)
@@ -437,13 +436,15 @@ struct AddressSite: View {
 }
 
 extension View {
-    /// On a small ground of the theme, where the bar has the color of a page. It takes no room.
-    @ViewBuilder fileprivate func plated(_ look: ProfileLook?) -> some View {
-        if let look {
+    /// On a small ground of the theme, where the bar has the color of a page. It takes no room. It is the light or the dark
+    /// one of the theme, whichever the page is nearer to, so a light page has no dark spot in its bar.
+    @ViewBuilder func plated(_ look: ProfileLook?, on page: Shade?) -> some View {
+        if let page {
             background(
                 Rounded(6).fill(Theme.surface).strokeBorder(Theme.hairline).padding(.horizontal, -4).padding(.vertical, -4)
             )
             .themed(look)
+            .environment(\.colorScheme, Palette.isDark(page: page) ? .dark : .light)
         } else {
             self
         }

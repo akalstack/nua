@@ -1,5 +1,6 @@
 import AppKit
 import SelancarCore
+import SwiftUI
 import Testing
 
 @testable import Selancar
@@ -146,6 +147,25 @@ extension AppTests {
             shell.look.set(TabLayout.horizontal)
             #expect(isNear(shell.toolbarTint, reefColor), "tabs on top lie above the toolbar, so nothing is between the two")
             shell.look.set(TabLayout.vertical)
+        }
+
+        @Test(arguments: [ColorScheme.light, .dark])
+        func `the ground of "Not secure" is light on a light page and dark on a dark one`(theme: ColorScheme) throws {
+            for (page, isLight) in [(Shade(0xF6F4F0), true), (Shade(0xFFD84D), true), (Shade(0x101418), false)] {
+                let mark = NotSecure(bar: 400).plated(shell.space.look, on: page).padding(8).environment(\.colorScheme, theme)
+                let picture = try #require(ImageRenderer(content: mark).cgImage)
+                var pixels = [UInt8](repeating: 0, count: picture.width * picture.height * 4)
+                let paper = try #require(
+                    CGContext(
+                        data: &pixels, width: picture.width, height: picture.height, bitsPerComponent: 8,
+                        bytesPerRow: picture.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                paper.draw(picture, in: CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
+                // Between the end of the words and the edge of the ground.
+                let place = (picture.height / 2 * picture.width + picture.width - 7) * 4
+                #expect(pixels[place + 3] > 250, "it has a ground")
+                #expect((pixels[place + 1] > 128) == isLight, "on \(page): \(pixels[place..<place + 4])")
+            }
         }
 
         @Test func `side by side each bar has the color of its own page`() async throws {
