@@ -2,6 +2,7 @@ import AppKit
 import SelancarCore
 import SelancarEngine
 import Testing
+import os
 
 @testable import Selancar
 
@@ -50,11 +51,33 @@ func until(
     let end = ContinuousClock.now + .seconds(seconds)
     while await !isTrue() {
         if ContinuousClock.now > end {
-            Issue.record("Waited \(seconds) s in vain for \(what). \(String(describing: sees()))", sourceLocation: place)
+            let seen = String(describing: sees()), stuck = await stuckWork(place)
+            Issue.record("Waited \(seconds) s in vain for \(what). \(seen)\(stuck)", sourceLocation: place)
             throw CancellationError()
         }
         try await Task.sleep(for: .milliseconds(20))
     }
+}
+
+/// Says so when work beside the main thread stands still, which has nothing to do with the test that waits for it. Where
+/// every thread is at that moment is kept beside the pictures of failures.
+private func stuckWork(_ place: SourceLocation) async -> String {
+    // macOS has threads of their own for each of them.
+    let kinds: [TaskPriority] = [.userInitiated, .medium, .utility], answers = OSAllocatedUnfairLock(initialState: 0)
+    for kind in kinds { Task.detached(priority: kind) { answers.withLock { $0 += 1 } } }
+    try? await Task.sleep(for: .seconds(2))
+    guard answers.withLock({ $0 }) < kinds.count else { return "" }
+    if let folder = ProcessInfo.processInfo.environment["SELANCAR_TEST_PICTURES"] {
+        let look = Process(), file = "\(place.fileName)-\(place.line)-threads.txt"
+        look.executableURL = URL(filePath: "/usr/bin/sample")
+        look.arguments = ["\(getpid())", "1", "-file", URL(filePath: folder).appending(path: file).path]
+        (look.standardOutput, look.standardError) = (FileHandle.nullDevice, FileHandle.nullDevice)
+        try? look.run()
+        // Now and then macOS's "sample" hangs itself.
+        for _ in 0..<100 where look.isRunning { try? await Task.sleep(for: .milliseconds(100)) }
+        if look.isRunning { look.terminate() }
+    }
+    return " Work beside the main thread stood still."
 }
 
 /// The questions AI asks the person, each once. A card stays in view for a moment after its answer.
