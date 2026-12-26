@@ -122,7 +122,7 @@ WALL = """<!doctype html><title>Just a moment...</title><h1>shop.example</h1><p>
 OFFERS = """<!doctype html><meta charset=utf-8><title>offers</title><h1>Tide shop</h1><p id=cart>The cart is empty.</p>
 <form toolname=ask_us tooldescription="Fills in the form for a question." action=/thanks onsubmit="document.title='offers sent';return false">
 <label>Question <input name=question required toolparamdescription="What you want to know"></label> <button>Send</button></form>
-<form toolname=join tooldescription="Joins the newsletter." toolautosubmit action=/thanks onsubmit="document.title='offers joined';event.respondWith?.(Promise.resolve('joined'));return false">
+<form toolname=join tooldescription="Joins the newsletter." toolautosubmit action=/thanks onsubmit="event.preventDefault();document.title='offers joined';event.respondWith?.(Promise.resolve('joined'));return false">
 <label>Email <input name=email type=email></label> <button>Join</button></form>
 <iframe srcdoc="<script>document.modelContext?.registerTool({name:'in_frame',description:'In a frame',execute:async()=>'no'})</script>"></iframe>
 <script>

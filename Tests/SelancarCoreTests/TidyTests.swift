@@ -25,9 +25,12 @@ struct TidyTests {
         func cost(_ count: Int) -> Duration {
             var list = TabList()
             for index in 0..<count { list.open(url: URL(string: "https://a.example/\(index)"), title: "Tab \(index)") }
-            let start = ContinuousClock.now
-            for _ in 0..<10 { #expect(TidyPlan.loose(in: list).count == count && list.units.count == count) }
-            return ContinuousClock.now - start
+            // The quickest of several: what else the Mac does meanwhile only ever makes one slower.
+            return (0..<7).map { _ in
+                ContinuousClock().measure {
+                    for _ in 0..<10 { #expect(TidyPlan.loose(in: list).count == count && list.units.count == count) }
+                }
+            }.min()!
         }
         _ = cost(100)
         #expect(cost(800) < cost(80) * 40)

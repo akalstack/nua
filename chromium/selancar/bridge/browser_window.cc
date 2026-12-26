@@ -14,6 +14,7 @@
 #include "chrome/browser/ui/browser_active_state_manager/browser_active_state_manager.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
 #include "chrome/browser/ui/find_bar/find_bar.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/unload_controller.h"
@@ -244,6 +245,10 @@ void SelancarWindow::HandleDragEnded() {}
 
 content::KeyboardEventProcessingResult SelancarWindow::PreHandleKeyboardEvent(
     const input::NativeWebKeyboardEvent& event) {
+  // Escape always leads out of what fills the screen. The page is not asked, or it could keep somebody there.
+  if (ExclusiveAccessManager::From(browser())->HandleUserKeyEvent(event)) {
+    return content::KeyboardEventProcessingResult::HANDLED;
+  }
   // The interface has already taken its own shortcuts before the page's view sees a key.
   if (event.GetType() == blink::WebInputEvent::Type::kRawKeyDown && keys_->Press(event)) {
     return content::KeyboardEventProcessingResult::HANDLED;

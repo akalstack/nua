@@ -140,6 +140,8 @@ extension EngineCheck {
         let id = store.open(pages.appending(path: "page/1"), from: .keyboard)
         check("another tab shows nothing of it", shell.peek == nil && view == nil)
         store.close(id, from: .keyboard)
+        // Closing leads to the next tab in the list, which is one of an earlier part when there are any.
+        store.select(first, from: .keyboard)
         check("it is there again with its tab", await wait(2) { self.shell.peekPage === looked && self.view != nil })
         key("w", 13)
         _ = await wait(2) { looked.title.hasPrefix("w") }

@@ -509,6 +509,12 @@ extension ChromiumEngine {
 
     public static var isBundled: Bool { library != nil }
 
+    /// For checks beside a person: a page that fills the screen does so behind all other windows.
+    public static var staysBehind: Bool {
+        get { ChromiumFullScreen.staysBehind }
+        set { ChromiumFullScreen.staysBehind = newValue }
+    }
+
     /// Runs the whole app on Chromium's main loop and returns its exit code. `ready` comes once, when
     /// pages can be opened. Nothing may touch `NSApplication.shared` before: Chromium needs its own.
     /// - Parameters:

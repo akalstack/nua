@@ -54,6 +54,8 @@ extension EngineCheck {
             await pause(0.3)
             guard let tab = store.tabs.activeID, let taken = try? await hands.shoot(tab).get() else { continue }
             both.append(taken.picture)
+            let file = output.deletingLastPathComponent().appending(path: "replay-\(name).heic")
+            try? taken.picture.write(to: file)
         }
         check(
             "nobody can tell how long a secret is", both.count == 2 && Self.points(in: both[0]) == Self.points(in: both[1]),
@@ -68,13 +70,14 @@ extension EngineCheck {
         print("info   one picture: \(Int(usual[usual.count / 2] * 1000)) ms, at most \(Int((usual.last ?? 0) * 1000)) ms")
     }
 
-    private static func magenta(in data: Data) -> Int {
+    /// Points in the color of what is private on the made-up pages.
+    static func magenta(in data: Data) -> Int {
         guard let bytes = points(in: data) else { return -1 }
         return stride(from: 0, to: bytes.count, by: 4).count { bytes[$0] > 170 && bytes[$0 + 1] < 110 && bytes[$0 + 2] > 170 }
     }
 
     /// Red, green, blue and nothing, for each point.
-    private static func points(in data: Data) -> [UInt8]? {
+    static func points(in data: Data) -> [UInt8]? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
             let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
             let context = CGContext(

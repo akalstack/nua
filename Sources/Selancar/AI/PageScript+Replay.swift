@@ -44,6 +44,8 @@ extension PageScript {
             const [, y, , h] = placeOf(r)(e.ownerDocument.defaultView);
             boxes.push([0, y, innerWidth, isTall ? Math.max(h, innerHeight - y) : h]);
           };
+          /// What has several lines can grow with its text.
+          const addField = e => band(e, e.getBoundingClientRect(), !e.matches('input, select'));
           const all = fields(everywhere);
           for (const e of all) {
             if (e.type === 'password') passwords.add(e);
@@ -66,8 +68,21 @@ extension PageScript {
           if (parts.length > 3) keptSecrets.add(tight(parts));
           const search = [...new Set([...keptSecrets, ...known, ...words().map(tight)])].filter(t => t.length > 2);
           const says = text => { const t = tight(text); return !!t && search.some(s => s.length > 3 ? t.includes(s) : t === s); };
-          /// What has several lines can grow with its text.
-          const addField = e => band(e, e.getBoundingClientRect(), !e.matches('input, select'));
+          /// What stands beside a part that is only as wide as the word has its place from it, such as "Copy" after a
+          /// code. It can reach over the line of the word, so its own height is covered too.
+          const beside = (e, words) => {
+            let wide = words.width;
+            for (let part = e; part.parentElement; part = part.parentElement) {
+              const box = part.getBoundingClientRect(), look = getComputedStyle(part);
+              const edges = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, n) => sum + (parseFloat(look[n]) || 0), 0);
+              if (look.display !== 'inline' && part.offsetWidth - edges > wide + 1.5) return;
+              for (const next of part.parentElement.children) {
+                const r = next.getBoundingClientRect();
+                if (next !== part && r.top < box.bottom && r.bottom > box.top && (r.left >= box.right - 1 || r.right <= box.left + 1)) band(e, r, false);
+              }
+              wide = part.offsetWidth + (parseFloat(look.marginLeft) || 0) + (parseFloat(look.marginRight) || 0);
+            }
+          };
           const deepest = e => {
             const inner = [...e.children].filter(c => says(c.textContent));
             // Words that begin in one part and end in the next belong to what is around both.
@@ -79,6 +94,7 @@ extension PageScript {
             const isTall = lines.some(r => r.top > lines[0].top + lines[0].height / 2);
             band(e, range.getBoundingClientRect(), isTall);
             band(e, e.getBoundingClientRect(), isTall);
+            beside(e, range.getBoundingClientRect());
           };
           const frames = [], ways = [];
           for (const root of everywhere) {

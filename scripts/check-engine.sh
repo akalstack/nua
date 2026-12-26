@@ -1,6 +1,6 @@
 #!/bin/sh
 # Uses the built app to check its web engine: loading, history, typing, resizing, tabs, page control
-# and crash recovery. Takes about a minute.
+# and crash recovery. Takes about a quarter of an hour; with "--parts input,crash" only those.
 #   scripts/check-engine.sh <name> [extra app arguments, such as --webkit]
 # APP chooses another app, such as build/chromium-arm64/Selancar.app. Results go to build/check/<name>.json.
 # ENGINE_ARCH=x86_64 runs the Intel half through Rosetta.
@@ -8,6 +8,29 @@ set -eu
 cd "$(dirname "$0")/.."
 name="${1:-engine}"; [ $# -gt 0 ] && shift
 mkdir -p build/check
+# Without --parts everything is tried in our own engine. What needs a pretend AI, another app or another language gets a
+# start of its own, because it leaves tabs, cards and answers behind.
+case " $name $* " in *" --parts "* | *" --webkit "* | " language "*) ;; *)
+  alone="solve several picture drafts shops cards macrotasks outside claude signin replay together bitwarden language"
+  # "realsites" goes to the internet, so it only runs by its name.
+  rest="$(python3 - $alone realsites <<'END'
+import re, sys
+code = open("Sources/Selancar/Development/EngineCheck.swift").read()
+names = re.findall(r'\("(\w+)", \w+\)', code[code.index("let parts:"):code.index("let wanted")])
+assert names and not set(sys.argv[1:]) - set(names), "a part has another name now"
+print(",".join(name for name in names if name not in sys.argv[1:]))
+END
+)"
+  bad=""
+  for part in "$rest" $alone; do
+    of="$name-${part%%,*}"
+    echo "== ${part}"
+    scripts/check-engine.sh "$of" --parts "$part" "$@" || { bad="$bad ${part%%,*}"; echo "FAILED   part ${part%%,*}, again: scripts/check-engine.sh $of --parts $part"; }
+  done
+  [ -z "$bad" ] || { echo "failed:$bad"; exit 1; }
+  echo "every part passed"
+  exit 0 ;;
+esac
 python3 Tools/demo/server.py ${CHECK_PORT:-8126} & server=$!
 profile="$(mktemp -d)"
 # A home of its own, with a made-up helper program in it for extensions, as apps put theirs there for Chrome.
@@ -57,6 +80,8 @@ case " $* " in *solve* | *several* | *picture* | *drafts* | *shops* | *cards* | 
   CLUB="https://shop.example:$((${CHECK_PORT:-8126} + 12))" PAGES="http://closed.example:${CHECK_PORT:-8126}" python3 -B Tools/demo/pretend_ai.py $((${CHECK_PORT:-8126} + 20)) > /dev/null & pretend=$!
   set -- --ai-api "http://127.0.0.1:$((${CHECK_PORT:-8126} + 20))/v1" "$@" ;;
 esac
+# Real clicks and offers of pages are for AI. It has to be on, and is asked nothing.
+case " $* " in *hands* | *offers* | *replay*) set -- --ai "$@" ;; esac
 # Another AI app that works in Selancar. It stands beside it, because one that Selancar starts itself gets nothing.
 case " $* " in *outside*)
   python3 -B Tools/demo/other_app.py "$home" "http://shop.example:${CHECK_PORT:-8126}" & other=$!

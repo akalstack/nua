@@ -485,6 +485,12 @@ enum Rehearsal {
         case "bring":
             guard let setup = window.setup else { return print("no setup") }
             withAnimation(shell.motion.morph(.setupStep)) { setup.choose(setup.browsers.first { $0.name == value }) }
+        // The one step of setup that needs an answer: "searchEngine:DuckDuckGo"
+        case "searchEngine":
+            guard let setup = window.setup, let engine = setup.engines.first(where: { $0.name == value }) else {
+                return print("no such search engine in setup")
+            }
+            setup.choose(engine)
         case "bringfile": window.setup?.bring(URL(filePath: value))
         // Keeps up with the first profile of Chrome, or looks for news when it does already.
         case "follow":

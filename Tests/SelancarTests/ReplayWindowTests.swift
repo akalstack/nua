@@ -32,6 +32,32 @@ extension AppTests {
             return tab
         }
 
+        // MARK: What is private
+
+        /// Everything private on these pages is bright magenta, see Tools/demo/replay.py.
+        @Test(arguments: ["password", "card", "digits", "echo", "same", "shadow", "turned", "long"])
+        func `a page with something private has its picture, and nothing private is on it`(name: String) async throws {
+            let shell = try await start()
+            let hands = try #require(shell.center?.hands), tab = try await open("replay/\(name)", in: shell)
+            let taken = try await hands.shoot(tab).get()
+            #expect(EngineCheck.magenta(in: taken.picture) == 0)
+            #expect(!taken.covers.isEmpty)
+            await end()
+        }
+
+        @Test func `the pictures of a short and a long secret are the same`() async throws {
+            let shell = try await start()
+            let hands = try #require(shell.center?.hands)
+            var both: [[UInt8]?] = []
+            for name in ["brief", "lengthy"] {
+                let tab = try await open("replay/\(name)", in: shell)
+                both.append(EngineCheck.points(in: try await hands.shoot(tab).get().picture))
+            }
+            #expect(both[0] != nil)
+            #expect(both[0] == both[1])
+            await end()
+        }
+
         /// A chat that opened and read one page, and its Replay.
         private func replay(_ path: String = "page/2", in shell: ShellModel) async throws -> (chat: ChatModel, model: ReplayModel)
         {

@@ -69,7 +69,9 @@ extension EngineCheck {
             "a form is filled in, stays so, and is not sent",
             field == "When is high tide?" && !page.state.title.contains("sent"), "\(filled), \(field ?? ""), \(page.state.title)")
         let joined = await use("join", #"{"email":"ana@example.com"}"#)
-        check("one that sends itself does", page.state.title.contains("joined"), "\(joined), \(page.state.title)")
+        check(
+            "one that sends itself does", joined == "true joined" && page.state.title.contains("joined"),
+            "\(joined), \(page.state.title)")
 
         let before = offer("add_to_cart")?.id ?? ""
         page.load(pages.appending(path: "hands/offers"))

@@ -165,9 +165,11 @@ def first_day():
     library = work / "library"
     run(sys.executable, "Tools/demo/browsers.py", library)
     arc = f"wait:1.6;{picture('day-1-welcome.png')}enter;wait:1.2;bring:Arc;wait:0.8;{picture('day-2-arc.png')}"
-    rest = "".join(f"enter;wait:1.2;{picture(f'day-{3 + n}-setup.png')}" for n in range(4))
-    look = f"enter;wait:1.5;{picture('day-7-window.png')}open:{address}/page/first;wait:1.5;{picture('day-8-page.png')}"
-    said = play(arc + rest + look + f"updateWait:40;wait:0.8;{picture('day-9-update.png')}updateNow;wait:20", 120,
+    # Bring, AI, apps, and the search engine, which is the one step that needs an answer. Then look and ready.
+    steps = ["enter"] * 4 + ["searchEngine:DuckDuckGo;enter", "enter"]
+    rest = "".join(f"{step};wait:1.2;{picture(f'day-{3 + n}-setup.png')}" for n, step in enumerate(steps))
+    look = f"enter;wait:1.5;{picture('day-9-window.png')}open:{address}/page/first;wait:1.5;{picture('day-10-page.png')}"
+    said = play(arc + rest + look + f"updateWait:40;wait:0.8;{picture('day-11-update.png')}updateNow;wait:20", 120,
                 "--setup", "--browsers", library)
     check("a new person gets the update too", until(lambda: version(app) == "0.2.0", 20) and until(processes, 20), said)
     time.sleep(3)
@@ -175,7 +177,7 @@ def first_day():
     check("the page is back", f"{address}/page/first" in saved, saved[:300])
     check("the groups from Arc are back", len(json.loads(saved)) > 0 and "Work" in saved and "Weekend" in saved, saved[:300])
     quit_from_outside()
-    said = play(f"wait:2;{picture('day-10-after.png')}quit", 30)
+    said = play(f"wait:2;{picture('day-12-after.png')}quit", 30)
     check("setup does not come again", subprocess.run(["defaults", "read", ID, "hasSeenSetup"], capture_output=True, text=True).stdout.strip() == "1")
 
 

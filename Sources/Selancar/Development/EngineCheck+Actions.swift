@@ -1,4 +1,5 @@
 import Foundation
+import SelancarCore
 import SelancarEngine
 
 /// What AI needs from an engine: scripts in a world of their own, and a say in where a page goes.
@@ -110,6 +111,8 @@ extension EngineCheck {
         guard page is any PageControl else { return }
         // Refused before a card is shown. A yes would make macOS ask for the location too.
         var wanted: [String] = []
+        // A check before this one said no, and that is remembered.
+        if let site = SiteRules.origin(pages) { store.space.sites.setPermission(nil, [.location], for: site) }
         let askPermission = store.askPermission
         store.askPermission = { _, kinds, site in
             wanted += kinds.map(\.rawValue) + [site]

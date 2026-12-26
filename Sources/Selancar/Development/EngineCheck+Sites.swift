@@ -273,12 +273,23 @@ extension EngineCheck {
             skip("a video fills the screen", "macOS lets no window fill a screen that is locked")
             return await hanging()
         }
+        let own = Set(NSApp.windows.map(ObjectIdentifier.init))
         await tap("full")
         let isWhole = await eventually {
             await self.say("return String(document.fullscreenElement !== null)", self.page) == "true"
         }
         check("a video fills the screen", isWhole, await said)
-        key("\u{1B}", 53, in: page.engine.view.window)
+        // The page wants to keep every key. This one is not its.
+        _ = await say(
+            "addEventListener('keydown', e => { window.pressed = e.key; e.preventDefault(); e.stopImmediatePropagation() }, true); return ''",
+            page)
+        // It has a window of its own meanwhile, and that one gets the keys of a person.
+        let whole = { NSApp.windows.first { !own.contains(ObjectIdentifier($0)) && $0.isVisible && $0.frame.width > 600 } }
+        _ = await wait { whole() != nil }
+        key("x", 7, in: whole())
+        let isHeard = await eventually { await self.say("return window.pressed ?? ''", self.page) == "x" }
+        check("it gets the keys there", isHeard, "\(whole()?.firstResponder.map { "\(type(of: $0))" } ?? "nobody")")
+        key("\u{1B}", 53, in: whole())
         let isBack = await eventually {
             await self.say("return String(document.fullscreenElement !== null)", self.page) == "false"
         }

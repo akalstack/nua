@@ -458,6 +458,7 @@ final class EngineCheck {
         try? await engine?.scroll(by: CGVector(dx: 0, dy: 900))
         _ = await wait(3) { model.title == "Heavy 900" }
         let title = model.title
+        let place = store.tabs.slot(of: id)
         engine?.isControlled = false
         store.select(first, from: .keyboard)
         // Chromium notes down where a hidden page is scrolled to only every five seconds.
@@ -467,10 +468,10 @@ final class EngineCheck {
         check(
             "a hidden tab goes to sleep", refusal == nil && model.engine.state.isAsleep,
             refusal ?? "")
-        let slot = store.tabs.slot(of: id)
         check(
             "it keeps its place, title and icon",
-            slot?.index == store.tabs.regular.count - 1 && model.title == title && model.favicon != nil, model.title)
+            place != nil && store.tabs.slot(of: id) == place && model.title == title && model.favicon != nil,
+            "\(model.title), icon: \(model.favicon != nil)")
         report.notes["Chromium's own estimate of the memory saved"] = "\(model.engine.state.memorySaved / 1_048_576) MB"
         await pause(2)
         let asleep = Self.memory()
@@ -551,8 +552,8 @@ final class EngineCheck {
         // An App stays when it is closed, and a part before this one can have brought some.
         for tab in store.tabs.tabs where tab.isApp { shell.toggleApp(tab.id, from: .keyboard) }
         while store.tabs.tabs.count > 1 { store.close(store.tabs.tabs.last!.id, from: .keyboard) }
-        await pause(0.3)
-        check("tabs close", store.models.values.compactMap(\.page).count == 1)
+        let areGone = await wait { self.store.models.values.compactMap(\.page).count == 1 }
+        check("tabs close", areGone, "\(store.models.values.compactMap(\.page).count) left")
         store.close(store.tabs.tabs[0].id, from: .keyboard)
         store.load(pages.appending(path: "page/3"), in: store.tabs.activeID!)
         check("a page opens right after the last one closed", await wait { self.page.title == "Wind forecast" }, page.title)

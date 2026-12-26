@@ -25,6 +25,7 @@ public func startSelancar() {
             folder: folder, profile: WindowCenter.firstEngineFolder(), isTest: LaunchOptions.usesPretendKeychain,
             arguments: LaunchOptions.takesAll ? CommandLine.arguments : ["Selancar"], isWhole: { OwnSignature.isWhole }
         ) {
+            ChromiumEngine.staysBehind = LaunchOptions.staysBehind
             delegate = AppDelegate(engine: $0)
             $0.quitAsked = { delegate?.quit() }
             delegate?.start()

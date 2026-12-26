@@ -5,6 +5,8 @@
 - **Pages side by side are whole sheets:** each bar and its page are one piece in the color of that page, without the gap and the second round field between them
 - **Rainy Day, Arcade, Paper and Deep Sea are painted now,** as Night City and Cherry Blossom are: the same scene by day and by night, for the sidebar and the new tab
 - **The app icon looks like glass in every color,** as the usual one does. The other colors were flat
+- **Replay has its pictures of pages with a password or a card number again,** with everything private covered. They were missing, and a number that a frame of another site repeated could be seen. What stands beside a covered word no longer shows how long it is
+- **A video that fills the screen gets your keys:** Space and the arrows did nothing there. Escape always leads out, also when the page wants to keep that key
 - **Names of tabs use the whole tab,** and only make room for the close button while it is there
 - **Typing in the search of Settings is quick from the first letter**
 - **Closing a window cannot end Selancar any more:** a page that still loaded at that moment could do that

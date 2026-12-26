@@ -143,5 +143,8 @@ extension EngineCheck {
         weak let tools = page.engine.tools
         store.close(id, from: .keyboard)
         check("a closed tab leaves no tools behind", await wait(15) { tools?.window == nil })
+        // Those beside the first page would get the clicks of the parts after this one.
+        if page.engine.tools != nil { shell.perform(.developerTools, from: .keyboard) }
+        check("closed, the page has all of its place", await wait { self.page.engine.tools == nil && self.side() == nil })
     }
 }

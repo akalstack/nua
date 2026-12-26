@@ -46,7 +46,8 @@ final class ChromiumFullScreen: NSObject, NSWindowDelegate {
             window.makeKeyAndOrderFront(nil)
             window.toggleFullScreen(nil)
         }
-        window.makeFirstResponder(content)
+        // The page itself, and not what holds it, or no key would reach a video here.
+        page.focus()
     }
 
     private func move(_ content: NSView, into place: NSView) {
