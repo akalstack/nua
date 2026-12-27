@@ -130,6 +130,9 @@ extension AppTests {
             WorkCount.stop()
             #expect(settings.model.query == "ram" && settings.model.sought.isEmpty)
             #expect(work.views["SettingsView", default: 0] == 0, "\(work.views)")
+            // The page stays chosen as long as it is in view.
+            #expect(work.views["SettingsList", default: 0] == 0, "\(work.views)")
+            #expect(SettingsModel.usualPatience > .milliseconds(250), "a slow typist is not caught by the search")
             try await until("all pages", sees: { settings.model.reached }) { !settings.model.isSeeking }
             #expect(settings.model.sought == "ram")
             settings.model.query = ""

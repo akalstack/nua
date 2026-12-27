@@ -200,17 +200,19 @@ final class TypingBench {
 
     private var refreshRate: Int { window.screen?.maximumFramesPerSecond ?? 60 }
 
-    private func field(in view: NSView?) -> NSTextField? {
+    private func field(in view: NSView?, last: Bool = false) -> NSTextField? {
         guard let view else { return nil }
         if let field = view as? NSTextField, field.isEditable { return field }
-        return view.subviews.lazy.compactMap { self.field(in: $0) }.first
+        let views = last ? view.subviews.reversed() : view.subviews
+        return views.lazy.compactMap { self.field(in: $0, last: last) }.first
     }
 
     /// Another window of the app, such as the library, or Settings in its tab, with the keyboard in its first field.
-    private func otherWindow() async -> NSWindow? {
+    /// - Parameter last: Or in its last one: the search of Settings comes before those of the page.
+    private func otherWindow(last: Bool) async -> NSWindow? {
         await pause(1.2)
         if let settings = shell.settingsTab {
-            if let field = field(in: settings.view) { window.makeFirstResponder(field) }
+            if let field = field(in: settings.view, last: last) { window.makeFirstResponder(field) }
             return window
         }
         let other = NSApp.windows.first { $0 !== window && $0.isVisible && $0.frame.width > 200 }
@@ -307,11 +309,14 @@ final class TypingBench {
         for (name, open) in [
             ("library history", { self.shell.showLibrary(.history) }),
             ("library bookmarks", { self.shell.showLibrary(.bookmarks) }),
-            ("settings profile", { self.shell.openSettings(.profiles) }),
+            ("settings search", { self.shell.openSettings(.profiles) }),
+            // Slower than the search waits for the next letter, as people type who look for a word.
+            ("settings slowly", { self.shell.openSettings(.profiles) }),
+            ("profile name", { self.shell.openSettings(.profiles) }),
         ] as [(String, () -> Void)] where only?.contains(name) != false {
             open()
-            let other = await otherWindow()
-            await scene(name, "tide board", in: other) {}
+            let other = await otherWindow(last: name == "profile name")
+            await scene(name, "tide board", every: name == "settings slowly" ? 0.23 : 0.09, in: other) {}
             if other === window { store.activeID.map { store.close($0, from: .keyboard) } } else { other?.close() }
             await pause(0.3)
         }

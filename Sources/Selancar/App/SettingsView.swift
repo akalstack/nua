@@ -197,24 +197,14 @@ struct SettingsView: View {
 
 /// The search and the pages below it. With little room the pages are a menu beside the search.
 private struct SettingsList: View {
-    @Bindable var model: SettingsModel
+    let model: SettingsModel
     let isNarrow: Bool
-    @FocusState private var isSearching: Bool
 
     var body: some View {
+        let _ = WorkCount.built("SettingsList")
         let layout = isNarrow ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
         layout {
-            HStack(spacing: 7) {
-                Sign("magnifyingglass").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.symbol)
-                    .accessibilityHidden(true)
-                PromptField(say("Search settings"), text: $model.query, prompt: say("Search"))
-                    .textFieldStyle(.plain).words(13).foregroundStyle(Theme.ink).autocorrectionDisabled()
-                    .labelsHidden().accessibilityLabel(say("Search settings"))
-                    .focused($isSearching)
-                    .onExitCommand { model.query = "" }
-            }
-            .padding(.horizontal, 10).frame(height: 32)
-            .background(Rounded(Theme.buttonRadius).fill(Theme.field))
+            SettingsSearchField(model: model)
             if isNarrow {
                 ChoiceMenu(say("Part of Settings"), selection: Binding(get: { model.page }, set: { model.open($0) })) {
                     ForEach(SettingsPage.allCases) { Text($0.title).tag($0) }
@@ -225,7 +215,6 @@ private struct SettingsList: View {
         }
         .padding(.leading, isNarrow ? 16 : 14).padding(.trailing, isNarrow ? 16 : 0).padding(.top, isNarrow ? 12 : 20)
         .frame(width: isNarrow ? nil : SettingsView.list)
-        .onChange(of: model.searches) { isSearching = true }
     }
 
     private var pages: some View {
@@ -236,12 +225,33 @@ private struct SettingsList: View {
                 if index > 0 { Color.clear.frame(height: 11).accessibilityHidden(true) }
                 ForEach(group) { page in
                     SideListButton(
-                        title: page.title, symbol: page.symbol, isChosen: model.page == page && model.query.isEmpty,
+                        title: page.title, symbol: page.symbol, isChosen: model.page == page && model.sought.isEmpty,
                         hasRing: hasRing
                     ) { model.open(page) }
                 }
             }
         }
+    }
+}
+
+/// Alone in a view, so a letter draws nothing but this field again.
+private struct SettingsSearchField: View {
+    @Bindable var model: SettingsModel
+    @FocusState private var isSearching: Bool
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Sign("magnifyingglass").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.symbol)
+                .accessibilityHidden(true)
+            PromptField(say("Search settings"), text: $model.query, prompt: say("Search"))
+                .textFieldStyle(.plain).words(13).foregroundStyle(Theme.ink).autocorrectionDisabled()
+                .labelsHidden().accessibilityLabel(say("Search settings"))
+                .focused($isSearching)
+                .onExitCommand { model.query = "" }
+        }
+        .padding(.horizontal, 10).frame(height: 32)
+        .background(Rounded(Theme.buttonRadius).fill(Theme.field))
+        .onChange(of: model.searches) { isSearching = true }
     }
 }
 

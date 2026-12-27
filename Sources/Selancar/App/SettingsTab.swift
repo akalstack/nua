@@ -13,8 +13,10 @@ final class SettingsModel {
     /// How many pages the search has looked through. All of them at once would hold back what is typed next.
     private(set) var reached = 0
     var isSeeking: Bool { sought != Self.words(query) || !sought.isEmpty && reached < SettingsPage.allCases.count }
-    /// How long no other letter may come before the search begins.
-    @ObservationIgnored var patience = Duration.milliseconds(150)
+    /// How long no other letter may come before the search begins. To build a page for it takes up to three frames, and a
+    /// letter that comes meanwhile waits for that. People who look for a word leave 200 ms between two letters now and then.
+    @ObservationIgnored var patience = usualPatience
+    static let usualPatience = Duration.milliseconds(300)
     @ObservationIgnored private var seeking: Task<Void, Never>?
     /// Comes into view once the page is there.
     var place: SettingsPlace?

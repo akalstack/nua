@@ -81,7 +81,7 @@ extension AppTests {
 
         @Test func `passwords and passkeys stand together by site`() async {
             await passwords.unlock()
-            let list = SavedEntry.list(passwords.logins.saved, passwords.passkeys)
+            let list = passwords.entries
             #expect(list.map(\.site) == ["a.example", "b.example", "b.example", "d.example", "gone.example"])
             #expect(list[2] == .passkey(engine.kept[0]))
         }

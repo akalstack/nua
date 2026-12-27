@@ -117,9 +117,28 @@ extension AppTests {
             await passwords.unlock()
             let login = try #require(passwords.logins.saved.first)
             #expect(await passwords.password(of: login) == Secret("made-up"))
+            #expect(passwords.entries.map(\.site) == ["tides.example"])
             passwords.lockAgain()
-            #expect(passwords.logins.saved.isEmpty)
+            #expect(passwords.logins.saved.isEmpty && passwords.entries.isEmpty)
             #expect(await passwords.password(of: login) == nil)
+        }
+
+        /// Their order takes longer than a frame with thousands of them, and the search asks for them with every letter.
+        @Test func `the list of thousands is put in order once, and again only when one comes or goes`() async throws {
+            for number in 1...3000 {
+                engine.saved["\(number)"] = NewLogin(url: "https://site\(number).example", username: "ann", password: Secret("x"))
+            }
+            passwords.identify = { true }
+            await passwords.unlock()
+            let first = passwords.entries
+            #expect(first.count == 3001 && first.map(\.site).prefix(3) == ["site1.example", "site2.example", "site3.example"])
+            let same = first.withUnsafeBufferPointer { one in
+                passwords.entries.withUnsafeBufferPointer { $0.baseAddress == one.baseAddress }
+            }
+            #expect(same, "nothing is sorted by looking")
+            passwords.delete(try #require(passwords.logins.saved.first { $0.site == "https://site2.example" }))
+            #expect(passwords.entries.count == 3000)
+            #expect(passwords.entries.prefix(2).map(\.site) == ["site1.example", "site3.example"])
         }
 
         @Test func `turning them off deletes nothing, and private windows follow`() async throws {

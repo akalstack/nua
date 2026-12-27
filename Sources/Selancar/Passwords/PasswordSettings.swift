@@ -263,9 +263,8 @@ private struct SavedSection: View {
     }
 
     private var found: [SavedEntry] {
-        SavedEntry.list(passwords.logins.saved, passwords.passkeys).filter {
-            search.isEmpty || $0.words.contains { $0.localizedCaseInsensitiveContains(search) }
-        }
+        let all = passwords.entries
+        return search.isEmpty ? all : all.filter { $0.words.contains { $0.localizedCaseInsensitiveContains(search) } }
     }
 }
 

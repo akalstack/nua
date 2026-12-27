@@ -26,7 +26,11 @@ final class Passwords {
     let forAI: SignInForAI
 
     private(set) var choices = Choices()
-    private(set) var logins = SavedLogins()
+    private(set) var logins = SavedLogins() { didSet { if logins.saved != oldValue.saved { sort() } } }
+    /// Both kinds in their order. Kept, because with thousands of them the order takes longer than a frame, and the search
+    /// asks for it with every letter. Empty while the list is locked, as they are.
+    private(set) var entries: [SavedEntry] = []
+    private func sort() { entries = SavedEntry.list(logins.saved, passkeys) }
     /// The list is only shown after Touch ID or the password of the Mac.
     private(set) var isUnlocked = false
     private(set) var importing = Importing.idle
@@ -181,7 +185,7 @@ final class Passwords {
     // MARK: Passkeys
 
     /// What the engine keeps on this Mac. Read only while the list is open.
-    private(set) var passkeys: [Passkey] = []
+    private(set) var passkeys: [Passkey] = [] { didSet { if passkeys != oldValue { sort() } } }
     private var keeper: (any PasskeyEngine)? { engine as? any PasskeyEngine }
 
     private func readPasskeys() async {
