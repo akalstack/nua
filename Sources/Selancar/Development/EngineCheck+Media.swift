@@ -14,6 +14,8 @@ extension EngineCheck {
         store.open(pages.appending(path: "media/\(name)"), from: .keyboard)
         _ = await wait { self.page.url?.path() == "/media/\(name)" && !self.page.isLoading }
         await page.engine.didRenderCurrentSize()
+        // What an earlier part had to say lies where the click goes.
+        shell.closeNotice()
         await pause(0.4)
         let view = page.engine.view
         mouse(at: view.convert(CGPoint(x: view.bounds.midX, y: view.isFlipped ? view.bounds.height - 60 : 60), to: nil))
