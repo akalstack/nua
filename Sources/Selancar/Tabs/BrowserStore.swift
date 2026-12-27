@@ -454,16 +454,17 @@ final class BrowserStore {
 
     /// The active tab, and the ones beside it in a split view that are not folded.
     func isInView(_ id: TabID) -> Bool {
-        guard let active = tabs.activeID else { return false }
+        guard let activeID else { return false }
         if let peek, peek.id == id { return isInView(peek.opener) }
-        return id == active || tabs.split(of: active)?.open.contains(id) == true
+        return id == activeID || openPanes.contains(id)
     }
 
     private func didChangeView() {
         if let last = recentIDs.first, last != tabs.activeID { rememberState(of: last) }
         if !selection.isEmpty { selection.clear() }
         if let id = tabs.activeID, recentIDs.first != id {
-            recentIDs.removeAll { $0 == id || tabs[$0] == nil }
+            let known = Set(tabs.all.map(\.id))
+            recentIDs.removeAll { $0 == id || !known.contains($0) }
             recentIDs.insert(id, at: 0)
         }
         for (id, model) in models where isInView(id) { if let page = model.page, page.origin == nil { lookForArticle(id, page) } }

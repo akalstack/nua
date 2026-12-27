@@ -91,6 +91,8 @@ struct TabTree: Equatable, Sendable, Codable {
         }
 
         var ids: [TabID] { tabs.map(\.id) }
+        /// Without making a list of them first: every search goes through all units.
+        func has(_ id: TabID) -> Bool { tabs.contains { $0.id == id } }
         var isVisible: Bool { tabs.contains { !$0.isEarlier } }
 
         /// Without these tabs, or nil when nothing is left. The other pages fill the space.
@@ -167,8 +169,15 @@ struct TabTree: Equatable, Sendable, Codable {
     var groups: [TabGroup] { items.compactMap { if case .group(let group) = $0 { group.group } else { nil } } }
 
     func unit(of id: TabID) -> Unit? {
-        pinned.first { $0.ids.contains(id) } ?? items.lazy.flatMap(\.units).first { $0.ids.contains(id) }
-            ?? aside.first { $0.ids.contains(id) }
+        func find(_ units: [Unit]) -> Unit? { units.first { $0.has(id) } }
+        if let unit = find(pinned) { return unit }
+        for item in items {
+            switch item {
+            case .unit(let unit): if unit.has(id) { return unit }
+            case .group(let group): if let unit = find(group.units) { return unit }
+            }
+        }
+        return find(aside)
     }
 
     /// Changes every unit in place. Nil takes it out.

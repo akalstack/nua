@@ -66,6 +66,13 @@ public struct TabOutline: Equatable, Sendable {
 
     public func row(of tab: TabID) -> RowID? { allUnits.first { $0.tabs.contains(tab) }.map { .unit($0.id) } }
 
+    /// The item of every tab that can be seen. For whoever asks for many tabs: `row(of:)` goes through the whole list each time.
+    public var unitsByTab: [TabID: Unit] {
+        var found: [TabID: Unit] = [:]
+        for unit in allUnits { for id in unit.tabs { found[id] = unit } }
+        return found
+    }
+
     /// Also those in the Earlier section.
     public var allUnits: [Unit] { pinned + rows.compactMap { if case .unit(let unit) = $0 { unit } else { nil } } }
 }

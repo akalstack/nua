@@ -72,23 +72,24 @@ struct TabStrip: View {
         let _ = WorkCount.built("TabStrip")
         let outline = outline
         let (frames, joining) = framesNow(outline)
+        let units = outline.unitsByTab, open = openPlace(units, frames)
         ZStack(alignment: .topLeading) {
             pinPlace(outline)
             groupFields(outline, frames)
             AIItem(.chat, "tab.group", shell.ai) { SharedChatGroups(shell: shell, frames: frames) }
-            ForEach(outline.allUnits.filter { needsField($0.tabs) && isBuilt($0, frames) }) { unit in field(unit, frames) }
+            ForEach(outline.allUnits.filter { isBuilt($0, frames) && needsField($0.tabs) }) { unit in field(unit, frames) }
             if let target, let frame = frames.rows[.unit(target.unit.id)] {
                 JoiningIcons(shell: shell, tabs: target.held, places: joining, row: frame)
             }
             ForEach(store.tabs.tabs.filter { isBuilt($0.id, frames) }) { tab in
-                if let model = store.models[tab.id], let row = outline.row(of: tab.id), let unit = frames.rows[row],
+                if let model = store.models[tab.id], let item = units[tab.id], let unit = frames.rows[.unit(item.id)],
                     let frame = frames.tabs[tab.id]
                 {
                     cell(
-                        tab, model: model, row: row, frame: frame, unit: unit, frames: frames,
+                        tab, model: model, row: .unit(item.id), frame: frame, unit: unit, frames: frames, open: open,
                         // A part of the tab, so it is there with the page and goes where the tab goes.
-                        hasCard: tab.id == store.activeID && !needsField(outline.tabs(of: row)),
-                        isOnSheet: isJoined(outline.tabs(of: row)))
+                        hasCard: tab.id == store.activeID && !needsField(item.tabs),
+                        isOnSheet: isJoined(item.tabs))
                 }
             }
             if !isVertical {
@@ -200,6 +201,18 @@ struct TabStrip: View {
     private func isBuilt(_ unit: TabOutline.Unit, _ frames: TabFrames) -> Bool { unit.tabs.contains { isBuilt($0, frames) } }
 
     // MARK: Places
+
+    /// Where the open tab is. Every other tab needs it for the way it comes and goes, so it is looked up once for all.
+    private struct OpenPlace {
+        var row: CGRect?
+        var isPinned = false
+        var group: TabGroup.ID?
+    }
+
+    private func openPlace(_ units: [TabID: TabOutline.Unit], _ frames: TabFrames) -> OpenPlace {
+        guard let id = store.activeID, let unit = units[id], let tab = store.tabs[id] else { return OpenPlace() }
+        return OpenPlace(row: frames.rows[.unit(unit.id)], isPinned: tab.isPinned, group: tab.groupID)
+    }
 
     /// Where something in a held item is: the pointer and the place in the item. The others lie in a stack behind it.
     private struct Spot {
@@ -331,7 +344,7 @@ struct TabStrip: View {
 
     private func cell(
         _ tab: BrowserTab, model: TabModel, row: TabOutline.RowID, frame: CGRect, unit: CGRect, frames: TabFrames,
-        hasCard: Bool, isOnSheet: Bool
+        open: OpenPlace, hasCard: Bool, isOnSheet: Bool
     ) -> some View {
         let spot = spot(of: [tab.id], frame: frame, unit: unit)
         let isAway = held?.isAway == true && held?.tabs.contains(tab.id) == true
@@ -370,29 +383,27 @@ struct TabStrip: View {
         .zIndex(isLifted(tab.id) ? 10 : 0)
         .gesture(dragGesture(row, tab: tab.id, frame: unit))
         .contextMenu { TabMenu(shell: shell, id: tab.id) }
-        .transition(arrival(of: tab.id, frame: frame, frames: frames, isOnSheet: isOnSheet))
+        .transition(arrival(of: tab, frame: frame, frames: frames, open: open, isOnSheet: isOnSheet))
     }
 
     /// How a tab comes and goes. Always the same kind of transition: SwiftUI keeps the first one of a view, also when
     /// the tab joins a group later.
-    private func arrival(of id: TabID, frame: CGRect, frames: TabFrames, isOnSheet: Bool) -> AnyTransition {
+    private func arrival(
+        of tab: BrowserTab, frame: CGRect, frames: TabFrames, open: OpenPlace, isOnSheet: Bool
+    ) -> AnyTransition {
         // One piece with its page, it is there as soon as the page is. Else the row has no open tab for a moment.
         if motion.effects == .reduced { return .asymmetric(insertion: isOnSheet ? .identity : .opacity, removal: .opacity) }
         let isVertical = shell.look.tabs == .vertical
         var change = GroupEdge(
             folding: store.folding, isVertical: isVertical, middle: CGPoint(x: frame.midX, y: frame.midY))
-        if let heading = frames.rows[.heading], store.tabs[id]?.isPinned != true {
+        if let heading = frames.rows[.heading], !tab.isPinned {
             // The tab in view comes up to the heading, and the edge stops below it.
-            let staying = store.activeID.flatMap(outline.row(of:)).flatMap { row in
-                outline.pinned.contains { .unit($0.id) == row } ? nil : frames.rows[row]
-            }
+            let staying = open.isPinned ? nil : open.row
             change.list = (open: frames.size.height, folded: heading.maxY + (staying?.height ?? 0))
         }
-        if let group = store.tabs[id]?.groupID, let field = frames.groups[group], let heading = frames.rows[.group(group)] {
+        if let group = tab.groupID, let field = frames.groups[group], let heading = frames.rows[.group(group)] {
             // The tab in view stays visible in a folded group, so the edge stops below it.
-            let staying = store.activeID.flatMap { active in
-                store.tabs[active]?.groupID == group ? outline.row(of: active).flatMap { frames.rows[$0] } : nil
-            }
+            let staying = open.group == group ? open.row : nil
             change.group = group
             change.open = isVertical ? field.maxY : field.maxX
             change.folded = isVertical ? heading.maxY + (staying?.height ?? 0) : heading.maxX + (staying?.width ?? 0)
@@ -948,12 +959,13 @@ private struct SharedChatGroups: View {
 
     /// Neighbours with the same chat, two or more.
     private var groups: [[TabID]] {
-        guard let owners = shell.chats?.owners else { return [] }
+        guard let owners = shell.chats?.owners, owners.count > 1 else { return [] }
+        let tabs = shell.store.tabs, splits = tabs.splitPanes
         var groups: [[TabID]] = []
         var last: ChatID?
         // Tabs in a group already lie on a field, and so do pages side by side.
-        for tab in shell.store.tabs.regular where !tab.isEarlier {
-            let isLoose = tab.groupID == nil && shell.store.tabs.split(of: tab.id) == nil
+        for tab in tabs.regular where !tab.isEarlier {
+            let isLoose = tab.groupID == nil && splits[tab.id] == nil
             let chat = isLoose ? owners[tab.id] : nil
             if let chat, chat == last { groups[groups.count - 1].append(tab.id) } else { groups.append([tab.id]) }
             last = chat

@@ -21,6 +21,18 @@ struct TabHeadingTests {
         #expect(!list.outline().rowIDs.contains(.heading), "tabs on top have none")
     }
 
+    @Test mutating func `looking up all tabs at once finds what looking up each of them finds`() {
+        let ids = open("abcdefg")
+        list.setPinned(true, [ids[0]])
+        list.group([ids[1], ids[2]], name: "Trip")
+        list.openSideBySide([ids[3], ids[4]])
+        list.setFolded(true, list.groups[0].id)
+        let all = outline(), found = all.unitsByTab
+        for id in ids { #expect(found[id].map { .unit($0.id) } == all.row(of: id)) }
+        #expect(found[ids[1]] == nil && found[ids[4]]?.tabs == [ids[3], ids[4]])
+        #expect(Set(list.splitPanes.keys) == Set(ids.filter { list.split(of: $0) != nil }))
+    }
+
     @Test mutating func `a folded list shows only the tab in view, without its group`() {
         let ids = open("abcd")
         list.group([ids[1], ids[2]], name: "Trip")
