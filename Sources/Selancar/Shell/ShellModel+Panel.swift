@@ -100,7 +100,7 @@ extension ShellModel {
     }
 
     /// What the AI button says.
-    var sign: AssistantSign { chats.map { AssistantSign($0.tasks) } ?? .rest }
+    var sign: AssistantSign { chats?.sign ?? .rest }
 
     // MARK: Opening and closing
 

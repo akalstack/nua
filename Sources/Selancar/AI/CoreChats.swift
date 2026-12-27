@@ -104,17 +104,20 @@ final class CoreChats {
         guard let all = try? await engine.chats() else { return }
         let files = center.shared.replays.files, ids = Set(all.map(\.id)), profile = host.id
         Task { await files?.tidy(now: .now, chats: [profile: ids]) }
+        var chats: [SelancarCore.Chat] = [], ais: [(ChatID, AIChoice)] = []
         for summary in all where appIDs[summary.id] == nil && !gone.contains(summary.id) {
             let id = ChatID(summary.id)
             connect(id, summary.id)
             if summary.routine != nil { controller.keepApart(id) }
             if let app = summary.outside { controller.setOutside(id, app) }
-            controller.put(
+            chats.append(
                 SelancarCore.Chat(
                     id: id, title: summary.title.isEmpty ? say("Chat") : summary.title, startedAt: Self.date(summary.createdAt),
                     updatedAt: Self.date(summary.updatedAt)))
-            controller.models[id]?.ai = summary.ai
+            ais.append((id, summary.ai))
         }
+        controller.put(chats)
+        for (id, ai) in ais { controller.models[id]?.ai = ai }
         hasLoaded = true
         for shell in host.visible {
             controller.takeTabs(in: shell)

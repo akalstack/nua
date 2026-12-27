@@ -42,6 +42,10 @@ final class ChatModel: Identifiable {
     /// The row is at its new place before the core says so.
     func moveWaiting(_ id: String, to place: Int) { waiting.move(id, to: place) }
 
+    var state: TaskItem.State {
+        needsAnswer ? .needsAnswer : isPaused ? .paused : isRunning ? .working : hasNews ? .news : .past
+    }
+
     func setNews(_ hasNews: Bool) { if self.hasNews != hasNews { self.hasNews = hasNews } }
     func setPaused(_ isPaused: Bool) { if self.isPaused != isPaused { self.isPaused = isPaused } }
 
@@ -300,11 +304,17 @@ final class ChatController {
     var tasks: [TaskItem] {
         let runs = models.values.filter { $0.isRunning && !recentIDs.contains($0.id) }.sorted { $0.startedAt < $1.startedAt }
         return (runs + recentIDs.compactMap { models[$0] }).map { chat in
-            let state: TaskItem.State =
-                chat.needsAnswer
-                ? .needsAnswer : chat.isPaused ? .paused : chat.isRunning ? .working : chat.hasNews ? .news : .past
-            return TaskItem(id: chat.id, title: chat.title, state: state, updatedAt: chat.updatedAt)
+            TaskItem(id: chat.id, title: chat.title, state: chat.state, updatedAt: chat.updatedAt)
         }
+    }
+
+    /// What the AI button says about all of them. The window asks for it often, so titles, times and the order stay out of it.
+    var sign: AssistantSign {
+        AssistantSign(
+            states: models.values.lazy.compactMap { chat in
+                let state = chat.state
+                return state != .past && (chat.isRunning || self.recentIDs.contains(chat.id)) ? state : nil
+            })
     }
 
     /// Chats of routines. Their runs stand on the Routines page, not among the person's own chats.
@@ -513,6 +523,17 @@ final class ChatController {
         let isNew = models[chat.id] == nil
         book.put(chat)
         if isNew { models[chat.id] = ChatModel(chat) } else { refresh(chat.id) }
+        takeOverRecent()
+    }
+
+    /// The chats on the disk, all at once: sorting them again after each one took longer than reading them.
+    func put(_ chats: [Chat]) {
+        var next = models
+        for chat in chats {
+            book.put(chat)
+            if let model = next[chat.id] { model.refresh(chat) } else { next[chat.id] = ChatModel(chat) }
+        }
+        models = next
         takeOverRecent()
     }
 

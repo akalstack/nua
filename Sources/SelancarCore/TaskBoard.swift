@@ -113,10 +113,12 @@ public enum AssistantSign: Equatable, Sendable {
     case working(Int)
     case needsAnswer(Int)
 
-    public init(_ items: some Sequence<TaskItem>) {
+    public init(_ items: some Sequence<TaskItem>) { self.init(states: items.lazy.map(\.state)) }
+
+    public init(states: some Sequence<TaskItem.State>) {
         var asking = 0, running = 0, hasNews = false
-        for item in items {
-            switch item.state {
+        for state in states {
+            switch state {
             case .needsAnswer: asking += 1
             case .working, .paused: running += 1
             case .news: hasNews = true
