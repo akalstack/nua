@@ -62,6 +62,8 @@ cp -R Resources/Search "$app/Contents/Resources/"
 cp -R Resources/Blocking "$app/Contents/Resources/"
 # The paintings of the ready themes, with their note.
 cp -R Resources/Themes "$app/Contents/Resources/"
+# Who made the parts of the AI core.
+cp Resources/AI-core-LICENSES.txt "$app/Contents/Resources/"
 # The languages, and what macOS asks in our name in each of them.
 python3 -B scripts/languages.py --bundle "$app/Contents/Resources"
 # What the Gallery begins with.

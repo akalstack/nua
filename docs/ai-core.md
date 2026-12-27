@@ -415,7 +415,7 @@ Where the plan left room, this was chosen:
 | `UniFFI` 0.33 for the binding | Maintained by Mozilla, used in Firefox, supports async both ways. MPL-2.0 fits GPL-3.0 |
 | The Mac's own secure connections instead of a bundled library | Follows the Mac's certificates and stays small |
 
-All dependencies are MIT, Apache-2.0, BSD, ISC, Zlib, Unicode or MPL-2.0, which all fit GPL-3.0. The app's list of licenses has to name them.
+All dependencies are MIT, Apache-2.0, BSD, ISC, Zlib, Unicode or MPL-2.0, which all fit GPL-3.0. `scripts/licenses.py` writes them into `Resources/AI-core-LICENSES.txt`, which comes with the app, and `make check` fails when a crate changed and the list did not.
 
 ## Known limits
 
