@@ -7,11 +7,15 @@ enum Preferences {
     private(set) static var store = AppFolders.usesScratch ? emptyScratch() : .standard
     /// Of the store, for what was chosen in there and does not come from macOS.
     private(set) static var name = AppFolders.usesScratch ? scratchFile : Bundle.main.bundleIdentifier ?? "Selancar"
-    private static var scratchFile: String { AppFolders.root.appending(path: "Preferences").path }
+    /// Each beginning has a file of its own. macOS keeps such files in another process, so one that is emptied and written
+    /// again in the same moment is shared with whatever is still on its way there.
+    private static var scratchFile: String { AppFolders.root.appending(path: "Preferences-\(beginnings)").path }
+    private static var beginnings = 0
 
     /// The benchmark and the tests begin with nothing chosen and nothing open, and never touch what the person has.
     static func useScratch() {
         AppFolders.forgetWindows()
+        beginnings += 1
         (store, name) = (emptyScratch(), scratchFile)
     }
 

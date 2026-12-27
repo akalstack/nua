@@ -17,6 +17,16 @@ extension AppTests {
             #expect(store !== UserDefaults.standard)
         }
 
+        @Test func `a test begins with choices of its own, and the one before cannot reach them`() {
+            Preferences.useScratch()
+            let before = Preferences.store
+            before.set(["chat"], forKey: "ai")
+            Preferences.useScratch()
+            #expect(Preferences.store.object(forKey: "ai") == nil)
+            before.set(["browsing"], forKey: "ai")
+            #expect(Preferences.store.object(forKey: "ai") == nil, "what comes late goes to the old ones")
+        }
+
         @Test func `a test begins without the profiles and windows of the one before`() throws {
             Preferences.useScratch()
             let files = ["profiles.json", "session.json", "chrome.json"].map { AppFolders.root.appending(path: $0) }

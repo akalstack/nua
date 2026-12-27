@@ -92,6 +92,9 @@ extension AppTests {
             #expect(found["commands for “ai”"]?.isEmpty == false)
         }
 
+        /// What the next start reads.
+        private var kept: String { "\(Preferences.store.stringArray(forKey: "ai") ?? ["nothing"]) in \(Preferences.name)" }
+
         @Test func `with AI off, nothing of it is left anywhere`() async {
             let made = DemoAssistant.madeCount
             shell.ai.set(.none)
@@ -127,7 +130,8 @@ extension AppTests {
 
             shell.hideSuggestions()
             #expect(shell.notice?.text.contains("Settings > AI") == true, "it says how they come back")
-            #expect(!AISettings().isOn(.suggestions) && shell.ai.isOn(.chat), "the switch in Settings, and only that one")
+            #expect(
+                !AISettings().isOn(.suggestions) && shell.ai.isOn(.chat), "the switch in Settings, and only that one: \(kept)")
 
             shell.store.open(URL(string: "https://example.com")!, from: .keyboard)
             shell.perform(.toggleAssistant, from: .keyboard)
@@ -222,7 +226,7 @@ extension AppTests {
             setup.finish = { isFinished = true }
             #expect(setup.aiChoice == .none)
             while !isFinished { setup.skip() }
-            #expect(shell.ai.features.isAllOff && AISettings().features.isAllOff)
+            #expect(shell.ai.features.isAllOff && AISettings().features.isAllOff, "\(kept)")
             #expect(shell.look.tabs == .horizontal)
         }
 
