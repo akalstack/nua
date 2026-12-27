@@ -15,6 +15,11 @@ enum Theme {
     static let accent = ThemeColor(.accent)
     /// Text and symbols on the accent color.
     static let onAccent = ThemeColor(.onAccent)
+    /// Over a picture that moves, the same in every theme: any video can be below.
+    static let onVideo = Color.white
+    static let videoShade = Color.black
+    /// Ends a call. Red means that everywhere.
+    static let leaveCall = Color(red: 0.86, green: 0.2, blue: 0.18)
     /// Switches keep these colors also while the window is not in front.
     static let switchOn = ThemeColor(.switchOn)
     static let switchOff = ThemeColor(.switchOff)

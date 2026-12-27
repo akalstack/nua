@@ -284,7 +284,9 @@ struct MediaButton: View {
         Button {
             player.togglePanel()
         } label: {
-            SoundBars(isMoving: player.isHeard, color: Theme.ink.opacity(Theme.presence(isHovering ? 1 : 0.72)))
+            Sign(SoundMark.symbol(isMuted: player.isMuted)).font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Theme.ink.opacity(Theme.presence(isHovering ? 1 : 0.72)))
+                .contentTransition(.identity)
                 .frame(width: ShellLayout.button, height: ShellLayout.button)
                 .background(
                     Rounded(Theme.buttonRadius).fill(
@@ -301,26 +303,63 @@ struct MediaButton: View {
     }
 }
 
-/// On a tab that plays: small moving bars. Under the pointer they are a speaker, and a click mutes the tab.
+/// That a tab plays, or was muted. It stands still, and a click turns the sound off or on without opening the tab.
 struct SoundMark: View {
-    let isMuted: Bool
-    let isPlaying: Bool
-    let mute: () -> Void
+    let shell: ShellModel
+    let id: TabID
+    /// None beside the name of a tab. Over an icon it is small and needs one, so it can be read on any icon. From below.
+    var ground: [ThemeColor] = []
+    var size: CGFloat = RowButton.size
+    var reach = EdgeReach()
     @State private var isHovering = false
 
+    static func symbol(isMuted: Bool) -> String { isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill" }
+
     var body: some View {
-        ZStack {
-            if isMuted || isHovering {
-                RowButton(
-                    symbol: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
-                    label: isMuted ? say("Turn On Sound") : say("Mute Tab"),
-                    action: mute)
-            } else {
-                SoundBars(isMoving: isPlaying)
+        let isMuted = shell.store.isMuted(id), label = isMuted ? say("Turn On Sound") : say("Mute Tab")
+        Button {
+            shell.store.setMuted(!isMuted, id)
+        } label: {
+            Sign(Self.symbol(isMuted: isMuted))
+                .font(.system(size: ground.isEmpty ? size * 0.52 : size * 0.56, weight: ground.isEmpty ? .medium : .semibold))
+                .foregroundStyle(Theme.symbol)
+                .contentTransition(.identity)
+                .frame(width: size, height: size)
+                .background {
+                    ForEach(ground.indices, id: \.self) { Circle().fill(ground[$0]) }
+                    Circle().fill(isHovering ? Theme.hover : .clear)
+                }
+                .contentShape(.focusEffect, Circle())
+                .padding(EdgeInsets(top: reach.top, leading: reach.left, bottom: reach.bottom, trailing: reach.right))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        .onHover { isHovering = $0 }
+        .hoverLabel(label)
+        .contextMenu { SoundMenu(shell: shell, id: id) }
+        .accessibilityLabel(label)
+    }
+}
+
+/// What can be done with the sound of one tab. Only what works there.
+struct SoundMenu: View {
+    let shell: ShellModel
+    let id: TabID
+
+    var body: some View {
+        let store = shell.store, player = shell.media, media = player.items[id]?.media
+        Button(store.isMuted(id) ? say("Turn On Sound") : say("Mute")) { store.setMuted(!store.isMuted(id), id) }
+        if let media, media.abilities.contains(.play), !media.isCall {
+            Button(media.isPlaying ? say("Pause") : say("Play")) { player.toggle(id) }
+        }
+        if player.canFloat(id) {
+            Button(player.isFloating(id) ? say("Back to Tab") : say("Float")) {
+                if player.isFloating(id) { player.goBack(to: id) } else { player.toggleFloating(id) }
             }
         }
-        .frame(width: RowButton.size, height: RowButton.size)
-        .contentShape(Rectangle())
-        .onHover { isHovering = $0 }
+        if !store.othersHeard(beside: id).isEmpty {
+            Divider()
+            Button(say("Mute Other Tabs")) { store.muteOthers(beside: id) }
+        }
     }
 }

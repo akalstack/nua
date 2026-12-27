@@ -36,9 +36,9 @@ struct FloatingControls: View {
         // As large beside the picture as on a television, and never too small to read.
         let size = min(max(video.size.width * 0.042, 12), 30)
         return Text(text.split(separator: "\n").suffix(3).joined(separator: "\n"))
-            .font(.system(size: size, weight: .medium)).foregroundStyle(.white).multilineTextAlignment(.center)
+            .font(.system(size: size, weight: .medium)).foregroundStyle(Theme.onVideo).multilineTextAlignment(.center)
             .padding(.horizontal, size * 0.5).padding(.vertical, size * 0.2)
-            .background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: size * 0.36, style: .continuous))
+            .background(Theme.videoShade.opacity(0.72), in: RoundedRectangle(cornerRadius: size * 0.36, style: .continuous))
             .frame(maxWidth: video.size.width * 0.92)
             .padding(.bottom, isUsed ? Self.bar + 6 : size * 0.7)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -55,7 +55,7 @@ struct FloatingControls: View {
             VStack(spacing: 0) {
                 HStack(spacing: 4) {
                     button("pip.exit", say("Back to Tab")) { video.goBack() }
-                    Text(site).words(12.5, .medium).foregroundStyle(.white).lineLimit(1).truncationMode(.middle)
+                    Text(site).words(12.5, .medium).foregroundStyle(Theme.onVideo).lineLimit(1).truncationMode(.middle)
                         .frame(maxWidth: .infinity).allowsHitTesting(false)
                         .accessibilityAddTraits(.isHeader)
                     button("xmark", say("Close"), icon: 12) { video.close() }
@@ -81,7 +81,7 @@ struct FloatingControls: View {
                     if can.contains(.hangUp) {
                         button(
                             "phone.down.fill", say("Leave the Call"), size: 40, icon: 18,
-                            ground: Color(red: 0.86, green: 0.2, blue: 0.18)
+                            ground: Theme.leaveCall
                         ) {
                             send(.hangUp)
                         }
@@ -108,11 +108,11 @@ struct FloatingControls: View {
                 )
                 .frame(height: MediaBar.height).padding(.leading, 6).padding(.trailing, 4)
             } else {
-                Text(say("Live")).words(11.5, .semibold).foregroundStyle(.white).padding(.leading, 6)
+                Text(say("Live")).words(11.5, .semibold).foregroundStyle(Theme.onVideo).padding(.leading, 6)
                     .frame(maxWidth: .infinity, alignment: .leading).allowsHitTesting(false)
             }
             if video.canSkipAd {
-                Button(say("Skip Ad")) { video.skipAd() }.buttonStyle(.plain).words(12, .medium).foregroundStyle(.white)
+                Button(say("Skip Ad")) { video.skipAd() }.buttonStyle(.plain).words(12, .medium).foregroundStyle(Theme.onVideo)
                     .padding(.horizontal, 8).frame(height: 28).contentShape(Rectangle())
             }
             if let captions = video.captions {
@@ -133,11 +133,13 @@ struct FloatingControls: View {
     /// Words and buttons can be read on every picture, and most of it stays as it is.
     private var shades: some View {
         ZStack {
-            Color.black.opacity(0.18)
+            Theme.videoShade.opacity(0.18)
             VStack(spacing: 0) {
-                LinearGradient(colors: [.black.opacity(0.62), .clear], startPoint: .top, endPoint: .bottom).frame(height: 64)
+                LinearGradient(colors: [Theme.videoShade.opacity(0.62), .clear], startPoint: .top, endPoint: .bottom).frame(
+                    height: 64)
                 Spacer(minLength: 0)
-                LinearGradient(colors: [.clear, .black.opacity(0.62)], startPoint: .top, endPoint: .bottom).frame(height: 72)
+                LinearGradient(colors: [.clear, Theme.videoShade.opacity(0.62)], startPoint: .top, endPoint: .bottom).frame(
+                    height: 72)
             }
         }
         .clipShape(Rounded(Theme.cardRadius).shape(in: shell.space.look.style))
@@ -154,7 +156,7 @@ struct FloatingControls: View {
     }
 }
 
-/// White on any picture, whatever the theme is.
+/// The same on any picture, whatever the theme is.
 private struct FloatingVideoButton: View {
     let symbol: String
     let label: String
@@ -166,11 +168,11 @@ private struct FloatingVideoButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: icon, weight: .medium)).foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.5), radius: 2)
+            Sign(symbol).font(.system(size: icon, weight: .medium)).foregroundStyle(Theme.onVideo)
+                .shadow(color: Theme.videoShade.opacity(0.5), radius: 2)
                 .contentTransition(.identity)
                 .frame(width: size, height: size)
-                .background(ground ?? .white.opacity(isHovering ? 0.2 : 0), in: Circle())
+                .background(ground ?? Theme.onVideo.opacity(isHovering ? 0.2 : 0), in: Circle())
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(radius: size / 2))

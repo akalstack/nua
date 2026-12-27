@@ -1128,6 +1128,18 @@ final class BrowserStore {
         if let tab = tabs[id] { mute(tab) }
     }
 
+    /// It plays, or the person muted it, so there is a way back. AI's tabs are silent without a word.
+    func showsSound(_ id: TabID) -> Bool {
+        guard let model = models[id], let page = model.page else { return false }
+        return model.isMutedByHand == true || (page.hasSound && !isMuted(id))
+    }
+
+    /// The other tabs of this window that can be heard now.
+    func othersHeard(beside id: TabID) -> [TabID] {
+        tabs.all.map(\.id).filter { $0 != id && models[$0]?.page?.hasSound == true && !isMuted($0) }
+    }
+    func muteOthers(beside id: TabID) { for other in othersHeard(beside: id) { setMuted(true, other) } }
+
     func holds(_ page: any PageEngine) -> Bool { id(of: page) != nil }
     private func id(of page: any PageEngine) -> TabID? { models.first { $0.value.page?.engine === page }?.key }
 

@@ -1082,10 +1082,16 @@ private struct TabCell: View {
                 // would lie on the tab beside it.
                 .animation(Self.crossFade, value: isHovering)
                 if showsSound, !isPinned, tab.size.width > 72 {
-                    SoundMark(isMuted: isMuted, isPlaying: page?.hasSound == true) { shell.store.setMuted(!isMuted, model.id) }
+                    SoundMark(shell: shell, id: model.id)
                         // Beside the place of the cross, also while there is none, so it never moves.
                         .padding(.trailing, 6 + (closeRoom(in: tab.size.width) > 0 ? closeSize : 0))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                } else if showsSound, let place = soundPlace(in: tab.size) {
+                    SoundMark(
+                        shell: shell, id: model.id, ground: soundGround, size: soundSize,
+                        reach: EdgeReach(top: 3, left: 3, bottom: 3, right: 3)
+                    )
+                    .position(place)
                 }
             }
         }
@@ -1096,8 +1102,6 @@ private struct TabCell: View {
                 WordBadge(text: say("\(minutes) min")).padding(3)
             } else if isPinned, let unread = page?.unread {
                 UnreadBadge(unread: unread).padding(3)
-            } else if isPinned, showsSound {
-                SoundBars(isMoving: page?.hasSound == true && !isMuted).padding(3)
             }
         }
         // Between its page and its chat it has another name and icon.
@@ -1240,7 +1244,29 @@ private struct TabCell: View {
 
     private var isMuted: Bool { shell.store.isMuted(tab) }
     /// Also silent when the person muted it, so there is a way back. AI's tabs are silent without a word.
-    private var showsSound: Bool { showsPage && (model.isMutedByHand == true || (page?.hasSound == true && !isMuted)) }
+    private var showsSound: Bool { showsPage && shell.store.showsSound(model.id) }
+    /// Of the tile: what the panel is made of, and the tile's own layer on it.
+    private var soundGround: [ThemeColor] {
+        if isActive { return isInSidebar ? [Theme.panel, Theme.highlight(of: shell.profileColor)] : [Theme.surface] }
+        return isPinned && isInSidebar ? [Theme.panel, Theme.field] : [Theme.panel]
+    }
+    private var soundSize: CGFloat { shell.look.tabSize == .compact ? 12 : 14 }
+
+    /// Where there is no room for a name: at the lower right of the icon, a little over its edge, and the number of what
+    /// waits keeps the corner above. At the left when another mark stands there, or a cross could come. Nil without room.
+    private func soundPlace(in size: CGSize) -> CGPoint? {
+        let half = soundSize / 2, icon = LoadingGlyph.size / 2
+        guard size.height >= 24, size.width >= 24 else { return nil }
+        // One of two pages in a tile has no room beside its icon, only below it.
+        let isNarrow = size.width < 32, out = icon + 3
+        let isLeft = !isNarrow && (!isPinned || hasIconMark)
+        let x = size.width / 2 + (isLeft ? -out : out), y = size.height / 2 + icon + (isNarrow ? 4 : 1)
+        return CGPoint(x: min(max(x, half), size.width - half), y: min(y, size.height - half))
+    }
+
+    private var hasIconMark: Bool {
+        page?.driver?.state == .began || mark.map { showsPage || $0 != .working } == true || page?.use != nil || isProtected
+    }
     private var page: PageModel? { model.page }
     private var chat: ChatModel? { shell.chats?.model(of: model.id) }
     private var showsPage: Bool { page != nil && model.place.view != .start }

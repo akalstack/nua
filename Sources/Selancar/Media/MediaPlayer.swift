@@ -342,7 +342,8 @@ final class MediaPlayer {
     // MARK: For the layout
 
     var closedHeight: CGFloat { CGFloat(min(rows.count, MediaList.mostRows)) * ShellLayout.playerRow }
-    var isHeard: Bool { rows.contains { items[$0]?.media.isPlaying == true && !shell.store.isMuted($0) } }
+    /// Everything in it.
+    var isMuted: Bool { !rows.isEmpty && rows.allSatisfy(shell.store.isMuted) }
 
     func shutDown() {
         waiting?.cancel()

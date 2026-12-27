@@ -5,6 +5,7 @@
 - **A floating video has a window of its own look:** only the video in the corner of the page, without bars. Point at it for **Back to Tab**, play, 10 seconds back and forward, the sound and the line to drag, in a call for the microphone, the camera and **Leave the Call**. Drag it anywhere, make it larger, and it stays so
 - **Subtitles in the floating video:** a button turns them on and off when the video has them
 - **Float a video without leaving its tab:** with the button in the address bar or Option-Command-P
+- **The speaker on a tab stands still, and a click mutes the tab,** also on a pinned one, where it is at the corner of the icon. A right-click has pause, Float and **Mute Other Tabs**. It replaces the moving bars
 - **Your own shortcuts on the new tab:** up to four, to drag, change, remove or hide. There can also be Chat, Bookmarks, History, Downloads, Passwords, or a skill, routine or macro of yours
 - **What a site asks stands below its icon:** the camera, notifications, sharing and a protected video, side by side below the page that asks
 - **One style of icons everywhere:** Thin, Bold and Filled are gone, and only Arcade has pixels. Themes that used them keep everything else

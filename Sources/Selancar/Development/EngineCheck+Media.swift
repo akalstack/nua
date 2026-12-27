@@ -145,7 +145,8 @@ extension EngineCheck {
             "\(window.frame.size), film \(shape)")
         check(
             "and the picture lies in it",
-            window.contentView?.layer.map(Self.picturePlace)?.map { $0 == window.frame.size } == true)
+            // The picture follows once the window rests.
+            await wait { window.contentView?.layer.map(Self.picturePlace)?.map { $0 == window.frame.size } == true })
         check("the film has subtitles, and they are off", await wait { self.player.floating?.captions?.isOn == false })
         player.floating?.toggleCaptions()
         check(
@@ -250,7 +251,10 @@ extension EngineCheck {
         store.openNewTab(from: .keyboard)
         await back("a new tab")
         shell.openSettings(nil)
+        let settings = store.activeID
         await back("Settings")
+        // The parts after this one count the tabs.
+        if let settings, settings != film { store.close(settings, from: .keyboard) }
         store.select(quiet, from: .keyboard)
         _ = await wait(6) { self.item(film)?.media.isFloating == true }
         player.send(.pause, to: film)

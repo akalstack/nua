@@ -142,7 +142,10 @@ private struct FoldedPageFace: View {
                 }
                 .frame(width: 20, height: 20)
                 .frame(height: Self.head)
-                if page?.hasSound == true, !shell.store.isMuted(id) { SoundBars(isMoving: true) }
+                if shell.store.showsSound(id) {
+                    Sign(SoundMark.symbol(isMuted: shell.store.isMuted(id))).font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Theme.symbol)
+                }
                 if shell.needsAnswer(id) { AgentMarkView(mark: .needsAnswer) }
             }
         }

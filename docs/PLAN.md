@@ -254,8 +254,11 @@ Decided on 2026-12-23. Music, a video or a call in another tab can be controlled
 - **Open:** the position with its times, 10 seconds back and forward, the previous and next song, mute, and for a video its live picture and **Float**. Only what the site supports is shown.
 - **Calls:** the small line has the microphone. Open, it also has the camera, **Float** and **Leave the call**, which is never in the small line, so nobody leaves by accident.
 - **Several at once:** each gets its own line, the newest at the bottom. More than three scroll.
-- **Tabs on top or a hidden sidebar:** a small button with moving sound bars appears beside the AI button. It opens the same player below it.
-- **On the tab:** small sound bars show that it plays. Pointing at them shows a speaker, and a click mutes the tab.
+- **Tabs on top or a hidden sidebar:** a small button with a still speaker appears beside the AI button, crossed out when all of it is muted. It opens the same player below it.
+- **On the tab:** a speaker shows that it plays, crossed out when it is muted. **It stands still** (the owner, 2026-12-27: "make icon of music static and can be clicked as action to mute"), at rest and under the pointer, where only a soft round ground comes. It replaces the moving bars.
+  - A click mutes or turns the sound on, and does not open the tab. A right-click has the same as words, **Pause** or **Play**, **Float** for a video, and **Mute Other Tabs** for this window. Only what works for that tab is there.
+  - A pinned tab has it as a small round sign at the lower right of the icon, on the color of the tile, and the number of what waits keeps the upper right. When AI, the camera or protected playback has a mark there, the speaker is at the left. A narrow tab on top has it at the left of its icon, away from the cross.
+- **The first click counts,** on the player and on the speaker, also when another app was in front.
 - **Floating video** can do the same, and its picture is then not shown a second time in the player. Its window is Selancar's own since 2026-12-27, see "Floating video".
 - **The Mac's own controls:** the media keys, headphones and Control Center control the same thing.
 - **Private windows** show it only in their own window, and keep the name out of the Mac's own controls. Tabs AI opened are muted and never appear in it.
