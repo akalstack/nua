@@ -56,6 +56,7 @@ extension EngineCheck {
                 name == "card" ? result.tabs.isEmpty && result.page == "other" : result.tabs == ["other"] && result.page == name
             check("\(name) works", fits && result.held.isEmpty, result.words)
         }
+        await thereAndBack()
         let apart = await press("link", .command)
         check("Command-click works", apart.tabs == ["other"] && apart.page == "link" && apart.held.isEmpty, apart.words)
         let count = store.space.downloads.list.all.count
@@ -71,6 +72,30 @@ extension EngineCheck {
         page.engine.zoom = 1
         await bankAndBack()
         await answers()
+    }
+
+    /// Signing in, paying and sharing as the usual services do it, until the page knows of it.
+    private func thereAndBack() async {
+        for (name, end) in [
+            ("account", "signed-in"), ("account-app", "other"), ("account-here", "thanks"), ("pay-window", "paid"),
+            ("pay-frame", "thanks"), ("pay-here", "thanks"),
+        ] {
+            _ = await visit("news.example", "clicks/\(name)")
+            let page = page, tabs = store.tabs.tabs.count, windows = NSApp.windows.count(where: \.isVisible)
+            await pressIt()
+            let isThere = await wait(8) { page.title == end }
+            // The window for it goes by itself.
+            let isAlone = await wait(5) {
+                self.store.tabs.tabs.count == tabs && NSApp.windows.count(where: \.isVisible) <= windows
+            }
+            check(
+                "\(name) works to its end", isThere && isAlone && page.held.isEmpty,
+                "page \(page.title), alone \(isAlone), held \(page.held.map { $0.url?.host() ?? "empty" })")
+        }
+        for name in ["share-window", "tab-later"] {
+            let result = await press(name)
+            check("\(name) works", result.tabs == ["other"] && result.page == name && result.held.isEmpty, result.words)
+        }
     }
 
     /// The cross of a bank leads back to the shop, and Back leads out of a trap in one step.

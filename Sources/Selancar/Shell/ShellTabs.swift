@@ -15,6 +15,8 @@ struct Notice: Identifiable {
     var action: (title: String, run: () -> Void)?
     /// What else can be answered, before the action.
     var other: (title: String, run: () -> Void)?
+    /// Then it goes where there is no room for it, and the words stay whole.
+    var isOtherElsewhere = false
 
     struct Choice {
         let title: String
@@ -165,5 +167,8 @@ extension ShellModel {
 
     func closeNotice() { withAnimation(motion.morph(.entry)) { notice = nil } }
 
-    func announce(_ text: String) { AccessibilityNotification.Announcement(text).post() }
+    func announce(_ text: String) {
+        didAnnounce(text)
+        AccessibilityNotification.Announcement(text).post()
+    }
 }

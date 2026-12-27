@@ -11,6 +11,8 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/tab_contents/tab_contents_iterator.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
@@ -103,6 +105,19 @@ void Tell(content::WebContents* contents, Page& page, const GURL& url, bool is_w
   client.page_held(client.context, page.id(), is_known ? url.spec().c_str() : "", is_window);
 }
 
+// Whether something that this page opened is still there. A window for signing in or paying closes when it is done, and then its page
+// goes on to where the person wanted to go. What an ad opens stays.
+bool HasOpenedTab(content::WebContents* contents) {
+  bool has = false;
+  tabs::ForEachTabInterface([&](tabs::TabInterface* tab) {
+    content::WebContents* other = tab->GetContents();
+    has = other && other != contents && !other->IsBeingDestroyed() &&
+          other->GetFirstWebContentsInLiveOriginalOpenerChain() == contents;
+    return !has;
+  });
+  return has;
+}
+
 // Where a new tab came from, also when the page did not want to be known there.
 content::WebContents* SourceOf(content::NavigationHandle& navigation) {
   const std::optional<blink::LocalFrameToken>& token = navigation.GetInitiatorFrameToken();
@@ -167,7 +182,7 @@ bool OneClick::Holds(content::NavigationHandle& navigation) {
   bool on_top = navigation.StartedByAd();
   if (!on_top && !is_new && !navigation.HasUserGesture()) {
     const Clicks* clicks = Clicks::GetForPage(contents->GetPrimaryPage());
-    on_top = clicks && base::TimeTicks::Now() - clicks->opened < kSameClick;
+    on_top = clicks && base::TimeTicks::Now() - clicks->opened < kSameClick && HasOpenedTab(contents);
   }
   if (!on_top || !here.SchemeIsHTTPOrHTTPS() || IsSameSite(here, url) || !IsOn(source, here) ||
       IsWhereItCameFrom(source, here, url)) {

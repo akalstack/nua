@@ -39,6 +39,11 @@ private final class BlockingBrowser: BrowserEngine {
     func clearData(ofSite site: String) async {}
 }
 
+extension AccessibilityTree.Item {
+    /// A text says its words as its value.
+    fileprivate var words: String { name.isEmpty ? value : name }
+}
+
 extension AppTests {
     /// Ads and trackers: who turns it off, where, and for how long. What is blocked is in the engine check, part `blocking`,
     /// and the lists are in core/src/blocking.rs.
@@ -226,6 +231,67 @@ extension AppTests {
             shell.store.select(tab, from: .keyboard)
             shell.toggleSitePanel(from: .keyboard)
             #expect(shell.sitePanel.held.count == 1)
+        }
+
+        // What VoiceOver is told. How it sounds is for a person to hear.
+
+        @Test func `VoiceOver hears the line once, and the keyboard stays on the page`() async throws {
+            AccessibilityTree.listen()
+            let (shell, page, _, window) = try await heldWindow()
+            var heard: [String] = []
+            shell.didAnnounce = { heard.append($0) }
+            let keyboard = window.firstResponder
+            page.holds("https://www.boats.example/win")
+            let content = try #require(window.contentView), text = "Stopped a page from opening: boats.example"
+            let tree = await AccessibilityTree.settled(content)
+            #expect(heard == [text])
+            #expect(window.firstResponder === keyboard, "the line takes nothing away from the page")
+            let line = tree.items.filter { [text, "Always Allow on This Site", "Open"].contains($0.words) }
+            #expect(line.map(\.words) == [text, "Always Allow on This Site", "Open"], "\(tree)")
+            #expect(line.dropFirst().allSatisfy { $0.role == "Button" && $0.isEnabled })
+
+            page.holds("https://cars.example/")
+            #expect(heard.last == "Stopped 2 pages from opening" && heard.count == 2)
+            shell.closeNotice()
+            let after = await AccessibilityTree.settled(content)
+            #expect(!after.items.contains { $0.words.hasPrefix("Stopped") }, "\(after)")
+            #expect(window.firstResponder === keyboard && heard.count == 2, "and it goes without a word")
+        }
+
+        @Test func `in the smallest window the line keeps the whole name of the site`() async throws {
+            AccessibilityTree.listen()
+            let (shell, page, _, window) = try await heldWindow()
+            window.setContentSize(CGSize(width: 760, height: 480))
+            page.holds("https://northern-harbour-boats.example/")
+            let content = try #require(window.contentView)
+            let words = await AccessibilityTree.settled(content).items.map(\.words)
+            #expect(words.contains("Stopped a page from opening: northern-harbour-boats.example"), "\(words)")
+            #expect(words.contains("Open"))
+            #expect(!words.contains("Always Allow on This Site"))
+            shell.toggleSitePanel(from: .keyboard)
+            #expect(shell.sitePanel.all.contains(.opens))
+        }
+
+        @Test func `in the menu of the site VoiceOver finds what was stopped`() async throws {
+            AccessibilityTree.listen()
+            let (shell, page, _, window) = try await heldWindow()
+            page.holds("https://boats.example/")
+            page.holds(nil)
+            shell.toggleSitePanel(from: .keyboard)
+            let tree = await AccessibilityTree.settled(try #require(window.contentView))
+            tree.check("the menu of a site")
+            let words = tree.items.map(\.words)
+            let empty = try #require(words.firstIndex { $0.contains("An empty window") }, "\(tree)")
+            let boats = try #require(words.firstIndex { $0.contains("boats.example") }, "\(tree)")
+            let open = try #require(words.firstIndex(of: "Open boats.example"), "\(tree)")
+            let allow = try #require(
+                tree.items.firstIndex {
+                    ["CheckBox", "Switch"].contains($0.role) && $0.name == "Always allow on this site"
+                }, "\(tree)")
+            #expect(empty < boats && boats <= open && open < allow, "from above, the last one first: \(tree)")
+            shell.closeSitePanel()
+            await window.rest()
+            #expect(window.firstResponder === shell.store.activePage?.engine.view, "back on the page")
         }
 
         @Test func `the choice for a site is kept, counts for no other one, and its menu takes it back`() async throws {

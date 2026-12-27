@@ -5,6 +5,9 @@ LAYER = "position:fixed;left:0;top:0;width:100%;height:100%;z-index:9"
 AD = "http://ads.example:PORT/clicks/ad"
 OTHER = "http://other.example:PORT/clicks/other"
 
+SIGN_IN = """<button id=it onclick="window.open('http://id.example:PORT/clicks/chooser', 'sign-in', 'width=400,height=500')">
+Sign in with Id</button>"""
+
 # What is pressed has the id "it".
 PAGES = {
     # Has to be held back.
@@ -46,6 +49,30 @@ PAGES = {
     "share": f"""<a id=it href="/clicks/story" onclick="window.open('{OTHER}', 'share', 'width=400,height=400'); return false">Share</a>""",
     "shared-later": f"""<a class=share id=it href="/clicks/story">Share</a><script>document.addEventListener('click', event => {{
 if (event.target.closest('.share')) {{ event.preventDefault(); window.open('{OTHER}'); }} }})</script>""",
+    # As the usual services do it, from the click to the way back.
+    # A window for signing in tells its page and closes. The page shows who it is, or goes on to the app, on another site.
+    "account": SIGN_IN + "<script>addEventListener('message', () => { document.title = 'signed-in' })</script>",
+    "account-app": SIGN_IN + f"""<script>addEventListener('message', () => {{ setTimeout(() => {{ location = '{OTHER}' }}, 300) }})</script>""",
+    # The same in the page itself: there, by itself onward, and back with a code.
+    "account-here": """<button id=it onclick="location = 'http://id.example:PORT/clicks/chooser-here'">Sign in with Id</button>""",
+    "chooser": """<p>Welcome back, Ann.</p><script>setTimeout(() => { location = 'http://news.example:PORT/clicks/back?code=42' }, 400)</script>""",
+    "chooser-here": """<p>Welcome back, Ann.</p><script>setTimeout(() => { location = 'http://news.example:PORT/clicks/thanks?code=42' }, 400)</script>""",
+    "back": "<script>opener.postMessage('42', location.origin); close()</script>",
+    # The window of a bank stays until the money is there. The page gets its address only after it asked its own shop.
+    "pay-window": """<button id=it onclick="const it = window.open('', 'pay', 'width=400,height=500'); fetch('/clicks/story').then(() => setTimeout(() => {
+it.location = 'http://bank.example:PORT/clicks/till' }, 600)); window.addEventListener('message', () => { it.close(); document.title = 'paid' })">Pay</button>""",
+    "till": """<p>Paying 12 euros.</p><script>setTimeout(() => opener.postMessage('paid', '*'), 500)</script>""",
+    # The question of a bank in a frame, whose answer goes to the whole page.
+    "pay-frame": """<iframe id=it src="http://bank.example:PORT/clicks/question" width=300 height=200></iframe>""",
+    # A bank that sends the person back by a form that sends itself.
+    "pay-here": """<form action="http://bank.example:PORT/clicks/form-back" method=post><button id=it>Pay</button></form>""",
+    "form-back": """<form action="http://news.example:PORT/clicks/thanks" method=post><input type=hidden name=paid value=yes></form>
+<script>setTimeout(() => document.forms[0].submit(), 300)</script>""",
+    "thanks": "<p>All done.</p>",
+    "share-window": f"""<button id=it onclick="window.open('{OTHER}?text=' + encodeURIComponent(document.title), 'share',
+'toolbar=no,menubar=no,noopener,width=500,height=400,left=80,top=80')">Share</button>""",
+    # A shared document whose address comes from the site first.
+    "tab-later": f"""<button id=it onclick="fetch('/clicks/story').then(() => setTimeout(() => window.open('{OTHER}'), 900))">Open the document</button>""",
     # A bank with a cross that leads back to the shop.
     "bank": """<a id=it href="http://shop.example:PORT/clicks/story" class=close>\u00d7</a>""",
     "file": """<button id=it onclick="location = 'http://other.example:PORT/file/tides.txt'">Download</button>""",
@@ -63,6 +90,10 @@ FRAME = f"""<!doctype html><meta charset=utf-8><style>body{{margin:0}}</style><b
 onclick="window.open('{AD}')">Win a boat</button>"""
 
 
+QUESTION = """<!doctype html><meta charset=utf-8><style>body{margin:0}</style>
+<form action="http://news.example:PORT/clicks/thanks" method=post target=_top><button style="width:300px;height:200px">It is me</button></form>"""
+
+
 def answer(handler, path):
     """`path` is what comes after /clicks/."""
     port = str(handler.server.server_address[1])
@@ -71,8 +102,8 @@ def answer(handler, path):
         handler.send_header("Location", OTHER.replace("PORT", port) if path == "hop" else "/clicks/after")
         handler.send_header("Content-Length", "0")
         return handler.end_headers()
-    if path == "inside":
-        return handler.send(FRAME.replace("PORT", port))
+    if path in ("inside", "question"):
+        return handler.send((FRAME if path == "inside" else QUESTION).replace("PORT", port))
     body = PAGES.get(path)
     if body is None:
         return handler.send_error(404)

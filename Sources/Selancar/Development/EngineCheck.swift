@@ -431,6 +431,49 @@ final class EngineCheck {
             "scrolled from \(scrollBefore) to \(says()[1])")
         engine.isControlled = false
         store.close(id, from: .keyboard)
+        await withoutWindow()
+    }
+
+    /// As a routine that runs while only the icon in the menu bar is there.
+    private func withoutWindow() async {
+        let behind = ShellModel(
+            store: BrowserStore(space: shell.space, motion: shell.motion), motion: shell.motion, ai: shell.ai, look: shell.look,
+            profile: shell.profile, isBehind: true)
+        defer { behind.shutDown() }
+        let id = behind.store.open(pages.appending(path: "clock"), from: .keyboard)
+        guard let page = behind.store.models[id]?.page, let engine = page.engine as? any PageControl else {
+            return check("a page without a window opens", false)
+        }
+        engine.isControlled = true
+        let isThere = await wait { !page.isLoading && page.title.contains("|") }
+        check("a page without a window loads", isThere && page.engine.view.window == nil)
+        await pause(1)
+        let rates = await Self.rates(of: page)
+        check(
+            "it runs at full speed", rates.timers >= 23 && rates.frames >= 50,
+            "\(rates.timers) timers and \(rates.frames) frames a second")
+        var failure = "none"
+        do {
+            let content = try JSONSerialization.jsonObject(with: Data(try await engine.read().utf8)) as? [String: Any]
+            let elements = content?["elements"] as? [[String: Any]] ?? []
+            func number(_ label: String) -> Int { elements.first { $0["label"] as? String == label }?["id"] as? Int ?? 0 }
+            try await engine.click(element: number("Name"))
+            try await engine.type("low tide at 3")
+            try await engine.scroll(by: CGVector(dx: 0, dy: 500))
+            try await engine.click(element: number("Count"))
+        } catch {
+            failure = "\(error)"
+        }
+        func says() -> [String] { page.title.components(separatedBy: "|") }
+        _ = await wait(3) { says().first == "low tide at 3" && says().count > 2 && says()[2] == "2" }
+        check(
+            "it is typed into, scrolled and clicked",
+            says().first == "low tide at 3" && says().count > 2 && says()[1] != "0" && says()[2] == "2",
+            "\(page.title), problem: \(failure)")
+        let picture = await page.engine.snapshot()
+        check(
+            "and AI gets a picture of it", (picture?.width ?? 0) >= 800 && (picture?.height ?? 0) >= 500,
+            picture.map { "\($0.width) x \($0.height)" } ?? "none")
     }
 
     private func typeAsPerson() async {

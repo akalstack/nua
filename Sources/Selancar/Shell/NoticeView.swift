@@ -35,20 +35,9 @@ struct NoticeArea: View {
             let layout = shell.layout(in: window.size)
             ZStack {
                 if let notice = shell.notice {
-                    NoticeCard(text: notice.text) {
-                        if !notice.choices.isEmpty { AdjustMenu(choices: notice.choices) }
-                        if let other = notice.other {
-                            NoticeButton(title: other.title, isMain: false) {
-                                shell.closeNotice()
-                                other.run()
-                            }
-                        }
-                        if let action = notice.action {
-                            NoticeButton(title: action.title, isMain: true) {
-                                shell.closeNotice()
-                                action.run()
-                            }
-                        }
+                    ViewThatFits(in: .horizontal) {
+                        card(notice, withOther: true)
+                        if notice.isOtherElsewhere { card(notice, withOther: false) }
                     }
                     .id(notice.kind ?? notice.id.uuidString)
                     .transition(.opacity)
@@ -57,6 +46,24 @@ struct NoticeArea: View {
             .frame(width: max(0, Self.area(in: layout).width - 32), height: Self.height)
             .background { ofTheTab }
             .position(x: Self.area(in: layout).midX, y: Self.bottom(in: layout, shell) - Self.height / 2)
+        }
+    }
+
+    private func card(_ notice: Notice, withOther: Bool) -> some View {
+        NoticeCard(text: notice.text) {
+            if !notice.choices.isEmpty { AdjustMenu(choices: notice.choices) }
+            if withOther, let other = notice.other {
+                NoticeButton(title: other.title, isMain: false) {
+                    shell.closeNotice()
+                    other.run()
+                }
+            }
+            if let action = notice.action {
+                NoticeButton(title: action.title, isMain: true) {
+                    shell.closeNotice()
+                    action.run()
+                }
+            }
         }
     }
 

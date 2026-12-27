@@ -33,7 +33,8 @@ extension ShellModel {
                     ? say("Stopped \(count) pages from opening")
                     : last.url == nil
                         ? say("Stopped an empty window from opening") : say("Stopped a page from opening: \(last.shownName)"),
-                kind: Self.heldKind, lasts: 10, action: action ?? allow, other: action == nil ? nil : allow))
+                kind: Self.heldKind, lasts: 10, action: action ?? allow, other: action == nil ? nil : allow,
+                isOtherElsewhere: true))
     }
 
     private func showHeld(_ tab: TabID) {
