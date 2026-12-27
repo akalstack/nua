@@ -105,15 +105,22 @@ extension AppTests {
             engine.delegate?.pageDidChange(engine)
             await window.rest()
             // As macOS shows the window. When it draws itself, the sheet beside the sidebar can be missing.
-            func sizes() throws -> [CGFloat] {
-                let picture = try #require(Camera.picture(of: window.windowNumber))
-                return try Pixels(picture, wide: window.frame.width).pink().map { $0.width.rounded() }.sorted()
+            // On a busy Mac it shows them a moment after the window drew them.
+            func sizes(_ wanted: [CGFloat]) async throws -> [CGFloat] {
+                var found: [CGFloat] = []
+                for _ in 1...50 {
+                    let picture = try #require(Camera.picture(of: window.windowNumber))
+                    found = try Pixels(picture, wide: window.frame.width).pink().map { $0.width.rounded() }.sorted()
+                    if found == wanted { break }
+                    try await Task.sleep(for: .milliseconds(100))
+                }
+                return found
             }
-            let first = try sizes()
+            let first = try await sizes([16, 16])
             #expect(first == [16, 16], "the tab and the address bar")
             store.setPinned(true, [id], from: .keyboard)
             await window.rest()
-            let then = try sizes()
+            let then = try await sizes([16, 20])
             #expect(then == [16, 20], "the address bar and the tile")
         }
 

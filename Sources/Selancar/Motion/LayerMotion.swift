@@ -239,7 +239,17 @@ extension NSView {
         for key in keys where key.hasPrefix(Self.prefix) { layer.removeAnimation(forKey: key) }
     }
 
-    var isMovingOnScreen: Bool { layer?.animationKeys()?.contains { $0.hasPrefix(Self.prefix) } ?? false }
+    /// By the clock and not by what the layer still lists: Core Animation can keep a movement that is over there for seconds,
+    /// when the layer stood still in between and nothing else is drawn.
+    var isMovingOnScreen: Bool {
+        guard let layer, let keys = layer.animationKeys() else { return false }
+        let now = layer.convertTime(CACurrentMediaTime(), from: nil)
+        return keys.contains { key in
+            guard key.hasPrefix(Self.prefix), let movement = layer.animation(forKey: key) else { return false }
+            // It has no beginning until Core Animation took it over.
+            return movement.beginTime == 0 || now < movement.beginTime + movement.duration
+        }
+    }
 
     /// Where the layer is right now, in its parent.
     var frameOnScreen: CGRect { layer?.presentation()?.frame ?? frame }
