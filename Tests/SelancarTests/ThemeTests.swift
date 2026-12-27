@@ -2,6 +2,7 @@ import AppKit
 import ImageIO
 import SelancarCore
 import SwiftUI
+import os
 import Testing
 import UniformTypeIdentifiers
 
@@ -326,6 +327,23 @@ extension AppTests {
         }
 
         // MARK: Whole themes
+
+        /// They once took every thread there is. The list behind "@" and pages that were loading waited for the Gallery.
+        @Test func `themes in small hold up nothing else`() async throws {
+            let shelf = OwnPictures(folder: .temporaryDirectory), theme = ThemeScene.allCases[0].theme(),
+                done = OSAllocatedUnfairLock(initialState: 0)
+            let all = (0..<40).map { _ in
+                Task.detached(priority: .userInitiated) {
+                    _ = await shelf.small(theme)
+                    done.withLock { $0 += 1 }
+                }
+            }
+            // Asked last, so where they take all threads it is answered last.
+            let before = await Task.detached(priority: .userInitiated) { done.withLock { $0 } }.value
+            for one in all { one.cancel() }
+            #expect(before < 20, "\(before) of \(all.count) were first")
+            for one in all { await one.value }
+        }
 
         @Test(arguments: ThemeScene.allCases)
         func `a ready theme has a painting for each place, by day and by night, and says that AI made it`(scene: ThemeScene)

@@ -8,6 +8,7 @@
 - **Replay has its pictures of pages with a password or a card number again,** with everything private covered. They were missing, and a number that a frame of another site repeated could be seen. What stands beside a covered word no longer shows how long it is
 - **A video that fills the screen gets your keys:** Space and the arrows did nothing there. Escape always leads out, also when the page wants to keep that key
 - **"Not secure" fits its bar:** it stood on a dark spot when the page was light and Selancar dark. It can still be read above a page of any color
+- **The themes in the Gallery hold up nothing else:** while their small pictures were made, pages and the list behind "@" could stand still, also after you had left the Gallery
 - **Closing one tab never closes the others:** after you closed the last tab and opened a page in the same moment, the next tab you closed could take all of them along
 - **Names of tabs use the whole tab,** and only make room for the close button while it is there
 - **Typing in the search of Settings is quick from the first letter**

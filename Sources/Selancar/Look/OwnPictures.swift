@@ -5,6 +5,27 @@ import ImageIO
 import SelancarCore
 import UniformTypeIdentifiers
 
+/// Makes the pictures of themes small, one after the other on a thread of its own. macOS waits for the graphics card while
+/// it reads one, and a list of themes would take every thread that searches and pages share.
+private actor SmallThemes {
+    static let shared = SmallThemes()
+    private let queue = DispatchSerialQueue(label: "selancar.small-themes", qos: .userInitiated)
+    nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
+
+    func pictures(of theme: BrowserTheme, in folder: OwnPictures) -> SmallPictures {
+        var small = SmallPictures()
+        let scene = ThemeScene.allCases.first { $0.theme().id == theme.id }
+        for place in PicturePlace.allCases {
+            small.opacity[place] = theme.look.picture(at: place)?.opacity(at: place) ?? place.usualOpacity
+        }
+        for isDark in [false, true] {
+            small.sidebar[isDark] = folder.small(theme, scene, .sidebar, isDark: isDark)
+            small.page[isDark] = folder.small(theme, scene, .newTab, isDark: isDark)
+        }
+        return small
+    }
+}
+
 /// The pictures a person put on the new tab. Copies in the folder of the profile, in the size of a large screen, upright,
 /// with their colors, and without the place and the camera they came from. The original is only read.
 nonisolated struct OwnPictures: Sendable {
@@ -204,25 +225,15 @@ nonisolated struct OwnPictures: Sendable {
         return picture
     }
 
-    /// The pictures of a theme in small, for a list of themes.
-    @concurrent func small(_ theme: BrowserTheme) async -> SmallPictures {
-        var small = SmallPictures()
-        let scene = ThemeScene.allCases.first { $0.theme().id == theme.id }
-        for place in PicturePlace.allCases {
-            small.opacity[place] = theme.look.picture(at: place)?.opacity(at: place) ?? place.usualOpacity
-        }
-        for isDark in [false, true] {
-            func image(_ place: PicturePlace) -> CGImage? {
-                let file =
-                    scene.map { Self.painting($0, place, isDark: isDark) }
-                    ?? theme.look.picture(at: place).map { folder.appending(path: $0[Side(isDark: isDark)].file) }
-                guard let file, let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
-                return Self.read(source, side: 600)
-            }
-            small.sidebar[isDark] = image(.sidebar)
-            small.page[isDark] = image(.newTab)
-        }
-        return small
+    /// The pictures of a theme in small, for a list of themes. When nobody waits for them any more, the rest is left out.
+    func small(_ theme: BrowserTheme) async -> SmallPictures { await SmallThemes.shared.pictures(of: theme, in: self) }
+
+    fileprivate func small(_ theme: BrowserTheme, _ scene: ThemeScene?, _ place: PicturePlace, isDark: Bool) -> CGImage? {
+        let file =
+            scene.map { Self.painting($0, place, isDark: isDark) }
+            ?? theme.look.picture(at: place).map { folder.appending(path: $0[Side(isDark: isDark)].file) }
+        guard !Task.isCancelled, let file, let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
+        return Self.read(source, side: 600)
     }
 
     /// Ones that no look uses any more.
