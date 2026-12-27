@@ -820,11 +820,19 @@ final class StageView: NSView, ShellStage {
 
     /// Core Animation starts a movement when the work of this moment is done. The first time a panel opens that is a while
     /// after the click on a slow Mac, and then the movement is over later too. Never longer than two seconds.
-    private func rest(after movement: Int, patience: Int = 100) {
+    ///
+    /// And the end has to be on the screen before anything is taken away. In the same moment macOS now and then drew the sheet
+    /// where it had been before, with the sidebar gone already: one picture of bare ground.
+    /// - Parameter hasEnded: Nothing moved three frames ago either.
+    private func rest(after movement: Int, patience: Int = 100, hasEnded: Bool = false) {
         guard movement == generation else { return }
         let moving: [NSView?] = [oldSheet, sheet, sidebar, list, chat, sidePanel]
         guard patience > 0, moving.contains(where: { $0?.isHidden == false && $0?.isMovingOnScreen == true }) else {
-            return rest()
+            if hasEnded { return rest() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                self?.rest(after: movement, patience: patience, hasEnded: true)
+            }
+            return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { [weak self] in
             self?.rest(after: movement, patience: patience - 1)

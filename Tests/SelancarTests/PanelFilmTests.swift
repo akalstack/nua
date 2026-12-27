@@ -83,6 +83,25 @@ extension AppTests {
             #expect(window.stage.oldSheet.isHidden && window.stage.oldSheet.pictured.isEmpty)
         }
 
+        /// Once in a few hundred times macOS drew the sheet a moment behind, in a picture in which the sidebar was gone already,
+        /// and the bare ground of the window was seen for one frame.
+        @Test func `what a movement leaves behind goes only after macOS has drawn its end`() async throws {
+            _ = await page("reef")
+            let sidebar = window.stage.sidebar
+            for _ in 1...3 {
+                shell.toggleSidebar(from: .pointer)
+                try await until("the sidebar to set off") { sidebar.isMovingOnScreen }
+                var last = ContinuousClock.now
+                while !sidebar.isHidden {
+                    if sidebar.isMovingOnScreen { last = .now }
+                    try await Task.sleep(for: .milliseconds(1))
+                }
+                #expect(last.duration(to: .now) > .milliseconds(34), "two frames")
+                shell.toggleSidebar(from: .pointer)
+                await window.rest()
+            }
+        }
+
         /// The logo and the input go together, one way, from where they were.
         @Test func `a new tab makes room for the list without a jump`() async throws {
             _ = store.openNewTab(from: .keyboard)
