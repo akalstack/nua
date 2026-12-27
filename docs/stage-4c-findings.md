@@ -68,12 +68,12 @@ After the run, WebKit's network and graphics processes stayed with 14 MB and 0.0
 
 ## What Chromium needs for the same
 
-Only WebKit was tried at first. On 2026-12-24 a short try with Chromium went well for the second and the fourth point: the app went on without a window, and being opened again brought its window and page back. The other two need a look:
+Only WebKit was tried at first. All four points are settled now:
 
-- **The bridge holds the profile until the app quits**, because Chromium lets go of it with the last tab. So the profile and its network and graphics processes stay in memory while only the icon is there. Either that is measured and small enough, or the bridge has to let go of the profile between runs and open it again.
-- **Chromium ends the app when its last window is gone**, unless something keeps it alive. The bridge has to do that while the icon is there.
-- **Pages of a run have no window.** Chromium counts such a page as hidden: it slows its timers, and it draws nothing until it is shown. Reading, scrolling and pictures have to be tried like that.
-- **Chromium has its own app delegate.** "Opened again" from the Dock or Finder and the event at login have to be handed on, and the patch that asks the interface before quitting has to accept "stay".
+- **Memory with only the icon there**, measured on 2026-12-27 in a debug build with one routine, about 20 seconds after the last window closed. The bridge holds the profile until the app quits, so its processes stay: 185 MB together, of which the app has 109, the graphics process 29, and the network and storage processes 19. Two empty page processes keep 28. With a window and one page it was 227 MB. That is about 130 MB more than with WebKit. Letting go of the profile between two runs would save most of it, but opening it again takes time, so it stays for now.
+- **Chromium does not end the app** when its last window is gone and the icon stays.
+- **Pages of a run have no window.** Chromium does not slow them while AI works there: 26 timers and 60 frames a second, as in a window. Such a page is read, typed into, scrolled, clicked and pictured. `make test ONLY=engine/hidden` tries it.
+- **"Opened again"** from the Dock or Finder brings the window and its page back.
 
 ## Tested
 

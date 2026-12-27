@@ -85,6 +85,7 @@ They are patented, so the build has no decoder or encoder of its own for them. T
 - FFmpeg reads the rate and the length of plain AAC files from their first bytes, because it has no decoder to ask (`chromium/patches/ffmpeg`).
 - Calls offer H.264 only with the Mac's own encoder, in the profile Constrained Baseline.
 - What the Mac cannot decode does not play: H.264 with 10 bits or full color, which almost no site uses.
+- A SOCKS5 proxy with a password does not work, because Chromium cannot sign in there. Selancar says so and has no field for it. HTTP and HTTPS proxies take one.
 - `scripts/chromium/codecs.sh arm64` checks the finished build, and the page `/media/codecs` of `Tools/demo/server.py` tries each of them.
 
 ## Actions of pages (WebMCP)

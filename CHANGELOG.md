@@ -11,7 +11,11 @@
 - **The themes in the Gallery hold up nothing else:** while their small pictures were made, pages and the list behind "@" could stand still, also after you had left the Gallery
 - **Closing one tab never closes the others:** after you closed the last tab and opened a page in the same moment, the next tab you closed could take all of them along
 - **Names of tabs use the whole tab,** and only make room for the close button while it is there
-- **Typing in the search of Settings is quick from the first letter**
+- **Typing in the search of Settings is quick from the first letter** and stays quick when you type slowly
+- **Searching thousands of passwords is quick:** all of them were sorted again with every letter
+- **Signing in through a small window goes on by itself:** when the window closed and the page went to another site at once, Selancar took that for an advertisement and stopped it
+- **The line about a stopped page keeps the name of the site whole** in a narrow window
+- **The sidebar and the page change places without a bare moment:** now and then one picture at the end showed the ground beside them
 - **Closing a window cannot end Selancar any more:** a page that still loaded at that moment could do that
 - **Large charts in answers are quick:** one with 400 points held up the chat for a second
 - **Slow motion is gone** from Settings and from the View menu
