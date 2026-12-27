@@ -50,7 +50,8 @@ pub struct Days {
 
 impl Days {
     pub async fn new(start: &str) -> Self {
-        Self::with(start, Pace { tick: Duration::from_millis(20), counts: 1 }).await
+        // Ten minutes of a run take a minute here. With 12 seconds a very busy Mac was late now and then.
+        Self::with(start, Pace { tick: Duration::from_millis(100), counts: 1 }).await
     }
 
     async fn with(start: &str, pace: Pace) -> Self {
