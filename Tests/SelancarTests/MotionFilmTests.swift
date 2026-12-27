@@ -80,6 +80,8 @@ extension AppTests {
                 ("tabs become a group", { store.arrange { $0.group(group, name: "Sea") } }),
                 ("the group folds", { shell.perform(.foldGroup, from: .pointer) }),
                 ("the group opens", { shell.perform(.foldGroup, from: .pointer) }),
+                ("the whole list with a group folds", { shell.perform(.foldTabs, from: .pointer) }),
+                ("the whole list with a group opens", { shell.perform(.foldTabs, from: .pointer) }),
                 ("the group goes", { shell.perform(.ungroupTabs, from: .pointer) }),
                 (
                     "tabs go to Earlier",
@@ -92,7 +94,8 @@ extension AppTests {
                 ("a site asks", { Task { _ = await shell.ask(store.activeID!, [.camera], "a.example") } }),
                 ("it is answered", { shell.question.map { shell.answer($0, false) } }),
             ]
-            for (name, step) in steps {
+            // On top there is no heading that could fold it.
+            for (name, step) in steps where tabs == .vertical || !name.contains("whole list") {
                 if name.contains("group") { store.select(group[0], from: .keyboard) }
                 await window.rest()
                 let fine = try await Film.take(of: window, seconds: 0.5, step)

@@ -71,7 +71,9 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
             menu.addItem(.separator())
             for name in [BrowserCommand.openAddress, .openCommands] { command(name, in: menu) }
             menu.addItem(.separator())
-            for name in [BrowserCommand.closeTab, .closeOtherTabs, .reopenTab, .closeWindow] { command(name, in: menu) }
+            for name in [BrowserCommand.closeTab, .closeOtherTabs, .clearTabs, .reopenTab, .closeWindow] {
+                command(name, in: menu)
+            }
             menu.addItem(.separator())
             command(.sharePage, in: menu)
             command(.takePicture, in: menu)
@@ -151,7 +153,7 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
             }
         }
         add(say("Tabs"), to: main) { menu in
-            for name in [BrowserCommand.nextTab, .previousTab, .focusTabs] { command(name, in: menu) }
+            for name in [BrowserCommand.nextTab, .previousTab, .focusTabs, .foldTabs] { command(name, in: menu) }
             menu.addItem(.separator())
             for name in [BrowserCommand.togglePin, .toggleApp, .moveTabUp, .moveTabDown] { command(name, in: menu) }
             menu.addItem(.separator())

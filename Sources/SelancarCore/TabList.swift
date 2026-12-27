@@ -39,6 +39,8 @@ public struct TabList: Equatable, Sendable {
     /// Saved before tasks had tabs of their own: those may still lie in the list.
     public private(set) var isFromBeforeTasks = false
     public private(set) var activeID: TabID?
+    /// In the sidebar only the tab in view shows. Each window remembers it for itself, with its tabs.
+    public var isListFolded = false
     private var recentlyClosed: [ClosedTabs] = []
 
     /// The list as it was, so everything comes back where it belongs.
@@ -115,6 +117,15 @@ public struct TabList: Equatable, Sendable {
         tree.removeEmptyGroups()
         activeID = next
         if let next { show(next) }
+    }
+
+    /// What **Clear** may close: the tabs of the list, also those in groups. Pinned tabs stay, what is in Earlier is out of the
+    /// way already, and pages side by side are one item: with one of them in view or in use, all of them stay.
+    /// - Parameter used: Tabs that somebody still needs.
+    public func clearable(keeping used: Set<TabID> = []) -> [TabID] {
+        tree.items.flatMap(\.units).filter { unit in
+            unit.isVisible && !unit.ids.contains { $0 == activeID || used.contains($0) }
+        }.flatMap(\.ids)
     }
 
     /// Closing it leads back there, as if it had been opened from it.
@@ -392,7 +403,7 @@ public struct TabList: Equatable, Sendable {
                     guard !isFolded || slot.section == .group(id) else { continue }
                     let units = outline.rows.count { if case .unit(let unit) = $0 { unit.group == id } else { false } }
                     slots += (0...(isFolded ? count : units)).map { TabSlot(.group(id), $0) }
-                case .unit, .newTab, .earlier: break
+                case .unit, .heading, .newTab, .earlier: break
                 }
             }
             slots.append(TabSlot(.list, top))
@@ -748,7 +759,7 @@ public struct TabList: Equatable, Sendable {
 
 /// What a restart needs. Stage 1B decides when it is written.
 extension TabList: Codable {
-    private enum CodingKeys: String, CodingKey { case tree, active, aside }
+    private enum CodingKeys: String, CodingKey { case tree, active, aside, isListFolded }
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -761,6 +772,7 @@ extension TabList: Codable {
         activeID = try values.decodeIfPresent(TabID.self, forKey: .active).flatMap { id in
             tree.unit(of: id) == nil ? nil : id
         }
+        isListFolded = try values.decodeIfPresent(Bool.self, forKey: .isListFolded) ?? false
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -768,5 +780,6 @@ extension TabList: Codable {
         try values.encode(tree, forKey: .tree)
         if !isFromBeforeTasks || !tree.aside.isEmpty { try values.encode(tree.aside, forKey: .aside) }
         try values.encodeIfPresent(activeID, forKey: .active)
+        if isListFolded { try values.encode(true, forKey: .isListFolded) }
     }
 }

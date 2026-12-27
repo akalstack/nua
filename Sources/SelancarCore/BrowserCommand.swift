@@ -1,9 +1,9 @@
 /// Everything Selancar can do on request: from the menus, the command bar, a shortcut or a button.
 public enum BrowserCommand: String, CaseIterable, Sendable {
-    case newTab, closeTab, closeOtherTabs, reopenTab, openAddress, openCommands
+    case newTab, closeTab, closeOtherTabs, clearTabs, reopenTab, openAddress, openCommands
     case back, forward, reload, copyAddress, makeQuickLink
     case showMacros, recordMacro, newMacro
-    case nextTab, previousTab, focusTabs, togglePin, toggleApp, moveTabUp, moveTabDown
+    case nextTab, previousTab, focusTabs, foldTabs, togglePin, toggleApp, moveTabUp, moveTabDown
     case groupTabs, ungroupTabs, nameGroup, foldGroup, tidyTabs
     case splitView, separatePages, movePageLeft, movePageRight, movePageUp, movePageDown, widenPage, narrowPage, equalPages
     case foldPage, unfoldPages
@@ -32,6 +32,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
         case .newTab: (say("New Tab"), "plus", Shortcut("t"), "")
         case .closeTab: (say("Close Tab"), "xmark", Shortcut("w"), "")
         case .closeOtherTabs: (say("Close Other Tabs"), "xmark.square", Shortcut("w", [.option, .command]), "")
+        case .clearTabs: (say("Clear Tabs"), "xmark.square.fill", nil, say(search: "close all tabs clean"))
         case .reopenTab:
             (say("Reopen Closed Tabs"), "arrow.uturn.backward", Shortcut("t", [.shift, .command]), say(search: "undo restore"))
         case .openAddress: (say("Open Address…"), "character.cursor.ibeam", Shortcut("l"), say(search: "url search go"))
@@ -49,6 +50,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
         case .previousTab: (say("Previous Tab"), "arrow.up.square", Shortcut("tab", [.control, .shift]), "")
         case .focusTabs:
             (say("Go to Tab List"), "list.bullet", Shortcut("t", [.option, .command]), say(search: "select keyboard focus"))
+        case .foldTabs: (say("Fold or Open Tab List"), "rectangle.compress.vertical", nil, say(search: "hide collapse tabs"))
         case .togglePin: (say("Pin or Unpin Tab"), "pin", Shortcut("d", [.shift, .command]), "")
         case .toggleApp: (say("Keep Site as App"), "app.badge", nil, say(search: "pin remove app"))
         case .moveTabUp: (say("Move Tab Up"), "arrow.up", Shortcut("up", [.control, .command]), "left")
@@ -310,7 +312,8 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
 
     public var section: Section {
         switch self {
-        case .newTab, .closeTab, .closeOtherTabs, .reopenTab, .nextTab, .previousTab, .focusTabs, .togglePin, .toggleApp,
+        case .newTab, .closeTab, .closeOtherTabs, .clearTabs, .reopenTab, .nextTab, .previousTab, .focusTabs, .foldTabs,
+            .togglePin, .toggleApp,
             .moveTabUp,
             .moveTabDown, .moveToNewWindow, .sleepTab, .sleepOtherTabs:
             .tabs

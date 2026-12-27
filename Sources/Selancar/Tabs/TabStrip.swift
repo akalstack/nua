@@ -65,7 +65,7 @@ struct TabStrip: View {
     @State private var hover = TabHover()
 
     private var outline: TabOutline {
-        store.tabs.outline(isEarlierOpen: store.isEarlierOpen, foldedForDrag: held?.isDragging == true ? held?.group : nil)
+        store.outline(of: store.tabs, foldedForDrag: held?.isDragging == true ? held?.group : nil)
     }
 
     var body: some View {
@@ -103,16 +103,29 @@ struct TabStrip: View {
                     heading(id, name: name, isFolded: isFolded, count: count, frame: frame, frames: frames)
                 }
             }
-            if isVertical {
+            if case .heading(let isFolded, let count)? = outline.rows.first(where: { $0.id == .heading }),
+                let frame = frames.rows[.heading]
+            {
+                TabsHeading(
+                    shell: shell, isFolded: isFolded, count: count, reach: frames.reach(of: .heading),
+                    hasCursor: store.showsCursor && store.selection.cursor == .heading
+                )
+                .frame(width: frame.width, height: frame.height)
+                .offset(x: frame.minX, y: frame.minY)
+                .transition(.opacity)
+            }
+            if isVertical, outline.rows.contains(.newTab) {
                 NewTabButton(isTarget: store.isLinkOverList, reach: frames.reach(of: .newTab)) {
                     shell.perform(.newTab, from: .pointer)
                 }
                 .frame(width: frames.newTabButton.width, height: frames.newTabButton.height)
                 .offset(x: frames.newTabButton.minX, y: frames.newTabButton.minY)
+                .transition(.opacity)
                 TidyButton(shell: shell)
                     .frame(width: 28, height: frames.newTabButton.height)
                     .offset(x: frames.newTabButton.maxX - TidyButton.width, y: frames.newTabButton.minY)
-            } else if !isCut {
+                    .transition(.opacity)
+            } else if !isVertical, !isCut {
                 BarEnd(shell: shell, height: frames.newTabButton.height)
                     .offset(x: frames.newTabButton.minX, y: frames.newTabButton.minY)
             }
@@ -368,6 +381,13 @@ struct TabStrip: View {
         let isVertical = shell.look.tabs == .vertical
         var change = GroupEdge(
             folding: store.folding, isVertical: isVertical, middle: CGPoint(x: frame.midX, y: frame.midY))
+        if let heading = frames.rows[.heading], store.tabs[id]?.isPinned != true {
+            // The tab in view comes up to the heading, and the edge stops below it.
+            let staying = store.activeID.flatMap(outline.row(of:)).flatMap { row in
+                outline.pinned.contains { .unit($0.id) == row } ? nil : frames.rows[row]
+            }
+            change.list = (open: frames.size.height, folded: heading.maxY + (staying?.height ?? 0))
+        }
         if let group = store.tabs[id]?.groupID, let field = frames.groups[group], let heading = frames.rows[.group(group)] {
             // The tab in view stays visible in a folded group, so the edge stops below it.
             let staying = store.activeID.flatMap { active in
@@ -634,7 +654,7 @@ struct TabStrip: View {
     /// The others close up and open a gap where it would land.
     private func makeRoom(for held: Held, at frame: CGRect) {
         if let group = held.group {
-            let rest = store.tabs.outline(isEarlierOpen: store.isEarlierOpen, withoutGroup: group)
+            let rest = store.outline(of: store.tabs, withoutGroup: group)
             let slot = arrangement.slot(for: frame, in: rest, current: nil, isGroup: true)
             guard slot.section == .list else { return }
             var moved = store.tabs
@@ -643,9 +663,14 @@ struct TabStrip: View {
             return
         }
         guard let lead = held.tabs.first else { return }
-        let rest = store.tabs.outline(isEarlierOpen: store.isEarlierOpen, without: Set(held.tabs))
+        let rest = store.outline(of: store.tabs, without: Set(held.tabs))
         let current = store.tabs.slot(of: lead)
-        let slot = arrangement.slot(for: frame, in: rest, current: current, isGroup: false)
+        var slot = arrangement.slot(for: frame, in: rest, current: current, isGroup: false)
+        if store.isListFolded, slot.section != .pinned {
+            // The others are out of sight, so there is no place to choose: it keeps the one it had.
+            if current?.section != .pinned { return }
+            slot = before?.slot(of: lead).flatMap { $0.section == .pinned ? nil : $0 } ?? TabSlot(.list, 0)
+        }
         var moved = store.tabs
         moved.move(held.tabs, to: slot, keepsEmptyGroups: true)
         if moved != store.tabs { store.arrange { $0.move(held.tabs, to: slot, keepsEmptyGroups: true) } }
@@ -792,13 +817,11 @@ private struct JoiningIcons: View {
         .transition(.opacity)
     }
 
-    private func size(of id: TabID) -> CGFloat { TabCell.iconSize(isPinned: shell.store.tabs[id]?.isPinned == true) }
-
     @ViewBuilder private func icon(of id: TabID) -> some View {
         if let icon = shell.store.icon(of: id) {
-            LoadingGlyph(icon: icon, isLoading: false, progress: 0, size: size(of: id))
+            LoadingGlyph(icon: icon, isLoading: false, progress: 0)
         } else {
-            SiteTile(name: shell.store.tabs[id]?.displayTitle ?? "", size: size(of: id))
+            SiteTile(name: shell.store.tabs[id]?.displayTitle ?? "", size: LoadingGlyph.size)
         }
     }
 }
@@ -963,11 +986,8 @@ private struct TabCell: View {
     /// Where it is in the window right now.
     private func place() -> CGRect { CGRect(origin: list.inWindow(frame.origin), size: frame.size) }
     private var isPinned: Bool { tab.isPinned }
-    /// A tile has more room than a row.
-    static func iconSize(isPinned: Bool) -> CGFloat { isPinned ? 20 : 16 }
-    private var iconSize: CGFloat { Self.iconSize(isPinned: isPinned) }
     /// A mark sits at the corner of the icon, not of the place around it.
-    private func markOffset(_ out: CGFloat) -> CGFloat { out - (20 - iconSize) / 2 }
+    private func markOffset(_ out: CGFloat) -> CGFloat { out - (20 - LoadingGlyph.size) / 2 }
 
     var body: some View {
         let _ = WorkCount.built("TabCell")
@@ -1235,13 +1255,13 @@ private struct TabCell: View {
         } else if showsPage, let page {
             LoadingGlyph(
                 icon: picture, isLoading: page.isLoading, progress: page.progress,
-                hasFailed: page.failure != nil, size: iconSize)
+                hasFailed: page.failure != nil)
         } else if isAsleep {
             Group {
                 if let icon = picture {
-                    LoadingGlyph(icon: icon, isLoading: false, progress: 0, size: iconSize)
+                    LoadingGlyph(icon: icon, isLoading: false, progress: 0)
                 } else {
-                    SiteTile(name: title, size: iconSize).frame(width: 20, height: 20)
+                    SiteTile(name: title, size: LoadingGlyph.size).frame(width: 20, height: 20)
                 }
             }
             .opacity(isFaded ? 0.55 : 1)
@@ -1310,6 +1330,8 @@ private struct GroupEdge: ViewModifier {
     var group: TabGroup.ID?
     var open: CGFloat = 0
     var folded: CGFloat = 0
+    /// The same when all tabs go under their heading.
+    var list: (open: CGFloat, folded: CGFloat)?
     /// 1 while it is not there.
     var progress: CGFloat = 0
 
@@ -1326,7 +1348,14 @@ private struct GroupEdge: ViewModifier {
             .opacity(1 - progress)
     }
 
-    nonisolated private var isFolding: Bool { group != nil && folding.id == group }
+    /// The edge that moves now, if the tab is below it.
+    nonisolated private var edge: (open: CGFloat, folded: CGFloat)? {
+        switch folding.what {
+        case .group(let id): id == group ? (open, folded) : nil
+        case .list: list
+        case nil: nil
+        }
+    }
 
     nonisolated private struct Edge: Shape {
         let change: GroupEdge
@@ -1340,7 +1369,8 @@ private struct GroupEdge: ViewModifier {
 
         func path(in rect: CGRect) -> Path {
             let far: CGFloat = 20_000
-            let edge = progress != 0 && change.isFolding ? change.open + (change.folded - change.open) * progress : far
+            let moving = progress != 0 ? change.edge : nil
+            let edge = moving.map { $0.open + ($0.folded - $0.open) * progress } ?? far
             return Path(
                 CGRect(
                     x: -far, y: -far, width: change.isVertical ? 2 * far : edge + far,
@@ -1359,7 +1389,7 @@ private struct GroupEdge: ViewModifier {
         }
 
         func effectValue(size: CGSize) -> ProjectionTransform {
-            let scale = change.isFolding ? 1 : 1 - 0.14 * progress
+            let scale = change.edge != nil ? 1 : 1 - 0.14 * progress
             return ProjectionTransform(
                 CGAffineTransform(translationX: change.middle.x, y: change.middle.y).scaledBy(x: scale, y: scale)
                     .translatedBy(x: -change.middle.x, y: -change.middle.y))
@@ -1369,9 +1399,10 @@ private struct GroupEdge: ViewModifier {
 
 /// SwiftUI may read it away from the main thread, so it is behind a lock.
 nonisolated final class FoldingGroup: Sendable {
-    private let storage = OSAllocatedUnfairLock<TabGroup.ID?>(initialState: nil)
+    enum What { case group(TabGroup.ID), list }
+    private let storage = OSAllocatedUnfairLock<What?>(initialState: nil)
 
-    var id: TabGroup.ID? {
+    var what: What? {
         get { storage.withLock { $0 } }
         set { storage.withLock { $0 = newValue } }
     }

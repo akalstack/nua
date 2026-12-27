@@ -190,6 +190,8 @@ final class ShellModel {
     @ObservationIgnored let isBehind: Bool
     /// A small window with one page and no tabs, see `WindowCenter.openLink`.
     @ObservationIgnored let isLinkWindow: Bool
+    /// The pages are being asked whether they may be closed.
+    @ObservationIgnored var isClearing = false
 
     /// Set by the stage. Tabs on top share this width.
     var windowWidth: CGFloat = 0
@@ -309,6 +311,7 @@ final class ShellModel {
         followMacros()
         store.askPermission = { [weak self] in await self?.ask($0, $1, $2) }
         store.passwordEvent = { [weak self] in self?.take($1, of: $0) }
+        store.hasHeading = { [weak self] in self.map { !$0.isLinkWindow && $0.look.tabs == .vertical } ?? false }
         store.needsPage = { [weak self] id in
             guard let self else { return false }
             return chats?.model(of: id)?.isRunning == true || chats?.presences[id] != nil || center?.hands.chat(using: id) != nil
@@ -1263,11 +1266,14 @@ final class ShellModel {
         case .translatePage: canTranslate
         case .explainSelection, .rewriteSelection: canUseSelection
         case .closeOtherTabs: !otherTabs.isEmpty
+        case .clearTabs: !clearableTabs.isEmpty
+        case .foldTabs: look.tabs == .vertical
         case .nextTab, .previousTab: store.tabs.tabs.count > 1
         case .toggleApp: tab?.page?.url != nil
         case .moveTabUp, .moveTabDown: !chosenTabs.isEmpty
         case .groupTabs: chosenTabs.contains { store.tabs[$0]?.url != nil }
-        case .ungroupTabs, .nameGroup, .foldGroup: chosenGroup != nil
+        case .foldGroup: chosenGroup != nil && !store.isListFolded
+        case .ungroupTabs, .nameGroup: chosenGroup != nil
         case .tidyTabs: canTidy
         case .splitView: pagesForSplit.count > 1
         case .separatePages: isInSplit
@@ -1318,6 +1324,10 @@ final class ShellModel {
                 closeTabs(chosenTabs, from: origin)
             }
         case .closeOtherTabs: closeTabs(otherTabs, from: origin)
+        case .clearTabs: Task { await clearTabs(from: origin) }
+        case .foldTabs:
+            showSidebarForKeyboard()
+            foldTabs(from: origin)
         case .reopenTab: store.reopen(from: origin)
         case .openAddress: openBar(.address, from: origin)
         case .openCommands: openBar(.commands, from: origin)
@@ -1336,6 +1346,7 @@ final class ShellModel {
         case .ungroupTabs: if let id = chosenGroup { store.arrange(from: origin) { $0.ungroup(id) } }
         case .nameGroup:
             showSidebarForKeyboard()
+            unfoldTabs()
             store.renamedGroup = chosenGroup
         case .foldGroup: if let id = chosenGroup { toggleFold(id, from: origin) }
         case .splitView: openSideBySide(pagesForSplit, from: origin)

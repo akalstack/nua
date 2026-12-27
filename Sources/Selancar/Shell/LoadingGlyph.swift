@@ -11,8 +11,8 @@ struct LoadingGlyph: View {
     let isLoading: Bool
     let progress: Double
     var hasFailed = false
-    /// Of the icon: 16 in a tab and in the address bar, 20 on a pinned tile. Its place is 20 for both.
-    var size: CGFloat = 16
+    /// Of the icon, the same in a tab, on a pinned tile and in the address bar. Its place around it is 20.
+    static let size: CGFloat = 16
 
     @Environment(MotionSettings.self) private var motion
     /// The ring is a view of its own, so it is only there while it is needed.
@@ -21,10 +21,10 @@ struct LoadingGlyph: View {
     var body: some View {
         ZStack {
             iconView
-                .frame(width: size, height: size)
+                .frame(width: Self.size, height: Self.size)
                 .scaleEffect(isLoading ? 0.6 : 1)
             if isLoading || isRingHere {
-                LoadingRing(isLoading: isLoading, progress: progress, size: size, spring: motion.layerSpring(.loading))
+                LoadingRing(isLoading: isLoading, progress: progress, spring: motion.layerSpring(.loading))
                     .frame(width: 20, height: 20)
                     .transition(.identity)
             }
@@ -45,7 +45,7 @@ struct LoadingGlyph: View {
             Sign("exclamationmark.triangle.fill")
                 .font(.system(size: 12)).foregroundStyle(Theme.warning)
         } else if let icon {
-            SitePicture(icon: icon, size: size)
+            SitePicture(icon: icon, size: Self.size)
         } else {
             Sign(fallback).font(.system(size: 13)).foregroundStyle(Theme.symbol)
         }
@@ -56,14 +56,11 @@ struct LoadingGlyph: View {
 private struct LoadingRing: NSViewRepresentable {
     let isLoading: Bool
     let progress: Double
-    /// Of the icon it goes around.
-    let size: CGFloat
     /// Nil with Reduce Motion: the ring stands still and only fades.
     let spring: LayerSpring?
 
     func makeNSView(context: Context) -> RingView { RingView() }
     func updateNSView(_ view: RingView, context: Context) {
-        view.fit(around: size)
         view.show(isLoading: isLoading, progress: progress, spring: spring)
     }
 }
@@ -78,7 +75,10 @@ final class RingView: SeenView {
     init() {
         super.init(frame: .zero)
         wantsLayer = true
-        fit(around: 20)
+        // It ends about where the icon does.
+        let across = LoadingGlyph.size - 1
+        ring.bounds = CGRect(x: 0, y: 0, width: across, height: across)
+        ring.path = CGPath(ellipseIn: ring.bounds, transform: nil)
         ring.fillColor = nil
         ring.lineWidth = 1.75
         ring.lineCap = .round
@@ -102,17 +102,6 @@ final class RingView: SeenView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         ring.position = CGPoint(x: bounds.midX, y: bounds.midY)
-        CATransaction.commit()
-    }
-
-    /// The ring ends about where the icon does.
-    func fit(around icon: CGFloat) {
-        let across = min(17, icon - 1)
-        guard ring.bounds.width != across else { return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        ring.bounds = CGRect(x: 0, y: 0, width: across, height: across)
-        ring.path = CGPath(ellipseIn: ring.bounds, transform: nil)
         CATransaction.commit()
     }
 

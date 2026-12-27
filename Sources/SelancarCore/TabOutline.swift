@@ -14,6 +14,8 @@ public struct TabOutline: Equatable, Sendable {
         case unit(Unit)
         case group(TabGroup.ID, name: String, isFolded: Bool, count: Int)
         case newTab
+        /// Over the tabs in the sidebar. Folded, only the tab in view is left below it.
+        case heading(isFolded: Bool, count: Int)
         /// The folded section with tabs that were not used for a while.
         case earlier(count: Int, isOpen: Bool)
 
@@ -22,13 +24,14 @@ public struct TabOutline: Equatable, Sendable {
             case .unit(let unit): .unit(unit.id)
             case .group(let id, _, _, _): .group(id)
             case .newTab: .newTab
+            case .heading: .heading
             case .earlier: .earlier
             }
         }
     }
 
     public enum RowID: Hashable, Sendable {
-        case unit(TabID), group(TabGroup.ID), newTab, earlier
+        case unit(TabID), group(TabGroup.ID), heading, newTab, earlier
     }
 
     public var pinned: [Unit] = []
@@ -57,7 +60,7 @@ public struct TabOutline: Equatable, Sendable {
         switch row {
         case .unit(let id): allUnits.first { $0.id == id }?.tabs ?? []
         case .group(let id): members[id] ?? []
-        case .newTab, .earlier: []
+        case .heading, .newTab, .earlier: []
         }
     }
 
@@ -71,15 +74,25 @@ extension TabList {
     /// - Parameters:
     ///   - held: What is being dragged, left out to find the place for it.
     ///   - foldedForDrag: A group that is dragged travels folded.
+    ///   - hasHeading: The sidebar has one, and only there the list can be folded.
     public func outline(
         isEarlierOpen: Bool = false, without held: Set<TabID> = [], withoutGroup heldGroup: TabGroup.ID? = nil,
-        foldedForDrag: TabGroup.ID? = nil
+        foldedForDrag: TabGroup.ID? = nil, hasHeading: Bool = false
     ) -> TabOutline {
         var outline = TabOutline()
         func shown(_ units: [TabTree.Unit], in group: TabGroup.ID?) -> [TabOutline.Unit] {
             units.filter { $0.isVisible && held.isDisjoint(with: $0.ids) }.map { TabOutline.Unit(tabs: $0.ids, group: group) }
         }
         outline.pinned = shown(tree.pinned, in: nil)
+        if hasHeading {
+            outline.rows.append(.heading(isFolded: isListFolded, count: regular.count { !$0.isEarlier }))
+            if isListFolded {
+                // Alone it stands in no group, whose name is not there either.
+                let units = shown(tree.items.flatMap(\.units), in: nil)
+                outline.rows += units.filter { unit in activeID.map(unit.tabs.contains) ?? false }.map(TabOutline.Row.unit)
+                return outline
+            }
+        }
         for item in tree.items where item.isVisible {
             switch item {
             case .unit(let unit): outline.rows += shown([unit], in: nil).map(TabOutline.Row.unit)

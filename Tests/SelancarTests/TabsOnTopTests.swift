@@ -91,7 +91,9 @@ extension AppTests {
         }
 
         @Test(arguments: [TabLayout.horizontal, .vertical])
-        func `the icon of a site is 16 points in a tab and in the address bar, and 20 on a pinned tile`(_ tabs: TabLayout)
+        func `the icon of a site is 16 points in a tab, on a pinned tile and in the address bar, and in the middle of the tile`(
+            _ tabs: TabLayout
+        )
             async throws
         {
             shell.look.set(tabs)
@@ -120,8 +122,12 @@ extension AppTests {
             #expect(first == [16, 16], "the tab and the address bar")
             store.setPinned(true, [id], from: .keyboard)
             await window.rest()
-            let then = try await sizes([16, 20])
-            #expect(then == [16, 20], "the address bar and the tile")
+            let then = try await sizes([16, 16])
+            #expect(then == [16, 16], "the address bar and the tile")
+            let picture = try #require(Camera.picture(of: window.windowNumber)), tile = try frame(id)
+            let icons = try Pixels(picture, wide: window.frame.width).pink()
+            #expect(
+                icons.contains { abs($0.midX - tile.midX) <= 0.5 && abs($0.midY - tile.midY) <= 0.5 }, "\(icons) in \(tile)")
         }
 
         @Test func `the window buttons stand in the middle of the row, and beside the sidebar where they were`() async throws {

@@ -166,6 +166,7 @@ private struct Places {
             case .newTab:
                 add(.list, top, begin + shift)
                 return
+            case .heading: continue
             case .earlier: return
             }
         }
@@ -185,6 +186,8 @@ public struct VerticalTabArrangement: TabArrangement, Equatable {
     public var sectionGap: CGFloat = 10
     /// Without pinned tabs, an empty tile shows where they go.
     public var showsEmptyTile = false
+    /// Of the quiet line over the tabs.
+    public static let headingHeight: CGFloat = 26
     /// Around the rows of a group, inside its field.
     public static let groupPadding: CGFloat = 4
     /// Its tabs begin a little further in than its name.
@@ -263,6 +266,10 @@ public struct VerticalTabArrangement: TabArrangement, Equatable {
         for row in outline.rows {
             if case .unit(let unit) = row, unit.group != nil, unit.group == open {} else { closeGroup() }
             switch row {
+            case .heading:
+                frames.rows[row.id] = CGRect(x: 0, y: y, width: width, height: Self.headingHeight)
+                y += Self.headingHeight + gap
+                continue
             case .group(let id, _, _, _):
                 frames.rows[row.id] = CGRect(x: 0, y: y, width: width, height: rowHeight)
                 frames.groups[id] = CGRect(x: 0, y: y, width: width, height: rowHeight)
@@ -371,7 +378,7 @@ public struct HorizontalTabArrangement: TabArrangement, Equatable {
         switch row {
         case .group(_, let name, let isFolded, _): min(max(CGFloat(name.count) * 7.4, 10), 128) + (isFolded ? 58 : 24)
         case .earlier: 104
-        case .unit, .newTab: 0
+        case .unit, .heading, .newTab: 0
         }
     }
 
@@ -420,7 +427,7 @@ public struct HorizontalTabArrangement: TabArrangement, Equatable {
                 switch row {
                 case .unit(let unit): max(share, least(unit))
                 // The button for a new tab is no tab, and has a place of its own.
-                case .newTab: 0
+                case .heading, .newTab: 0
                 case .group, .earlier: headingWidth(row)
                 }
             defer { if row.id != .newTab { x += width + gap } }
@@ -444,7 +451,7 @@ public struct HorizontalTabArrangement: TabArrangement, Equatable {
                 frames.place(unit, in: frame)
                 if let group = unit.group { frames.groups[group] = frames.groups[group]?.union(frame) }
             case .group(let id, _, _, _): frames.groups[id] = frame
-            case .newTab, .earlier: break
+            case .heading, .newTab, .earlier: break
             }
         }
         frames.newTabButton = CGRect(x: end + Self.beforeButton, y: above, width: height, height: height)

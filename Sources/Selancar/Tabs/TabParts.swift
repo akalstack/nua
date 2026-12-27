@@ -145,6 +145,79 @@ struct EarlierHeading: View {
     }
 }
 
+/// The quiet line over the tabs in the sidebar. At rest it is one word, and what it can do shows when the pointer or the arrow
+/// keys are on it. The room for that is always there, so nothing moves.
+struct TabsHeading: View {
+    let shell: ShellModel
+    let isFolded: Bool
+    let count: Int
+    let reach: EdgeReach
+    let hasCursor: Bool
+    @Environment(MotionSettings.self) private var motion
+    @Environment(\.profileColor) private var profileColor
+    @State private var isHovering = false
+    @State private var isOverClear = false
+
+    var body: some View {
+        let _ = WorkCount.built("TabsHeading")
+        let isAwake = isHovering || hasCursor, canClear = shell.isAvailable(.clearTabs)
+        HStack(spacing: 2) {
+            Button {
+                shell.foldTabs(from: .pointer)
+            } label: {
+                HStack(spacing: 5) {
+                    Text(say("Tabs")).words(12, .medium).lineLimit(1).fixedSize()
+                    // Folded it stays, or nobody would know where the other tabs are.
+                    Sign("chevron.right").font(.system(size: 8, weight: .bold))
+                        .rotationEffect(.degrees(isFolded ? 0 : 90)).animation(motion.move(.toggle), value: isFolded)
+                        .opacity(isAwake || isFolded ? 1 : 0)
+                }
+                .foregroundStyle(isAwake ? Theme.ink : Theme.quiet)
+                .padding(.leading, 9)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .contentShape(Reaching(EdgeReach(top: reach.top, left: reach.left, bottom: reach.bottom)))
+            }
+            .buttonStyle(PressStyle(scale: 1))
+            .accessibilityLabel(say("Tabs"))
+            .accessibilityValue(
+                isFolded ? say(count, "1 tab, folded", "\(count) tabs, folded") : say(count, "1 tab, open", "\(count) tabs, open")
+            )
+            if canClear {
+                Button {
+                    shell.perform(.clearTabs, from: .pointer)
+                } label: {
+                    // Only the word fades. The button is always there for VoiceOver and the keyboard.
+                    Text(say("Clear", meaning: "the open tabs")).words(12, .medium).lineLimit(1).fixedSize()
+                        .foregroundStyle(isOverClear ? Theme.ink : Theme.quiet)
+                        .opacity(isAwake ? 1 : 0)
+                        .padding(.horizontal, 7).frame(height: 20)
+                        .background(Rounded(6).fill(isOverClear ? Theme.hover(of: profileColor) : .clear))
+                        .frame(maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle(scale: 0.96))
+                .onHover { isOverClear = $0 }
+                .hoverLabel(say("Close tabs you are not using"), keys: shell.keys(.clearTabs))
+                .accessibilityLabel(say("Clear Tabs"))
+                .onDisappear { isOverClear = false }
+            }
+            if isFolded {
+                RowButton(symbol: "plus", label: say("New Tab")) { shell.perform(.newTab, from: .pointer) }
+                    .transition(.opacity)
+            }
+        }
+        .padding(.trailing, 5)
+        .contentShape(Rectangle())
+        .onHover { isHovering = $0 }
+        .animation(motion.fade, value: isAwake)
+        .animation(motion.fade, value: isOverClear)
+        .contextMenu {
+            Button(isFolded ? say("Show All Tabs") : say("Fold Tabs")) { shell.foldTabs(from: .pointer) }
+            Button(say("Clear Tabs")) { shell.perform(.clearTabs, from: .pointer) }.disabled(!canClear)
+        }
+    }
+}
+
 /// Where the arrow keys are.
 struct CursorRing: View {
     @Environment(\.tabCorner) private var corner

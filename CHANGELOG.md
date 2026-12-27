@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Icons of pinned tabs are as large as in other tabs,** and keep their size when you pin one
+- **Fold and clear your tabs in the sidebar:** the word "Tabs" now stands over them. A click folds the list to the tab you are on. **Clear** closes the tabs you are not using, never a pinned one or one that plays, records, loads a file, holds words you typed or is used by AI, and one Undo brings all of them back
 - **Pages side by side are whole sheets:** each bar and its page are one piece in the color of that page, without the gap and the second round field between them
 - **Rainy Day, Arcade, Paper and Deep Sea are painted now,** as Night City and Cherry Blossom are: the same scene by day and by night, for the sidebar and the new tab
 - **The app icon looks like glass in every color,** as the usual one does. The other colors were flat

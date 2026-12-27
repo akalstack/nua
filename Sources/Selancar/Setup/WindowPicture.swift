@@ -89,7 +89,7 @@ struct WindowPicture: View {
             ForEach(0..<KnownSite.all.count, id: \.self) { index in
                 let line = isVertical ? index / 4 : 0, column = isVertical ? index % 4 : index
                 // They come from the side of the choices, one after the other.
-                SiteTile(name: tiles.indices.contains(index) ? tiles[index] : "", size: 20)
+                SiteTile(name: tiles.indices.contains(index) ? tiles[index] : "", size: LoadingGlyph.size)
                     .frame(width: pinWidth, height: pinHeight)
                     .background(Rounded(Theme.tabRadius).fill(isVertical ? Theme.field : .clear))
                     .offset(

@@ -360,6 +360,8 @@ final class BrowserStore {
     @ObservationIgnored var passwordEvent: (PageModel, PasswordEvent) -> Void = { _, _ in }
     /// AI works in this tab, or something else needs its page.
     @ObservationIgnored var needsPage: (TabID) -> Bool = { _ in false }
+    /// The tabs are in the sidebar, where a heading stands over them.
+    @ObservationIgnored var hasHeading: () -> Bool = { false }
     /// Something about a page changed: where it is, or whether it is loading.
     @ObservationIgnored var pageMoved: (TabID, PageModel) -> Void = { _, _ in }
     /// The same tab is in view, but other pages are beside it.
@@ -417,7 +419,19 @@ final class BrowserStore {
     }
 
     /// The list as it is shown.
-    var outline: TabOutline { tabs.outline(isEarlierOpen: isEarlierOpen) }
+    var outline: TabOutline { outline(of: tabs) }
+
+    /// Another list, or without what is dragged, as it would be shown.
+    func outline(
+        of list: TabList, without ids: Set<TabID> = [], withoutGroup: TabGroup.ID? = nil, foldedForDrag: TabGroup.ID? = nil
+    ) -> TabOutline {
+        list.outline(
+            isEarlierOpen: isEarlierOpen, without: ids, withoutGroup: withoutGroup, foldedForDrag: foldedForDrag,
+            hasHeading: hasHeading())
+    }
+
+    /// Whether only the tab in view shows. On top there is no heading, so nothing is folded there.
+    var isListFolded: Bool { hasHeading() && tabs.isListFolded }
 
     var active: TabModel? { activeID.flatMap { models[$0] } }
     /// The page of the tab in view, also while a chat covers it.
@@ -960,7 +974,7 @@ final class BrowserStore {
         var next = tabs
         body(&next)
         // Only the background changes, at once. An earlier tab still makes its way back into the list.
-        if origin == .keyboard || next.outline(isEarlierOpen: isEarlierOpen).rows == order {
+        if origin == .keyboard || isListFolded || outline(of: next).rows == order {
             body(&tabs)
             tellEngine()
         } else {
@@ -977,7 +991,7 @@ final class BrowserStore {
     func arrange(
         _ token: MotionToken = .neighbors, from origin: ActionOrigin = .pointer, _ body: (inout TabList) -> Void
     ) {
-        change(token, from: origin) { body(&tabs) }
+        change(token, from: origin, isArranging: true) { body(&tabs) }
         refreshSuggestion()
     }
 
@@ -1017,13 +1031,25 @@ final class BrowserStore {
     // MARK: Earlier
 
     /// Call it together with the change.
-    func markFolding(_ id: TabGroup.ID) {
-        folding.id = id
+    func markFolding(_ id: TabGroup.ID) { markFolding(.group(id)) }
+
+    private func markFolding(_ what: FoldingGroup.What) {
+        folding.what = what
         folds += 1
         let fold = folds
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
-            if let self, folds == fold { folding.id = nil }
+            if let self, folds == fold { folding.what = nil }
         }
+    }
+
+    /// Only the tab in view stays below the heading, or all of them come back.
+    func setListFolded(_ isFolded: Bool, from origin: ActionOrigin) {
+        guard isFolded != tabs.isListFolded else { return }
+        markFolding(.list)
+        // Nothing can be done with tabs nobody sees.
+        selection.clear()
+        arrange(from: origin) { $0.isListFolded = isFolded }
+        if let row = selection.cursor, !outline.rowIDs.contains(row) { selection.point(at: .heading) }
     }
 
     func toggleEarlier(from origin: ActionOrigin) {
@@ -1045,10 +1071,12 @@ final class BrowserStore {
     }
 
     private func change<Result>(
-        _ token: MotionToken, from origin: ActionOrigin, _ body: () -> Result
+        _ token: MotionToken, from origin: ActionOrigin, isArranging: Bool = false, _ body: () -> Result
     ) -> Result {
         let id = tabs.activeID, split = tabs.split(of: id)
-        let result = withAnimation(motion.move(token, from: origin), body)
+        // In a folded list one tab takes the place of another. On the way both names would lie on each other.
+        let isInPlace = isListFolded && !isArranging
+        let result = withAnimation(isInPlace ? nil : motion.move(token, from: origin), body)
         tellEngine()
         if tabs.activeID == id, tabs.split(of: id)?.panes != split?.panes { splitChanged(origin) }
         return result
@@ -1130,6 +1158,36 @@ final class BrowserStore {
         return (count, memory)
     }
 
+    private func isDownloading(_ id: TabID) -> Bool { downloads[id].map { space.downloads.list[$0]?.isRunning == true } ?? false }
+
+    /// What is known without asking the page: it is heard, it sees the person, or a file still comes.
+    func isInUse(_ id: TabID) -> Bool {
+        guard let page = models[id]?.page?.itself else { return false }
+        return page.isPlaying || page.hasSound || page.use != nil || page.driver != nil || isDownloading(id)
+    }
+
+    /// The tabs whose pages play, record or hold words that were not sent. All are asked at once, and one that does not answer
+    /// in time counts as busy: nobody knows what is in it.
+    func busy(among ids: [TabID], within limit: Duration = .seconds(1)) async -> Set<TabID> {
+        let pages = ids.compactMap { id in models[id]?.page.map { (id, $0.itself) } }
+        var silent = Set(pages.map(\.0)), busy: Set<TabID> = []
+        let (answers, answer) = AsyncStream<(id: TabID, isBusy: Bool)?>.makeStream()
+        for (id, page) in pages { Task { answer.yield((id, await page.engine.activity().isBusy)) } }
+        let clock = Task {
+            try? await Task.sleep(for: limit)
+            answer.yield(nil)
+        }
+        defer { clock.cancel() }
+        if silent.isEmpty { return [] }
+        for await next in answers {
+            guard let next else { break }
+            silent.remove(next.id)
+            if next.isBusy { busy.insert(next.id) }
+            if silent.isEmpty { break }
+        }
+        return busy.union(silent)
+    }
+
     /// Never the page in view, one AI works on, or one whose file is still coming.
     func mayRest(_ id: TabID) -> Bool {
         guard let page = models[id]?.page, page.url?.isOwnPage == false, page.failure == nil, models[id]?.place.view == .page
@@ -1137,8 +1195,7 @@ final class BrowserStore {
             return false
         }
         let inView = tabs.split(of: tabs.activeID)?.open ?? [tabs.activeID].compactMap { $0 }
-        let isLoading = downloads[id].map { space.downloads.list[$0]?.isRunning == true } ?? false
-        return !inView.contains(id) && !needsPage(id) && !isLoading
+        return !inView.contains(id) && !needsPage(id) && !isDownloading(id)
     }
 
     /// Settings and the Gallery need little and never sleep.

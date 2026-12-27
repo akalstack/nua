@@ -56,6 +56,65 @@ extension ShellModel {
         return store.tabs.regular.filter { $0.id != store.tabs.activeID && !kept.contains($0.id) && !$0.isEarlier }.map(\.id)
     }
 
+    // MARK: Clear
+
+    /// Somebody still needs it: it plays, records or loads a file, AI works on it, or words for AI wait in it.
+    private func isNeeded(_ id: TabID) -> Bool {
+        store.isInUse(id) || store.needsPage(id) || chats?.marks[id] != nil || isShared(id)
+            || store.models[id]?.input.text.trimmed.isEmpty == false
+    }
+
+    /// What **Clear** would close, before the pages are asked whether they hold words that were not sent.
+    var clearableTabs: [TabID] {
+        let all = store.tabs.clearable()
+        return all.isEmpty ? [] : store.tabs.clearable(keeping: Set(all.filter(isNeeded)))
+    }
+
+    /// Closes the tabs nobody uses now. Nothing is asked before, because one Undo brings all of them back.
+    func clearTabs(from origin: ActionOrigin) async {
+        guard !isClearing else { return }
+        isClearing = true
+        defer { isClearing = false }
+        let busy = await store.busy(among: clearableTabs)
+        // The person may have gone to another tab meanwhile, or AI may have begun.
+        let ids = store.tabs.clearable(keeping: busy.union(store.tabs.clearable().filter(isNeeded)))
+        guard !ids.isEmpty else { return notify(Notice(text: say("These tabs are still in use, so they stay open"))) }
+        let count = ids.count, left = store.tabs.clearable().count - count
+        // A new tab that was never used has nothing to bring back.
+        let comesBack = ids.contains { store.models[$0]?.page != nil || store.tabs[$0]?.url != nil }
+        store.close(ids, from: origin)
+        var text = say(count, "Closed 1 tab", "Closed \(count) tabs")
+        if left > 0 { text += ". " + say(left, "1 is still in use", "\(left) are still in use") }
+        notify(
+            Notice(
+                text: text, lasts: 10,
+                action: comesBack
+                    ? (
+                        say("Undo"),
+                        { [weak self] in
+                            guard let self else { return }
+                            _ = store.reopen(Set(ids))
+                            closeNotice()
+                        }
+                    ) : nil))
+    }
+
+    /// Folds the list in the sidebar to the tab in view, or shows all of it again.
+    func foldTabs(from origin: ActionOrigin) {
+        let isFolded = !store.tabs.isListFolded
+        store.setListFolded(isFolded, from: origin)
+        if !isFolded { list.reveal { [weak self] in self?.placeOfActiveTab } }
+        announce(isFolded ? say("Tabs, folded") : say("Tabs, open"))
+    }
+
+    private var placeOfActiveTab: CGRect? {
+        let outline = store.outline
+        return store.activeID.flatMap(outline.row(of:)).flatMap { TabArea.arrangement(for: self).frames(outline).rows[$0] }
+    }
+
+    /// Before something in the list is typed or pointed at.
+    func unfoldTabs() { if store.isListFolded { store.setListFolded(false, from: .keyboard) } }
+
     // MARK: What commands are about
 
     /// The tabs selected together, or else the item in view.
@@ -73,6 +132,7 @@ extension ShellModel {
 
     /// Its name is typed right away. Without a name it is just a group.
     func group(_ ids: [TabID], from origin: ActionOrigin) {
+        unfoldTabs()
         store.arrange(from: origin) { store.renamedGroup = $0.group(ids) }
         store.selection.clear()
         if origin == .keyboard { showSidebarForKeyboard() }
@@ -141,6 +201,7 @@ extension ShellModel {
             if store.selection.ids.count > 1 { return }
             if id == store.tabs.activeID { focusForView() } else { store.select(id, from: .keyboard) }
         case .group(let id): toggleFold(id, from: .keyboard)
+        case .heading: foldTabs(from: .keyboard)
         case .newTab: perform(.newTab, from: .keyboard)
         case .earlier: store.toggleEarlier(from: .keyboard)
         case nil: break

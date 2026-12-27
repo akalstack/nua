@@ -411,6 +411,10 @@ Decided on 2026-12-23. Work and personal use stay apart, and going from one to t
   - The hint and its close button are gone while a tab is dragged elsewhere in the list, so only the tile is left.
 - **A group is one card,** from Dia: in the sidebar its name with the arrow and its tabs lie on one soft field, the tabs a little further in.
 - **New Tab is a row below the last tab** in the sidebar, from Chrome and Dia, and moves along with the list.
+- **A heading over the open tabs** in the sidebar, from Dia (2026-12-27, by the owner's wish). At rest it is the one quiet word "Tabs". With the pointer or the arrow keys on it, it gets brighter and shows an arrow and **Clear**; their room is always kept, so nothing moves.
+  - **A click folds the list** to the tab in view, and the button for a new tab goes into the heading. Another tab that comes into view takes its place at once. Each window remembers it with its tabs. In a folded list the tab in view stands without its group, and pages side by side stay together. Pinned tabs are not touched.
+  - **Clear closes what nobody uses, without a question, and one Undo brings all of it back** in the same order and groups. It keeps the tab in view and the pages beside it, pinned tabs, Earlier, and every tab that plays, uses the camera or the microphone, holds words that were not sent, loads a file, or is used by AI, a macro or an extension. A page that does not answer within a second is kept too. The own tabs of AI are not in this list and stay as well.
+  - Tabs on top have no heading. Clear Tabs is a command there too, in the File menu and the command window.
 - **Few buttons, standing together by what they do,** from Safari: the window, back and forward at one end, AI and what was kept at the other. The address with the title begins right after back, forward and reload.
 - **Switching shows only a background,** from Chrome: no movement and no change of the name.
 - **Better than all three:** a chosen tab, a tab under the pointer and a selected one can be told apart at a glance in every theme, and nothing in the list changes its place when the pointer comes.
@@ -880,7 +884,7 @@ Chosen by the owner on 2026-12-23. One place for all of AI's work, on the right,
 
 **Marks on tabs**
 
-The website's icon always stays, so tabs are easy to recognise. It is 16 points in tabs and in the address bar, and 20 on pinned tiles, which have more room (the owner, 2026-12-25, about 20 everywhere: "is not the logo is too big?"). A small mark sits at its corner only when it means something now.
+The website's icon always stays, so tabs are easy to recognise. It is 16 points everywhere: in tabs, on pinned tiles and in the address bar (the owner, 2026-12-25, about 20: "is not the logo is too big?", and 2026-12-27: "why not make the pinned icon same size as tabs?"). So it keeps its size when a tab is pinned. A small mark sits at its corner only when it means something now.
 
 | Tab | Mark |
 |---|---|

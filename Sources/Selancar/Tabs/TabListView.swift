@@ -110,7 +110,9 @@ final class TabListView: NSView, StandsOnPicture {
     /// - Parameter folds: Left and right in the sidebar close and open a group.
     private func move(by offset: Int, _ flags: NSEvent.ModifierFlags, folds: Bool?) {
         if offset == 0 {
-            if let folds, let id = shell.chosenGroupAtCursor, store.tabs[group: id]?.isFolded == !folds {
+            if let folds, store.selection.cursor == .heading {
+                if store.isListFolded != folds { shell.foldTabs(from: .keyboard) }
+            } else if let folds, let id = shell.chosenGroupAtCursor, store.tabs[group: id]?.isFolded == !folds {
                 shell.toggleFold(id, from: .keyboard)
             }
             return
@@ -127,6 +129,7 @@ final class TabListView: NSView, StandsOnPicture {
 
     private func toggle() {
         guard let row = store.selection.cursor else { return }
+        if row == .heading { return shell.foldTabs(from: .keyboard) }
         store.selection.toggle(row, in: store.outline, active: store.tabs.activeID)
         shell.announce(say("\(store.selection.ids.count) selected"))
     }
@@ -193,6 +196,7 @@ extension ShellModel {
             store.tabs[group: id].map {
                 $0.isFolded ? say("Group \($0.displayName), folded") : say("Group \($0.displayName), open")
             }
+        case .heading: store.isListFolded ? say("Tabs, folded") : say("Tabs, open")
         case .newTab: say("New Tab")
         case .earlier: say("Earlier")
         case nil: nil
