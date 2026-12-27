@@ -482,6 +482,17 @@ final class WindowCenter {
         return open.shell
     }
 
+    /// The window of this shell comes to the front with its profile: also out of the Dock, from behind other apps, or from
+    /// another space.
+    func bringForward(_ shell: ShellModel) {
+        guard let open = windows.first(where: { $0.shell === shell }) else { return }
+        swap(to: open, from: .pointer)
+        // Runs that go on beside a person must not take the keyboard from them.
+        if !NSApp.isActive, !LaunchOptions.staysBehind { NSApp.activate(ignoringOtherApps: true) }
+        if open.window.isMiniaturized { open.window.deminiaturize(nil) }
+        open.window.makeKeyAndOrderFront(nil)
+    }
+
     // MARK: Opening something in another profile
 
     /// Only for an address the person chose. The page they are on stays, and nothing of it goes along.

@@ -103,6 +103,7 @@ class Engine : public TabStripModelObserver {
   void Quit();
   // The hook for a quit that did not come from the interface.
   static bool MayQuit();
+  static void ComesForward(content::WebContents* contents);
   SelancarProfileID OpenProfile(const std::string& folder);
   SelancarProfileID OpenPrivate(SelancarProfileID parent);
   void CloseProfile(SelancarProfileID id, bool deletes);

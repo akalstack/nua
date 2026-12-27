@@ -74,6 +74,7 @@ extension EngineCheck {
         _ = await wait { self.player.rows == [song] }
 
         await films(quiet, song)
+        await backs(quiet)
         await callsAndLive(quiet)
         await privateSong(told)
 
@@ -119,6 +120,111 @@ extension EngineCheck {
         check("a small film beside a text does not float", item(aside)?.media.isFloating != true, item(aside)?.facts ?? "")
         store.close(aside, from: .keyboard)
     }
+
+    // MARK: The way back from the floating window
+
+    /// The windows that show a video by itself.
+    var floatingWindows: [NSWindow] {
+        NSApp.windows.filter { $0.isVisible && $0.level == .floating && $0.frame.width > 150 }
+    }
+
+    /// Presses a button of the floating window as VoiceOver does.
+    func pressFloating(_ name: String) async -> Bool {
+        guard let small = floatingWindows.first, let content = small.contentView else { return false }
+        // Its buttons are only there while the pointer is.
+        for step in 0..<3 {
+            let moved = NSEvent.mouseEvent(
+                with: .mouseMoved, location: CGPoint(x: small.frame.width / 2 + CGFloat(step * 4), y: small.frame.height * 0.7),
+                modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: small.windowNumber,
+                context: nil,
+                eventNumber: 0, clickCount: 0, pressure: 0)
+            if let moved { content.mouseMoved(with: moved) }
+            await pause(0.15)
+        }
+        let tree = AccessibilityTree(content)
+        guard let button = tree.items.first(where: { $0.role == "Button" && $0.name.hasPrefix(name) })?.object else {
+            print("         no “\(name)” in", tree.items.map { "\($0.role) “\($0.name)”" })
+            return false
+        }
+        return (button as? any NSAccessibilityProtocol)?.accessibilityPerformPress() ?? false
+    }
+
+    /// Leaves a film in every way there is, and comes back with the button of its window.
+    private func backs(_ quiet: TabID) async {
+        guard let center = shell.windows, let film = await begin("film") else { return }
+        func back(_ from: String, isPaused: Bool = false, in window: BrowserWindow? = nil) async {
+            let window = window ?? self.window
+            guard await wait(6, until: { self.item(film)?.media.isFloating == true && !self.floatingWindows.isEmpty }) else {
+                return check("back from \(from): it floats before", false, item(film)?.facts ?? "nothing")
+            }
+            await pause(0.5)
+            let there = seconds(film)
+            let isPressed = await pressFloating("Back to tab")
+            let isBack = await wait(3) { self.store.activeID == film && self.floatingWindows.isEmpty }
+            check(
+                "back from \(from)", isPressed && isBack && window.isVisible && window.shell === self.shell,
+                "pressed \(isPressed), its tab \(store.activeID == film), windows left \(floatingWindows.count)")
+            await pause(0.7)
+            let after = seconds(film)
+            check(
+                "and it goes on where it was",
+                item(film)?.media.isPlaying == !isPaused && item(film)?.media.isFloating == false
+                    && (isPaused ? abs(after - there) < 0.3 : after - there > 0.4 || after < there), "\(there) to \(after)")
+        }
+        store.select(quiet, from: .keyboard)
+        await back("another tab")
+        store.openNewTab(from: .keyboard)
+        await back("a new tab")
+        shell.openSettings(nil)
+        await back("Settings")
+        store.select(quiet, from: .keyboard)
+        _ = await wait(6) { self.item(film)?.media.isFloating == true }
+        player.send(.pause, to: film)
+        _ = await wait { self.item(film)?.media.isPlaying == false }
+        await back("a paused video", isPaused: true)
+        player.send(.play, to: film)
+        _ = await wait { self.item(film)?.media.isPlaying == true }
+        store.setPinned(true, [film], from: .keyboard)
+        store.select(quiet, from: .keyboard)
+        await back("a pinned tab")
+        store.setPinned(false, [film], from: .keyboard)
+        store.select(quiet, from: .keyboard)
+        shell.foldTabs(from: .keyboard)
+        await back("a folded list of tabs")
+        shell.unfoldTabs()
+        // Another window lies over it.
+        let other = center.open(shell.space.profile)
+        other.shell.store.open(pages.appending(path: "page/3"), from: .keyboard)
+        store.openNewTab(from: .keyboard)
+        await back("another window")
+        other.window.close()
+        // This window shows another profile.
+        store.openNewTab(from: .keyboard)
+        _ = await wait(6) { self.item(film)?.media.isFloating == true }
+        let guest = center.addProfile("Harbour")
+        center.show(guest.id, in: window, from: .keyboard)
+        await pause(1)
+        await back("another profile")
+        store.openNewTab(from: .keyboard)
+        _ = await wait(6) { self.item(film)?.media.isFloating == true }
+        window.miniaturize(nil)
+        await pause(1.2)
+        await back("the Dock")
+        // And the cross.
+        store.select(quiet, from: .keyboard)
+        _ = await wait(6) { self.item(film)?.media.isFloating == true && !self.floatingWindows.isEmpty }
+        await pause(0.5)
+        let isClosed = await pressFloating("Close")
+        check("the cross closes it", await wait { self.floatingWindows.isEmpty } && isClosed && store.activeID == quiet)
+        await pause(0.6)
+        store.select(film, from: .keyboard)
+        store.select(quiet, from: .keyboard)
+        await pause(1.2)
+        check("and it stays closed for this tab", floatingWindows.isEmpty)
+        store.close(film, from: .keyboard)
+    }
+
+    private func seconds(_ id: TabID) -> Double { item(id)?.media.position?.seconds(at: .now) ?? -1 }
 
     private func callsAndLive(_ quiet: TabID) async {
         guard let plain = await begin("plain") else { return }

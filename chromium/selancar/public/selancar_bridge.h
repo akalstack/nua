@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 // Change it with every change to this file. The engine refuses an interface with another version.
-#define SELANCAR_BRIDGE_VERSION 24
+#define SELANCAR_BRIDGE_VERSION 25
 
 // The same number that extensions see as the tab's id. 0 is no page.
 typedef int32_t SelancarPageID;
@@ -353,6 +353,8 @@ typedef struct SelancarClient {
   void (*page_closed)(void* context, SelancarPageID page);
   // An extension or script chose, moved or pinned a page.
   void (*page_activated)(void* context, SelancarPageID page);
+  // It wants to be in front of everything, with its window. The person clicked on its notification or its floating video.
+  void (*page_comes_forward)(void* context, SelancarPageID page);
   void (*page_moved)(void* context, SelancarPageID page, int index, bool pinned);
   // The same tab goes on under another id and with another view, for example when it falls asleep.
   void (*page_replaced)(void* context, SelancarPageID old_page, SelancarPageID new_page);

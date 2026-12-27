@@ -1204,6 +1204,13 @@ void Engine::Activate(SelancarPageID id) {
   }
 }
 
+void Engine::ComesForward(content::WebContents* contents) {
+  const Engine& engine = Get();
+  if (!engine.interface_acts_) {
+    engine.client_->page_comes_forward(engine.client_->context, IdOf(contents));
+  }
+}
+
 void Engine::Move(SelancarPageID id, SelancarWindowID window, int index, bool pinned) {
   base::AutoReset<bool> acting(&interface_acts_, true);
   int from = 0;

@@ -376,6 +376,8 @@ final class BrowserStore {
     /// Something plays in this tab, stopped, or is something else now.
     @ObservationIgnored var askToShare: (TabID, ShareQuestion) -> Void = { $1.answer(.no) }
     @ObservationIgnored var mediaChanged: (TabID) -> Void = { _ in }
+    /// The page of this tab wants to be in front.
+    @ObservationIgnored var comesForward: (TabID) -> Void = { _ in }
     @ObservationIgnored var deviceLost: (TabID, _ gone: String, _ now: String) -> Void = { _, _, _ in }
     @ObservationIgnored var keepsBehind: (TabID) -> Bool = { _ in false }
     /// A site can belong to another profile.
@@ -1494,6 +1496,8 @@ extension BrowserStore: PageEngineDelegate {
     func pageDidActivate(_ page: any PageEngine) {
         if let id = id(of: page) { select(id, from: .pointer) }
     }
+
+    func pageComesForward(_ page: any PageEngine) { if let id = id(of: page) { comesForward(id) } }
 
     func page(_ page: any PageEngine, didMoveTo index: Int, isPinned: Bool) {
         guard let id = id(of: page) else { return }

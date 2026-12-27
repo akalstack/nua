@@ -269,6 +269,7 @@ final class ShellModel {
             media.forget($0)
             endMacros(of: $0)
         }
+        store.comesForward = { [weak self] in self?.comeForward(with: $0) }
         store.mediaChanged = { [weak self] in self?.media.changed($0) }
         store.askToShare = { [weak self] in self?.ask($0, $1) }
         store.deviceLost = { [weak self] in self?.deviceLost($0, $1, now: $2) }

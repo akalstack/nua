@@ -138,8 +138,10 @@ impl World {
     }
 
     pub async fn until(&self, chat: &str, ready: impl Fn(&Chat) -> bool) -> Chat {
-        // Real models may take their time, pretend ones do not.
-        let patience = if self.read(chat).await.ai.kind == AiKind::Api { 20 } else { 120 };
+        // Real models may take their time, pretend ones do not. An added one goes through a real program, which first has to
+        // start, and on a Mac with much to do that alone took more than 20 seconds.
+        let ai = self.read(chat).await.ai;
+        let patience = if ai.kind == AiKind::Api && ai.connection.is_none() { 20 } else { 120 };
         let start = std::time::Instant::now();
         while start.elapsed().as_secs() < patience {
             let now = self.read(chat).await;

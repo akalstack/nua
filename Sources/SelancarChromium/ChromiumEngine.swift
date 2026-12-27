@@ -676,6 +676,7 @@ private final class Session {
         }
         client.page_closed = { context, id in Session.from(context).engines.values.forEach { $0.closed(id) } }
         client.page_activated = { Session.page($0, $1) { $0.delegate?.pageDidActivate($0) } }
+        client.page_comes_forward = { Session.page($0, $1) { $0.delegate?.pageComesForward($0) } }
         client.page_moved = { context, id, index, isPinned in
             Session.page(context, id) { $0.delegate?.page($0, didMoveTo: Int(index), isPinned: isPinned) }
         }

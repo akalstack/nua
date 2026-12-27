@@ -188,7 +188,7 @@ final class MediaPlayer {
 
     func go(to id: TabID) {
         closePanel()
-        shell.store.select(id, from: .pointer)
+        shell.comeForward(with: id)
     }
 
     // MARK: The floating window

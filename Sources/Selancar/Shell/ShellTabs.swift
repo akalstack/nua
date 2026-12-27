@@ -26,6 +26,17 @@ struct Notice: Identifiable {
 
 /// What can be done with one tab or with several.
 extension ShellModel {
+    // MARK: Coming forward
+
+    /// This tab with its page, and this window, wherever the person is: in another tab, window or profile, or in another app.
+    func comeForward(with id: TabID) {
+        guard store.tabs[id] != nil else { return }
+        store.select(id, from: .pointer)
+        // A chat can fill the tab.
+        if view == .chat { showPage(from: .pointer) }
+        windows?.bringForward(self)
+    }
+
     // MARK: Closing
 
     /// Closing one after the other with the pointer: the next cross comes under it, because no tab on top gets another

@@ -14,6 +14,7 @@
 - **The themes in the Gallery hold up nothing else:** while their small pictures were made, pages and the list behind "@" could stand still, also after you had left the Gallery
 - **Closing one tab never closes the others:** after you closed the last tab and opened a page in the same moment, the next tab you closed could take all of them along
 - **Names of tabs use the whole tab,** and only make room for the close button while it is there
+- **"Back to tab" of the floating video always goes back:** with a new tab, Settings or another profile in front it only closed the small window, and that video never floated again. It also brings the right window forward, out of the Dock too. A click on a site's notification goes to its tab in the same way
 - **Typing in the search of Settings is quick from the first letter** and stays quick when you type slowly
 - **Searching thousands of passwords is quick:** all of them were sorted again with every letter
 - **Signing in through a small window goes on by itself:** when the window closed and the page went to another site at once, Selancar took that for an advertisement and stopped it

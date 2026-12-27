@@ -117,6 +117,9 @@ struct Hooks {
   // A page wants to open a window, and may as far as Chromium is concerned. True holds it back. `on_top`: there is a strong
   // sign that it came on top of what the person clicked, see click.h.
   bool (*holds_window)(content::RenderFrameHost* opener, const GURL& url, bool on_top) = nullptr;
+  // A page wants to be in front, for example because its notification was clicked. Also comes when its tab is the active one
+  // of Chromium already, which knows nothing of the tabs that have no page.
+  void (*comes_forward)(content::WebContents* contents) = nullptr;
   // Instead of Chromium's dialog for a page that does not answer. `wait` gives it more time.
   bool (*page_hangs)(content::WebContents* contents, base::RepeatingClosure wait) = nullptr;
   // Null for Chromium's own.

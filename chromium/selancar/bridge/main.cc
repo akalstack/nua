@@ -93,6 +93,7 @@ int SelancarMain(int argc, const char** argv, const SelancarClient* client) {
                           .menu_opens = &selancar::MenuOpens,
                           .peeks_link = &selancar::Engine::PeeksLink,
                           .holds_window = &selancar::OneClick::HoldsWindow,
+                          .comes_forward = &selancar::Engine::ComesForward,
                           .page_hangs = &selancar::Page::Hangs,
                           .dialog_manager = &selancar::Guard::DialogManager,
                           .password_place = &selancar::Passwords::PlaceFor,

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-index 5b0f5bb4ff..10b27d7d3b 100644
+index 5b0f5bb4ff..4b534efcc8 100644
 --- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
 +++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
 @@ -106,6 +106,7 @@
@@ -26,7 +26,17 @@ index 5b0f5bb4ff..10b27d7d3b 100644
    tabs::TabInterface* const source_tab =
        source ? tabs::TabInterface::MaybeGetFromContents(source) : nullptr;
    const bool is_already_split =
-@@ -1161,6 +1171,10 @@ void BrowserWebContentsDelegate::RendererUnresponsive(
+@@ -825,6 +835,9 @@ void BrowserWebContentsDelegate::ActivateContents(
+   }
+   browser_->GetTabStripModel()->ActivateTabAt(index);
+   window_->Activate();
++  if (const auto forward = selancar::GetHooks().comes_forward) {
++    forward(contents);
++  }
+ }
+ 
+ bool BrowserWebContentsDelegate::IsContentsActive(
+@@ -1161,6 +1174,10 @@ void BrowserWebContentsDelegate::RendererUnresponsive(
      content::WebContents* source,
      content::RenderWidgetHost* render_widget_host,
      base::RepeatingClosure hang_monitor_restarter) {
@@ -37,7 +47,7 @@ index 5b0f5bb4ff..10b27d7d3b 100644
    // Don't show the page hung dialog when a HTML popup hangs because
    // the dialog will take the focus and immediately close the popup.
    content::RenderWidgetHostView* view = render_widget_host->GetView();
-@@ -1187,6 +1201,11 @@ BrowserWebContentsDelegate::GetJavaScriptDialogManager(
+@@ -1187,6 +1204,11 @@ BrowserWebContentsDelegate::GetJavaScriptDialogManager(
            actor::JavaScriptDialogInterceptor::MaybeGetForWebContents(source)) {
      return interceptor;
    }

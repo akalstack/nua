@@ -250,6 +250,8 @@ public protocol PageEngineDelegate: AnyObject {
     func page(_ page: any PageEngine, didStart download: any PageDownload)
     /// An extension chose this page.
     func pageDidActivate(_ page: any PageEngine)
+    /// This page wants to be in front, with its window. The person clicked on its notification or its floating video.
+    func pageComesForward(_ page: any PageEngine)
     /// An extension moved or pinned this page. The index counts all tabs, pinned ones first.
     func page(_ page: any PageEngine, didMoveTo index: Int, isPinned: Bool)
     func page(_ page: any PageEngine, _ event: PasswordEvent)
