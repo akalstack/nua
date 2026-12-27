@@ -12,7 +12,7 @@ runs:
         # Not optimized: the core has the same code then, and much less to compile.
         echo SELANCAR_CORE=fast >> "$GITHUB_ENV"
     # The core that is linked into the app, by the hash of its sources. With it a Mac needs no Rust at all.
-    # The rules do not use it, only the package cannot be read without one, so an older one is fine for them.
+    # The package cannot be read without one. An older one is only where the build of this one begins, see ci.yml.
     - uses: actions/cache/restore@v5
       id: core
       with:

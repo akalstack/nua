@@ -93,9 +93,15 @@ extension AppTests {
         @Test func `it goes along with its window`() throws {
             defer { window.close() }
             let (video, _, _) = try float()
-            let before = video.window.frame
-            window.setFrameOrigin(CGPoint(x: window.frame.minX - 30, y: window.frame.minY + 20))
-            #expect(video.window.frame == before.offsetBy(dx: -30, dy: 20))
+            let start = video.window.frame
+            // From wherever macOS put it, also on a screen that is smaller than the window: there the video keeps to the screen.
+            for step in [CGPoint(x: -30, y: 20), CGPoint(x: -260, y: 60)] {
+                let before = video.window.frame, room = free
+                window.setFrameOrigin(CGPoint(x: window.frame.minX + step.x, y: window.frame.minY + step.y))
+                let (moved, now) = (free, video.window.frame)
+                #expect(now == before.offsetBy(dx: moved.maxX - room.maxX, dy: moved.minY - room.minY), "\(moved), \(now)")
+            }
+            #expect(video.window.frame.minX < start.minX, "it did move")
         }
 
         @Test func `it finds the corner it is let go near, and stands there the next time too`() throws {
