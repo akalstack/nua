@@ -333,6 +333,13 @@ extension AppTests {
             let buttons = all(SpotView.self).filter { !$0.isHiddenOrHasHiddenAncestor }.map {
                 $0.convert(CGPoint(x: $0.bounds.midX, y: $0.bounds.midY), to: window.stage)
             }
+            // The heading over the tabs is one row: its word lights up with the button at its other end.
+            let heading = try #require(TabArea.arrangement(for: shell).frames(shell.store.outline).rows[.heading])
+                .offsetBy(dx: window.stage.tabs.frame.minX, dy: window.stage.tabs.frame.minY)
+            func isBelow(_ point: CGPoint, _ light: CGRect) -> Bool {
+                light.insetBy(dx: -12, dy: -12).contains(point)
+                    || heading.contains(point) && heading.insetBy(dx: -12, dy: -12).contains(light)
+            }
             // Over the whole address, on the first tab, and on the page.
             let rest = stride(from: layout.addressBar.minX + 8, to: width, by: 24).map {
                 CGPoint(x: $0, y: layout.addressBar.midY)
@@ -345,11 +352,11 @@ extension AppTests {
                 // The last light may still be on its way out, on a slow Mac for longer.
                 for _ in 0..<20 {
                     lights = try differences(from: dark).filter { $0.width > 8 && $0.width < width - 32 }
-                    if lights.allSatisfy({ $0.insetBy(dx: -12, dy: -12).contains(point) }) { break }
+                    if lights.allSatisfy({ isBelow(point, $0) }) { break }
                     try await Task.sleep(for: .milliseconds(50))
                 }
                 lit += lights.count
-                #expect(lights.allSatisfy { $0.insetBy(dx: -12, dy: -12).contains(point) }, "\(point): \(lights)")
+                #expect(lights.allSatisfy { isBelow(point, $0) }, "\(point): \(lights)")
             }
             #expect(lit > 10, "the pointer lights things up at all")
         }

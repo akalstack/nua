@@ -5,5 +5,9 @@ These marks are trademarks of their owners. Selancar uses them only to show whic
 - `claude.svg`: Claude, by Anthropic
 - `openai.svg`, `openai-dark.svg`: Codex, by OpenAI
 - `opencode.svg`, `opencode-dark.svg`: OpenCode
+- `grok-build.svg`, `grok-build-dark.svg`: Grok Build, by SpaceXSI (xAI). The Grok mark from the header of [grok.com](https://grok.com/product/build), with a square box around it. Its [brand guidelines](https://x.ai/legal/brand-guidelines) let others use it to refer accurately to its products
+- `antigravity.png`: Google Antigravity, by Google. The full-color symbol from its [press page](https://antigravity.google/press), taken on 2026-12-27. It is the PNG, because macOS draws the soft colors of the SVG wrongly
 
-A mark that is black has a `-dark` version for dark surfaces. The files come from [Ramu](https://github.com/akalstack/ramu) (MIT), which took them from [SVGL](https://svgl.app) and from OpenCode.
+**Muse Code** by Meta has none and shows a plain terminal symbol. Meta publishes no mark for it (looked at on 2026-12-27: its documents, its SDK and its [brand pages](https://www.meta.com/brand/resources/meta/our-trademarks/)), and its trademarks may only be used with its permission.
+
+A mark that is black has a `-dark` version for dark surfaces. The files that do not name another source come from [Ramu](https://github.com/akalstack/ramu) (MIT), which took them from [SVGL](https://svgl.app) and from OpenCode.

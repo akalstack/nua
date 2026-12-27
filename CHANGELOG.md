@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Grok Build and Antigravity have their own icons** in Settings > AI and wherever you choose a model, and Muse is called Muse Code, as Meta calls it
 - **Icons of pinned tabs are as large as in other tabs,** and keep their size when you pin one
 - **Fold and clear your tabs in the sidebar:** the word "Tabs" now stands over them. A click folds the list to the tab you are on. **Clear** closes the tabs you are not using, never a pinned one or one that plays, records, loads a file, holds words you typed or is used by AI, and one Undo brings all of them back
 - **Pages side by side are whole sheets:** each bar and its page are one piece in the color of that page, without the gap and the second round field between them
@@ -162,7 +163,7 @@
 Stage 4D: skills, the Gallery, and more tools for AI and people.
 
 - Large added models, and Claude or Codex keys without their app, work through **OpenCode**, a free program. Selancar uses the one on this Mac or fetches it after you click. Ollama and small models work as before
-- **Grok Build, Antigravity and Muse** are in Settings > AI. Each is used only when a check shows that it leaves everything but the browser tools alone. Keys for Grok and Muse work too
+- **Grok Build, Antigravity and Muse Code** are in Settings > AI. Each is used only when a check shows that it leaves everything but the browser tools alone. Keys for Grok and Muse work too
 - **Antigravity works now.** Get and Sign In are in its row, so nobody needs Terminal. It keeps three small tools of its own, and Selancar checks for each version that they reach nothing
 - **Grok Build needs no command any more.** Press Get and Sign In, and the page to sign in opens in a tab. The sign-in is kept in the Keychain. AI reads what you write in the middle of an answer
 - **/ shows every skill that is on**, whatever page is open: those for this page, those you used last, then all of them. A skill for another site works in your open tab of it, or opens the site when you send. The + beside the input has the same list

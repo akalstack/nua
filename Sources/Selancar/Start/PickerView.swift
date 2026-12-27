@@ -371,17 +371,24 @@ struct ProviderIcon: View {
 
     private static var images: [String: NSImage] = [:]
 
-    private static func image(_ provider: AIProvider, isDark: Bool) -> NSImage? {
-        let name: String
+    /// Nil for one without a mark, which shows a plain symbol.
+    static func file(_ provider: AIProvider, isDark: Bool) -> String? {
         switch provider {
-        case .claude: name = "claude"
-        case .codex: name = isDark ? "openai-dark" : "openai"
-        case .openCode: name = isDark ? "opencode-dark" : "opencode"
-        // Their names stand as plain text until it is clear that their marks may be used.
-        case .grokBuild, .antigravity, .muse, .demo, .other: return nil
+        case .claude: "claude.svg"
+        case .codex: isDark ? "openai-dark.svg" : "openai.svg"
+        case .openCode: isDark ? "opencode-dark.svg" : "opencode.svg"
+        case .grokBuild: isDark ? "grok-build-dark.svg" : "grok-build.svg"
+        // macOS draws the soft colors of Google's SVG wrongly, so this is Google's PNG.
+        case .antigravity: "antigravity.png"
+        // Meta publishes no mark for Muse Code, and its other marks may only be used with its permission.
+        case .muse, .demo, .other: nil
         }
+    }
+
+    private static func image(_ provider: AIProvider, isDark: Bool) -> NSImage? {
+        guard let name = file(provider, isDark: isDark) else { return nil }
         if let image = images[name] { return image }
-        let image = Bundle.main.url(forResource: name, withExtension: "svg", subdirectory: "Providers").flatMap(
+        let image = Bundle.main.url(forResource: name, withExtension: nil, subdirectory: "Providers").flatMap(
             NSImage.init(contentsOf:))
         images[name] = image
         return image

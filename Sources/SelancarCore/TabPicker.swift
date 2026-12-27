@@ -102,7 +102,7 @@ public enum AIProvider: String, CaseIterable, Identifiable, Codable, Sendable {
         case .openCode: "OpenCode"
         case .grokBuild: "Grok Build"
         case .antigravity: "Antigravity"
-        case .muse: "Muse"
+        case .muse: "Muse Code"
         case .other: say("Added models")
         }
     }

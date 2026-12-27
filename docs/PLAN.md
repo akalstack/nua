@@ -16,7 +16,7 @@ Selancar is an open source Mac browser from akalstack. It is simple like Dia, mo
 | Phone app | Companion to the desktop browser, after Mac 1.0 and before Windows | Decided |
 | Phone connection | Works like Ramu Link | Decided |
 | License | GPL-3.0 | Decided |
-| AI | Claude Code, Codex, OpenCode, Grok Build, Antigravity, Muse, and any local model or API the person adds. The last three count only once the check of their tools passes | Decided |
+| AI | Claude Code, Codex, OpenCode, Grok Build, Antigravity, Muse Code, and any local model or API the person adds. The last three count only once the check of their tools passes | Decided |
 | Engine | Our own Chromium build, without CEF | Decided |
 | Mac interface | SwiftUI first, with AppKit only where it is needed | Decided |
 | Shared logic | Rust core for the AI part, added in Stage 2 | Proposed |
@@ -1419,7 +1419,7 @@ Looked at again on 2026-12-25 against Dia's setup, and agreed with the owner:
 - With Reduce Motion, screens fade instead of moving.
 
 **Your AIs** (the owner, 2026-12-24: people should see which ones work with Selancar and turn them on or off, not only have them found)
-- **All of them are listed,** also those not on this Mac: Claude, Codex, OpenCode, Grok Build, Antigravity and Muse. Icon or name, one line, and one thing to press. Those ready to use come first.
+- **All of them are listed,** also those not on this Mac: Claude, Codex, OpenCode, Grok Build, Antigravity and Muse Code. Icon or name, one line, and one thing to press. Those ready to use come first.
 - **Ready:** "Your Claude plan" with a switch that is on. Off means what it means in Settings: not started, not looked for, not in the list of models.
 - **Not ready:** **Sign In** or **Get**, with the size of a download. It happens right there while setup goes on, and nothing is downloaded or signed in to without that click. Those not used stay off and quiet.
 - **Not possible yet:** "Not available yet" with the reason in one line, without a switch.
@@ -1734,13 +1734,13 @@ There are two ways to connect an AI. The chat looks and works the same with both
 
 | | AI apps | Models through an API |
 |---|---|---|
-| Which | Claude Code, Codex, OpenCode, Grok Build, Antigravity, Muse | Local: Ollama, LM Studio, llama.cpp, vLLM and others. Online: any provider with a common API |
+| Which | Claude Code, Codex, OpenCode, Grok Build, Antigravity, Muse Code | Local: Ollama, LM Studio, llama.cpp, vLLM and others. Online: any provider with a common API |
 | Who pays | The person's existing plan or login in that app | Free for local models. Online, the provider bills the person's key by use |
 | Who plans the steps | The app. Selancar only gives it the browser actions | OpenCode, a free open source agent. An API alone only answers one message at a time |
 | Setup | Found automatically, shown in setup with a switch for each, or signed in to from there | Local ones found automatically, others by address, key and model |
 
 - **AI apps:** Selancar uses the app's own login and never reads or stores it. The app's own file and shell tools are turned off. An app where that cannot be done reliably is not offered.
-- **An app stays connected:** it starts once for a chat and stays open for the next messages, until five minutes after the last answer. It is never started again for each message. The next ones work the same way: Grok Build through its SDK, Antigravity over the Agent Client Protocol (ACP), and Muse over its own server.
+- **An app stays connected:** it starts once for a chat and stays open for the next messages, until five minutes after the last answer. It is never started again for each message. The next ones work the same way: Grok Build through its SDK, Antigravity over the Agent Client Protocol (ACP), and Muse Code over its own server.
 - **Plan, API key or off, for each AI** (the owner, 2026-12-24). Settings > AI has one calm row for each: its name, one line such as "Your Claude plan" or "API key", and a switch.
   - A click opens the row in place, with **Use my sign-in on this Mac** and **Use an API key**. Only what that AI supports is offered. The key is pasted once, tested right there, and kept in the Keychain. Afterwards only its last four characters are shown.
   - With a key, the AI's own app still does the work when it is installed and takes one. Otherwise OpenCode does it. The key is given to that app for that chat only, and never written into its settings. The person's own sign-in there stays as it is.
@@ -1748,7 +1748,7 @@ There are two ways to connect an AI. The chat looks and works the same with both
   - **Off:** the AI leaves the list of models, and Selancar neither starts it nor looks for it. Its key and old chats stay. A chat or routine that used it says "Claude is off", with **Turn On** and **Choose Another**. It never moves to another AI by itself.
   - What works already is on, so nobody has to open this page. Setup shows the same rows in its step **Your AIs**, also for those not on this Mac yet.
 - **OpenCode:** used in the same way, with the models and logins the person set up there.
-- **Grok Build, Antigravity and Muse,** asked for by the owner on 2026-12-24. Each comes on its own, once Selancar's check has seen that its AI gets our browser actions and nothing else. What their makers say, read on 2026-12-24 and not tried yet:
+- **Grok Build, Antigravity and Muse Code,** asked for by the owner on 2026-12-24. Each comes on its own, once Selancar's check has seen that its AI gets our browser actions and nothing else. What their makers say, read on 2026-12-24 and not tried yet:
   - **Grok Build** is what Cursor is called now. Selancar only says "Grok Build". It runs through the maker's own SDK, as in Ramu, and no longer through the program `grok` (the owner, 2026-12-24). So nobody has to install a command: **Sign In** opens the maker's page in a tab.
     - The SDK is closed software, so it is not part of Selancar and not in its repository. It is a separate program that Selancar gets from its maker after a click, in one fixed version with a checked checksum, and that runs on its own. Selancar talks to it from outside.
     - The sign-in makes a key for the person's plan, which lasts 90 days by default. It is kept in the Keychain, never shown, and removed with **Sign Out**. When it ends, the row says **Sign In** again.
@@ -1756,7 +1756,7 @@ There are two ways to connect an AI. The chat looks and works the same with both
   - **Antigravity** runs through Google's own unmodified program over ACP, also as in Ramu. Selancar can get it and start its sign-in, so nobody needs a terminal. Google's terms allow this way and forbid taking its login out of it.
     - Google's Antigravity SDK is not used: its documents name a Gemini key, Google Cloud or a local model as sign-ins, but no Google plan. It would cost extra money for each message. With a Gemini key, OpenCode does the work already.
     - **One exception to "ours and nothing else"** (the owner, 2026-12-24): three small tools of its own that cannot be turned off, `manage_task`, `list_resources` and `read_resource`, and only these. In version 1.6.2, with a pretend model, they reached nothing. For every new version the check looks again at both: that there is no other tool, and that these three still reach nothing. Otherwise it is "Not available yet" again. The exception is for Antigravity alone.
-  - **Muse** from Meta uses its program, Muse Code, with the person's plan or an API key (the owner, 2026-12-24). Meta describes a way to start it with no tools of its own, only those it is given. The check has to show that this holds. With a key and without Muse Code, OpenCode does the work.
+  - **Muse Code** from Meta runs with the person's plan or an API key (the owner, 2026-12-24). Meta describes a way to start it with no tools of its own, only those it is given. The check has to show that this holds. With a key and without Muse Code, OpenCode does the work.
   - One that fails the check is listed as "Not available yet", with the reason in one line. A safe choice is offered beside it where there is one, such as an API key through OpenCode.
 - **How an API or a local model works:** OpenCode talks to it and plans the steps. It gets Selancar's browser actions and nothing else, as in a chat with OpenCode itself, and Selancar checks each action the same way.
 - **When OpenCode is missing:** Selancar says in one line that it needs this free program and offers **Download**, with its size (about 114 MB on 2026-12-24). Nothing is downloaded without that click. It is one fixed version with a checked checksum, lies in Selancar's own folder, gets updates only with Selancar, and can be removed in Settings. An OpenCode that the person installed is used first and never changed.
@@ -2029,7 +2029,7 @@ Seven parts, right after the model names.
 - One model for everything, or one each for chats, routines and quick jobs
 - Plan, API key or off for each AI
 - OpenCode as the agent for keys and local models, instead of our own
-- Grok Build, Antigravity and Muse in the list of AIs, each only after the check of its tools
+- Grok Build, Antigravity and Muse Code in the list of AIs, each only after the check of its tools
 - Memory that tidies itself, with undo
 
 **Pass when:** every setting is found by search and by keyboard; text on the glow keeps its contrast in all eight colors, light and dark, and nothing moves at rest; tests show which model each kind of work uses, also with old settings and a missing model, and that nothing goes from this Mac to an online model by itself; made-up answers that add a fact, change a number or drop a "not" never reach the memory; a key reaches only its own AI and appears in no log, file, chat or list of running programs; an AI that is off is never started, also not by a routine; nothing goes from a plan to a key by itself; and each new AI app either gets our tools and nothing else in the check, or cannot be chosen.

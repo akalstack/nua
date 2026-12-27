@@ -283,13 +283,13 @@ extension AppTests {
             shell.look.set(.left)
             let ids = [await page("bay"), await page("cove"), await page("dune")]
             let chats = try #require(shell.chats)
-            chats.marks[ids[0]] = .working
+            chats.marks[ids[1]] = .working
             await window.rest()
             let rows = window.stage.tabs.frame
-            // A mark is as small as two squares of the film.
+            // A mark is as small as two squares of the film, where the row of the second tab lies in their grid.
             for (name, step) in [
-                ("asks", { withAnimation(shell.motion.fade) { chats.marks[ids[0]] = .needsAnswer } }),
-                ("moves on", { withAnimation(shell.motion.fade) { chats.marks = [ids[1]: .needsAnswer] } }),
+                ("asks", { withAnimation(shell.motion.fade) { chats.marks[ids[1]] = .needsAnswer } }),
+                ("moves on", { withAnimation(shell.motion.fade) { chats.marks = [ids[2]: .needsAnswer] } }),
                 ("is over", { withAnimation(shell.motion.fade) { chats.marks = [:] } }),
             ] {
                 let film = try await Film.take(of: window, seconds: 0.4, step)

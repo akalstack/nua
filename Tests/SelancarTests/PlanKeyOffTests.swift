@@ -52,7 +52,7 @@ extension AppTests {
         }
 
         @Test func `an app that is not on this Mac is only in Settings while another one can answer`() {
-            var muse = AISource(provider: .muse, name: "Muse", problem: "Muse Code is not installed.")
+            var muse = AISource(provider: .muse, name: "Muse Code", problem: "Muse Code is not installed.")
             muse.isInstalled = false
             #expect(!AIList.rows([claude(), muse], isLooking: [], query: "").contains { $0.source?.provider == .muse })
             #expect(AIList.rows([muse], isLooking: [], query: "").first?.kind == .problem("Muse Code is not installed."))
@@ -111,12 +111,28 @@ extension AppTests {
             #expect(shell.possible(entry.offers, in: try #require(shell.chat)) == [.otherAI])
         }
 
+        /// A new app must not fall back to the plain symbol without anybody noticing.
+        @Test func `each AI app has its mark for light and dark, except Muse Code, which has none`() throws {
+            let folder = sourceFile().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+                .appending(path: "Resources/Providers")
+            for provider in AIProvider.allCases where ![.demo, .other].contains(provider) {
+                for isDark in [false, true] {
+                    guard let name = ProviderIcon.file(provider, isDark: isDark) else {
+                        #expect(provider == .muse, "\(provider.title) has no mark")
+                        continue
+                    }
+                    let image = try #require(NSImage(contentsOf: folder.appending(path: name)), "\(name)")
+                    #expect(image.isValid && image.size.width > 0, "\(name)")
+                }
+            }
+        }
+
         @Test func `Settings has a row and a switch for each app`() async throws {
             let tree = await AccessibilityTree.checkWindow(
                 "Plan, key or off",
                 SettingsView(shell: shell, center: WindowCenter(), model: SettingsModel(.ai)).frame(width: 900, height: 3000)
                     .environment(shell.motion))
-            for app in ["Claude", "Codex", "OpenCode", "Grok Build", "Antigravity", "Muse"] {
+            for app in ["Claude", "Codex", "OpenCode", "Grok Build", "Antigravity", "Muse Code"] {
                 #expect(tree.has("CheckBox", app) || tree.has("Switch", app), "\(tree)")
             }
         }
