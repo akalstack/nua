@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A floating video has a window of its own look:** only the video in the corner of the page, without bars. Point at it for **Back to Tab**, play, 10 seconds back and forward, the sound and the line to drag, in a call for the microphone, the camera and **Leave the Call**. Drag it anywhere, make it larger, and it stays so
+- **Subtitles in the floating video:** a button turns them on and off when the video has them
+- **Float a video without leaving its tab:** with the button in the address bar or Option-Command-P
+- **Your own shortcuts on the new tab:** up to four, to drag, change, remove or hide. There can also be Chat, Bookmarks, History, Downloads, Passwords, or a skill, routine or macro of yours
+- **What a site asks stands below its icon:** the camera, notifications, sharing and a protected video, side by side below the page that asks
+- **One style of icons everywhere:** Thin, Bold and Filled are gone, and only Arcade has pixels. Themes that used them keep everything else
+- **A new tab comes with a light movement.** You can type from the first moment
 - **Grok Build and Antigravity have their own icons** in Settings > AI and wherever you choose a model
 - **Icons of pinned tabs are as large as in other tabs,** and keep their size when you pin one
 - **Fold and clear your tabs in the sidebar:** the word "Tabs" now stands over them. A click folds the list to the tab you are on. **Clear** closes the tabs you are not using, never a pinned one or one that plays, records, loads a file, holds words you typed or is used by AI, and one Undo brings all of them back

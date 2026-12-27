@@ -5,7 +5,7 @@ import Testing
 
 @testable import Selancar
 
-private final class MediaEngine: BrowserEngine {
+final class MediaEngine: BrowserEngine {
     var pages: [PlayingPage] = []
     func makePage() -> any PageEngine {
         let page = PlayingPage()
@@ -17,7 +17,7 @@ private final class MediaEngine: BrowserEngine {
 }
 
 /// A page whose media session is made up.
-private final class PlayingPage: BlankPage, @MainActor PageMediaSource {
+final class PlayingPage: BlankPage, @MainActor PageMediaSource {
     var media: PageMedia? { didSet { delegate?.pageMediaDidChange(self) } }
     var mediaCover: CGImage?
     var asked: [PageMediaAction] = []
@@ -27,12 +27,31 @@ private final class PlayingPage: BlankPage, @MainActor PageMediaSource {
         switch action {
         case .play: media?.isPlaying = true
         case .pause: media?.isPlaying = false
-        case .float, .floatByItself: media?.isFloating = true
-        case .land: media?.isFloating = false
+        case .float, .floatByItself:
+            guard canFloatNow else { return }
+            floating = PageFloating(view: NSView(), video: film, place: CGRect(x: 40, y: 60, width: 480, height: 270))
+            media?.isFloating = true
+        case .land:
+            floating = nil
+            media?.isFloating = false
         default: break
         }
     }
     func watchVideo(_ show: ((CGImage) -> Void)?) { isWatched = show != nil }
+
+    /// The size of its video.
+    var film = CGSize(width: 1920, height: 1080)
+    /// Not between an ad and its video.
+    var canFloatNow = true
+    var floating: PageFloating? { didSet { delegate?.pageMediaDidChange(self) } }
+    var captions: PageCaptions? { didSet { delegate?.pageMediaDidChange(self) } }
+    func setCaptions(_ isOn: Bool) { captions?.isOn = isOn }
+    func floating(_ action: PageFloatingAction) {
+        guard action == .close else { return }
+        media?.isPlaying = false
+        floating = nil
+        media?.isFloating = false
+    }
 }
 
 extension AppTests {
@@ -98,17 +117,14 @@ extension AppTests {
             #expect(page.asked.last == .land && page.media?.isFloating == false)
             shell.store.select(text, from: .keyboard)
             #expect(page.asked.count == 3 && page.media?.isFloating == true)
-            // The person closes the window itself.
-            page.media?.isFloating = false
-            try await until("it says so") {
-                shell.store.select(film, from: .keyboard)
-                let before = page.asked.count
-                shell.store.select(text, from: .keyboard)
-                if page.asked.count == before { return true }
-                page.media?.isFloating = false
-                try? await Task.sleep(for: .milliseconds(450))
-                return false
-            }
+            // The cross. Before, this was guessed from a window that went away, and a page that ended it by itself counted too.
+            player.closeFloating(film)
+            #expect(page.media?.isPlaying == false, "what was closed is not heard from nowhere")
+            shell.store.select(film, from: .keyboard)
+            page.media?.isPlaying = true
+            let before = page.asked.count
+            shell.store.select(text, from: .keyboard)
+            #expect(page.asked.count == before && player.floating == nil)
             player.toggleFloating(film)
             #expect(page.asked.last == .float, "its button still works")
         }

@@ -1,5 +1,4 @@
-import CoreGraphics
-import Foundation
+import AppKit
 
 /// What plays in a page, as the engine knows it from the page's own media session.
 public struct PageMedia: Equatable, Sendable {
@@ -69,6 +68,39 @@ public enum PageMediaAction: Equatable, Sendable {
     case land
 }
 
+/// The video of a page in a window of its own.
+public struct PageFloating {
+    /// The video and nothing else, in the size it is made. It can be kept until it has glided back into the page.
+    public var view: NSView
+    /// Of the video itself.
+    public var video: CGSize
+    /// Where it was in the page, from the upper left.
+    public var place: CGRect
+    public var canSkipAd: Bool
+    /// Until then the view is empty.
+    public var isDrawn: Bool
+
+    public init(view: NSView, video: CGSize, place: CGRect, canSkipAd: Bool = false, isDrawn: Bool = true) {
+        (self.view, self.video, self.place, self.canSkipAd, self.isDrawn) = (view, video, place, canSkipAd, isDrawn)
+    }
+}
+
+/// The subtitles of the page for its floating video.
+public struct PageCaptions: Equatable, Sendable {
+    public var isOn: Bool
+    /// What is said right now. Empty between two sentences.
+    public var words: String
+    public init(isOn: Bool = false, words: String = "") { (self.isOn, self.words) = (isOn, words) }
+}
+
+public enum PageFloatingAction: Equatable, Sendable {
+    /// The video stands still then. `PageMediaAction.land` brings it back into its page, where it goes on.
+    case close
+    case skipAd
+    /// Also when the page says nothing about its video.
+    case toggle
+}
+
 /// An engine that can tell what plays. The player stays away from the others.
 public protocol PageMediaSource: PageEngine {
     /// Nil when nothing plays, and nothing waits to go on.
@@ -77,4 +109,20 @@ public protocol PageMediaSource: PageEngine {
     func media(_ action: PageMediaAction)
     /// Pictures of the video of a page that is not shown, until it is nil again.
     func watchVideo(_ show: ((CGImage) -> Void)?)
+    /// Nil while its video is in the page.
+    var floating: PageFloating? { get }
+    /// Nil when the video has none.
+    var captions: PageCaptions? { get }
+    func setCaptions(_ isOn: Bool)
+    func floating(_ action: PageFloatingAction)
+    /// The window moves or grows, or stands again.
+    func floatingMoves(_ moves: Bool)
+}
+
+extension PageMediaSource {
+    public var floating: PageFloating? { nil }
+    public var captions: PageCaptions? { nil }
+    public func setCaptions(_ isOn: Bool) {}
+    public func floating(_ action: PageFloatingAction) {}
+    public func floatingMoves(_ moves: Bool) {}
 }

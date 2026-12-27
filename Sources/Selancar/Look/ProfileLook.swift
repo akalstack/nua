@@ -126,6 +126,8 @@ final class ProfileLook {
     private var original: Look {
         var original = Look.standard
         original.newTab.picture = look.newTab.picture
+        // Which shortcuts there are is no matter of looks.
+        (original.newTab.shortcuts, original.newTab.showsShortcuts) = (look.newTab.shortcuts, look.newTab.showsShortcuts)
         return original
     }
 

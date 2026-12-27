@@ -16,7 +16,6 @@ pub struct ThemeWish {
     /// How much of the colors is seen, from 0 to 1.
     pub amount: Option<f64>,
     pub font: Option<String>,
-    pub icons: Option<String>,
     pub corners: Option<String>,
     pub pictures: Vec<WishedPicture>,
 }

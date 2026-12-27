@@ -222,13 +222,19 @@ extension ThemeScene {
 
     private var style: LookStyle {
         switch self {
-        case .nightCity: LookStyle(font: .rounded, icons: .filled, corners: 1.1)
-        case .cherryBlossom: LookStyle(font: .family("Quicksand"), icons: .thin, corners: 1.4)
-        case .rainyDay: LookStyle(font: .family("Space Grotesk"), icons: .thin, corners: 0.9)
+        case .nightCity: LookStyle(font: .rounded, corners: 1.1)
+        case .cherryBlossom: LookStyle(font: .family("Quicksand"), corners: 1.4)
+        case .rainyDay: LookStyle(font: .family("Space Grotesk"), corners: 0.9)
         case .arcade: LookStyle(font: .family("Pixelify Sans"), icons: .pixel, corners: 0.15)
-        case .paper: LookStyle(font: .serif, icons: .standard, corners: 0.6)
-        case .deepSea: LookStyle(font: .system, icons: .bold, corners: 1.25)
+        case .paper: LookStyle(font: .serif, corners: 0.6)
+        case .deepSea: LookStyle(font: .system, corners: 1.25)
         }
+    }
+
+    /// The colors, or the letters with the corners, are still those of this one.
+    func isOrigin(of colors: Look.Colors, _ style: LookStyle) -> Bool {
+        colors.blend?.colors == self.colors.map { Shade($0) }
+            || (style.font, style.corners) == (self.style.font, self.style.corners)
     }
 
     /// - Parameter pictures: The painted ones for a place, light and dark.

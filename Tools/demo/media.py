@@ -26,6 +26,8 @@ on('nexttrack', () => { now = 1 - now; a.currentTime = 0; a.play(); show() }); o
 onclick = () => { show(); a.play() }</script>""",
     "plain": START % ("A plain sound", "A plain sound") + "<audio id=a loop src='/media/song.aac'></audio><script>onclick = () => a.play()</script>",
     "film": START % ("Dawn patrol", "Dawn patrol") + "<video id=v loop playsinline src='/media/film.mp4'></video><script>onclick = () => v.play()</script>",
+    "spoken": START % ("The tide", "The tide") + """<video id=v loop playsinline src='/media/film.mp4'></video><script>onclick = () => v.play();
+v.addTextTrack('captions', 'English', 'en').addCue(new VTTCue(0, 3600, 'The tide comes twice a day.')); v.textTracks[0].mode = 'disabled'</script>""",
     "silent": START % ("A silent film", "A silent film") + "<video id=v loop muted playsinline src='/media/film.mp4'></video><script>onclick = () => v.play()</script>",
     "aside": START % ("A text", "A text") + "<video id=v loop playsinline style='float:right;width:300px' src='/media/film.mp4'></video><p>The tide comes twice a day.</p>"
              "<script>onclick = () => v.play()</script>",

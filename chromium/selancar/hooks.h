@@ -44,6 +44,8 @@ class NavigationHandle;
 class NavigationThrottleRegistry;
 class Page;
 class RenderFrameHost;
+class VideoOverlayWindow;
+class VideoPictureInPictureWindowController;
 class WebContents;
 }  // namespace content
 
@@ -187,6 +189,10 @@ struct Hooks {
   std::unique_ptr<content::LoginDelegate> (*answer_proxy)(
       content::BrowserContext* context, const net::AuthChallengeInfo& asks, bool is_first,
       base::OnceCallback<void(const std::optional<net::AuthCredentials>&)>* answer) = nullptr;
+
+  // The window of a floating video. Null for Chromium's own.
+  std::unique_ptr<content::VideoOverlayWindow> (*create_floating_window)(
+      content::VideoPictureInPictureWindowController* controller) = nullptr;
 
   // A list of a page is about to open. Nothing opens it. -1 leaves it closed, and another number takes that entry.
   std::optional<int> (*choose_in_list)(content::RenderFrameHost* frame,

@@ -20,9 +20,10 @@ extension AppTests {
 
         /// The middle of each feature below the input. The open list lies on the first ones, and the others can be seen beside it.
         private var features: [CGPoint] {
-            let input = layout.input(height: shell.inputHeight), gap = StartFeatureLabel.gap
-            let widths = shell.startFeatures.map {
-                NSHostingView(rootView: StartFeatureLabel(feature: $0).fixedSize().environment(shell.motion)).fittingSize.width
+            let input = layout.input(height: shell.inputHeight), gap = StartShortcutLabel.gap
+            let widths = shell.startShortcuts.map {
+                NSHostingView(rootView: StartShortcutLabel(shortcut: $0, title: $0.title).fixedSize().environment(shell.motion))
+                    .fittingSize.width
             }
             var x = input.midX - (widths.reduce(0, +) + gap * CGFloat(widths.count - 1)) / 2
             return widths.map { width in
@@ -37,7 +38,7 @@ extension AppTests {
         }
 
         @Test func `the features behind an open list stay dark`() async throws {
-            try await until("every feature") { shell.startFeatures == StartFeature.allCases }
+            try await until("every feature") { shell.startShortcuts == StartShortcuts.usual.all }
             window.makeFirstResponder(nil)
             await window.rest()
             let pointer = RealPointer(in: window), without = try #require(Film.now(of: window))
@@ -71,14 +72,14 @@ extension AppTests {
         /// The owner on 2026-12-25: "clicking it should not need an animation", only for the picture of Tasks.
         @Test func `a click on Tasks ends the movement of its picture, until the pointer really left`() async throws {
             shell.motion.override(.full)
-            try await until("every feature") { shell.startFeatures == StartFeature.allCases }
+            try await until("every feature") { shell.startShortcuts == StartShortcuts.usual.all }
             window.makeFirstResponder(nil)
             await window.rest()
             var place = CGPoint(x: 500, y: 300)
             shell.pointerPlace = { place }
             /// Its row can be another one beside the list.
-            func isPlaying(_ feature: StartFeature) -> Bool {
-                all(FeaturePictureView.self).contains { $0.feature == feature && $0.isPlaying }
+            func isPlaying(_ one: FeaturePictureView.Drawing) -> Bool {
+                all(FeaturePictureView.self).contains { $0.drawing == one && $0.isPlaying }
             }
             func click(_ point: CGPoint) throws {
                 for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
@@ -90,7 +91,7 @@ extension AppTests {
                 }
             }
             let pointer = RealPointer(in: window)
-            let tasks = features[try #require(shell.startFeatures.firstIndex(of: .tasks))]
+            let tasks = features[try #require(shell.startShortcuts.firstIndex(of: .tasks))]
             await pointer.move(to: tasks)
             try await until("the tick below the pointer") { isPlaying(.tasks) }
             try click(tasks)
@@ -115,7 +116,7 @@ extension AppTests {
         }
 
         @Test func `a list that opens over a pointer that rests takes the light from what it covers`() async throws {
-            try await until("every feature") { shell.startFeatures == StartFeature.allCases }
+            try await until("every feature") { shell.startShortcuts == StartShortcuts.usual.all }
             window.makeFirstResponder(nil)
             await window.rest()
             let pointer = RealPointer(in: window)

@@ -128,7 +128,7 @@ extension Text {
     }
 }
 
-/// A symbol of the browser, as the theme draws it. What a set does not have is the standard one.
+/// A symbol of the browser, as the theme draws it. Only Arcade has others, in pixels. What is not drawn there is the standard one.
 struct Sign: View {
     private let name: String
     @Environment(\.style) private var style
@@ -138,9 +138,6 @@ struct Sign: View {
     var body: some View {
         switch style.icons {
         case .standard: Image(systemName: name)
-        case .thin: Image(systemName: name).fontWeight(.light)
-        case .bold: Image(systemName: name).fontWeight(.bold)
-        case .filled: Image(systemName: name).symbolVariant(.fill)
         case .pixel:
             if let drawing = PixelSign.all[name] {
                 // The standard one keeps the place, so nothing moves with the set.

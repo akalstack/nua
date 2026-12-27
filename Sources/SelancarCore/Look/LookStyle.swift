@@ -19,6 +19,16 @@ public struct LookStyle: Hashable, Sendable {
     }
 }
 
+extension LookStyle {
+    /// - Parameters:
+    ///   - icons: As a file says it. What is not known here any more, such as thin or filled ones, are the standard ones.
+    ///   - isOfArcade: The rest of the look still says where it comes from.
+    init(font: ThemeFont, icons: String?, corners: Double, isOfArcade: (LookStyle) -> Bool) {
+        self.init(font: font, corners: corners)
+        if icons == IconSet.ofArcade || icons == IconSet.old && isOfArcade(self) { self.icons = .pixel }
+    }
+}
+
 /// The letters of the browser.
 public enum ThemeFont: Hashable, Sendable {
     /// They come with macOS.
@@ -50,17 +60,11 @@ public enum ThemeFont: Hashable, Sendable {
     }
 }
 
-/// How the symbols of the browser are drawn.
-public enum IconSet: String, CaseIterable, Identifiable, Sendable, Codable {
-    case standard, thin, bold, filled, pixel
-    public var id: Self { self }
-    public var name: String {
-        switch self {
-        case .standard: say("Standard")
-        case .thin: say("Thin")
-        case .bold: say("Bold")
-        case .filled: say("Filled")
-        case .pixel: say("Pixel")
-        }
-    }
+/// How the symbols of the browser are drawn. Nobody chooses it: every theme has the standard ones, only Arcade and what
+/// somebody made from it has pixels (the owner, 2026-12-27).
+public enum IconSet: String, CaseIterable, Sendable {
+    case standard, pixel
+
+    /// In a file. Older ones said "pixel" for a set that anybody could choose, see `LookStyle.isOfArcade`.
+    static let ofArcade = "arcade", old = "pixel"
 }

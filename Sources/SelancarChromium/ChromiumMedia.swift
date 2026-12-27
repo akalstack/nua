@@ -1,5 +1,4 @@
-import CoreGraphics
-import Foundation
+import AppKit
 import CSelancarBridge
 import SelancarEngine
 
@@ -18,6 +17,37 @@ extension ChromiumPage: @MainActor PageMediaSource {
             delegate?.pageMediaDidChange(self)
         }
     }
+
+    func floatingChanged(_ now: SelancarFloating?) {
+        floating = now.flatMap { now in
+            now.view.map {
+                PageFloating(
+                    view: Unmanaged<NSView>.fromOpaque($0).takeUnretainedValue(),
+                    video: CGSize(width: now.width, height: now.height),
+                    place: CGRect(x: now.from.x, y: now.from.y, width: now.from.width, height: now.from.height),
+                    canSkipAd: now.can_skip_ad, isDrawn: now.is_drawn)
+            }
+        }
+        if floating == nil { captions = nil }
+        delegate?.pageMediaDidChange(self)
+    }
+
+    func captionsChanged(_ new: PageCaptions?) {
+        captions = new
+        delegate?.pageMediaDidChange(self)
+    }
+
+    func setCaptions(_ isOn: Bool) { bridge.page_captions(id, isOn) }
+
+    func floating(_ action: PageFloatingAction) {
+        switch action {
+        case .close: bridge.floating_do(id, SELANCAR_FLOATING_CLOSE)
+        case .skipAd: bridge.floating_do(id, SELANCAR_FLOATING_SKIP_AD)
+        case .toggle: bridge.floating_do(id, SELANCAR_FLOATING_TOGGLE)
+        }
+    }
+
+    func floatingMoves(_ moves: Bool) { bridge.floating_moves(id, moves) }
 
     func watchVideo(_ show: ((CGImage) -> Void)?) {
         let was = watching != nil

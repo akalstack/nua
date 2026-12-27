@@ -56,6 +56,63 @@ extension AppTests {
             #expect(shell.bar.isOpen && !panel.isOpen, "only one of them is open")
         }
 
+        /// The view that would get a click there.
+        private func hit(_ point: CGPoint) -> NSView? {
+            window.stage.hitTest(window.stage.convert(point, to: window.stage.superview))
+        }
+
+        @Test func `a question has the place of the panel, and the two never lie on each other`() async throws {
+            try await open("https://www.waves.example/tides")
+            let tab = try #require(shell.store.activeID), stage = window.stage
+            shell.toggleSitePanel(from: .pointer)
+            let asked = Task { await shell.ask(tab, [.location], "https://www.waves.example") }
+            try await until("the question") { shell.question != nil }
+            #expect(!panel.isOpen, "it makes room for what the site asks now")
+            await window.rest()
+            func card() -> CGRect? { PageTools.frames(in: stage.layout, shell: shell).first { $0.width > 0 } }
+            let place = try #require(card())
+            #expect(abs(place.minX - stage.layout.addressBar.minX) < 1 && place.minY > stage.layout.addressBar.maxY)
+            let page = stage.pages.host(of: tab)
+            #expect(hit(place.center)?.isDescendant(of: try #require(page)) == false, "it can be clicked")
+
+            shell.toggleSitePanel(from: .pointer)
+            #expect(panel.isOpen && card() == nil && shell.question != nil, "it waits behind the panel")
+            shell.closeSitePanel()
+            shell.perform(.openAddress, from: .keyboard)
+            #expect(shell.bar.isOpen && card() == nil)
+            shell.closeBar(from: .keyboard)
+            #expect(card() == place, "and is there again")
+
+            _ = shell.store.open(try #require(URL(string: "https://b.example/")), from: .keyboard)
+            #expect(shell.question == nil && card() == nil, "with its tab")
+            shell.store.select(tab, from: .keyboard)
+            shell.answer(try #require(shell.question), false)
+            #expect(await asked.value == false && card() == nil)
+        }
+
+        @Test func `what a site asks for comes one after the other`() async throws {
+            try await open("https://www.waves.example/tides")
+            let tab = try #require(shell.store.activeID)
+            shell.ask(
+                tab,
+                ShareQuestion(site: "https://www.waves.example", kinds: [.tab], takesSound: false, takesScreenSound: false) { _ in
+                } answer: { _ in
+                })
+            let asked = Task { await shell.ask(tab, [.microphone], "https://www.waves.example") }
+            try await until("both") { shell.question != nil && shell.shareQuestion != nil }
+            #expect(shell.siteAsks.count == 1)
+            guard case .question(let first)? = shell.siteAsks.first else {
+                Issue.record("the camera or microphone comes first")
+                return
+            }
+            shell.answer(first, false)
+            _ = await asked.value
+            guard case .share? = shell.siteAsks.first else {
+                Issue.record("then the screen")
+                return
+            }
+        }
+
         @Test func `only what the site asked for is listed, and every answer can be changed`() async throws {
             shell.space.sites.change {
                 $0.set(true, [.camera], for: "https://waves.example")

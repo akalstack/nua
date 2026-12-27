@@ -18,7 +18,7 @@ extension AppTests {
         }
 
         @Test func `skills open in the input of the same tab, and the rest where it always is`() async throws {
-            try await until("every feature") { shell.startFeatures == StartFeature.allCases }
+            try await until("every feature") { shell.startShortcuts == StartShortcuts.usual.all }
             let tab = shell.store.activeID
             shell.open(.skills)
             #expect(shell.picker.kind == .skills && shell.store.activeID == tab)
@@ -45,9 +45,9 @@ extension AppTests {
         }
 
         @Test func `each feature has a picture that moves once, and not at all with Reduce Motion`() async throws {
-            try await until("every feature") { shell.startFeatures == StartFeature.allCases }
+            try await until("every feature") { shell.startShortcuts == StartShortcuts.usual.all }
             let content = try #require(window.contentView)
-            try await until("the pictures") { Set(pictures(content).map(\.feature)) == Set(StartFeature.allCases) }
+            try await until("the pictures") { Set(pictures(content).map(\.drawing)) == [.skills, .routines, .tasks, .gallery] }
             #expect(pictures(content).allSatisfy { !$0.isPlaying }, "nothing moves by itself")
             for picture in pictures(content) {
                 picture.isLit = false
@@ -66,6 +66,135 @@ extension AppTests {
             #expect(rest.isResting)
             rest.pointerCameOrWent(at: CGPoint(x: 100, y: 180))
             #expect(!rest.isResting)
+        }
+
+        private var chosen: [StartShortcut] { shell.space.look.look.newTab.shortcuts.all }
+
+        @Test func `what is chosen stands on the page, and hiding keeps it, with Undo`() async throws {
+            shell.changeShortcuts { $0 = StartShortcuts([.history, .chat, .passwords]) }
+            let content = try #require(window.contentView)
+            try await until("the three") { Set(pictures(content).map(\.drawing)) == [.history, .chat, .passwords] }
+            shell.hideShortcuts()
+            #expect(shell.notice?.text == "Shortcuts are hidden. Customize brings them back")
+            try await until("nothing below the input") { pictures(content).isEmpty }
+            #expect(chosen == [.history, .chat, .passwords])
+            try #require(shell.notice?.action).run()
+            try await until("all of them again") { pictures(content).count == 3 }
+            #expect(shell.notice == nil)
+        }
+
+        @Test func `removing the last one hides the row and keeps it`() throws {
+            shell.changeShortcuts { $0 = StartShortcuts([.history, .chat]) }
+            shell.removeShortcut(.history)
+            #expect(chosen == [.chat] && shell.notice?.text == "“History” was removed")
+            shell.removeShortcut(.chat)
+            #expect(chosen == [.chat] && !shell.space.look.look.newTab.showsShortcuts)
+        }
+
+        @Test func `without AI the places of the others are kept, also when one is moved`() async throws {
+            try await until("every feature") { shell.startShortcuts == StartShortcuts.usual.all }
+            shell.changeShortcuts { $0 = StartShortcuts([.history, .tasks, .downloads]) }
+            shell.ai.set(.none)
+            #expect(shell.startShortcuts == [.history, .downloads])
+            shell.moveShortcut(.downloads, by: -1)
+            #expect(chosen == [.downloads, .history, .tasks])
+            shell.moveShortcut(.downloads, by: -1)
+            #expect(chosen.first == .downloads, "it is the first already")
+        }
+
+        @Test func `a macro stands there with its name, and its place is taken by a usual one when it is gone`() async throws {
+            let macro = Macro(name: "Read the tide", sites: ["tides.example"], path: "/today")
+            shell.space.macros.library.change { $0.save(macro) }
+            defer { shell.space.macros.library.change { $0.remove(macro.id) } }
+            shell.changeShortcuts { $0.change(.gallery, to: .macro(macro.id.uuidString)) }
+            #expect(shell.startShortcuts.contains(.macro(macro.id.uuidString)))
+            #expect(shell.title(of: .macro(macro.id.uuidString)) == "Read the tide")
+            #expect(shell.ownShortcuts.flatMap(\.all).contains(.macro(macro.id.uuidString)))
+            let tab = shell.store.activeID
+            shell.open(.macro(macro.id.uuidString))
+            #expect(shell.store.activeID == tab && shell.store.activePage?.url?.absoluteString == "https://tides.example/today")
+            shell.space.macros.library.change { $0.remove(macro.id) }
+            #expect(shell.chosenShortcuts == .usual)
+        }
+
+        @Test func `chat asks in this tab, and places open where they always do`() async throws {
+            try await until("every feature") { shell.startShortcuts == StartShortcuts.usual.all }
+            let tab = shell.store.activeID, count = shell.store.tabs.tabs.count
+            shell.open(.chat)
+            #expect(shell.store.activeID == tab && shell.store.tabs.tabs.count == count)
+            shell.open(.passwords)
+            try await until("the passwords") { shell.settingsTab?.model.page == .passwords }
+        }
+
+        @Test func `Customize has the same ones, and the standard look leaves them alone`() async throws {
+            shell.changeShortcuts { $0 = StartShortcuts([.history, .chat, .downloads]) }
+            AccessibilityTree.listen()
+            shell.customize(from: .keyboard)
+            await window.rest()
+            let tree = await AccessibilityTree.settled(try #require(window.contentView))
+            #expect(
+                tree.has("Button", "Remove History")
+                    && ["CheckBox", "Switch"].contains { tree.has($0, "Shortcuts below the input") }, "\(tree.names("CheckBox"))")
+            shell.space.look.goBackToOriginal()
+            #expect(chosen == [.history, .chat, .downloads] && shell.space.look.isOriginal)
+        }
+
+        @Test func `every picture has a version in pixels for Arcade, which shows the same`() async throws {
+            shell.changeShortcuts { $0 = StartShortcuts([.history, .bookmarks]) }
+            let content = try #require(window.contentView)
+            for scene in [ThemeScene.deepSea, .arcade, .rainyDay] {
+                shell.space.look.change { $0 = $0.wearing(scene.theme()) }
+                try await until("the pictures of \(scene)") {
+                    let all = pictures(content)
+                    return Set(all.map(\.drawing)) == [.history, .bookmarks]
+                        && all.allSatisfy { $0.isInPixels == (scene == .arcade) }
+                }
+            }
+        }
+
+        @Test(arguments: FeaturePictureView.Drawing.allCases, [false, true])
+        func `a picture stays inside its place`(drawing: FeaturePictureView.Drawing, isInPixels: Bool) throws {
+            let view = FeaturePictureView(drawing, isInPixels: isInPixels)
+            window.contentView?.addSubview(view)
+            defer { view.removeFromSuperview() }
+            view.updateLayer()
+            view.layout()
+            let layer = try #require(view.layer), picture = try #require(Pixels(of: layer, size: 72, room: 12))
+            #expect(picture.share(in: CGRect(x: 12, y: 12, width: 48, height: 48)) > 0.25, "there is something to see")
+            #expect(picture.share(outside: CGRect(x: 9, y: 9, width: 54, height: 54)) == 0)
+        }
+
+        /// How much of a layer is painted, and where.
+        private struct Pixels {
+            private let size: Int
+            private var alpha: [UInt8]
+
+            init?(of layer: CALayer, size: Int, room: CGFloat) {
+                self.size = size
+                var bytes = [UInt8](repeating: 0, count: size * size * 4)
+                guard
+                    let context = CGContext(
+                        data: &bytes, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size * 4,
+                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                else { return nil }
+                context.translateBy(x: room, y: room)
+                layer.render(in: context)
+                alpha = stride(from: 3, to: bytes.count, by: 4).map { bytes[$0] }
+            }
+
+            private func painted(_ isMeant: (CGPoint) -> Bool) -> (count: Int, all: Int) {
+                var count = 0, all = 0
+                for index in alpha.indices where isMeant(CGPoint(x: Double(index % size) + 0.5, y: Double(index / size) + 0.5)) {
+                    all += 1
+                    if alpha[index] > 8 { count += 1 }
+                }
+                return (count, all)
+            }
+            func share(in area: CGRect) -> Double {
+                let found = painted(area.contains)
+                return Double(found.count) / Double(max(1, found.all))
+            }
+            func share(outside area: CGRect) -> Double { Double(painted { !area.contains($0) }.count) }
         }
 
         /// What a Mac would say, without touching this one.
@@ -127,10 +256,10 @@ extension AppTests {
         }
 
         @Test func `without AI nothing below the input needs it`() async throws {
-            try await until("every feature") { shell.startFeatures == StartFeature.allCases }
+            try await until("every feature") { shell.startShortcuts == StartShortcuts.usual.all }
             shell.ai.set(.none)
-            #expect(!shell.startFeatures.contains(.skills) && !shell.startFeatures.contains(.tasks))
-            #expect(!shell.startFeatures.contains(.routines))
+            #expect(!shell.startShortcuts.contains(.skills) && !shell.startShortcuts.contains(.tasks))
+            #expect(!shell.startShortcuts.contains(.routines))
         }
     }
 }

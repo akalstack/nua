@@ -55,6 +55,7 @@
 #include "components/tab_groups/tab_group_visual_data.h"
 #include "content/public/browser/web_contents.h"
 #include "components/tabs/public/tab_group.h"
+#include "selancar/bridge/floating.h"
 #include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "extensions/browser/unpacked_installer.h"
 #include "extensions/common/extension.h"
@@ -261,6 +262,16 @@ const SelancarEngine kTable = {
             }
           });
         },
+    .page_captions =
+        [](SelancarPageID id, bool on) {
+          WithPage(id, [&](Page& page) {
+            if (page.media()) {
+              page.media()->TurnCaptions(on);
+            }
+          });
+        },
+    .floating_do = &floating::Do,
+    .floating_moves = &floating::Moves,
     .fullscreen_end =
         [](SelancarWindowID id) {
           if (SelancarWindow* window = Engine::Get().WindowFor(id)) {
@@ -791,6 +802,7 @@ void Engine::Stop() {
   task_clock_.Record(false);
   weak_factory_.InvalidateWeakPtrs();
   client_->will_quit(client_->context);
+  floating::Stop();
   pages_.clear();
   homes_.clear();
 }
@@ -1025,6 +1037,10 @@ Page* Engine::Find(SelancarPageID id) {
 
 Page* Engine::Find(content::WebContents* contents) {
   return Find(IdOf(contents));
+}
+
+SelancarPageID Engine::PageOf(content::WebContents* contents) {
+  return contents && Find(contents) ? IdOf(contents) : 0;
 }
 
 SelancarWindowID Engine::WindowOf(TabStripModel* model) {

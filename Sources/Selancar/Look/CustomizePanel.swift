@@ -139,9 +139,9 @@ private struct CustomizeView: View {
                     CustomizePart(say("Make your own")) { ThemeMakerView(shell: shell) }
                     CustomizePart(say("New tab")) {
                         BackgroundChoice(look: look)
-                        PartSwitches(look: look)
+                        PartSwitches(shell: shell)
                     }
-                    CustomizePart(say("Letters, icons and corners")) { StyleChoice(look: look) }
+                    CustomizePart(say("Letters and corners")) { StyleChoice(look: look) }
                     CustomizePart(say("Pictures")) { PicturesChoice(look: look, customizer: shell.customizer) }
                     CustomizePart(say("Figure")) { FigureChoice(look: look, customizer: shell.customizer) }
                     CustomizePart(say("App icon")) { AppIconChoice(look: look) }
@@ -343,13 +343,17 @@ private struct DrawnPicture: NSViewRepresentable {
 // MARK: Parts
 
 private struct PartSwitches: View {
-    let look: ProfileLook
+    let shell: ShellModel
+    @Environment(MotionSettings.self) private var motion
 
     var body: some View {
-        let tab = look.look.newTab
+        let look = shell.space.look, tab = look.look.newTab
         VStack(spacing: 10) {
             row(say("Logo"), tab.showsLogo) { isOn in look.change { $0.newTab.showsLogo = isOn } }
-            row(say("Features below the input"), tab.showsFeatures) { isOn in look.change { $0.newTab.showsFeatures = isOn } }
+            row(say("Shortcuts below the input"), tab.showsShortcuts) { isOn in
+                withAnimation(motion.fade) { look.change { $0.newTab.showsShortcuts = isOn } }
+            }
+            if tab.showsShortcuts { ShortcutList(shell: shell).transition(.opacity) }
         }
     }
 
@@ -359,5 +363,47 @@ private struct PartSwitches: View {
             Spacer(minLength: 8)
             SwitchButton(title: title, isOn: isOn, set: set)
         }
+    }
+}
+
+/// The same ones as on the page. Each opens a list of what can stand in its place.
+private struct ShortcutList: View {
+    let shell: ShellModel
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ForEach(shell.startShortcuts, id: \.self) { one in
+                HStack(spacing: 4) {
+                    Menu {
+                        ShortcutMenu(shell: shell, one: one, isInList: true)
+                    } label: {
+                        HStack(spacing: 8) {
+                            StartShortcutPicture(shortcut: one, service: shell.service(of: one), side: 26, isStill: true)
+                            Text(shell.title(of: one)).words(12.5).foregroundStyle(Theme.ink).lineLimit(1)
+                            Spacer(minLength: 4)
+                            Sign("chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.symbol)
+                        }
+                        .padding(.horizontal, 8).frame(height: 36).contentShape(Rectangle())
+                    }
+                    .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+                    .background(Rounded(Theme.buttonRadius).fill(Theme.hover))
+                    .accessibilityLabel(shell.title(of: one))
+                    IconButton(symbol: "xmark", label: say("Remove \(shell.title(of: one))"), iconSize: 10) {
+                        shell.removeShortcut(one)
+                    }
+                }
+            }
+            if shell.chosenShortcuts.hasRoom {
+                Menu {
+                    ShortcutChoices(shell: shell) { new in shell.changeShortcuts { $0.add(new) } }
+                } label: {
+                    Label(say("Add a shortcut"), sign: "plus").words(12.5).foregroundStyle(Theme.quiet)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).frame(height: 32)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+            }
+        }
+        .accessibilityElement(children: .contain).accessibilityLabel(say("Shortcuts below the input"))
     }
 }

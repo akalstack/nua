@@ -2,7 +2,7 @@ import AppKit
 import SelancarCore
 import SwiftUI
 
-/// The letters, symbols and corners of the browser. Each choice shows itself.
+/// The letters and corners of the browser. Each choice shows itself.
 struct StyleChoice: View {
     let look: ProfileLook
 
@@ -17,9 +17,6 @@ struct StyleChoice: View {
                     LetterTile(font: font, name: font.name, isChosen: style.font == font) { choose(font) }
                 }
                 OtherFont(chosen: isOther(style.font) ? style.font : nil, choose: choose)
-            }
-            ChoiceRow(name: say("Icons"), all: IconSet.allCases, chosen: style.icons, title: \.name) { icons in
-                look.change { $0.style.icons = icons }
             }
             HStack(spacing: 10) {
                 Rectangle().strokeBorder(Theme.quiet, lineWidth: 1.5).frame(width: 14, height: 14)

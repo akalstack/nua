@@ -94,7 +94,6 @@ struct ThemeMakerView: View {
             HStack(spacing: 6) {
                 Button(say("Color")) { look.anotherColor() }.accessibilityLabel(say("Another color"))
                 Button(say("Letters")) { look.anotherFont() }.accessibilityLabel(say("Other letters"))
-                Button(say("Icons")) { look.anotherIcons() }.accessibilityLabel(say("Other icons"))
                 Button(say("Corners")) { look.anotherCorners() }.accessibilityLabel(say("Other corners"))
             }
         }

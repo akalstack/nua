@@ -52,4 +52,4 @@ A page can still send something that stands nowhere on it, because its own scrip
 - **Movement:** each text fades in its place. The reading position moved by 0 points. The longest hold of the interface was 21 ms in a debug build.
 
 ## Floating video
-It was built with Stage 4V and is on main, with the rules of the plan: only with sound, never for ads beside a text or tabs of AI, one switch, and closed stays closed. Its window is Chromium's own.
+It was built with Stage 4V and is on main, with the rules of the plan: only with sound, never for ads beside a text or tabs of AI, one switch, and closed stays closed. Its window is Selancar's own since 2026-12-27, see [Stage 4V](stage-4r-findings.md#the-floating-window).

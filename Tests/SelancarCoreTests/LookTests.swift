@@ -14,7 +14,7 @@ import Testing
         look.newTab.picture = PlacedPicture(file: "a.jpg", scale: 2, x: 0.1, y: 0.9).map { ThemePicture($0) }
         look.newTab.background = .picture
         look.newTab.showsLogo = false
-        look.newTab.showsFeatures = false
+        look.newTab.showsShortcuts = false
         #expect(try again(look) == look)
         look.newTab.background = .drawn(.waves)
         look.colors = .ready(.sand)
@@ -29,7 +29,7 @@ import Testing
         let look = try JSONDecoder().decode(Look.self, from: Data(file.utf8))
         #expect(look.colors == .ready(.selancar) && look.amount == PaletteMaker.usualAmount)
         #expect(look.newTab.background == .glow && look.newTab.picture == nil && !look.newTab.showsLogo)
-        #expect(look.newTab.showsFeatures)
+        #expect(look.newTab.showsShortcuts)
     }
 
     @Test func `a picture always fills its frame, however it is moved`() throws {
@@ -138,12 +138,41 @@ import Testing
         }
     }
 
-    // MARK: Letters, icons and corners
+    // MARK: Letters, symbols and corners
 
     @Test func `letters, icons and corners come back from the file`() throws {
         var look = Look.standard
         look.style = LookStyle(font: .family("Space Grotesk"), icons: .pixel, corners: 0.4)
         #expect(try JSONDecoder().decode(Look.self, from: JSONEncoder().encode(look)) == look)
+    }
+
+    @Test(arguments: ["thin", "bold", "filled", "pixel"])
+    func `a theme with icons of its own from before opens with the standard ones and keeps the rest`(icons: String) throws {
+        let file = #"{"color":3364505,"font":"Quicksand","icons":"\#(icons)","corners":1.4,"amount":0.3}"#
+        let look = try JSONDecoder().decode(Look.self, from: Data(file.utf8))
+        #expect(look.style == LookStyle(font: .family("Quicksand"), corners: 1.4))
+        #expect(look.colors == .own(Blend(Shade(3_364_505))) && look.amount == 0.3)
+    }
+
+    @Test func `pixels stay in Arcade and in what somebody made from it`() throws {
+        func again(_ look: Look, asBefore: Bool = false) throws -> Look {
+            var text = String(decoding: try JSONEncoder().encode(look), as: UTF8.self)
+            if asBefore { text.replace(#""icons":"arcade""#, with: #""icons":"pixel""#) }
+            return try JSONDecoder().decode(Look.self, from: Data(text.utf8))
+        }
+        let arcade = ThemeScene.arcade.theme().look
+        #expect(arcade.style.icons == .pixel)
+        #expect(try again(arcade, asBefore: true) == arcade, "one that was saved before this rule")
+        var own = arcade
+        own.colors = .own(Blend(Shade(0x336699)))
+        #expect(try again(own, asBefore: true) == own, "its letters and corners still say it")
+        own.style.font = .serif
+        own.style.setCorners(1)
+        #expect(try again(own) == own)
+        #expect(try again(own, asBefore: true).style.icons == .standard, "nothing says it any more")
+        for scene in ThemeScene.allCases where scene != .arcade {
+            #expect(scene.theme().look.style.icons == .standard, "\(scene)")
+        }
     }
 
     @Test(arguments: [
@@ -297,18 +326,18 @@ import Testing
 
     @Test func `a theme keeps what belongs to the person`() throws {
         var own = Look.standard
-        own.newTab.showsFeatures = false
+        own.newTab.showsShortcuts = false
         own.newTab.showsLogo = false
         own.setPicture(ThemePicture(try #require(PlacedPicture(file: "own.jpg"))), at: .newTab)
         let theme = ThemeScene.arcade.theme([.sidebar: ThemePicture(try #require(PlacedPicture(file: "s.jpg")))])
         let worn = own.wearing(theme)
         #expect(worn.isWearing(theme) == false || worn.newTab.background == theme.look.newTab.background)
         #expect(worn.style == theme.look.style && worn.pictures.keys.contains(.sidebar))
-        #expect(!worn.newTab.showsFeatures && !worn.newTab.showsLogo && worn.newTab.picture?.light.file == "own.jpg")
+        #expect(!worn.newTab.showsShortcuts && !worn.newTab.showsLogo && worn.newTab.picture?.light.file == "own.jpg")
         #expect(worn.isWearing(theme))
         #expect(
             !BrowserTheme(name: "x", look: own).look.files.isEmpty
-                && BrowserTheme(name: "x", look: own).look.newTab.showsFeatures)
+                && BrowserTheme(name: "x", look: own).look.newTab.showsShortcuts)
     }
 
     @Test func `a theme goes through its file and gets its own name`() throws {

@@ -75,6 +75,7 @@ extension EngineCheck {
 
         await films(quiet, song)
         await backs(quiet)
+        await ownWindow(quiet)
         await callsAndLive(quiet)
         await privateSong(told)
 
@@ -121,16 +122,87 @@ extension EngineCheck {
         store.close(aside, from: .keyboard)
     }
 
+    // MARK: The window itself
+
+    /// Its place, its proportions, its subtitles, and floating without leaving the tab.
+    private func ownWindow(_ quiet: TabID) async {
+        guard let film = await begin("spoken") else { return }
+        check("the page in view offers it", await wait { self.shell.isAvailable(.floatVideo) }, item(film)?.facts ?? "none")
+        shell.perform(.floatVideo, from: .keyboard)
+        guard await wait(6, until: { self.floatingWindows.first?.alphaValue == 1 }), let window = floatingWindows.first else {
+            return check("a film floats while its tab stays in view", false, item(film)?.facts ?? "none")
+        }
+        check("a film floats while its tab stays in view", store.activeID == film && player.floating?.id == film)
+        let free = shell.stage?.freeOnScreen ?? .zero
+        let end = CGPoint(x: free.maxX - FloatingPlace.margin, y: free.minY + FloatingPlace.margin)
+        check(
+            "it glides into the corner of the page",
+            await wait { hypot(window.frame.maxX - end.x, window.frame.minY - end.y) < 2 },
+            "\(window.frame) in \(free)")
+        let shape = item(film).flatMap { _ in player.floating?.shape } ?? 0
+        check(
+            "without a bar beside the film", abs(window.frame.width / window.frame.height - shape) < 0.02,
+            "\(window.frame.size), film \(shape)")
+        check(
+            "and the picture lies in it",
+            window.contentView?.layer.map(Self.picturePlace)?.map { $0 == window.frame.size } == true)
+        check("the film has subtitles, and they are off", await wait { self.player.floating?.captions?.isOn == false })
+        player.floating?.toggleCaptions()
+        check(
+            "they can be read in the window",
+            await wait { self.player.floating?.captions?.words == "The tide comes twice a day." },
+            "\(player.floating?.captions as Any)")
+        await pause(0.4)
+        save(window, "floating")
+        player.floating?.use(true)
+        await pause(0.4)
+        save(window, "floating-used")
+        store.select(quiet, from: .keyboard)
+        await pause(1)
+        check("it goes on when another tab comes into view", player.floating?.id == film && window.isVisible)
+        check("and its subtitles with it", player.floating?.captions?.words.isEmpty == false)
+        guard let second = await begin("film") else { return }
+        check("a film that begins in a page leaves it alone", player.floating?.id == film)
+        store.select(quiet, from: .keyboard)
+        check("the film left last has the window", await wait(6) { self.player.floating?.id == second })
+        await pause(0.5)
+        check("a film without subtitles has no button for them", player.floating != nil && player.floating?.captions == nil)
+        check("and there is only one", await wait { self.floatingWindows.count == 1 }, "\(floatingWindows.count)")
+        store.close(second, from: .keyboard)
+        check("a closed tab takes its window with it", await wait { self.floatingWindows.isEmpty })
+        store.close(film, from: .keyboard)
+    }
+
+    /// How large the engine's picture is inside of this layer. Another process draws it, so no picture of our own shows it, and
+    /// once it lay just outside of its window while everything else was right.
+    private static func picturePlace(in layer: CALayer) -> CGSize? {
+        func find(_ layer: CALayer) -> CALayer? {
+            layer.className.contains("LayerHost") ? layer : layer.sublayers?.lazy.compactMap(find).first
+        }
+        guard let picture = find(layer), let around = picture.superlayer else { return nil }
+        // Its own upper left, and what is right of it and below.
+        let start = picture.convert(CGPoint.zero, to: layer), size = around.convert(around.bounds, to: layer).size
+        let inside = picture.convert(CGPoint(x: 4, y: 4), to: layer)
+        return layer.bounds.insetBy(dx: -1, dy: -1).contains(start) && layer.bounds.contains(inside) ? size : nil
+    }
+
+    private func save(_ window: NSWindow, _ name: String) {
+        Camera.save(
+            Camera.picture(of: window.windowNumber),
+            to: output.deletingLastPathComponent().appending(path: "\(name).png").path)
+    }
+
     // MARK: The way back from the floating window
 
     /// The windows that show a video by itself.
     var floatingWindows: [NSWindow] {
-        NSApp.windows.filter { $0.isVisible && $0.level == .floating && $0.frame.width > 150 }
+        NSApp.windows.filter { $0.isVisible && $0 is FloatingWindow }
     }
 
     /// Presses a button of the floating window as VoiceOver does.
     func pressFloating(_ name: String) async -> Bool {
         guard let small = floatingWindows.first, let content = small.contentView else { return false }
+        AccessibilityTree.listen()
         // Its buttons are only there while the pointer is.
         for step in 0..<3 {
             let moved = NSEvent.mouseEvent(
@@ -146,7 +218,9 @@ extension EngineCheck {
             print("         no “\(name)” in", tree.items.map { "\($0.role) “\($0.name)”" })
             return false
         }
-        return (button as? any NSAccessibilityProtocol)?.accessibilityPerformPress() ?? false
+        // SwiftUI's buttons answer without saying that they follow the protocol.
+        _ = button.perform(#selector(NSAccessibilityProtocol.accessibilityPerformPress))
+        return true
     }
 
     /// Leaves a film in every way there is, and comes back with the button of its window.
@@ -159,7 +233,7 @@ extension EngineCheck {
             }
             await pause(0.5)
             let there = seconds(film)
-            let isPressed = await pressFloating("Back to tab")
+            let isPressed = await pressFloating("Back to Tab")
             let isBack = await wait(3) { self.store.activeID == film && self.floatingWindows.isEmpty }
             check(
                 "back from \(from)", isPressed && isBack && window.isVisible && window.shell === self.shell,

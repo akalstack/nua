@@ -472,6 +472,12 @@ extension ShellModel {
         ask("", following: skill)
     }
 
+    /// From a picture on a new tab, in that tab.
+    func startHere(_ skill: SkillItem) {
+        guard skill.startsAtOnce, !showsWaysFirst(skill) else { return hold(skill) }
+        ask("", following: skill)
+    }
+
     /// Before a skill with several services starts for the first time, the person sees them and can leave some out.
     private func showsWaysFirst(_ skill: SkillItem) -> Bool {
         skill.needs.count > 1 && !space.packages.shelf.started.contains(skill.id)

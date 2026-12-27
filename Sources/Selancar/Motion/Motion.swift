@@ -21,6 +21,11 @@ struct MotionToken {
     static let neighbors = MotionToken(response: 0.18, damping: 1)
     static let drop = MotionToken(response: 0.36, damping: 0.74)
 
+    /// What is below the logo of a new tab comes up a few points while all of it fades in.
+    static let newTab = MotionToken(response: 0.24, damping: 1)
+    static let newTabRise: CGFloat = 8
+    static let newTabFade = 0.16
+
     // Surfaces
     /// Pages show where another one would be that is held over them, and buttons make room for one more.
     static let makeRoom = MotionToken(response: 0.34, damping: 0.94)

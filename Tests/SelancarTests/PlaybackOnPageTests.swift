@@ -125,7 +125,7 @@ extension AppTests {
             try await until("the offer") { shell.playbackOfferInView != nil }
             #expect(shell.notice == nil)
             await window.rest()
-            let area = PageTools.frame(in: window.stage.layout, shell: shell)
+            let area = try #require(PageTools.frames(in: window.stage.layout, shell: shell).last)
             #expect(area.height == PlaybackCard.height(try #require(shell.playbackOfferInView)), "it can be clicked")
 
             shell.answer(try #require(shell.playbackOfferInView), true)

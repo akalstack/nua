@@ -59,7 +59,7 @@ extension AppTests {
             store.select(one, from: .keyboard)
             try await until("the question") { shell.question != nil }
             await window.rest()
-            let card = PageTools.frame(in: layout, shell: shell).insetBy(dx: -8, dy: -8)
+            let card = try #require(PageTools.frames(in: layout, shell: shell).last).insetBy(dx: -8, dy: -8)
             try await between(in: card, "to a tab without") { store.select(two, from: .pointer) }
             try await between(in: card, "back to it") { store.select(one, from: .pointer) }
             shell.question.map { shell.answer($0, false) }

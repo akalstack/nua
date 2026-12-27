@@ -301,6 +301,10 @@ private struct AppearanceSettings: View {
                     .setting(say(search: "Theme Color") + " " + ReadyTheme.allCases.map(\.name).joined(separator: " "))
                 ColorRow(look: shell.space.look).setting(say(search: "Your colors gradient direction"))
                 SettingRow(say("New tab")) { Button(say("Customize…")) { shell.customize(from: .pointer) } }
+                SwitchRow(
+                    title: say("Shortcuts below the input"), detail: say("Up to four on a new tab. Customize them there."),
+                    isOn: shell.space.look.look.newTab.showsShortcuts
+                ) { isOn in shell.space.look.change { $0.newTab.showsShortcuts = isOn } }
             }
         } header: {
             Text(say("Theme"))

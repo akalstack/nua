@@ -74,6 +74,8 @@ class Engine : public TabStripModelObserver {
 
   Page* Find(SelancarPageID id);
   Page* Find(content::WebContents* contents);
+  // 0 for a page that is not of the interface.
+  SelancarPageID PageOf(content::WebContents* contents);
   // Null when there is no page in it.
   SelancarWindow* WindowFor(SelancarWindowID id);
   ExtensionButtons* ExtensionsOf(SelancarWindowID id);

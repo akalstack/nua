@@ -523,6 +523,22 @@ public struct ShellLayout: Equatable, Sendable {
             height: min(size.height, max(0, window.height - Self.margin - y)))
     }
 
+    /// What a site asks for: at the same place and edge as its panel, below the icon of the page that asks, also when that is
+    /// not the active one of several. It stays inside that page: a narrow one moves it to the left, and then makes it
+    /// narrower. Beside a very narrow page it may reach over the next.
+    public func siteCard(for tab: TabID?, size: CGSize) -> CGRect {
+        let area = tab.flatMap { split?.frames(in: page)[$0] } ?? page
+        // A folded page has no bar.
+        let bar = split == nil ? addressBar : tab.flatMap { paneBars[$0]?.addressInWindow }
+        let room = area.width - 16, width = max(0, min(size.width, max(room, min(300, page.width - 16))))
+        let x = max(min(bar?.minX ?? area.minX + 8, area.maxX - 8 - width), min(area.minX, page.maxX - width - 8) + 8)
+        let below = bar.map { $0.maxY + 6 } ?? area.minY + 8
+        let above = (bar?.minY ?? 0) - 6 - size.height
+        // Low in the window it has more room over the bar, as the panel does.
+        let y = below + size.height > window.height - Self.margin && above >= Self.margin ? above : below
+        return CGRect(x: x, y: y, width: width, height: min(size.height, max(0, window.height - Self.margin - y)))
+    }
+
     /// The icon of the site in the address bar, as large as a click needs. In the coordinates of the bar.
     public static let siteButton = CGRect(x: 7, y: 2, width: 26, height: 26)
 

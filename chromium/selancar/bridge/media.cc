@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/bind_post_task.h"
 #include "base/task/sequenced_task_runner.h"
@@ -63,6 +64,53 @@ constexpr char16_t kMeasureVideo[] = uR"((() => {
   return area / Math.max(1, innerWidth * innerHeight);
 })())";
 constexpr double kMainVideo = 0.15;
+
+constexpr base::TimeDelta kBetweenCaptions = base::Milliseconds(200);
+// Without subtitles there is little to look for.
+constexpr int kCaptionsRests = 5;
+
+// The subtitles of the floating video, as [there are some, they are on, the words of this moment]. Runs with a wish: 1 turns
+// them on, 0 off, and -1 only looks. A video has its own tracks, and the large players draw theirs into a box. YouTube has a
+// button for them, which also keeps the choice for the next video. Null in a frame without a floating video.
+constexpr char16_t kReadCaptions[] = uR"js(((wish) => {
+  const video = document.pictureInPictureElement;
+  if (!video) return null;
+  const words = text => text.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').trim().slice(0, 600);
+  const player = video.closest('.html5-video-player');
+  if (player) {
+    const button = player.querySelector('.ytp-subtitles-button');
+    const isOn = () => button?.getAttribute('aria-pressed') === 'true';
+    // The button is there for a video without any too, and calls them unavailable while they are being shown. What the page
+    // was sent with says it. After going to another video within the site nothing does, and then it is as YouTube has it.
+    const id = new URLSearchParams(location.search).get('v') || location.pathname.split('/').pop();
+    if (globalThis.selancarCaptions?.id !== id) {
+      const sent = [...document.scripts].map(one => one.textContent).find(text => text.includes('ytInitialPlayerResponse = {'));
+      const isSame = sent?.match(/"videoDetails":\{"videoId":"([\w-]+)"/)?.[1] === id;
+      globalThis.selancarCaptions = { id, has: !isSame || sent.includes('"captionTracks":[') };
+    }
+    const has = !!button && button.style.display !== 'none' && globalThis.selancarCaptions.has;
+    if (has && wish >= 0 && isOn() !== !!wish) button.click();
+    // Turned on, it first says for a moment which language and where to click. That is about its page.
+    const lines = [...player.querySelectorAll('.caption-window:not([id*="_"]) .caption-visual-line')].map(one => one.textContent);
+    return [has, has && isOn(), words(lines.join('\n'))];
+  }
+  const tracks = [...video.textTracks].filter(one => one.kind === 'captions' || one.kind === 'subtitles');
+  if (tracks.length && wish >= 0) {
+    if (wish) {
+      const mine = navigator.languages.map(one => one.split('-')[0]);
+      const rank = one => { const at = mine.indexOf(one.language.split('-')[0]); return at < 0 ? 99 : at };
+      if (!tracks.some(one => one.mode === 'showing')) tracks.sort((a, b) => rank(a) - rank(b))[0].mode = 'showing';
+    } else for (const one of tracks) if (one.mode === 'showing') one.mode = 'disabled';
+  }
+  const shown = tracks.find(one => one.mode === 'showing');
+  if (shown) {
+    const cues = [...(shown.activeCues || [])].map(one => one.getCueAsHTML ? one.getCueAsHTML().textContent : one.text);
+    return [true, true, words(cues.join('\n'))];
+  }
+  const box = [...document.querySelectorAll('.vjs-text-track-display, .jw-captions, .shaka-text-container, .vp-captions, ' +
+    '.plyr__captions, .bmpui-ui-subtitle-overlay, .player-timedtext, .captions-container')].find(one => one.innerText?.trim());
+  return [tracks.length > 0 || !!box, !!box, box ? words(box.innerText) : ''];
+}))js";
 
 }  // namespace
 
@@ -222,6 +270,18 @@ void PageMedia::Send() {
   } else {
     Watch(false);
   }
+  if (state.is_floating != captions_clock_.IsRunning()) {
+    captions_looks_ = 0;
+    captions_wish_.reset();
+    caption_.clear();
+    can_have_captions_ = has_captions_ = false;
+    if (state.is_floating) {
+      captions_clock_.Start(FROM_HERE, kBetweenCaptions,
+                            base::BindRepeating(&PageMedia::LookForCaptions, base::Unretained(this)));
+    } else {
+      captions_clock_.Stop();
+    }
+  }
   const SelancarClient& client = Engine::Get().client();
   client.page_media_changed(client.context, id_, &state);
 }
@@ -270,6 +330,51 @@ void PageMedia::FloatWhenHidden(int tries) {
         FROM_HERE, base::BindOnce(&PageMedia::FloatWhenHidden, weak_factory_.GetWeakPtr(), tries - 1),
         base::Milliseconds(50));
   }
+}
+
+void PageMedia::TurnCaptions(bool on) {
+  captions_wish_ = on;
+  captions_looks_ = 0;
+  LookForCaptions();
+}
+
+void PageMedia::LookForCaptions() {
+  if (captions_looks_++ % (has_captions_ ? 1 : kCaptionsRests) != 0) {
+    return;
+  }
+  const std::optional<bool> wish = std::exchange(captions_wish_, std::nullopt);
+  const std::u16string script =
+      base::StrCat({kReadCaptions, u"(", !wish ? u"-1" : *wish ? u"1" : u"0", u")"});
+  // The video can be in a frame of another site.
+  contents_->GetPrimaryMainFrame()->ForEachRenderFrameHost([&](content::RenderFrameHost* frame) {
+    if (!frame->IsRenderFrameLive()) {
+      return;
+    }
+    frame->ExecuteJavaScriptInIsolatedWorld(
+        script,
+        base::BindOnce(
+            [](base::WeakPtr<PageMedia> media, base::Value result) {
+              const base::ListValue* found = result.GetIfList();
+              if (!media || !found || found->size() != 3 || !media->captions_clock_.IsRunning()) {
+                return;
+              }
+              const bool can_have = (*found)[0].GetIfBool().value_or(false);
+              const bool is_on = (*found)[1].GetIfBool().value_or(false);
+              const std::string* words = (*found)[2].GetIfString();
+              const std::string caption = is_on && words ? *words : std::string();
+              if (can_have == media->can_have_captions_ && is_on == media->has_captions_ &&
+                  caption == media->caption_) {
+                return;
+              }
+              media->can_have_captions_ = can_have;
+              media->has_captions_ = is_on;
+              media->caption_ = caption;
+              const SelancarClient& client = Engine::Get().client();
+              client.page_captions_changed(client.context, media->id_, can_have, is_on, caption.c_str());
+            },
+            weak_factory_.GetWeakPtr()),
+        ISOLATED_WORLD_ID_CHROME_INTERNAL);
+  });
 }
 
 void PageMedia::FindVideo() {

@@ -171,7 +171,7 @@ struct GalleryThemePage: View {
             }
             FactRows(facts: [
                 Fact(say("By"), theme.maker.isEmpty ? say("You") : theme.maker), Fact(say("Letters"), theme.look.style.font.name),
-                Fact(say("Icons"), theme.look.style.icons.name), Fact(say("Corners"), corners), Fact(say("Pictures"), pictures),
+                Fact(say("Corners"), corners), Fact(say("Pictures"), pictures),
             ])
             .padding(.vertical, 6).card()
             if !theme.credits.isEmpty {

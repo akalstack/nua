@@ -36,7 +36,6 @@ public struct ThemeWish: Equatable, Sendable {
     public var direction: Double?
     public var amount: Double?
     public var font: ThemeFont?
-    public var icons: IconSet?
     public var corners: Double?
     /// What each picture shows. An empty text takes one away.
     public var pictures: [Spot: String] = [:]
@@ -45,7 +44,7 @@ public struct ThemeWish: Equatable, Sendable {
 
     public init(
         name: String? = nil, colors: [String] = [], direction: String? = nil, amount: Double? = nil, font: String? = nil,
-        icons: String? = nil, corners: String? = nil,
+        corners: String? = nil,
         pictures: [String: String] = [:]
     ) {
         self.name = name.flatMap(Self.words).map { String($0.prefix(BrowserTheme.mostName)) }
@@ -56,7 +55,6 @@ public struct ThemeWish: Equatable, Sendable {
             let name = name.trimmingCharacters(in: .whitespaces)
             return ThemeFont(name: ThemeFont.ofSystem.first { $0.name.lowercased() == name.lowercased() }?.name ?? name)
         }
-        self.icons = icons.flatMap { IconSet(rawValue: $0.trimmingCharacters(in: .whitespaces).lowercased()) }
         self.corners = corners.flatMap(Self.corners)
         for (id, shows) in pictures {
             guard let spot = Spot(id: id.lowercased()) else { continue }
@@ -99,7 +97,7 @@ public struct ThemeWish: Equatable, Sendable {
     }
 
     public var isEmpty: Bool {
-        colors.isEmpty && direction == nil && amount == nil && font == nil && icons == nil && corners == nil && pictures.isEmpty
+        colors.isEmpty && direction == nil && amount == nil && font == nil && corners == nil && pictures.isEmpty
     }
 
     /// The look with all of the wish that needs nobody else. The pictures that were there stay until new ones are ready.
@@ -112,7 +110,6 @@ public struct ThemeWish: Equatable, Sendable {
         }
         if let amount { look.amount = amount }
         if let font { look.style.font = font }
-        if let icons { look.style.icons = icons }
         if let corners { look.style.setCorners(corners) }
         for (spot, shows) in pictures where shows.isEmpty {
             switch spot {
@@ -137,7 +134,7 @@ extension ThemeWish {
         """
         You design how a web browser looks. The person describes what they want, and you answer with one JSON object and nothing else.
 
-        {"name": "a short name", "colors": ["#rrggbb"], "direction": "bottom right", "amount": 0.5, "font": "…", "icons": "standard|thin|bold|filled|pixel", "corners": "square|small|standard|round", "pictures": {"new_tab": "…", "sidebar": "…", "figure": "…"}}
+        {"name": "a short name", "colors": ["#rrggbb"], "direction": "bottom right", "amount": 0.5, "font": "…", "corners": "square|small|standard|round", "pictures": {"new_tab": "…", "sidebar": "…", "figure": "…"}}
 
         - colors: one to five. The first is the main one. Several run into each other over the whole window, and direction says where the last one lies: top, right, bottom, left or a corner. The browser makes light and dark from them and keeps text readable.
         - amount: how much of the colors is seen, from 0 to 1.
@@ -160,7 +157,7 @@ extension ThemeWish {
             name: text("name"),
             colors: (all["colors"] as? [Any])?.compactMap { $0 as? String } ?? [text("color")].compactMap(\.self),
             direction: text("direction"), amount: (all["amount"] as? NSNumber)?.doubleValue, font: text("font"),
-            icons: text("icons"), corners: text("corners"),
+            corners: text("corners"),
             pictures: (all["pictures"] as? [String: Any] ?? [:]).compactMapValues { $0 as? String })
         if isEmpty { return nil }
     }
@@ -212,7 +209,7 @@ extension Look {
                 "colors \(blend.colors.map(\.webName).joined(separator: " ")) at \(Int(blend.direction)) degrees"
             }
         var parts = [
-            color, "font \(style.font.name)", "\(style.icons.rawValue) icons",
+            color, "font \(style.font.name)",
             "corners \(style.corners.formatted(.number.locale(Language.current.locale).precision(.fractionLength(0...1))))",
         ]
         let with =

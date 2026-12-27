@@ -326,18 +326,23 @@ extension AppTests {
             #expect(try titles(ids[1]).contains("Reload Page") && store.activeID == ids[1], "its commands are about this page")
         }
 
-        @Test func `a question stands over the page that asks, and the active one is asked first`() async throws {
+        @Test func `a question stands below the icon of the page that asks, and the active one is asked first`() async throws {
             let ids = open(2)
             shell.openSideBySide(ids, from: .keyboard)
             store.select(ids[0], from: .keyboard)
             Task { await shell.ask(ids[1], [.location], "https://site1.example") }
             try await until("the question") { shell.question?.tab == ids[1] }
-            let places = PageTools.frames(in: stage.layout, shell: shell).filter { $0.width > 0 }
-            #expect(places.count == 1)
-            #expect(try #require(stage.pages.host(of: ids[1])).frame.contains(try #require(places.first)))
+            func isBelowIcon(_ id: TabID) throws -> Bool {
+                let places = PageTools.frames(in: stage.layout, shell: shell).filter { $0.width > 0 }
+                let card = try #require(places.first), page = try #require(stage.pages.host(of: id)).frame
+                let bar = try #require(stage.layout.paneBars[id]).addressInWindow
+                return places.count == 1 && card.minX >= page.minX && card.maxX <= page.maxX && card.minX <= bar.minX
+                    && card.minY == bar.maxY + 6
+            }
+            #expect(try isBelowIcon(ids[1]))
             Task { await shell.ask(ids[0], [.location], "https://site0.example") }
             try await until("the other question") { shell.question?.tab == ids[0] }
-            #expect(try #require(stage.pages.host(of: ids[0])).frame.contains(PageTools.frame(in: stage.layout, shell: shell)))
+            #expect(try isBelowIcon(ids[0]))
         }
 
         @Test func `a link held at the side of a page opens beside it, and in the middle it is left to the page`() {

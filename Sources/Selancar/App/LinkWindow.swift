@@ -102,6 +102,7 @@ extension ShellModel {
             .pageSource, .toggleBookmark, .showSite:
             isPage
         case .translatePage: canTranslate
+        case .floatVideo: media.canFloat(nil)
         case .back: canGoBack
         case .forward: canGoForward
         default: false

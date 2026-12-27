@@ -118,6 +118,7 @@ extension ShellModel {
         guard let url = store.models[tab]?.page?.url, space.playback?.mayOffer(url) == true, playbackOffer != offer else {
             return
         }
+        makeRoomForAsk(of: tab)
         withAnimation(motion.morph(.entry)) { playbackOffer = offer }
         announce(offer.title)
     }

@@ -51,7 +51,7 @@ struct ReaderButtons: View {
     var pane: PaneModel?
     static func width(_ shell: ShellModel, _ tab: TabID? = nil) -> CGFloat {
         (shell.proxyMark(tab) == nil ? 0 : 28) + TranslateButtons.width(shell, tab) + MacroMark.width(shell, tab)
-            + (shell.canRead(tab) ? shell.isReading(tab) ? 56 : 28 : 0)
+            + (shell.media.canFloat(tab) ? 28 : 0) + (shell.canRead(tab) ? shell.isReading(tab) ? 56 : 28 : 0)
     }
 
     var body: some View {
@@ -62,6 +62,13 @@ struct ReaderButtons: View {
             }
             MacroMark(shell: shell, tab: tab)
             TranslateButtons(shell: shell, tab: tab)
+            if shell.media.canFloat(tab) {
+                let floats = shell.media.isFloating(tab)
+                IconButton(
+                    symbol: floats ? "pip.exit" : "pip.enter", label: floats ? say("Stop Floating") : say("Float Video"),
+                    keys: shell.keys(.floatVideo), size: 28, iconSize: 12
+                ) { shell.act(on: tab) { if let id = shell.store.activeID { shell.media.toggleFloating(id) } } }
+            }
             if shell.isReading(tab) {
                 IconButton(symbol: "textformat.size", label: say("How Articles Look"), size: 28, iconSize: 12) {
                     shell.act(on: tab) { shell.toggleReaderPanel() }

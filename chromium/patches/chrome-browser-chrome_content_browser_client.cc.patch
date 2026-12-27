@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 9bf9d52971..a6e648fbf6 100644
+index 9bf9d52971..a210d0c88b 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
 @@ -435,6 +435,7 @@
@@ -35,3 +35,15 @@ index 9bf9d52971..a6e648fbf6 100644
    if (!http_auth_coordinator_) {
      http_auth_coordinator_ = CreateHttpAuthCoordinator();
    }
+@@ -7820,6 +7832,11 @@ bool ChromeContentBrowserClient::HandleExternalProtocol(
+ std::unique_ptr<content::VideoOverlayWindow>
+ ChromeContentBrowserClient::CreateWindowForVideoPictureInPicture(
+     content::VideoPictureInPictureWindowController* controller) {
++  if (const auto create = selancar::GetHooks().create_floating_window) {
++    if (auto window = create(controller)) {
++      return window;
++    }
++  }
+   return CreateVideoOverlayWindow(controller);
+ }
+ 

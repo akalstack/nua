@@ -189,7 +189,7 @@ extension AppTests {
             window.stage.addSubview(surface)
             shell.space.look.change {
                 $0.colors = .ready(.forest)
-                $0.style = LookStyle(font: .serif, icons: .bold, corners: 0)
+                $0.style = LookStyle(font: .serif, corners: 0)
             }
             surface.updateLayer()
             #expect(surface.layer?.cornerRadius == 0 && window.stage.liveColors.style.font == .serif)
@@ -425,7 +425,7 @@ extension AppTests {
             shell.customize(from: .pointer)
             let before = try #require(shell.customizer.before), theme = ThemeScene.nightCity.theme()
             await shell.wear(theme)
-            #expect(look.isWearing(theme) && look.style.icons == .filled && look.look.pictures[.sidebar]?.dark != nil)
+            #expect(look.isWearing(theme) && look.style.font == .rounded && look.look.pictures[.sidebar]?.dark != nil)
             look.undo()
             #expect(look.look == before && !look.isWearing(theme))
             await shell.wear(theme)

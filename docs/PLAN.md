@@ -132,8 +132,13 @@ Asked for by the owner on 2026-12-24. After opening `example.atlassian.net/brows
 - The logo, one large centered input with **Add tabs** and the choice of AI, and a few features in a word each. No news, ads or lists of recent items; recent chats are in the chat history and the command bar.
 - **Quiet glow:** a soft blue light under the input. It grows a little with focus and typing, and moves down with the input when a message is sent. Chosen by the owner on 2026-12-22.
 - **No greeting.** "Good evening. Where to?" was removed by the owner on 2026-12-23. The page starts with the logo, a little larger than before and close above the input, and the two sit as one group above the middle, with about a third of the free room over them (measured against Dia on 2026-12-25, when the owner asked for it). The text inside the input says what can be typed.
-- **Below the input:** **Skills**, **Routines**, **Tasks** and **Gallery** as small buttons, asked for by the owner on 2026-12-25 instead of the icons of pinned sites, because the sidebar has those already. **Skills** opens the same list as "/", in the input of this tab. The others open where they always do. Only what works now is there, so without AI most of them are gone, and a narrow window shows only the symbols.
-  - **Drawn icons, not small buttons** (the owner, 2026-12-25, after seeing Dia's): each is a small picture of its own with its word below it, in one row with room between them. Drawn for Selancar, all in one hand, with a little depth and in the colors of the theme, light and dark. An icon set of a theme can replace them. None carries a badge.
+- **Below the input: at most four shortcuts, chosen by the person** (the owner, 2026-12-27). They begin as **Skills**, **Routines**, **Tasks** and **Gallery**, asked for on 2026-12-25 instead of the icons of pinned sites, because the sidebar has those already.
+  - **What can stand there:** those four, **Chat**, **Bookmarks**, **History**, **Downloads**, **Passwords**, and a skill, routine or macro of one's own. Skills opens the same list as "/", in the input of this tab, and Chat begins one there. The others open where they always do. An own skill or routine starts with the click, an own macro opens its site first. Library is not offered, because it is the page that holds bookmarks, history and downloads.
+  - **Changing them:** drag one to another place. A right-click has **Change**, moving, **Remove**, adding while there are fewer than four, and **Hide Shortcuts**. **Customize** has the same as a list, with the switch **Shortcuts below the input**, which is in Settings too. Everything works by keyboard (Option and an arrow moves one) and with VoiceOver.
+  - **Hidden means gone:** the page keeps no gap for them. A line with **Undo** says that Customize brings them back, and the choice is kept. Removing the last one hides the row the same way.
+  - **Only what works now is there.** Without AI the places of AI stay reserved and come back with it. When an own skill, routine or macro was deleted, the first usual one that is free takes its place.
+  - They belong to the profile. A theme never changes them, and a private window has none of the person's own.
+  - **Drawn icons, not small buttons** (the owner, 2026-12-25, after seeing Dia's): each is a small picture of its own with its word below it, in one row with room between them. Drawn for Selancar, all in one hand, with a little depth and in the colors of the theme, light and dark. They are the same in every theme (the owner, 2026-12-27: "Yes, one style"), only Arcade has them in pixels. None carries a badge.
   - **A click on Tasks does not move its picture** (the owner, 2026-12-25: "clicking it should not need an animation", only for Tasks and only the icon). Its small movement ends with the click and does not play again when the row glides aside below the pointer, only after the pointer has left and come back. The list opens and closes as before.
   - **Each has one small movement of its own under the pointer** (the owner, 2026-12-25: "when hovering it will animated just like Dia do but still calm"). It tells what the button does: the line for typing blinks in the card of Skills, the arrows of Routines turn once, a tick draws itself in Tasks, and the pictures of the Gallery spread a little.
     - It plays once, in about half a second, without a bounce, and rests in its first look again. It does not repeat while the pointer stays. Leaving early lets it go back from where it is.
@@ -145,6 +150,7 @@ Asked for by the owner on 2026-12-24. After opening `example.atlassian.net/brows
   - **Try It for a Week** remembers which browser was the default. After seven days the same line asks once: "Keep Selancar as your default browser?" with **Keep** and **Back to Chrome**, with the name of that browser. Nothing changes back by itself, and the cross means keep. When that browser is gone or the default was changed elsewhere, nothing is asked.
 - **Font:** titles in setup use the logo's font (Plus Jakarta Sans, medium). Buttons, tabs, menus and chat text stay in the Mac's system font. The font ships inside the app with its license.
 - **The logo stands still** (the owner, 2026-12-25: "remove the slow movement of the selancar icon on new tab i dont like it"). It is there with the page and does not tilt, float or arrive. It moves only in setup, once.
+- **A new tab comes with a light movement** (the owner, 2026-12-27: "add light motion / animation when opening the new tab"): what stands on it rises a few points and fades in, once. The input takes letters from the first moment, and with Reduce Motion nothing rises.
 - Ready to type at once. The animation never delays typing.
 - **No suggestions on the new tab.** The owner had them removed on 2026-12-24. Recent chats are in the list of the AI panel, in the command bar and in the chat history.
 - **Suggestions beside a page** are made on the Mac with simple rules, see "The list is the start" under "Tasks". Nothing is sent to AI until one is chosen. **Suggestions** is a switch of its own beside the other AI switches, in Settings and in setup, on by default. A right-click on one offers **Hide Suggestions**. Skills behind "/" and completions of addresses stay.
@@ -155,7 +161,7 @@ Asked for by the owner on 2026-12-24. After opening `example.atlassian.net/brows
 - A quiet **Customize** button in the corner opens the editor for themes as a sheet of its own on the right, see "Themes that change the whole browser". The new tab makes room for it, so every change shows at once on the real one. Only a narrow window has it over the page. It has **Undo**, **Discard** and **Back to the Original**.
 - **Background:** the quiet glow (default), plain, one of a small set of calm backgrounds made for Selancar, or the person's own picture.
 - **An own picture** is copied into the profile and stays on this Mac. It can be moved and made larger to fit. Selancar darkens or lightens it just enough, so text always keeps its contrast, and offers a theme in its colors.
-- **Parts:** the logo and the features below the input can each be shown or hidden. The input always stays. The choice of sites went with their row on 2026-12-25.
+- **Parts:** the logo and the shortcuts below the input can each be shown or hidden. The input always stays. The choice of sites went with their row on 2026-12-25.
 - Each profile has its own. A private window always has its own plain look, and says **Private** in a word at the left of its toolbar.
 - Still no news and no ads, and nothing is loaded from the internet for it. Ready within 100 ms with every background.
 
@@ -231,7 +237,13 @@ Decided on 2026-12-23. Everyday help that works without AI and stays out of the 
 - **Always translate this language** and **Never for this site** can be chosen.
 
 **Floating video**
-- A video that plays with sound moves into a small floating window when its tab is left, and back into the page when the tab is opened again. The window is Chromium's own, with Chromium's buttons. Selancar decides when it opens, because Chromium's automatic way asks the page first and most pages never answer.
+- A video that plays with sound moves into a small floating window when its tab is left, and back into the page when the tab is opened again. Selancar decides when it opens, because Chromium's automatic way asks the page first and most pages never answer.
+- **The window is Selancar's own** (the owner, 2026-12-27). Chromium draws the video into it. It stands in the lower right corner of the page, 384 by 216 points for most videos, in the proportions of the video and without bars, and never over the input of AI, a question or what needs you.
+- **At rest there is only the video.** The pointer or the keyboard brings **Back to Tab**, the name of the site, **Close**, play or pause, 10 seconds back and forward, the sound and a line to drag. A live video has no line. A call has its microphone, its camera and **Leave the Call**.
+- **Subtitles** (the owner: "add also CC work on PIP, other browser not doing it we should do"): when the video has them, a button turns them on and off, and they are drawn in the small window too.
+- **It floats without leaving the tab as well:** the button **Float** in the address bar, or Option-Command-P.
+- **Drag it anywhere.** Near a corner it finds that corner by itself. It can be made larger and smaller at its edges, and its place and size are remembered. In its first place it goes along with the window of Selancar.
+- A click plays or pauses, a double click or Back to Tab goes back to the page. It glides there and back, and with Reduce Motion it is simply there.
 - Never for silent videos, ads next to a text or tabs AI opened. One switch turns it off, and closing the floating video keeps it closed for that tab.
 
 ### Media controls
@@ -244,7 +256,7 @@ Decided on 2026-12-23. Music, a video or a call in another tab can be controlled
 - **Several at once:** each gets its own line, the newest at the bottom. More than three scroll.
 - **Tabs on top or a hidden sidebar:** a small button with moving sound bars appears beside the AI button. It opens the same player below it.
 - **On the tab:** small sound bars show that it plays. Pointing at them shows a speaker, and a click mutes the tab.
-- **Floating video** can do the same, and its picture is then not shown a second time in the player. Its window keeps Chromium's look: another one would need a patch for a window that Chromium often changes.
+- **Floating video** can do the same, and its picture is then not shown a second time in the player. Its window is Selancar's own since 2026-12-27, see "Floating video".
 - **The Mac's own controls:** the media keys, headphones and Control Center control the same thing.
 - **Private windows** show it only in their own window, and keep the name out of the Mac's own controls. Tabs AI opened are muted and never appear in it.
 - **Look:** the position is one slim plain bar in the text color, without a knob or a wave. It grows a little when the pointer is on it. A soft glow takes its color from the cover, kept weak enough that text stays easy to read. Everything else follows the sidebar.
@@ -253,6 +265,7 @@ Decided on 2026-12-23. Music, a video or a call in another tab can be controlled
 Decided on 2026-12-23. A call, a film, a form or a PDF has to work on the first try, as in Chrome. Chromium has most of this already, so the work is to turn it on, connect it and give it Selancar's look.
 
 **Camera, microphone and speaker**
+- **The question stands below the icon of the site** (the owner, 2026-12-27: "the position should on bottom of the domain icon right? just like chrome"), in the same place as the panel of that icon. So do the question what to share and the offer for a protected video. Side by side it is below the icon of the page that asks. One page shows one of them at a time: first the question, then sharing, then the offer. While the panel of the site or the list of addresses is open it steps aside, and it is there again after that. A new question closes the panel.
 - The question of a site shows the camera's picture and the microphone's level before **Allow**, with a choice of device. Nothing goes to the site until then.
 - While a site uses one, its tab and the address bar show a small mark. A click shows which camera, microphone and speaker it uses, changes them during the call, and turns them off for this site.
 - The choice is kept for each site. When headphones are unplugged, it goes back to the Mac's own choice and says so. Settings has the usual choice for all sites.
@@ -274,7 +287,7 @@ Decided on 2026-12-23. A call, a film, a form or a PDF has to work on the first 
 **Protected playback in a tab** (the owner, 2026-12-23: one window, only the tab is different, and the site is remembered)
 - **Known sites open like this from the first visit** (the owner, 2026-12-24), so nobody signs in twice. No question and no second load. The first time, a small note says "Opened with Protected playback so it can play here", with **Open normally**, which is remembered. Setup says nothing about it.
   - Only where nothing is lost: when the profile already has sign-ins for that site in the normal engine, the offer below comes instead.
-- **The offer** on every other site: when a page asks for protection that our engine does not have, a small card under the address bar says "This video is protected" with **Play here** and **Not now**. It says beforehand that the site may ask to sign in again and that extensions stay off in this tab. Nothing on the page moves.
+- **The offer** on every other site: when a page asks for protection that our engine does not have, a small card below the icon of the site says "This video is protected" with **Play here** and **Not now**. It says beforehand that the site may ask to sign in again and that extensions stay off in this tab. Nothing on the page moves.
 - **The switch:** the same tab goes on in the same place and window. The old picture stays until the new page has drawn, so nothing flashes.
 - **Remembered:** Play here keeps the choice for this site in this profile. Next time the site opens like that right away, without a question and without loading twice. Settings lists these sites and can remove them. A private window forgets them when it closes.
 - **The list of known sites** is one file in Selancar's repository on GitHub, so it can change without a new version of the app. Its first entries are the players of Spotify and Apple TV, both played by the owner in WebKit.
@@ -1554,7 +1567,7 @@ This is the main thing that should make Selancar feel special.
 | Peek | The panel grows from the link, and shrinks back to it when closed. **Open as Tab** lets it grow into the page while its tab appears in the list |
 | Small window to tab | It glides into the main window, and the new tab lights up briefly |
 | Translate a page | The words in view fade to the new language in place. Nothing scrolls or jumps |
-| Floating video | The video glides from the page to the corner. On the way back the window closes at once, because it is Chromium's |
+| Floating video | The video glides from the page to the corner. On the way back it glides into the page, unless the page is not in view |
 | Media player | It rises from the bottom of the sidebar and folds away again. It opens upward from its small line. The position bar grows under the pointer without moving anything around it |
 | Draft preview | The card grows from the chat's line, and folds into "Sent" when it is done |
 | Result card | It fades in at its full size, and values change in place |
@@ -1661,7 +1674,7 @@ Decided on 2026-12-23. A theme always has a light and a dark side that belong to
   - **Everywhere:** the window, sidebar, tabs, toolbar and address bar, new tab, chat, cards, inputs, menus of our own, small windows, Settings, the Gallery and setup. Nobody has to look for what changed.
   - **One to five colors.** With two or more they run into each other over the whole window as one gradient behind everything, with a direction to choose. Panels lie over it as one lighter or darker layer, so they still stand apart.
   - **The slider Color** goes from a breath of color to all of it. Ready themes and new ones begin clearly colored.
-  - **Icons and the logo take the color too:** the symbols in the interface, the mark on the new tab and the S in the chat. Their shapes stay, unless the theme has an icon set.
+  - **Icons and the logo take the color too:** the symbols in the interface, the mark on the new tab and the S in the chat. Their shapes stay. Only Arcade, and themes made from it, have them in pixels.
 - **What never changes:** the meaning of warnings, the look of approval cards that says they come from Selancar, group colors, the icons of websites, services and AIs, and websites themselves. Websites only learn whether it is light or dark.
 - **For each profile.** A profile with a theme of its own needs no extra glow. The others keep the soft glow in their color.
 - **Where:** the look step in setup, **Customize** on the new tab, Settings, the command bar, or by asking AI, which can be undone.
@@ -1679,7 +1692,7 @@ Decided on 2026-12-24, asked for by the owner: "customize whole browser, for exa
 | Pictures | The sidebar, the new tab, behind an empty chat, and the bar with tabs on top. Each with its place, size and opacity |
 | A figure | One picture with a clear ground, small at the bottom of the sidebar or the new tab. It takes no clicks |
 | Font | Any font on this Mac, or one of a few open ones that come with Selancar. For the browser itself, never for websites |
-| Icons | Ready sets: Standard, Thin, Bold, Filled and Pixel, or a drawn set for the main buttons. A missing one falls back to Standard |
+| Icons | One style everywhere (the owner, 2026-12-27: "Yes, one style"). Only Arcade, and themes made from it, have pixels. An older theme with thin, bold or filled icons opens with the usual ones and keeps everything else |
 | Shape | Corners from square to round |
 
 - **Pictures lie back, and their slider is called Opacity** (the owner, 2026-12-25: "picture on theme should have opacity right? now its not"). It was called Strength and began at 100%, so a picture stood at full power behind the tabs.
@@ -2047,7 +2060,7 @@ Starts after Stage 4H, which makes the light theme softer.
 ### Stage 4AC: Themes that change the whole browser
 Starts right after Stage 4P, which builds the colors, the pictures of the new tab and the editor with room for this.
 
-- Pictures in more places, a figure, fonts, icon sets and corners, all through one place in the code for each
+- Pictures in more places, a figure, fonts and corners, all through one place in the code for each
 - The file of a theme, six ready ones, and **Themes** in the Gallery
 - **Make your own** with AI, first with Codex and with drawings of the chat's AI, then free pictures from the internet
 

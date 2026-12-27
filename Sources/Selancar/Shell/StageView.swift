@@ -600,6 +600,7 @@ final class StageView: NSView, ShellStage {
         // Only the edge is on its way, and all the rest has its place when that has arrived.
         if edgeIsMoving, layout == old, tabBefore == shell.store.activeID { return }
         generation += 1
+        defer { shell.media.floating?.follow(slides: spring != nil && !isLive) }
         letPanelsGo()
         // What is open already is there at once when somebody goes to it. Only what opens and closes may fade.
         let isOtherTab = tabBefore != shell.store.activeID
@@ -1080,6 +1081,14 @@ final class StageView: NSView, ShellStage {
     func focusPlayer() { if !isAway { window?.makeFirstResponder(player) } }
 
     /// Where the page is on the screen, for a video that leaves it.
+    var freeOnScreen: CGRect? {
+        window?.convertToScreen(convert(layout.view == .page ? layout.page : layout.card, to: nil))
+    }
+    /// Beside a page it is only there while the panel is open. Closed, it waits where nobody sees it.
+    var inputOnScreen: CGRect {
+        guard layout.view != .page || layout.isAssistantOpen else { return .null }
+        return window?.convertToScreen(convert(input.frame, to: nil)) ?? .null
+    }
     var pageOnScreen: CGRect? { window?.convertToScreen(convert(layout.page, to: nil)) }
 
     // MARK: Pages
@@ -1199,7 +1208,18 @@ final class StageView: NSView, ShellStage {
         start.move(to: layout.card, with: spring, shift: CGPoint(x: shift, y: 0))
         if isShown { start.isHidden = false }
         start.fade(to: isShown ? 1 : 0, over: spring == nil ? nil : isShown ? 0.24 : 0.12)
+        if isShown, shell.store.cameNew(), window?.isVisible == true { arriveNew() }
         tabs.isHidden = false
+    }
+
+    /// A new tab opened: it is not only there, it comes. Its logo stands still, and the input takes letters from the start.
+    private func arriveNew() {
+        let time = MotionToken.newTabFade * motion.slowness
+        start.fadeIn(over: time)
+        input.fadeIn(over: time)
+        guard motion.effects != .reduced, let spring = motion.layerSpring(.newTab) else { return }
+        input.glide(from: MotionToken.newTabRise, with: spring)
+        shell.newTabs += 1
     }
 
     /// The open tab on top stands on the right corner of the sheet, which is square below it.

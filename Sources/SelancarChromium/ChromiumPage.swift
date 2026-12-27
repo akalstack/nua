@@ -41,6 +41,8 @@ final class ChromiumPage: @MainActor ReaderPage {
     // What plays, see ChromiumMedia.
     var media: PageMedia?
     var mediaCover: CGImage?
+    var floating: PageFloating?
+    var captions: PageCaptions?
     var watching: ((CGImage) -> Void)?
 
     var isMuted = false { didSet { if isMuted != oldValue { bridge.page_mute(id, isMuted) } } }

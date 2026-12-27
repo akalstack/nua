@@ -40,6 +40,7 @@ class PageMedia : public media_session::mojom::MediaSessionObserver {
   void Do(SelancarMediaAction action, double value);
   // Pictures of the video while somebody looks at them. The page still counts as hidden.
   void Watch(bool on);
+  void TurnCaptions(bool on);
 
  private:
   // media_session::mojom::MediaSessionObserver:
@@ -58,6 +59,7 @@ class PageMedia : public media_session::mojom::MediaSessionObserver {
   void SendPicture(const SkBitmap& picture);
   void FloatIfMain();
   void FloatWhenHidden(int tries);
+  void LookForCaptions();
   void FindVideo();
   void TakePicture();
   bool Has(media_session::mojom::MediaSessionAction action) const;
@@ -73,6 +75,13 @@ class PageMedia : public media_session::mojom::MediaSessionObserver {
   GURL picture_;
   bool is_sending_ = false;
   bool was_there_ = false;
+  // Runs while its video floats.
+  base::RepeatingTimer captions_clock_;
+  int captions_looks_ = 0;
+  bool can_have_captions_ = false;
+  bool has_captions_ = false;
+  std::string caption_;
+  std::optional<bool> captions_wish_;
   // Set while somebody watches: where the video is in the page, and what keeps it drawing.
   base::RepeatingTimer clock_;
   base::ScopedClosureRunner drawing_;

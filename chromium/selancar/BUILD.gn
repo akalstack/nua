@@ -92,15 +92,21 @@ source_set("bridge") {
   ]
   if (is_mac) {
     sources += [
+      "bridge/floating.h",
+      "bridge/floating_mac.mm",
       "bridge/native_mac.mm",
       "bridge/page_menu.h",
       "bridge/page_menu.mm",
     ]
-    frameworks = [ "AppKit.framework" ]
+    frameworks = [
+      "AppKit.framework",
+      "QuartzCore.framework",
+    ]
   }
   deps = [
     ":hooks",
     "//base",
+    "//cc",
     "//chrome/app:command_ids",
     "//chrome/browser",
     "//chrome/browser/affiliations",
@@ -191,9 +197,12 @@ source_set("bridge") {
     "//services/media_session/public/mojom",
     "//skia",
     "//third_party/blink/public/common",
+    "//ui/accelerated_widget_mac",
     "//ui/base",
     "//ui/color",
+    "//ui/compositor",
     "//ui/content_accelerators",
+    "//ui/display",
     "//ui/gfx",
     "//ui/menus",
     "//ui/native_theme",

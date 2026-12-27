@@ -32,4 +32,23 @@ import Testing
             #expect(panel.minX == layout.addressBar.minX && panel.minY > layout.addressBar.maxY)
         }
     }
+
+    // MARK: What a site asks for
+
+    @Test(arguments: [640.0, 760, 1280, 2560], TabLayout.allCases)
+    func `a question opens at the edge of the panel, whatever is around the page`(width: Double, tabs: TabLayout) {
+        for (isOpen, side) in [(true, SidebarSide.left), (true, .right), (false, .left)] {
+            for (hasChat, isFull) in [(false, false), (true, false), (false, true)] {
+                let layout = ShellLayout(
+                    window: CGSize(width: width, height: 700), tabs: tabs, isSidebarOpen: isOpen, side: side,
+                    isAssistantOpen: hasChat, isFullScreen: isFull)
+                let size = CGSize(width: 360, height: 130), card = layout.siteCard(for: nil, size: size)
+                let panel = layout.sitePanel(size: size), about = "\(width) \(tabs) \(side) \(isOpen) \(hasChat) \(isFull)"
+                #expect(card.minY == panel.minY && card.minY > layout.addressBar.maxY, "\(about)")
+                #expect(card.minX <= panel.minX && card.minX >= layout.page.minX, "\(about)")
+                #expect(card.maxX <= layout.page.maxX && card.width >= min(300, layout.page.width - 16), "\(about)")
+                if layout.page.maxX - panel.minX > 380 { #expect(card.minX == panel.minX, "\(about)") }
+            }
+        }
+    }
 }

@@ -736,6 +736,13 @@ private final class Session {
             guard let state = state?.pointee else { return }
             Session.page(context, id) { $0.mediaChanged(state) }
         }
+        client.floating_changed = { context, id, now in
+            Session.page(context, id) { $0.floatingChanged(now?.pointee) }
+        }
+        client.page_captions_changed = { context, id, canHave, isOn, words in
+            let words = words.map { String(cString: $0) } ?? ""
+            Session.page(context, id) { $0.captionsChanged(canHave ? PageCaptions(isOn: isOn, words: words) : nil) }
+        }
         client.page_device_replaced = { context, id, gone, now in
             let (gone, now) = (String(cString: gone!), String(cString: now!))
             Session.page(context, id) { $0.delegate?.page($0, lostDevice: gone, usesNow: now) }

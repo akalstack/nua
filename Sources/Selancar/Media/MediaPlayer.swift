@@ -50,8 +50,11 @@ final class MediaPlayer {
     @ObservationIgnored private var isInside = false
     @ObservationIgnored private var waiting: Task<Void, Never>?
     @ObservationIgnored private var leaving: Task<Void, Never>?
-    /// This app asked for the end of these floating windows, so it says nothing about what the person wants.
-    @ObservationIgnored private var landing: Set<TabID> = []
+    @ObservationIgnored private var again: Task<Void, Never>?
+    /// The window of a floating video.
+    @ObservationIgnored private(set) var floating: FloatingVideo?
+    /// Its window was closed by hand, so nothing glides back into the page.
+    @ObservationIgnored private var isClosing: TabID?
     @ObservationIgnored private var clicks: Any?
 
     /// Passing on the way to something else opens nothing.
@@ -72,14 +75,12 @@ final class MediaPlayer {
         guard let page = store.models[id]?.page?.engine as? any PageMediaSource, let media = page.media,
             store.tabs[id]?.task == nil
         else { return forget(id) }
-        let wasFloating = items[id]?.media.isFloating == true
         let item = items[id] ?? MediaItem(id: id, media: media)
         if items[id] == nil { items[id] = item }
         if item.media != media { item.media = media }
         take(page.mediaCover, for: item)
         list.update(id, Self.sound(media), at: Date())
-        if wasFloating, !media.isFloating { stoppedFloating(id) }
-        if !wasFloating, media.isFloating { startedFloating(id) }
+        showFloating(id, of: page)
         arrange()
         watch()
     }
@@ -91,11 +92,15 @@ final class MediaPlayer {
     }
 
     func forget(_ id: TabID) {
+        // Between two videos a page can say nothing for a moment, and its window stays.
+        if floating?.id == id, (shell.store.models[id]?.page?.engine as? any PageMediaSource)?.floating == nil {
+            floating?.leave(toPage: false)
+            floating = nil
+        }
         guard items[id] != nil else { return }
         items[id]?.reading?.cancel()
         items[id] = nil
         list.forget(id)
-        landing.remove(id)
         arrange()
     }
 
@@ -105,14 +110,32 @@ final class MediaPlayer {
         for (id, model) in store.models where items[id] == nil {
             if (model.page?.engine as? any PageMediaSource)?.media != nil { changed(id) }
         }
-        let inView = Set(store.idsInView)
+        let inView = Set(store.idsInView),
+            returns = floating.flatMap { inView.contains($0.id) && !list.isInView($0.id) ? $0.id : nil }
         for move in list.show(inView, floats: shell.look.floatsVideos) {
             switch move {
-            case .float(let id): if !store.isMuted(id) { send(.floatByItself, to: id) }
-            case .land(let id): land(id)
+            case .float(let id): if !store.isMuted(id) { floatByItself(id) }
+            case .land(let id): if id != returns { land(id) }
             }
         }
+        // Also between two videos, when the page says for a moment that nothing plays.
+        if let returns { land(returns) }
         arrange()
+    }
+
+    /// Between an ad and its video, or two videos of a list, there is nothing to float for a moment. So it is asked again.
+    private func floatByItself(_ id: TabID) {
+        send(.floatByItself, to: id)
+        again?.cancel()
+        again = Task { [weak self] in
+            for _ in 0..<3 {
+                try? await Task.sleep(for: .seconds(1.5))
+                guard !Task.isCancelled, let self, let item = items[id], !item.media.isFloating, !list.isInView(id),
+                    floating == nil, !list.refusesFloating(id)
+                else { return }
+                if item.media.isPlaying { send(.floatByItself, to: id) }
+            }
+        }
     }
 
     private func arrange() {
@@ -193,26 +216,50 @@ final class MediaPlayer {
 
     // MARK: The floating window
 
-    private func land(_ id: TabID) {
-        landing.insert(id)
-        send(.land, to: id)
+    private func land(_ id: TabID) { send(.land, to: id) }
+
+    /// The window comes and goes with the video of the page, whoever asked for it: a button, another tab or the page itself.
+    private func showFloating(_ id: TabID, of page: any PageMediaSource) {
+        guard let now = page.floating else {
+            guard let floating, floating.id == id else { return }
+            self.floating = nil
+            return floating.leave(toPage: list.isInView(id) && isClosing != id)
+        }
+        if let floating, floating.id == id {
+            floating.update(now)
+        } else {
+            floating?.leave(toPage: false)
+            isClosing = nil
+            floating = FloatingVideo(id: id, now, in: shell)
+        }
+        floating?.update(page.captions)
     }
 
-    private func startedFloating(_ id: TabID) {
-        guard !list.isInView(id), shell.motion.effects != .reduced, let page = shell.store.models[id]?.page?.engine.view else {
-            return
-        }
-        FloatingGlide.begin(from: (shell.stage as? StageView)?.pageOnScreen ?? page.window?.frame)
+    /// The person closes it, so it stays closed for this tab. The video stands still, as in Chrome, Safari and Dia.
+    func closeFloating(_ id: TabID) {
+        list.refuseFloating(id)
+        isClosing = id
+        (shell.store.models[id]?.page?.engine as? any PageMediaSource)?.floating(.close)
     }
 
-    /// Without a wish of this app the person closed it, unless the tab came into view with it or another video took over.
-    private func stoppedFloating(_ id: TabID) {
-        guard landing.remove(id) == nil else { return }
-        Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(400))
-            guard let self, !list.isInView(id), !items.values.contains(where: \.media.isFloating) else { return }
-            list.refuseFloating(id)
-        }
+    /// Out of the window and into the page, which is in front then.
+    func goBack(to id: TabID) {
+        let wasInView = list.isInView(id)
+        go(to: id)
+        // Nothing came into view that would bring it back by itself.
+        if wasInView { land(id) }
+    }
+
+    /// The video of this tab, or of the tab in view, can leave its page or does so already.
+    func canFloat(_ id: TabID?) -> Bool {
+        guard let media = (id ?? shell.store.activeID).flatMap({ items[$0]?.media }) else { return false }
+        return media.isFloating || (media.hasVideo && !media.isCall && media.abilities.contains(.float))
+    }
+    func isFloating(_ id: TabID?) -> Bool { (id ?? shell.store.activeID).flatMap { items[$0]?.media.isFloating } == true }
+
+    func toggleFloatingInView() {
+        if let floating { return goBack(to: floating.id) }
+        if let id = shell.store.activeID, canFloat(id) { toggleFloating(id) }
     }
 
     // MARK: Opening
@@ -300,25 +347,10 @@ final class MediaPlayer {
     func shutDown() {
         waiting?.cancel()
         leaving?.cancel()
+        again?.cancel()
         stopListening()
+        floating?.leave(toPage: false)
+        floating = nil
         for item in items.values { item.reading?.cancel() }
-    }
-}
-
-/// Chromium's floating window comes from the page to its corner, instead of only being there.
-enum FloatingGlide {
-    static func begin(from page: CGRect?) {
-        guard let page,
-            let window = NSApp.windows.last(where: { $0.isVisible && $0.level == .floating && $0.className.contains("Overlay") })
-        else { return }
-        let end = window.frame
-        window.setFrameOrigin(CGPoint(x: page.midX - end.width / 2, y: page.midY - end.height / 2))
-        window.alphaValue = 0.4
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = MotionToken.makeRoom.response
-            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            window.animator().setFrame(end, display: false)
-            window.animator().alphaValue = 1
-        }
     }
 }

@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 // Change it with every change to this file. The engine refuses an interface with another version.
-#define SELANCAR_BRIDGE_VERSION 25
+#define SELANCAR_BRIDGE_VERSION 26
 
 // The same number that extensions see as the tab's id. 0 is no page.
 typedef int32_t SelancarPageID;
@@ -281,6 +281,22 @@ typedef enum SelancarMediaAction {
   SELANCAR_MEDIA_FLOAT = 10,  // 1 into a floating window, 0 back. 2 only when the video is what the page is about
 } SelancarMediaAction;
 
+// A video in a window of its own.
+typedef struct SelancarFloating {
+  void* view;  // an NSView with the video and nothing else, as large as it is made. Can be kept until the video is back
+  double width;  // of the video itself
+  double height;
+  SelancarRect from;  // where it was in the page, from the upper left
+  bool can_skip_ad;
+  bool is_drawn;  // until then the view is empty
+} SelancarFloating;
+
+typedef enum SelancarFloatingAction {
+  SELANCAR_FLOATING_CLOSE = 0,  // the video stands still then, as in Chrome and Safari. Back is SELANCAR_MEDIA_FLOAT with 0
+  SELANCAR_FLOATING_SKIP_AD = 1,
+  SELANCAR_FLOATING_TOGGLE = 2,  // plays or pauses it, also when the page says nothing about its video
+} SelancarFloatingAction;
+
 typedef enum SelancarSiteAccess {
   SELANCAR_SITE_NONE = 0,  // it never asked for this site, or no extension may read this page
   SELANCAR_SITE_ON_CLICK = 1,
@@ -391,6 +407,10 @@ typedef struct SelancarClient {
   // The site sees it from now on. `tab` is the page that is shared, or 0.
   void (*share_began)(void* context, uint64_t share, SelancarPageID page, SelancarShareKind kind, SelancarPageID tab);
   void (*share_ended)(void* context, uint64_t share);
+  // Null when it is over.
+  void (*floating_changed)(void* context, SelancarPageID page, const SelancarFloating* now);
+  // The subtitles of the page for its floating video. `text` is what is said right now, and empty between two sentences.
+  void (*page_captions_changed)(void* context, SelancarPageID page, bool can_have, bool is_on, const char* text);
   // The cover, or NULL when there is none. With is_video it is the video itself, for page_media_watch.
   void (*page_media_picture)(void* context, SelancarPageID page, bool is_video, const SelancarImage* picture);
 
@@ -576,6 +596,11 @@ typedef struct SelancarEngine {
   void (*page_print)(SelancarPageID page);
   void (*page_mute)(SelancarPageID page, bool on);
   void (*page_media)(SelancarPageID page, SelancarMediaAction action, double value);
+  // Turns the subtitles of its floating video on or off, in the page itself.
+  void (*page_captions)(SelancarPageID page, bool on);
+  void (*floating_do)(SelancarPageID page, SelancarFloatingAction action);
+  // While its window moves or grows, the video is only scaled. Afterwards it is drawn as large as it is seen.
+  void (*floating_moves)(SelancarPageID page, bool moves);
   // Sends pictures of the video of a page that is not shown, until it is turned off.
   void (*page_media_watch)(SelancarPageID page, bool on);
   // Ends what the page shows over the whole screen.

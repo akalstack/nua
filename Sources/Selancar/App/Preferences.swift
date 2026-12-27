@@ -52,6 +52,14 @@ extension Preferences {
         set { store.set(try? JSONEncoder().encode(newValue), forKey: "reader") }
     }
 
+    /// Where the window of a floating video was put, and how large it was made.
+    static var floatingPlace: FloatingPlace {
+        get {
+            store.data(forKey: "floatingPlace").flatMap { try? JSONDecoder().decode(FloatingPlace.self, from: $0) } ?? .usual
+        }
+        set { store.set(try? JSONEncoder().encode(newValue), forKey: "floatingPlace") }
+    }
+
     static var startChoice: StartChoice {
         get { store.string(forKey: "start").flatMap(StartChoice.init) ?? .lastTabs }
         set { store.set(newValue.rawValue, forKey: "start") }

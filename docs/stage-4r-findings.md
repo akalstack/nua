@@ -62,6 +62,25 @@ Recognised: reCAPTCHA, hCaptcha, Cloudflare's Turnstile and its whole page, Arko
 
 A few milliseconds do not matter beside the seconds of an answer, and words that nobody sees are where attacks come from. Our reader learned to leave out more of them: transparent, one point small, off the page, white on white, folded and shrunk. Three kinds remain on purpose: words for screen readers, words behind the page, and what a click unfolds.
 
+## The floating window
+Rebuilt on 2026-12-27. `make test ONLY=engine/media`, and by hand `scripts/check-engine.sh chromium --parts youtube` on the real site.
+
+- **YouTube floated before too,** an ordinary video, a list, a live stream and one with ads.
+- **"Back to Tab" did nothing in some places,** because Chromium only told Selancar when its own active tab changed. With a new tab, Settings or another profile in view the button just closed the window. Selancar took that for "closed by the person", so this video never floated again. Now the button itself asks to go back.
+- **The window is ours, the picture is Chromium's.** `chromium/selancar/bridge/floating_mac.mm` stands in for Chromium's window and hands over a view with the video. The patch for it is one hook, so a new Chromium has little to break.
+- **Subtitles** come from the page's own text tracks, and on YouTube from its own subtitles.
+- **What it costs,** measured for 20 seconds each while a made-up film floats over another page, on an M4 with a debug build:
+
+| | Processor, of one core | Memory, all processes |
+| --- | --- | --- |
+| Chromium's window, two runs | 8.0% and 5.4% | 304 and 299 MB |
+| Our window, three runs | 8.6%, 5.1% and 8.2% | 341, 280 and 296 MB |
+
+The two cannot be told apart. The runs differ more among themselves.
+
+- **Known:** in its first place it covers the button **Customize** of a new tab. It can be dragged away.
+- **Not tried:** another app in front, Selancar hidden, another desktop, and beside a full screen app. Protected video plays in the Mac's engine and does not float this way.
+
 ## Not tried
 - The real media keys, and full screen video, because the screen was locked
 - VoiceOver by ear. The names are there

@@ -279,7 +279,6 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
                 "direction": text("Where the last color lies: top, right, bottom, left, or a corner such as bottom right."),
                 "amount": {"type": "number", "description": "How much of the colors is seen, from 0 to 1."},
                 "font": text("System, Rounded, Serif, Typewriter, Space Grotesk, Quicksand, Pixelify Sans, or another font of this Mac."),
-                "icons": {"type": "string", "enum": ["standard", "thin", "bold", "filled", "pixel"]},
                 "corners": {"type": "string", "enum": ["square", "small", "standard", "round"]},
                 "pictures": {"type": "object", "description": "What each picture shows, in one sentence without names of films, games or persons. Another AI may make it. An empty text takes one away.", "properties": {"new_tab": text("Wide."), "sidebar": text("Tall."), "chat": text("Behind an empty chat. Tall."), "bar": text("Wide."), "figure": text("One small thing on a clear ground.")}, "additionalProperties": false}}),
                 &[],
@@ -970,7 +969,6 @@ pub fn parse(name: &str, args: &Value, numbers: &Numbers) -> Result<Request, Str
                 direction: optional("direction"),
                 amount: args.get("amount").and_then(Value::as_f64).filter(|v| v.is_finite()),
                 font: optional("font"),
-                icons: optional("icons"),
                 corners: optional("corners"),
                 pictures: pictures
                     .filter_map(|(place, shows)| Some(WishedPicture { place: clip(place, 20), shows: clip(&visible(shows.as_str()?), 600) }))

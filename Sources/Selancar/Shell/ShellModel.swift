@@ -54,6 +54,9 @@ protocol ShellStage: AnyObject {
     /// Where the pages are, one or several.
     var pageArea: CGRect { get }
     var pageOnScreen: CGRect? { get }
+    /// All the room beside the sidebar and the panel, whatever is shown in it.
+    var freeOnScreen: CGRect? { get }
+    var inputOnScreen: CGRect { get }
     /// Behind everything else. Pages that AI uses while nobody looks at them live here.
     var backstage: NSView { get }
     /// Only the pages move, for example while a line between two of them is dragged.
@@ -195,6 +198,8 @@ final class ShellModel {
 
     /// Set by the stage. Tabs on top share this width.
     var windowWidth: CGFloat = 0
+    /// How many new tabs were seen to open in this window. Each one lets what is below the logo come up.
+    var newTabs = 0
     /// The gradient of a theme goes over all of it.
     var windowHeight: CGFloat = 0
     /// The toolbar has the color of the page in view. Nil as the theme has it. The stage knows when that page is seen.
@@ -775,7 +780,7 @@ final class ShellModel {
         beginToAsk()
     }
 
-    private func beginToAsk() {
+    func beginToAsk() {
         tab?.input.choose(.ask)
         stage?.focusInput(selectingAll: false)
     }
@@ -1263,6 +1268,7 @@ final class ShellModel {
         case .skillFromChat: canMakeSkillOfChat
         case .showGallery: true
         case .showPlayer: !media.rows.isEmpty
+        case .floatVideo: media.floating != nil || media.canFloat(nil)
         case .readerView: canRead
         case .translatePage: canTranslate
         case .explainSelection, .rewriteSelection: canUseSelection
@@ -1442,6 +1448,7 @@ final class ShellModel {
         case .skillFromChat: makeSkillOfChat()
         case .showGallery: openGallery()
         case .showPlayer: media.focus()
+        case .floatVideo: media.toggleFloatingInView()
         case .readerView: toggleReader()
         case .translatePage: toggleTranslation()
         }

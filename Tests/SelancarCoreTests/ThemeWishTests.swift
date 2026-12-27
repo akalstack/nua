@@ -15,7 +15,7 @@ import Testing
             """
         let wish = try #require(ThemeWish(answer: answer)), look = wish.applied(to: .standard)
         #expect(wish.name == "Harbor" && look.colors == .own(Blend(Shade(0x336699))))
-        #expect(look.style.font.name == "Serif" && look.style.icons == .thin && look.style.corners == 1.5)
+        #expect(look.style.font.name == "Serif" && look.style.icons == .standard && look.style.corners == 1.5)
         #expect(wish.toMake.map(\.spot) == [.place(.newTab), .place(.sidebar), .figure])
         #expect(look.pictures.isEmpty && look.newTab.picture == nil, "nothing is taken away before the new one is there")
     }

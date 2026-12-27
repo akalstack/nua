@@ -33,6 +33,7 @@ extension ShellModel {
     }
 
     func ask(_ tab: TabID, _ question: ShareQuestion) {
+        makeRoomForAsk(of: tab)
         withAnimation(motion.morph(.entry)) {
             shareQuestions.removeAll(where: \.question.isOver)
             shareQuestions.append(SiteShareQuestion(tab: tab, question: question))

@@ -1,7 +1,7 @@
 import SelancarCore
 import SwiftUI
 
-/// In the corner over the page: find, what a site asks for, and saving a password.
+/// Over the page: find, saving a password and the rest in its right corner, and what a site asks for below its icon.
 struct PageTools: View {
     let shell: ShellModel
     private static let width = PageCardSize.width
@@ -13,28 +13,24 @@ struct PageTools: View {
         return (max(area.maxX - 12, layout.page.minX + 12 + width), width)
     }
 
-    /// Of another page in view than the active one.
-    private static func questionElsewhere(_ shell: ShellModel) -> SiteQuestion? {
-        shell.question.flatMap { $0.tab == shell.store.activeID ? nil : $0 }
-    }
-
     /// Where it takes clicks.
     static func frames(in layout: ShellLayout, shell: ShellModel) -> [CGRect] {
-        var frames = [frame(in: layout, shell: shell)]
-        if let question = questionElsewhere(shell) {
-            let area = shell.pageForTools(layout, question.tab), place = place(in: area, layout)
-            frames.append(
-                CGRect(
-                    x: place.right - place.width, y: area.minY + 12, width: place.width, height: QuestionCard.height(question)))
-        }
-        return frames
+        [frame(in: layout, shell: shell)]
+            + shell.siteAsks.filter { !shell.isCovered($0) }.map { siteFrame($0, in: layout, shell: shell) }
     }
 
-    /// Those of the active page.
+    static func siteFrame(_ ask: SiteAsk, in layout: ShellLayout, shell: ShellModel) -> CGRect {
+        let size = CGSize(width: Self.width, height: ask.height)
+        guard shell.peek != nil else { return layout.siteCard(for: ask.tab, size: size) }
+        // The small window over the page has no bar with an icon.
+        let area = shell.pageForTools(layout, ask.tab)
+        return CGRect(x: area.minX + 12, y: area.minY + 12, width: min(size.width, area.width - 24), height: size.height)
+    }
+
+    /// Those in the right corner of the active page.
     static func frame(in layout: ShellLayout, shell: ShellModel) -> CGRect {
         let area = shell.pageForTools(layout, shell.store.activeID)
         let hasFind = shell.find.isOpen && shell.view == .page
-        let question = questionElsewhere(shell) == nil ? shell.question : nil
         let asked = shell.passwordQuestion?.question
         let height = max(0, area.height - 24)
         let heights =
@@ -42,9 +38,7 @@ struct PageTools: View {
                 hasFind ? findHeight : nil, shell.showsReaderPanel ? ReaderCard.height : nil,
                 shell.showsTranslation ? min(TranslationCard.height(shell), height) : nil,
                 shell.selectedTranslation.map { min(SelectedTranslationCard.height($0), height) },
-                question.map(QuestionCard.height),
-                shell.shareQuestion.map { _ in ShareCard.height },
-                shell.playbackOfferInView.map(PlaybackCard.height), asked.map(PasswordCard.height),
+                asked.map(PasswordCard.height),
                 shell.formQuestion.map { FormCard.height($0.question) },
                 shell.sheetInView.map { min(SheetCard.height($0.sheet.shown), height) },
                 shell.applePairing.map(AppleCodeCard.height),
@@ -59,13 +53,19 @@ struct PageTools: View {
     var body: some View {
         let _ = WorkCount.built("PageTools")
         GeometryReader { window in
-            let layout = shell.layout(in: window.size), elsewhere = Self.questionElsewhere(shell)
+            let layout = shell.layout(in: window.size)
             let area = shell.pageForTools(layout, shell.store.activeID), place = Self.place(in: area, layout)
-            if let elsewhere {
-                let area = shell.pageForTools(layout, elsewhere.tab), place = Self.place(in: area, layout)
-                QuestionCard(shell: shell, question: elsewhere).frame(height: QuestionCard.height(elsewhere)).id(elsewhere.id)
-                    .transition(enters).keepingPeopleSafe().frame(width: place.width)
-                    .offset(x: place.right - place.width, y: area.minY + 12)
+            // Before the others, so it comes first for the keyboard and VoiceOver too.
+            ForEach(shell.siteAsks) { ask in
+                let place = Self.siteFrame(ask, in: layout, shell: shell), isCovered = shell.isCovered(ask)
+                SiteAskCard(shell: shell, ask: ask)
+                    .keepingPeopleSafe()
+                    .frame(width: place.width, height: place.height)
+                    .opacity(isCovered ? 0 : 1).allowsHitTesting(!isCovered).accessibilityHidden(isCovered)
+                    .animation(shell.motion.fade, value: isCovered)
+                    .transition(entersFromIcon)
+                    .offset(x: place.minX, y: place.minY)
+                    .transaction(value: shell.store.activeID) { $0.animation = nil }
             }
             VStack(spacing: 8) {
                 if shell.find.isOpen, shell.view == .page {
@@ -82,17 +82,6 @@ struct PageTools: View {
                 if let asked = shell.selectedTranslation {
                     SelectedTranslationCard(shell: shell, asked: asked)
                         .frame(height: min(SelectedTranslationCard.height(asked), max(0, area.height - 24)))
-                        .transition(enters)
-                }
-                if elsewhere == nil, let question = shell.question {
-                    QuestionCard(shell: shell, question: question).frame(height: QuestionCard.height(question)).id(question.id)
-                        .transition(enters)
-                }
-                if let asked = shell.shareQuestion {
-                    ShareCard(shell: shell, asked: asked).frame(height: ShareCard.height).id(asked.id).transition(enters)
-                }
-                if let offer = shell.playbackOfferInView {
-                    PlaybackCard(shell: shell, offer: offer).frame(height: PlaybackCard.height(offer)).id(offer.place)
                         .transition(enters)
                 }
                 if let (page, question) = shell.passwordQuestion {
@@ -125,12 +114,79 @@ struct PageTools: View {
         }
     }
 
+    /// As the panel of the site does.
+    private var entersFromIcon: AnyTransition {
+        shell.motion.effects == .reduced ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading))
+    }
+
     private var enters: AnyTransition {
         shell.motion.effects == .reduced ? .opacity : .opacity.combined(with: .offset(y: -8))
     }
 }
 
+/// Something a site waits for an answer to. It stands below the icon of the site, as the person expects it from other
+/// browsers (the owner, 2026-12-27).
+enum SiteAsk: Identifiable {
+    case question(SiteQuestion), share(SiteShareQuestion), playback(PlaybackOffer)
+
+    var id: String {
+        switch self {
+        case .question(let question): question.id.uuidString
+        case .share(let asked): "\(asked.id)"
+        case .playback(let offer): "\(offer.tab.text) \(offer.place)"
+        }
+    }
+    var tab: TabID {
+        switch self {
+        case .question(let question): question.tab
+        case .share(let asked): asked.tab
+        case .playback(let offer): offer.tab
+        }
+    }
+    var height: CGFloat {
+        switch self {
+        case .question(let question): QuestionCard.height(question)
+        case .share: ShareCard.height
+        case .playback(let offer): PlaybackCard.height(offer)
+        }
+    }
+}
+
+private struct SiteAskCard: View {
+    let shell: ShellModel
+    let ask: SiteAsk
+
+    var body: some View {
+        switch ask {
+        case .question(let question): QuestionCard(shell: shell, question: question)
+        case .share(let asked): ShareCard(shell: shell, asked: asked)
+        case .playback(let offer): PlaybackCard(shell: shell, offer: offer)
+        }
+    }
+}
+
 extension ShellModel {
+    /// One for each page in view. The next one of the same page comes after the answer.
+    var siteAsks: [SiteAsk] {
+        let all: [SiteAsk?] = [
+            question.map { .question($0) }, shareQuestion.map { .share($0) }, playbackOfferInView.map { .playback($0) },
+        ]
+        return all.compactMap(\.self).reduce(into: []) { asks, ask in
+            if !asks.contains(where: { $0.tab == ask.tab }) { asks.append(ask) }
+        }
+    }
+
+    /// The panel of the site and the list of addresses have the same place. It waits behind them, with all that was chosen
+    /// in it, and is back as soon as they close.
+    func isCovered(_ ask: SiteAsk) -> Bool {
+        ask.tab == store.activeID && (sitePanel.isOpen || bar.isOpen && bar.mode == .address)
+    }
+
+    /// Somebody who looks at the panel of the site sees that it asks for something.
+    func makeRoomForAsk(of tab: TabID) {
+        if tab == store.activeID, sitePanel.isOpen { closeSitePanel(returnsKeyboard: false) }
+    }
+
     /// The page the cards are about: the one in front, or one of several side by side.
     func pageForTools(_ layout: ShellLayout, _ tab: TabID?) -> CGRect {
         let page = layout.page

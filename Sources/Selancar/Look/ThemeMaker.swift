@@ -283,8 +283,6 @@ extension ProfileLook {
         change { $0.style.font = Self.next($0.style.font, in: all) }
     }
 
-    func anotherIcons() { change { $0.style.icons = Self.next($0.style.icons, in: IconSet.allCases) } }
-
     func anotherCorners() {
         let all = [0, 0.5, 1, 1.5]
         change { look in look.style.setCorners(all.first { $0 > look.style.corners + 0.05 } ?? 0) }
@@ -300,7 +298,7 @@ extension ThemeWish {
     init(_ wish: SelancarAI.ThemeWish) {
         self.init(
             name: wish.name, colors: wish.colors, direction: wish.direction, amount: wish.amount, font: wish.font,
-            icons: wish.icons, corners: wish.corners,
+            corners: wish.corners,
             pictures: Dictionary(wish.pictures.map { ($0.place, $0.shows) }) { $1 })
     }
 }

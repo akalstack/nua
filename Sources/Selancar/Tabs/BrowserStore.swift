@@ -508,6 +508,7 @@ final class BrowserStore {
         let id = change(.neighbors, from: origin) {
             let id = tabs.open(url: nil)
             models[id] = TabModel(id: id, place: .newTab)
+            newest = id
             return id
         }
         lastBeforeNewTab = opener
@@ -515,6 +516,13 @@ final class BrowserStore {
         return id
     }
     @ObservationIgnored private var lastBeforeNewTab: TabID?
+    @ObservationIgnored private var newest: TabID?
+
+    /// Whether the tab in view was just opened, and is seen for the first time. Going back to it says nothing.
+    func cameNew() -> Bool {
+        defer { newest = nil }
+        return newest != nil && newest == tabs.activeID
+    }
 
     /// Escape in an empty new tab: as if it had never been opened.
     func cancelNewTab(_ id: TabID) {

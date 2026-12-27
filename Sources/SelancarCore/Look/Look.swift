@@ -93,8 +93,9 @@ public struct NewTabLook: Equatable, Sendable {
     /// It stays also while another background is chosen.
     public var picture: ThemePicture?
     public var showsLogo = true
-    /// Skills, routines and the rest below the input.
-    public var showsFeatures = true
+    /// The row of pictures below the input. Which they are is kept while it is hidden.
+    public var showsShortcuts = true
+    public var shortcuts = StartShortcuts.usual
 
     public init() {}
 }
@@ -200,8 +201,8 @@ extension Look: Codable {
         if let amount = try? file.decode(Double.self, forKey: .amount), (0...1).contains(amount) { self.amount = amount }
         style = LookStyle(
             font: (try? file.decode(String.self, forKey: .font)).flatMap(ThemeFont.init(name:)) ?? .system,
-            icons: (try? file.decode(IconSet.self, forKey: .icons)) ?? .standard,
-            corners: (try? file.decode(Double.self, forKey: .corners)) ?? 1)
+            icons: try? file.decode(String.self, forKey: .icons), corners: (try? file.decode(Double.self, forKey: .corners)) ?? 1
+        ) { ThemeScene.arcade.isOrigin(of: colors, $0) }
         for (place, picture) in (try? file.decode([String: Lenient<ThemePicture>].self, forKey: .pictures)) ?? [:] {
             guard let place = PicturePlace(rawValue: place), place != .newTab else { continue }
             pictures[place] = picture.value
@@ -223,7 +224,7 @@ extension Look: Codable {
         }
         try file.encode(amount, forKey: .amount)
         if style.font != .system { try file.encode(style.font.name, forKey: .font) }
-        if style.icons != .standard { try file.encode(style.icons, forKey: .icons) }
+        if style.icons == .pixel { try file.encode(IconSet.ofArcade, forKey: .icons) }
         if style.corners != 1 { try file.encode(style.corners, forKey: .corners) }
         if !pictures.isEmpty {
             try file.encode(Dictionary(uniqueKeysWithValues: pictures.map { ($0.key.rawValue, $0.value) }), forKey: .pictures)
@@ -240,7 +241,7 @@ public struct Lenient<Value: Decodable>: Decodable {
 }
 
 extension NewTabLook: Codable {
-    private enum Key: String, CodingKey { case background, picture, logo, features }
+    private enum Key: String, CodingKey { case background, picture, logo, features, shortcuts }
 
     public init(from decoder: any Decoder) throws {
         let file = try decoder.container(keyedBy: Key.self)
@@ -252,7 +253,8 @@ extension NewTabLook: Codable {
         case nil: break
         }
         func isOn(_ key: Key) -> Bool { (try? file.decode(Bool.self, forKey: key)) ?? true }
-        (showsLogo, showsFeatures) = (isOn(.logo), isOn(.features))
+        (showsLogo, showsShortcuts) = (isOn(.logo), isOn(.features))
+        shortcuts = (try? file.decode(StartShortcuts.self, forKey: .shortcuts)) ?? .usual
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -267,6 +269,7 @@ extension NewTabLook: Codable {
         try file.encode(name, forKey: .background)
         try file.encodeIfPresent(picture, forKey: .picture)
         try file.encode(showsLogo, forKey: .logo)
-        try file.encode(showsFeatures, forKey: .features)
+        try file.encode(showsShortcuts, forKey: .features)
+        if shortcuts != .usual { try file.encode(shortcuts, forKey: .shortcuts) }
     }
 }

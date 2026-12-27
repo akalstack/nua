@@ -177,6 +177,7 @@ extension ShellModel {
                     id: id, tab: tab, kinds: kinds, site: site,
                     isKeptByEngine: page.map { space.engine.engine(of: $0).keepsPermissions } ?? true, devices: devices
                 ) { done.resume(returning: $0) }
+                makeRoomForAsk(of: tab)
                 withAnimation(motion.morph(.entry)) { questions.append(question) }
                 announce(question.text)
             }

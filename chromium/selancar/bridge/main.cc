@@ -13,6 +13,7 @@
 #include "selancar/bridge/drivers.h"
 #include "selancar/bridge/engine.h"
 #include "selancar/bridge/extension_center.h"
+#include "selancar/bridge/floating.h"
 #include "selancar/bridge/forms.h"
 #include "selancar/bridge/guard.h"
 #include "selancar/bridge/one_click.h"
@@ -120,6 +121,7 @@ int SelancarMain(int argc, const char** argv, const SelancarClient* client) {
                           .create_share_picker = &selancar::CreateSharePicker,
                           .create_share_mark = &selancar::CreateShareMark,
                           .answer_proxy = &selancar::AnswerProxy,
+                          .create_floating_window = &selancar::floating::Create,
                           .choose_in_list = &selancar::page_control::Control::InList};
 
   selancar::create_permission_prompt = &selancar::CreatePermissionPrompt;

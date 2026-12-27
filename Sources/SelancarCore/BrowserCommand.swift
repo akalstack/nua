@@ -10,7 +10,8 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
     case toggleSidebar, switchSidebarSide, widenSidebar, narrowSidebar, toggleTabLayout, toggleTabSize
     case newWindow, newPrivateWindow, closeWindow, toggleFullScreen
     case toggleBookmark, showBookmarks, showHistory, showDownloads
-    case find, findNext, findPrevious, readerView, translatePage, showPlayer, zoomIn, zoomOut, actualSize, printPage, sharePage,
+    case find, findNext, findPrevious, readerView, translatePage, showPlayer, floatVideo, zoomIn, zoomOut, actualSize, printPage,
+        sharePage,
         takePicture,
         developerTools, openConsole, chooseElement, toolsRight, toolsBottom, toolsLeft, toolsWindow, pageSource
     case moveToNewWindow, sleepTab, sleepOtherTabs, pageProblems, showSite, clearSiteData, clearData, importData, checkUpdates
@@ -154,6 +155,11 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
                 say(search: "language foreign translation german english indonesian")
             )
         case .findNext: (say("Find Next"), "chevron.down", Shortcut("g"), say(search: "search again"))
+        case .floatVideo:
+            (
+                say("Float Video"), "pip.enter", Shortcut("p", [.option, .command]),
+                say(search: "picture in picture pip small window video on top corner")
+            )
         case .showPlayer:
             (say("Show Media Player"), "play.circle", nil, say(search: "music video call song pause play sound what plays"))
         case .findPrevious:
@@ -227,7 +233,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
                 say("Customize Theme and New Tab…"), "paintpalette", nil,
                 say(
                     search:
-                        "color background picture wallpaper look appearance dark light graphite teal forest sand copper rose violet"
+                        "color background picture wallpaper look appearance dark light graphite teal forest sand copper rose violet shortcuts logo"
                 )
             )
         case .standardLook:
@@ -323,7 +329,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
             .split
         case .openAddress, .back, .forward, .reload, .copyAddress, .makeQuickLink, .showMacros, .recordMacro, .newMacro,
             .toggleBookmark, .readerView, .translatePage,
-            .showPlayer,
+            .showPlayer, .floatVideo,
             .find, .findNext,
             .findPrevious, .zoomIn,
             .zoomOut,

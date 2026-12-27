@@ -113,6 +113,7 @@ enum Rehearsal {
                 field: CGRect(x: 60, y: 120, width: 280, height: 36))
             names.selected = 0
             page.suggestions = names
+        case "camera": Task { _ = await shell.ask(tab, [.microphone, .location], SiteRules.origin(url) ?? "") }
         case "playback": shell.playbackOffer = PlaybackOffer(tab: tab, place: url.playbackHost)
         case "extension":
             shell.space.extensions.take(
@@ -339,14 +340,17 @@ enum Rehearsal {
             }
         case "keeptheme": print("kept", shell.space.look.keep(as: value)?.id ?? "-", shell.space.look.saved.count)
         case "opentheme": await shell.openTheme(at: URL(filePath: value))
-        // "style:Quicksand,pixel,0.4"
+        // "shortcuts:history,chat"
+        case "shortcuts":
+            let wanted = value.split(separator: ",").compactMap { name in StartShortcut.places.first { "\($0)" == name } }
+            shell.changeShortcuts { $0 = StartShortcuts(wanted) }
+        // "style:Quicksand,0.4"
         case "style":
             let parts = value.split(separator: ",").map(String.init)
             shell.space.look.change { look in
                 look.style = LookStyle(
                     font: parts.first.flatMap(ThemeFont.init(name:)) ?? .system,
-                    icons: parts.dropFirst().first.flatMap(IconSet.init(rawValue:)) ?? .standard,
-                    corners: parts.dropFirst(2).first.flatMap(Double.init) ?? 1)
+                    icons: look.style.icons, corners: parts.dropFirst().first.flatMap(Double.init) ?? 1)
             }
             print("style", Typeface.font(13, in: shell.space.look.style.font).familyName ?? "-", shell.space.look.style.icons)
         case "background":

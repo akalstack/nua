@@ -96,7 +96,8 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
         }
         add(say("View"), to: main) { menu in
             for name in [
-                BrowserCommand.readerView, .translatePage, .toggleSidebar, .switchSidebarSide, .widenSidebar, .narrowSidebar,
+                BrowserCommand.readerView, .translatePage, .floatVideo, .toggleSidebar, .switchSidebarSide, .widenSidebar,
+                .narrowSidebar,
                 .toggleTabLayout,
                 .toggleTabSize,
             ] {

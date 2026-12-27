@@ -116,7 +116,8 @@ public struct MediaList: Equatable, Sendable {
 
     public func isInView(_ id: TabID) -> Bool { visible.contains(id) }
 
-    /// Its floating window went away without this app asking for it. It stays closed for this tab.
+    public func refusesFloating(_ id: TabID) -> Bool { entries[id]?.refusesFloating == true }
+    /// The person closed its floating window. It stays closed for this tab.
     public mutating func refuseFloating(_ id: TabID) { entries[id]?.refusesFloating = true }
     /// The button asks for it, and that says more.
     public mutating func allowFloating(_ id: TabID) { entries[id]?.refusesFloating = false }

@@ -102,7 +102,7 @@ The toolbar has two ends. At the start: the window, back, forward and reload. At
 
 ## The new tab
 
-Skills, Routines, Tasks and Gallery are small pictures with a word below, in one row, 92 wide each (`FeaturePictureView`, `StartFeatureLabel`). All are made the same way on 48 by 48 points: a soft shape in the accent color behind, a light card with a small shadow in front, quiet lines, and one thing in the full accent color. That one moves, once, in half a second, when the pointer or the keyboard comes. A theme with an icon set of its own shows the symbols of that set, which stand still.
+The shortcuts are small pictures with a word below, in one row, at most four (`StartShortcuts.most`), each 92 wide (`FeaturePictureView`, `StartShortcutLabel`). There are ten, and all are made the same way on 48 by 48 points: a soft shape in the accent color behind, a light card with a small shadow in front, quiet lines, and one thing in the full accent color. That one moves, once, in half a second, when the pointer or the keyboard comes. Every theme shows them. Arcade has its own versions on 16 by 16 pixels (`FeaturePixels`), which move in steps. A skill, routine or macro of the person's own shows the icon of its service when there is exactly one.
 
 A narrow window has pictures of 34 points, and the words go last.
 
@@ -139,6 +139,8 @@ Something to look at before it is chosen is a `PictureCard`: the picture 12 roun
 The library and routines are a `PanelSheet`: the list on the ground, and a sheet with a title (`PanelHead`) and what is chosen. Buttons that need a chosen row are only there with one. What is filled in over a window is a `SheetForm`: a title, cards with `SettingField` and the other rows of Settings, and the main button at the right end. Where nothing is yet stands an `EmptyState`: a quiet symbol, one sentence and one way to begin.
 
 ## Cards over the page
+
+What a site asks stands below the icon of that site, at the edge of the page where its panel opens (`ShellLayout.siteCard`, `SiteAskCard`). One page shows one of them at a time.
 
 What asks for an answer over a page is a `PageCard`, 360 wide with 16 around: a sign of 36 points, a title in semibold, what it is about in the quiet ink, and the answers at the end. A site has its own icon there, Selancar a symbol on the accent color. The answers to a site are equally large and look the same, because Selancar does not say which one is right. Elsewhere the usual answer is the main button. On a white or black card the ground of a button is made of the ink (`isFloating`), so it can always be seen. Its height is counted (`PageCardSize`), because the page has to know where the card takes clicks.
 

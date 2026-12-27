@@ -167,9 +167,9 @@ struct WindowPicture: View {
             .padding(.leading, 16).padding(.top, 16).padding([.trailing, .bottom], Theme.sendButton.gap)
             .frame(width: input.width, height: input.height)
             .background(inputGround).offset(x: input.minX, y: input.minY)
-            HStack(spacing: StartFeatureLabel.gap) {
-                ForEach(StartFeature.allCases.filter { $0.command.feature.map(ai.isOn) ?? true }) { feature in
-                    StartFeatureLabel(feature: feature).fixedSize().transition(.opacity)
+            HStack(spacing: StartShortcutLabel.gap) {
+                ForEach(StartShortcuts.usual.all.filter { $0.command?.feature.map(ai.isOn) ?? true }, id: \.self) { one in
+                    StartShortcutLabel(shortcut: one, title: one.title).fixedSize().transition(.opacity)
                 }
             }
             .frame(width: input.width).offset(x: input.minX, y: input.maxY + 28)
