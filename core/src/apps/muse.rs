@@ -163,8 +163,8 @@ fn models(list: &Value, allowed: Option<&[String]>) -> Vec<ModelInfo> {
         let name = m["displayLabel"].as_str()?;
         Some(ModelInfo {
             id: m["modelId"].as_str()?.into(),
-            // As Meta writes it, such as "Muse Spark".
-            name: name.into(),
+            // The row above it says "Muse" already.
+            name: name.strip_prefix("Muse ").unwrap_or(name).into(),
             efforts: efforts.into_iter().map(str::to_owned).collect(),
             default_effort: m["defaultReasoningEffort"].as_str().map(str::to_owned),
             fast: false,
@@ -406,10 +406,7 @@ mod tests {
             {"modelId": "muse-ombak", "displayLabel": "Muse Ombak 2", "isDefault": true, "defaultReasoningEffort": "medium", "variants": "unknown"},
         ]});
         let models = models(&list, None);
-        assert_eq!(
-            models.iter().map(|m| (m.name.as_str(), m.is_default, m.efforts.len())).collect::<Vec<_>>(),
-            [("Muse Ombak 2", true, 0), ("Muse Pasir 1", false, 2)]
-        );
+        assert_eq!(models.iter().map(|m| (m.name.as_str(), m.is_default, m.efforts.len())).collect::<Vec<_>>(), [("Ombak 2", true, 0), ("Pasir 1", false, 2)]);
         let plan = json!({"tier": "x", "window": {"usedPercent": 100, "resetsAtMs": 5000, "windowDurationMins": 300}, "weekly": {"usedPercent": 40, "resetsAtMs": 9000}});
         let usage = usage(&plan).unwrap();
         assert_eq!(usage.windows.iter().map(|w| (w.name.as_str(), w.resets_at)).collect::<Vec<_>>(), [("5 hours", Some(5)), ("Week", Some(9))]);

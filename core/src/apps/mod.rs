@@ -106,6 +106,7 @@ pub fn display_name(kind: AiKind) -> &'static str {
         AiKind::OpenCode => "OpenCode",
         AiKind::GrokBuild => "Grok Build",
         AiKind::Antigravity => "Antigravity",
+        // The AI is called Muse. This is the program.
         AiKind::Muse => "Muse Code",
         AiKind::Api => "API",
     }

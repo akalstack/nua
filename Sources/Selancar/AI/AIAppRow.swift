@@ -202,8 +202,10 @@ struct AIAppRow: View {
         }
     }
 
+    /// Muse is the AI, and Muse Code the program that is signed in.
     private var signIn: String {
         switch provider {
+        case .muse: say("Uses Muse Code on this Mac")
         case .grokBuild: say("Kept in the Mac's Keychain. It lasts 90 days")
         default: say("What \(provider.title) is signed in with")
         }

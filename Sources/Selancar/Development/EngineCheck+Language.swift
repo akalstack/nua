@@ -135,8 +135,7 @@ extension EngineCheck {
     private static let names: [String] = [
         "Selancar", "Tide tables", "macOS", "Bahasa Indonesia", "English", "Pretend", "Bing", "Brave Search", "DuckDuckGo",
         "Ecosia",
-        "Google", "Startpage", "Antigravity", "Claude Code", "Claude", "Codex", "Grok Build", "Muse Code", "OpenCode",
-        "Test model",
+        "Google", "Startpage", "Antigravity", "Claude Code", "Claude", "Codex", "Grok Build", "Muse", "OpenCode", "Test model",
         "ombak-1", "Arc",
         "Brave", "Chrome", "Dia", "Edge", "Firefox", "Opera", "Safari", "Vivaldi", "Zen",
         // From the pages and the made-up browser.

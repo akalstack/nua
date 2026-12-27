@@ -380,7 +380,7 @@ struct ProviderIcon: View {
         case .grokBuild: isDark ? "grok-build-dark.svg" : "grok-build.svg"
         // macOS draws the soft colors of Google's SVG wrongly, so this is Google's PNG.
         case .antigravity: "antigravity.png"
-        // Meta publishes no mark for Muse Code, and its other marks may only be used with its permission.
+        // Meta offers no mark of Muse for others, and its trademarks may only be used with its permission.
         case .muse, .demo, .other: nil
         }
     }

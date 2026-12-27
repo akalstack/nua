@@ -237,7 +237,7 @@ With their own folders the person's normal login takes no part and is not change
 | Codex | `codex app-server` with a thread of isolated dynamic tools and no environment | Codex's own pipe |
 | Grok Build | The maker's SDK in a Node that may start no program and see no file outside an empty folder. Only calls of added tools are allowed in the request | Our helper's own pipe |
 | Antigravity | `agy acp` with an agent of ours that leaves the standard parts out, and an empty folder for settings and chats that goes with the chat | Private tool server (MCP) |
-| Muse Code | `muse serve --preset empty` without shell, writing and session log. **Not tried**, it is not installed here | Private tool server (MCP) |
+| Muse | `muse serve --preset empty` without shell, writing and session log. **Not tried**, it is not installed here | Private tool server (MCP) |
 
 **Why Codex does not use MCP:** with an MCP server, Codex still offers its model `exec_command`, `apply_patch` and web search, even without an environment. That was tested. With isolated dynamic tools it offers ours and nothing else, and no server is needed that another program could try to reach. This interface is marked as experimental, so an update may change it. The check below would then notice and Codex would become unavailable.
 
@@ -272,7 +272,7 @@ So they reach nothing. `antigravity_proof.rs` looks at that again for each versi
 - **Our rules** go in with the first message. Only accounts the maker chose can have a system prompt. Nothing that has to be safe relies on them.
 - **The sign-in** makes a key for the person's plan, which ends after 90 days. It is in the Keychain (`app-grok-login`) and in no file. A key made on the maker's own page works the same way. One that begins with `xai-` is a key for xAI, and OpenCode does the work.
 
-**Antigravity and Muse Code** (`apps/acp.rs`, `apps/muse.rs`) are written from their documents:
+**Antigravity and Muse** (`apps/acp.rs`, `apps/muse.rs`) are written from their documents:
 
 - Antigravity speaks the [Agent Client Protocol](https://agentclientprotocol.com). We offer it no files and no terminal. A request for one ends the task.
 - Muse Code speaks its [session protocol](https://github.com/meta-models/muse-code-sdk). Its approvals are answered with yes only for our tools.
