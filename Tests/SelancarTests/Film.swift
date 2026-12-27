@@ -121,6 +121,9 @@ nonisolated struct Film {
         try? file.write(contentsOf: Data("\(Date.now.formatted(.iso8601)) \(what) in \(Test.current?.name ?? "a test")\n".utf8))
     }
 
+    /// So many pictures of the movement at least. With fewer nothing can be said about it.
+    private static let least = 13
+
     /// - Parameter seconds: At the usual pace. In slow motion it takes as much longer as the movement does.
     @MainActor static func take(
         of window: NSWindow, seconds: Double = 0.9, _ move: () async throws -> Void
@@ -131,25 +134,39 @@ nonisolated struct Film {
         alive("film")
         let columns = Int(size.width / 8), rows = Int(size.height / 8)
         // On a thread of its own, so that it neither waits for the movement nor holds it up.
-        let start = ContinuousClock.now
+        // It counts from the moment the movement was really asked for. A Mac that stood still just then would film nothing.
+        let start = ContinuousClock.now,
+            asked = OSAllocatedUnfairLock<(from: ContinuousClock.Instant, to: ContinuousClock.Instant?)?>(initialState: nil)
         let camera = Task.detached {
-            var taken: [(time: Double, image: CGImage)] = []
-            while ContinuousClock.now < start + .seconds(seconds + 0.12) {
-                let time = (ContinuousClock.now - start) / .seconds(1)
-                if let image = Camera.picture(of: number) { taken.append((time - 0.12, image)) }
+            var taken: [(time: Double, image: CGImage)] = [], since = 0
+            // A movement that never ends is a failure of the test, and not a film for ever.
+            while !Task.isCancelled, ContinuousClock.now < start + .seconds(seconds + 20) {
+                let now = ContinuousClock.now, end = asked.withLock { $0?.to }
+                if let end, now >= end + .seconds(seconds), since >= least { break }
+                if let image = Camera.picture(of: number) {
+                    taken.append(((now - start) / .seconds(1), image))
+                    if let end, now >= end { since += 1 }
+                }
                 try? await Task.sleep(for: .milliseconds(4))
             }
+            let began = asked.withLock { $0.map { ($0.from - start) / .seconds(1) } } ?? 0
             // Looked at when all are taken, on all cores: it took longer than the film. Before that each look would cost a picture.
             let seen = OSAllocatedUnfairLock(initialState: [Picture?](repeating: nil, count: taken.count))
             DispatchQueue.concurrentPerform(iterations: taken.count) { index in
                 let (time, image) = taken[index]
-                let picture = squares(of: image, columns, rows).map { Picture(time: time, squares: $0, image: image) }
+                let picture = squares(of: image, columns, rows).map { Picture(time: time - began, squares: $0, image: image) }
                 seen.withLock { $0[index] = picture }
             }
             return seen.withLock { $0.compactMap(\.self) }
         }
         try await Task.sleep(for: .milliseconds(120))
-        try await move()
+        let from = ContinuousClock.now
+        do { try await move() } catch {
+            camera.cancel()
+            throw error
+        }
+        let to = ContinuousClock.now
+        asked.withLock { $0 = (from, to) }
         let all = await camera.value, maths = PictureMaths(columns: columns, rows: rows, square: 8)
         // Not what the app did, see `isWhole`. More than a few of them would be, and then they count.
         let whole = all.filter { maths.isWhole($0.squares) }
