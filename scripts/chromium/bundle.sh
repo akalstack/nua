@@ -17,6 +17,8 @@ main() {
 
   app="${SELANCAR_BUNDLE:-build/chromium-$arch/Selancar.app}"
   keeps="${SELANCAR_KEEP_CHROMIUM:-}"
+  # There is nothing to keep in an app that was cleaned up.
+  [ -d "$app/Contents/Frameworks/Chromium Framework.framework" ] || keeps=""
   if [ -n "$keeps" ]; then
     rm -rf "$app/Contents/MacOS" "$app/Contents/Helpers" "$app/Contents/Resources" "$app/Contents/Frameworks/Sparkle.framework" "$app/Contents/_CodeSignature"
     mkdir -p "$app/Contents/MacOS"
