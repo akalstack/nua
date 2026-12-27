@@ -59,6 +59,37 @@ struct HistoryTests {
         #expect(await history.count == 2)
     }
 
+    @Test func `the next letters search only what the first ones found, and see every change`() async {
+        let history = History(file: file)
+        await history.visit(page("https://surf.example/tide"), title: "Tide tables", at: now)
+        await history.visit(page("https://boats.example/"), title: "Boats", at: now)
+        #expect(await history.pages(matching: "ti").map(\.title) == ["Tide tables"])
+        #expect(await history.pages(matching: "TIDE surf").map(\.title) == ["Tide tables"])
+        #expect(await history.pages(matching: "tide").count == 1)
+        #expect(await history.pages(matching: "tide surf").count == 1)
+        #expect(await history.pages(matching: "tide surfing").isEmpty)
+        #expect(await history.fullSearches == 3, "once for ti, for TIDE and for tide")
+        // Shorter again, a new page, a new title and a deleted page: nothing may be missing or left over.
+        #expect(await history.pages(matching: "t").count == 2)
+        await history.visit(page("https://tides.example/"), title: "More", at: now)
+        #expect(await history.pages(matching: "tides").map(\.title) == ["More"])
+        await history.setTitle("Low tides", of: page("https://surf.example/tide"))
+        #expect(await history.pages(matching: "tides").count == 2)
+        await history.delete([page("https://tides.example/")])
+        #expect(await history.pages(matching: "tidesx").isEmpty)
+        #expect(await history.pages(matching: "tides").map(\.title) == ["Low tides"])
+    }
+
+    @Test func `a search that found more than it lists does not hold back the next one`() async {
+        let history = History(file: file)
+        for number in 0..<5 {
+            await history.visit(
+                page("https://surf.example/\(number)"), title: "Tide \(number)", at: now.addingTimeInterval(Double(number)))
+        }
+        #expect(await history.pages(matching: "tide", limit: 2).map(\.title) == ["Tide 4", "Tide 3"])
+        #expect(await history.pages(matching: "tide 0", limit: 2).map(\.title) == ["Tide 0"])
+    }
+
     @Test func `deleting takes single pages, a site, a time or everything, also out of the file`() async throws {
         let history = History(file: file)
         for (index, site) in ["one", "two", "three", "four"].enumerated() {

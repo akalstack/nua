@@ -21,6 +21,11 @@ public struct HistoryEntry: Identifiable, Equatable, Sendable {
 /// The history of one profile, in one SQLite file. Each page is listed once, at its last visit.
 public actor History {
     private let database: Database?
+    /// Everything the last search found, when nothing was left out. The next letter only has to look among these pages,
+    /// not among all. Forgotten with every change.
+    private var lastSearch: (words: [String], pages: [URL])?
+    /// For tests: how often a search went through the whole history.
+    private(set) var fullSearches = 0
 
     /// - Parameter file: Nil keeps nothing: private windows.
     public init(file: URL?) { database = file.flatMap(Self.openOrBegin) }
@@ -69,11 +74,13 @@ public actor History {
 
     /// It sent on to another site at once, so that was no visit. It stays in the list, and one without a visit is not offered.
     public func passed(_ url: URL) {
+        lastSearch = nil
         try? database?.run("UPDATE pages SET visits = MAX(0, visits - 1) WHERE url = ?", [.text(url.absoluteString)])
     }
 
     /// Titles arrive after the page.
     public func setTitle(_ title: String, of url: URL) {
+        lastSearch = nil
         try? database?.run("UPDATE pages SET title = ? WHERE url = ?", [.text(title), .text(url.absoluteString)])
     }
 
@@ -82,6 +89,7 @@ public actor History {
     @discardableResult
     public func add(_ entries: [HistoryEntry]) -> Int {
         guard let database else { return 0 }
+        lastSearch = nil
         let before = count
         try? database.transaction {
             for entry in entries where Self.remembers(entry.url) {
@@ -102,6 +110,7 @@ public actor History {
     }
 
     public func delete(_ urls: [URL]) {
+        lastSearch = nil
         try? database?.transaction {
             for url in urls { try database?.run("DELETE FROM pages WHERE url = ?", [.text(url.absoluteString)]) }
         }
@@ -111,6 +120,7 @@ public actor History {
     /// - Returns: The pages that were in the list.
     @discardableResult
     public func deleteSite(_ site: String) -> [URL] {
+        lastSearch = nil
         let pages = entries("WHERE site = ?", [.text(site)]).map(\.url)
         try? database?.run("DELETE FROM pages WHERE site = ?", [.text(site)])
         tidy()
@@ -119,6 +129,7 @@ public actor History {
 
     /// - Parameter time: Nil deletes everything.
     public func delete(since time: Date?) {
+        lastSearch = nil
         if let time {
             try? database?.run("DELETE FROM pages WHERE last >= ?", [.real(time.timeIntervalSince1970)])
         } else {
@@ -139,7 +150,7 @@ public actor History {
     ///   - query: Every word has to be in the title or the address.
     ///   - before: For the next part of a long list.
     public func pages(matching query: String = "", before: Date? = nil, limit: Int = 200) -> [HistoryEntry] {
-        let words = query.split(whereSeparator: \.isWhitespace).prefix(8)
+        let words = query.split(whereSeparator: \.isWhitespace).prefix(8).map(String.init)
         var conditions = words.map { _ in "(title LIKE ? ESCAPE '\\' OR url LIKE ? ESCAPE '\\')" }
         var values = words.flatMap { word -> [Database.Value] in
             let pattern = "%" + word.replacing("\\", with: "\\\\").replacing("%", with: "\\%").replacing("_", with: "\\_") + "%"
@@ -149,8 +160,18 @@ public actor History {
             conditions.append("last < ?")
             values.append(.real(before.timeIntervalSince1970))
         }
+        // Whatever has the longer words has the shorter ones too.
+        if let last = lastSearch, last.words.allSatisfy({ old in words.contains { $0.contains(old) } }) {
+            guard !last.pages.isEmpty else { return [] }
+            conditions.append("url IN (\(last.pages.map { _ in "?" }.joined(separator: ", ")))")
+            values += last.pages.map { .text($0.absoluteString) }
+        } else if !words.isEmpty {
+            fullSearches += 1
+        }
         let filter = conditions.isEmpty ? "" : "WHERE " + conditions.joined(separator: " AND ")
-        return entries("\(filter) ORDER BY last DESC LIMIT ?", values + [.number(Int64(limit))])
+        let found = entries("\(filter) ORDER BY last DESC LIMIT ?", values + [.number(Int64(limit))])
+        if !words.isEmpty, before == nil { lastSearch = found.count < min(limit, 500) ? (words, found.map(\.url)) : nil }
+        return found
     }
 
     /// For the command bar: what was used often and lately comes first.
