@@ -25,7 +25,7 @@ for picture in "$work"/*.png; do
   # Of the setup only the left side, so its words stay readable in a small picture.
   case "$picture" in
     */ai-* | */import-*)
-      sips --cropToHeightWidth $((620 * scale)) $((420 * scale)) --cropOffset $((74 * scale)) $((44 * scale)) "$picture" >/dev/null
+      sips --cropToHeightWidth $((620 * scale)) $((420 * scale)) --cropOffset $((56 * scale)) 0 "$picture" >/dev/null
       ;;
   esac
   # JPEG has no clear corners, and the page rounds them again.
