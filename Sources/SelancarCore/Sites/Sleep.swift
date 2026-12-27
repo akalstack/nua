@@ -83,7 +83,8 @@ extension TabList {
     /// A folded page is out of sight, so it sleeps alone, also while the others are in view.
     fileprivate var unitsForSleep: [[BrowserTab]] {
         units.flatMap { unit in
-            let folded = Set(split(of: unit.first?.id)?.folded ?? [])
+            // Alone it is no split view, and looking for one goes through the whole list.
+            let folded = unit.count > 1 ? Set(split(of: unit.first?.id)?.folded ?? []) : []
             guard !folded.isEmpty else { return [unit] }
             return [unit.filter { !folded.contains($0.id) }] + unit.filter { folded.contains($0.id) }.map { [$0] }
         }
