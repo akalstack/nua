@@ -93,14 +93,26 @@ private struct Rise: ViewModifier {
     @Environment(MotionSettings.self) private var motion
 
     func body(content: Content) -> some View {
-        content.keyframeAnimator(initialValue: CGFloat.zero, trigger: count) { content, rise in
-            content.offset(y: rise)
+        content.keyframeAnimator(initialValue: Step(), trigger: count) { content, step in
+            content.offset(y: step.rise).opacity(step.opacity)
         } keyframes: { _ in
-            MoveKeyframe(MotionToken.newTabRise)
-            SpringKeyframe(
-                0, duration: MotionToken.newTab.response * 1.6 * motion.slowness,
-                spring: Spring(response: MotionToken.newTab.response * motion.slowness, dampingRatio: MotionToken.newTab.damping))
+            KeyframeTrack(\.rise) {
+                MoveKeyframe(MotionToken.newTabRise)
+                SpringKeyframe(
+                    0, duration: MotionToken.newTab.response * 1.6 * motion.slowness,
+                    spring: Spring(
+                        response: MotionToken.newTab.response * motion.slowness, dampingRatio: MotionToken.newTab.damping))
+            }
+            KeyframeTrack(\.opacity) {
+                MoveKeyframe(0)
+                LinearKeyframe(1, duration: MotionToken.newTabFade * motion.slowness)
+            }
         }
+    }
+
+    private struct Step {
+        var rise: CGFloat = 0
+        var opacity = 1.0
     }
 }
 

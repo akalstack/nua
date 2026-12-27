@@ -1212,10 +1212,10 @@ final class StageView: NSView, ShellStage {
         tabs.isHidden = false
     }
 
-    /// A new tab opened: it is not only there, it comes. Its logo stands still, and the input takes letters from the start.
+    /// A new tab opened: it is not only there, it comes. Its logo is there at once and stands still, and the
+    /// input takes letters from the start.
     private func arriveNew() {
         let time = MotionToken.newTabFade * motion.slowness
-        start.fadeIn(over: time)
         input.fadeIn(over: time)
         guard motion.effects != .reduced, let spring = motion.layerSpring(.newTab) else { return }
         input.glide(from: MotionToken.newTabRise, with: spring)
