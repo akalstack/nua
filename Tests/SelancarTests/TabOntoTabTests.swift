@@ -108,6 +108,23 @@ extension AppTests {
             #expect(store.tabs.split(of: ids[1])?.panes == [ids[2], ids[1]])
         }
 
+        /// The app was busy during the whole way of the hand, and hears only of its end.
+        @Test func `a slow hand is slow also when the app hears of all its way at once`() async throws {
+            let ids = await open(4), order = store.tabs, end = try point(ids[2])
+            WorkCount.start()
+            defer { WorkCount.stop() }
+            _ = WorkCount.take()
+            try await mouse(.leftMouseDown, try point(ids[1]))
+            // As long as such a hand takes for it.
+            try await Task.sleep(for: .milliseconds(400))
+            try await mouse(.leftMouseDragged, end)
+            try await until("the row to light up") { (WorkCount.take().views["JoiningIcons"] ?? 0) > 0 }
+            #expect(store.tabs.isArranged(like: order), "the others have not made room")
+            try await mouse(.leftMouseUp, end)
+            await window.rest()
+            #expect(store.tabs.split(of: ids[1])?.panes == [ids[2], ids[1]])
+        }
+
         @Test func `Escape over the target leaves everything as it was`() async throws {
             let ids = await open(4)
             let place = try point(ids[2])

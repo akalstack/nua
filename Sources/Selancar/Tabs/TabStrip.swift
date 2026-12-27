@@ -511,13 +511,15 @@ struct TabStrip: View {
         guard var next = held else { return }
         let lead = next.unit.first
         if !next.isDragging {
-            guard hypot(location.x - next.start.x, location.y - next.start.y) > Self.dragThreshold else { return }
+            guard hypot(location.x - next.start.x, location.y - next.start.y) > Self.dragThreshold else {
+                return aim.saw(location, at: time)
+            }
             // Take hold where it is on screen, which may be halfway through settling.
             let corner = lead.flatMap(positions.current) ?? frame.origin
             let size =
                 next.leavesItem ? lead.flatMap { arrangement.frames(self.outline).tabs[$0]?.size } ?? frame.size : frame.size
             next.grip = CGPoint(x: (location.x - corner.x) / size.width, y: (location.y - corner.y) / size.height)
-            aim.reset()
+            aim.begin()
             next.isDragging = true
             if let group = next.group { store.markFolding(group) }
             before = store.tabs
@@ -762,6 +764,16 @@ private final class AimKeeper {
     private var last: (point: CGPoint, time: Date)?
     private var stillAt: CGPoint?
     private var waiting: Task<Void, Never>?
+
+    /// Not a movement yet, but the next one is measured from here.
+    func saw(_ point: CGPoint, at time: Date) { last = (point, time) }
+
+    /// The hand takes something along. How quick its first movement is depends on where it was pressed and when.
+    func begin() {
+        let pressed = last
+        reset()
+        last = pressed
+    }
 
     func speed(to point: CGPoint, at time: Date) -> CGFloat {
         defer { last = (point, time) }
