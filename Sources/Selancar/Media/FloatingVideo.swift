@@ -35,7 +35,7 @@ final class FloatingVideo {
     private var item: MediaItem? { shell.media.items[id] }
 
     /// Who does not move the pointer wants to see the video.
-    static let patience = Duration.seconds(2.5)
+    @ObservationIgnored var patience = Duration.seconds(2.5)
 
     init(id: TabID, _ floating: PageFloating, in shell: ShellModel) {
         (self.id, self.shell, video) = (id, shell, floating.video)
@@ -285,8 +285,8 @@ final class FloatingVideo {
         let isUsed = isUsed || window.isKeyWindow
         if self.isUsed != isUsed { withAnimation(shell.motion.fade) { self.isUsed = isUsed } }
         guard isUsed, !window.isKeyWindow else { return }
-        resting = Task { [weak self] in
-            try? await Task.sleep(for: Self.patience)
+        resting = Task { [weak self, patience] in
+            try? await Task.sleep(for: patience)
             guard !Task.isCancelled, let self, !shell.media.isScrubbing, !stage.isHeld else { return }
             withAnimation(shell.motion.fade) { self.isUsed = false }
         }

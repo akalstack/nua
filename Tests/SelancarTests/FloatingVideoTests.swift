@@ -45,6 +45,12 @@ extension AppTests {
             (window.stage.freeOnScreen ?? .zero).intersection((window.screen ?? NSScreen.main)?.visibleFrame ?? .infinite)
         }
 
+        /// The pointer comes, and the buttons wait for however long a slow Mac needs to read them.
+        private func hold(_ video: FloatingVideo) {
+            video.patience = .seconds(600)
+            video.use(true)
+        }
+
         private func names(_ video: FloatingVideo) async throws -> [String] {
             let content = try #require(video.window.contentView)
             return await AccessibilityTree.settled(content).names("Button")
@@ -136,18 +142,20 @@ extension AppTests {
             defer { window.close() }
             let (video, _, _) = try float()
             #expect(try await names(video).isEmpty)
-            video.use(true)
+            hold(video)
             #expect(
                 Set(try await names(video)) == [
                     "Back to Tab", "Close", "Back 10 Seconds", "Pause", "Forward 10 Seconds", "Mute",
                 ])
+            video.patience = .milliseconds(50)
+            video.use(true)
             try await until("the buttons to go when nothing moves") { !video.isUsed }
         }
 
         @Test func `a live stream has no line and no ten seconds`() async throws {
             defer { window.close() }
             let (video, _, _) = try float(media(lasts: false))
-            video.use(true)
+            hold(video)
             #expect(Set(try await names(video)) == ["Back to Tab", "Close", "Pause", "Mute"])
         }
 
@@ -156,7 +164,7 @@ extension AppTests {
             let (call, page) = try open(media([.microphone, .camera, .hangUp, .float], isCall: true, lasts: false))
             player.toggleFloating(call)
             let video = try #require(player.floating)
-            video.use(true)
+            hold(video)
             #expect(
                 Set(try await names(video)) == [
                     "Back to Tab", "Close", page.media?.microphoneIsOn == true ? "Turn Microphone Off" : "Turn Microphone On",
