@@ -1,7 +1,6 @@
 name: Set up the Mac
 description: >-
-  The newest Xcode it has, and what main compiled of the core before. Not of the app: Swift before 6.4 has no cache for
-  compiled files, see scripts/swift.sh.
+  The newest Xcode it has, and what main compiled before: the core, the app with its tests, and how long each test took.
 runs:
   using: composite
   steps:
@@ -9,6 +8,7 @@ runs:
       run: |
         sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -1)"
         swift --version
+        echo "XCODE=$(xcodebuild -version | tr -s ' \n' '-')" >> "$GITHUB_ENV"
         # Not optimized: the core has the same code then, and much less to compile.
         echo SELANCAR_CORE=fast >> "$GITHUB_ENV"
     # The core that is linked into the app, by the hash of its sources. With it a Mac needs no Rust at all.
@@ -30,3 +30,17 @@ runs:
           core/target
         key: rust-${{ hashFiles('core/Cargo.lock', 'core/Cargo.toml') }}
         restore-keys: rust-
+    # The last build of the app and its tests, to go on from, as each checkout of a person does.
+    - uses: actions/cache/restore@v5
+      with:
+        path: |
+          .build/*
+          !.build/test
+        key: app-${{ env.XCODE }}-${{ hashFiles('Package.swift', 'Package.resolved', 'scripts/swift.sh') }}-${{ github.run_id }}
+        restore-keys: app-${{ env.XCODE }}-${{ hashFiles('Package.swift', 'Package.resolved', 'scripts/swift.sh') }}-
+    # So that all processes of the window tests end at about the same time.
+    - uses: actions/cache/restore@v5
+      with:
+        path: .build/test/times.json
+        key: times-${{ github.run_id }}
+        restore-keys: times-

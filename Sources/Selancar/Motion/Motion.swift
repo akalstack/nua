@@ -101,6 +101,9 @@ final class MotionSettings {
     }
     /// How many times longer everything takes.
     var slowness = 1.0
+    /// How long the fades that Reduce Motion leaves take, as a part of the usual time. Tests that only look at what comes out
+    /// make them short, because they wait for each one.
+    var fadeLength = 1.0
 
     init() {
         choice = Preferences.store.string(forKey: "motion").flatMap(Choice.init) ?? .automatic
@@ -159,5 +162,5 @@ final class MotionSettings {
     /// Between a page and the full chat. By keyboard it is there at once.
     func edgeSpring(from origin: ActionOrigin) -> LayerSpring? { origin == .keyboard ? nil : layerSpring(.edge) }
 
-    var fade: Animation { .easeOut(duration: MotionToken.fade * slowness) }
+    var fade: Animation { .easeOut(duration: MotionToken.fade * slowness * (effects == .reduced ? fadeLength : 1)) }
 }

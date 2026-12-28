@@ -16,6 +16,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import rights
+import kept_build
 import run
 
 NAME = "SelancarTests.AppTests/TabsAndSplitTests/`a page moves`()/TabsAndSplitTests.swift:78:10"
@@ -231,7 +232,36 @@ class Lanes(unittest.TestCase):
         pairs = [(name, files) for name, files in ran if name.startswith("app-pair")]
         self.assertEqual({os.path.basename(path).removesuffix(".swift") for _, files in pairs for path in files}, tests_map.pairs)
         self.assertEqual(len(pairs), run.PAIRS)
-        self.assertEqual(len(ran), run.LANES + len(pairs) + 1)
+        self.assertEqual(len(ran), run.LANES + 1)
+
+
+class KeptBuild(unittest.TestCase):
+    """What a build on GitHub may take from the one before."""
+
+    def test_only_what_is_the_same_to_the_last_byte_gets_its_old_time(self):
+        with tempfile.TemporaryDirectory() as root:
+            def write(path, text, time):
+                os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+                with open(os.path.join(root, path), "w") as file:
+                    file.write(text)
+                os.utime(os.path.join(root, path), ns=(time, time))
+
+            time = lambda path: os.stat(os.path.join(root, path)).st_mtime_ns
+            header = "core/SelancarAI/SelancarAIFFI.xcframework/a.h"
+            subprocess.run(["git", "init", "-q", root], check=True)
+            for path in ("Sources/a.swift", "Sources/b.swift", header):
+                write(path, "one", 1_000)
+            subprocess.run(["git", "-C", root, "add", "Sources"], check=True)
+            self.assertEqual(kept_build.give_back_times(root), (0, 3))
+            # A new checkout, with one changed file, one new one, and a header that is older than the kept build.
+            write("Sources/a.swift", "one", 5_000)
+            write("Sources/b.swift", "two", 5_000)
+            write("Sources/c.swift", "one", 5_000)
+            write(header, "two", 500)
+            subprocess.run(["git", "-C", root, "add", "Sources"], check=True)
+            self.assertEqual(kept_build.give_back_times(root), (1, 3))
+            self.assertEqual(time("Sources/a.swift"), 1_000)
+            self.assertTrue(all(time(path) > 5_000 for path in ("Sources/b.swift", "Sources/c.swift", header)))
 
 
 class Engine(unittest.TestCase):

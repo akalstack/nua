@@ -28,6 +28,8 @@ func testWindow(
     _ = NSApplication.shared
     let motion = MotionSettings()
     motion.override(.reduced)
+    // These tests look at what comes out, and would wait for every fade. Films and movements play at the usual pace.
+    motion.fadeLength = 0.05
     let shell = ShellModel(
         store: BrowserStore(space: .temporary(engine: engine, folder: folder), motion: motion), motion: motion, aiHome: ai)
     let window = BrowserWindow(shell: shell)
@@ -99,16 +101,26 @@ extension NSWindow {
         WorkCount.start()
         defer { if !wasOn { WorkCount.stop() } }
         let end = ContinuousClock.now + .seconds(20)
-        var known = WorkCount.sum, since = ContinuousClock.now
+        // Without counting when it was drawn: that only ends work that was counted already, and the wait would begin anew.
+        func work() -> WorkCount.Sum {
+            var sum = WorkCount.sum
+            sum.commits = 0
+            return sum
+        }
+        var known = work(), since = ContinuousClock.now
         while ContinuousClock.now - since < quiet {
-            try? await Task.sleep(for: .milliseconds(20))
-            if WorkCount.sum != known || contentView?.layer.map(Self.isMoving) == true {
-                (known, since) = (WorkCount.sum, .now)
-            } else if ContinuousClock.now - since > .milliseconds(40), let behind = contentView.map(Self.behind), !behind.isEmpty
+            try? await Task.sleep(for: .milliseconds(10))
+            if work() != known || contentView?.layer.map(Self.isMoving) == true {
+                (known, since) = (work(), .now)
+            } else if ContinuousClock.now - since > .milliseconds(40), var behind = contentView.map(Self.behind), !behind.isEmpty
             {
-                // What nobody sees is worked out up to 0.4 s later. Nothing moves any more, so it can be now.
-                behind.forEach { $0.catchUp() }
-                (known, since) = (WorkCount.sum, .now)
+                // What nobody sees is worked out up to 0.4 s later. Nothing moves any more, so it can be now. One can leave
+                // another behind.
+                for _ in 0..<4 where !behind.isEmpty {
+                    behind.forEach { $0.catchUp() }
+                    behind = contentView.map(Self.behind) ?? []
+                }
+                (known, since) = (work(), .now)
             }
             if ContinuousClock.now > end { return _ = Issue.record("The window does not come to rest", sourceLocation: place) }
         }

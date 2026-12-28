@@ -94,8 +94,20 @@ jobs:
         run: |
           [ "$NEEDS_CORE" = false ] || rustup toolchain install stable --profile minimal --component clippy,rustfmt
           scripts/core.sh
+      # Only now: the core is an input of the app too.
       - if: ${{ !cancelled() }}
+        run: python3 -B scripts/testing/kept_build.py
+      - if: ${{ !cancelled() }}
+        id: rules
         run: make test ONLY=rules
+      # Its build made the tests of the windows too. Kept before those run, so that one that fails does not lose it.
+      - if: ${{ !cancelled() && steps.rules.outcome == 'success' && github.event_name != 'pull_request' }}
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .build/*
+            !.build/test
+          key: app-${{ env.XCODE }}-${{ hashFiles('Package.swift', 'Package.resolved', 'scripts/swift.sh') }}-${{ github.run_id }}
       - if: ${{ !cancelled() && env.NEEDS_CORE == 'true' }}
         run: |
           rustup toolchain install stable --profile minimal --component clippy,rustfmt
@@ -120,6 +132,11 @@ jobs:
           key: rust-${{ hashFiles('core/Cargo.lock', 'core/Cargo.toml') }}
       - if: ${{ !cancelled() && env.NEEDS_APP == 'true' }}
         run: make test ONLY=window,movement,ai
+      - if: ${{ !cancelled() && github.event_name != 'pull_request' && env.NEEDS_APP == 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: .build/test/times.json
+          key: times-${{ github.run_id }}
       - if: ${{ !cancelled() && github.ref == 'refs/heads/main' && env.NEEDS_APP == 'true' }}
         uses: actions/cache/save@v5
         with:
@@ -127,8 +144,8 @@ jobs:
             core/SelancarAI/SelancarAIFFI.xcframework
             core/SelancarAI/Sources/SelancarAI/SelancarAI.swift
           key: made-core-${{ hashFiles('core/Cargo.toml', 'core/Cargo.lock', 'core/uniffi.toml', 'core/scripts/build-apple.sh', 'core/src/**') }}
-      # What failed, with its log and a picture of the window.
-      - if: failure()
+      # What failed, with its log and a picture of the window. Always when somebody started the run by hand, to look at it.
+      - if: ${{ failure() || github.event_name == 'workflow_dispatch' }}
         uses: actions/upload-artifact@v7
         with:
           name: logs

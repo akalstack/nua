@@ -43,10 +43,10 @@ LOOK = 40
 WAIT = int(os.environ.get("SELANCAR_TEST_WAIT", "2400"))
 SWIFT_GROUPS = ("rules", "window", "movement", "ai")
 # As many processes test windows at the same time. There are as many places for the screen, for all checkouts together.
-# Window tests mostly wait: three on a small Mac and on GitHub, six with ten cores.
-LANES = int(os.environ.get("SELANCAR_LANES") or min(6, max(3, (os.cpu_count() or 6) * 2 // 3)))
-# Films and counted work need pictures at an even pace, so fewer of them run beside each other.
-PAIRS = 3 if LANES > 5 else 2 if LANES > 3 else 1
+# Window tests wait two thirds of their time: five on a small Mac and on GitHub, nine with ten cores.
+LANES = int(os.environ.get("SELANCAR_LANES") or min(9, max(5, (os.cpu_count() or 6) - 1)))
+# So many of them are for films and counted work, which need pictures at an even pace.
+PAIRS = max(1, min(3, (LANES + 1) // 3))
 # What did not run, because the display stays dark.
 LEFT = []
 APP_GROUPS = ("window", "movement", "ai")
@@ -315,7 +315,7 @@ class Lock:
 
 def screen(alone=False):
     """As many processes as LANES may test windows at the same time, of one checkout or of several. What measures needs the Mac for itself."""
-    ends = ["", *(f"-{place}" for place in range(2, max(LANES, 6) + 1))]
+    ends = ["", *(f"-{place}" for place in range(2, max(LANES, 9) + 1))]
     return Lock([f"{SHARED}/screen{end}.lock" for end in (ends if alone else ends[:LANES])], "the screen", takes_all=alone)
 
 
@@ -614,7 +614,7 @@ def without_screen(tests_map, files):
 
 
 def run_app(tests_map, groups, choice, scratch):
-    """Some processes side by side for what looks at the outcome. Then two for what counts work, and one for what measures."""
+    """Some processes for what looks at the outcome, a few beside them for what counts work, and then one for what measures."""
     wanted = [path for group in groups for path in tests_map.files(group)]
     if choice and choice.swift is not None:
         asked = {test[0] for test in choice.swift}
@@ -636,10 +636,11 @@ def run_app(tests_map, groups, choice, scratch):
         with screen():
             return run_swift(tests_map, mine, choice, folder, name, files, skips)
 
-    results = []
-    for title, files, count in (("app", calm, LANES), ("app-pair", pairs, PAIRS)):
-        dealt = lanes(files, past_times(), count)
-        results += side_by_side([lambda name=f"{title}-{index + 1}", files=files: lane(name, files) for index, files in enumerate(dealt)], quiet=True)
+    jobs, times = [], past_times()
+    # What there is only one kind of gets all places, but never more films at once.
+    for title, files, count in (("app-pair", pairs, PAIRS), ("app", calm, max(1, LANES - PAIRS) if pairs else LANES)):
+        jobs += [lambda name=f"{title}-{index + 1}", files=files: lane(name, files) for index, files in enumerate(lanes(files, times, count))]
+    results = side_by_side(jobs, quiet=True)
     if measures:
         results += lane("app-alone", measures)
     return merged(results, groups)

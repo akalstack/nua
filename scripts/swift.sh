@@ -26,6 +26,8 @@ if [ "${SELANCAR_CACHE:-}" != off ]; then
   export CompilationCachingCASPath="$SELANCAR_CACHE" CompilationCachingDiskSizeLimit="${SELANCAR_CACHE_SIZE:-4G}"
   set -- "$@" -Xswiftc -scanner-prefix-map -Xswiftc "$here=/^src" -Xswiftc -file-compilation-dir -Xswiftc "/^src"
 fi
+# An index is for looking around in Xcode. Without the cache every build would write it anew.
+[ "${SELANCAR_CACHE:-}" != off ] || set -- "$@" --disable-index-store
 # When two checkouts compile the same file at the same moment, the second one ends with "cache poisoned": both are fine,
 # but they are not the same to the last bit. Going on takes the one that is there.
 said="$(mktemp -t selancar-build)"
