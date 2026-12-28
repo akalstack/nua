@@ -322,6 +322,59 @@ extension AppTests {
             await finish()
         }
 
+        // MARK: Selancar's own news
+
+        @Test func `news of a chat open it with a click, also when no window is left`() async throws {
+            center.lastClosed = { [background] in background.stayInDock() }
+            var sent: [(title: String, text: String, chat: String?)] = []
+            let usual = (News.isInFront, News.send)
+            defer { (News.isInFront, News.send) = usual }
+            News.isInFront = { false }
+            News.send = { sent.append(($0, $1, $2)) }
+            try await ai.will(.say("Hello."))
+            first.ask("Say hello")
+            try await until("it is told") { sent.count == 1 }
+            #expect(sent[0].text == "AI is done")
+            let id = try #require(first.chat?.id), chat = try #require(sent[0].chat)
+            center.windows[0].window.close()
+            try await until("the window is gone") { background.isInDock }
+            center.openRun(chat)
+            try await until("the chat") { center.front?.chatID == id }
+            #expect(first.notice == nil)
+            await finish()
+        }
+
+        @Test func `in front, a chat of another profile says in the window that it is done`() async throws {
+            var sent = 0
+            let usual = (News.isInFront, News.send)
+            defer { (News.isInFront, News.send) = usual }
+            News.isInFront = { true }
+            News.send = { _, _, _ in sent += 1 }
+            let asking = first
+            try await ai.will(.say("Hello."))
+            let work = center.open(center.addProfile("Work")).shell
+            try await until("the other one is in front") { center.front === work }
+            asking.ask("Say hello")
+            // Nobody looks at the chat itself.
+            asking.store.openNewTab(from: .keyboard)
+            try await until("a line in the window in front") { work.notice?.text.hasSuffix(": it is done") == true }
+            #expect(work.notice?.action?.title == "Show" && sent == 0)
+            await finish()
+        }
+
+        @Test func `in front, the AI button of the same profile says it and no line does`() async throws {
+            let usual = News.isInFront
+            defer { News.isInFront = usual }
+            News.isInFront = { true }
+            try await ai.will(.say("Hello."))
+            first.ask("Say hello")
+            let chat = try #require(first.chat)
+            first.store.openNewTab(from: .keyboard)
+            try await until("the dot") { chat.hasNews && first.chats?.sign == .news }
+            #expect(first.notice == nil)
+            await finish()
+        }
+
         // MARK: At login
 
         @Test func `at login nothing opens, and what was open waits`() async throws {

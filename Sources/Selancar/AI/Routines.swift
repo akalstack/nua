@@ -151,7 +151,7 @@ final class Routines {
     /// In front, a short line in the window. Elsewhere, a notification of macOS.
     private func tell(_ title: String, _ text: String, _ chat: String?, _ button: String) {
         News.tell(title, text, chat: chat)
-        guard NSApp.isActive || LaunchOptions.usesScratch else { return }
+        guard News.isInFront() else { return }
         if let chat, let id = host.chats?.core?.app(chat), host.chats?.isLookedAt(id) == true { return }
         let name = title.count > 40 ? title.prefix(39) + "…" : title
         host.notify(

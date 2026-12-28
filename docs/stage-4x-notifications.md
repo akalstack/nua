@@ -15,6 +15,19 @@ The notes also said that closed sites need a key from Google. They do not. Tried
 - **Private windows** never notify. Chromium says no to the site after a moment, so that it cannot tell.
 - **Without a window** Selancar stays in the Dock, and messages still arrive. After Command-Q nothing arrives until the next start. There is no helper in the background.
 
+## In front and behind
+- **A website's** notification is the one of macOS, also while Selancar is in front, as in Chrome. There is no copy inside the window.
+- **Selancar's own news** show in the window while it is in front, and only then as a notification when no window can be seen:
+
+| News | In front |
+| --- | --- |
+| AI is done, or needs an answer | The dot or "Needs you" on the AI button. When the window in front has another profile, a line that names it |
+| A routine is done, waits, failed or was turned off | A line with a button |
+| Another app wants to work in Selancar | Its card, in a window of its own |
+
+- **A click on own news** opens the chat it is about, also when every window is closed. Until 2026-12-28 a click on "AI is done" only brought Selancar forward.
+- **A private chat** never gives its title to Notification Center.
+
 ## Google's push service
 - **When:** only once a site that may notify signs up. Without one, Chromium does not connect.
 - **What Google learns** is on the privacy page.
@@ -22,3 +35,12 @@ The notes also said that closed sites need a key from Google. They do not. Tried
 
 ## Seen working on the signed app
 Not tried yet. It needs the build of Chromium with these patches.
+
+To see in one run, with a made-up site and a throwaway folder:
+- [ ] A website's notification with Selancar in front, and with it behind
+- [ ] A click on it: its tab open, the tab closed, all windows closed, Selancar quit
+- [ ] News of Selancar itself, and a click on it that opens the chat
+- [ ] A message to a closed site, also without a window, and none after Command-Q
+- [ ] Two profiles, and a private window
+- [ ] macOS says no: the line in the window and in Settings
+- [ ] No connection to Google before a site signs up

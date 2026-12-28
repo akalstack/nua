@@ -204,7 +204,8 @@ extension ChatController {
     // Routines tell their own news.
     func didAsk(_ id: ChatID, _ question: CoreQuestion) {
         guard !isOfRoutine(id) else { return }
-        News.tell(models[id]?.title ?? say("AI"), say("AI needs an answer"))
+        News.tell(newsTitle(of: id), say("AI needs an answer"), chat: core?.core(id))
+        if !showsItself(id) { tellInWindow(id) { say("\($0): it waits for your answer") } }
     }
 
     /// - Parameter tellsAlways: The person asked to be told. In front, a line in the window says so.
@@ -215,14 +216,29 @@ extension ChatController {
         // Another app says itself that it is done, where the person asked it.
         guard !worksAlone(id) else { return }
         News.tell(
-            models[id]?.title ?? say("AI"), ending == .done ? say("AI is done") : say("AI stopped before it was done"),
+            newsTitle(of: id), ending == .done ? say("AI is done") : say("AI stopped before it was done"),
+            chat: core?.core(id),
             aloud: ending == .done && isLookedAt(id) ? spokenAnswer(of: id) : nil)
-        guard tellsAlways, NSApp.isActive || LaunchOptions.usesScratch, !isLookedAt(id) else { return }
+        if tellsAlways || !isOfRoutine(id) && !showsItself(id) {
+            tellInWindow(id) { ending == .done ? say("\($0): it is done") : say("\($0): it stopped") }
+        }
+    }
+
+    /// What was asked in a private window stays out of Notification Center.
+    private func newsTitle(of id: ChatID) -> String { host.isPrivate ? say("AI") : models[id]?.title ?? say("AI") }
+
+    /// The AI button of the window in front says it. It only knows the chats of its own profile.
+    private func showsItself(_ id: ChatID) -> Bool {
+        guard let front = host.windows?.front else { return true }
+        return front.profile === host
+    }
+
+    private func tellInWindow(_ id: ChatID, _ words: (String) -> String) {
+        guard News.isInFront(), !isLookedAt(id) else { return }
         let title = models[id]?.title ?? say("AI")
-        let short = title.count > 40 ? title.prefix(39) + "…" : title
         host.notify(
             Notice(
-                text: ending == .done ? say("\(short): it is done") : say("\(short): it stopped"),
+                text: words(title.count > 40 ? title.prefix(39) + "…" : title),
                 action: (say("Show"), { [weak host] in host?.window()?.openChat(id, from: .pointer) })))
     }
 

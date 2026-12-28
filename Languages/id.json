@@ -4142,6 +4142,7 @@
     "{0}. {1} tasks need your answer": "{0}. {1} tugas perlu jawaban Anda",
     "{0}: it is done": "{0}: sudah selesai",
     "{0}: it stopped": "{0}: berhenti",
+    "{0}: it waits for your answer": "{0}: menunggu jawaban Anda",
     "{0}: not known": "{0}: tidak diketahui",
     "{first} and {last}": "{first} dan {last}",
     "{name} could not answer.": "{name} tidak bisa menjawab.",
