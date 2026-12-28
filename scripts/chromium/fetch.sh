@@ -27,7 +27,7 @@ solutions = [{
   "url": "https://chromium.googlesource.com/chromium/src.git@refs/tags/$CHROMIUM_VERSION",
   "managed": False,
   "custom_deps": {},
-  "custom_vars": {"checkout_pgo_profiles": False},
+  "custom_vars": {"checkout_pgo_profiles": True},
 }]
 target_os = ["mac"]
 target_os_only = True

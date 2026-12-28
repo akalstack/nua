@@ -1,7 +1,9 @@
 # Release build without symbols. Used for the unmodified build and for ours.
 is_debug = false
 is_component_build = false
-is_official_build = false
+# As the browsers people use, but without optimizing all of it once more while linking: that takes 20 GB of memory.
+is_official_build = true
+use_thin_lto = false
 dcheck_always_on = false
 symbol_level = 0
 blink_symbol_level = 0
@@ -9,8 +11,11 @@ v8_symbol_level = 0
 use_remoteexec = false
 # This Mac's SDK is newer than the one Chromium was made with, and can bring new warnings.
 treat_warnings_as_errors = false
-# No training data for the optimizer: it is a large download, and matters for Stage 3.
-chrome_pgo_phase = 0
+# What Google measured with real use, so the compiler makes the busiest parts the fastest.
+chrome_pgo_phase = 2
+# scripts/chromium/codecs.sh reads the names in the finished framework, and nobody uses files for a debugger.
+enable_stripping = false
+enable_dsyms = false
 
 # Chromium builds without Google's name switch on every experiment that Google is still testing, so
 # that its own tests cover them. Browsers people use do without them. One of them, for example, keeps

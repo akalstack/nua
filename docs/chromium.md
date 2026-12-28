@@ -105,7 +105,7 @@ The build goes by the dates of files. When a header that many files include is c
 ## Move to a newer Chromium
 ```sh
 scripts/chromium/patch.sh --remove
-echo 160.0.8195.45 > chromium/VERSION   # the newest stable Mac version
+echo 160.0.8195.88 > chromium/VERSION   # the newest stable Mac version
 scripts/chromium/fetch.sh
 scripts/chromium/patch.sh               # says which patches do not fit any more
 scripts/chromium/build.sh arm64
