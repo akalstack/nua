@@ -49,7 +49,7 @@ The commit has to be clean. The app and the dmg go to Apple's notary service and
 
 - [ ] The app contains **no player of its own for H.264, AAC and HEVC**: `scripts/chromium/codecs.sh` passes for each built Chromium
 - [ ] The newest **Chromium security release** is in it (see below)
-- [ ] The build did **not** say that it cannot warn of dangerous sites, and Google's test pages at `testsafebrowsing.appspot.com` are stopped
+- [ ] The build did **not** say that it cannot warn of dangerous sites, and Google's test pages are stopped: `make test ONLY=engine/dangerous` with a build that has the key. A new folder needs about 100 seconds until it has the list
 - [ ] `make build`, `make test-all FORCE=1`, the whole engine check and `make try-update` pass **on a Mac of ours**, on exactly the commit of the release. A green mark on GitHub does not count: nothing there runs on a Mac by itself
 - [ ] CHANGELOG names the version and says what changed in plain words
 - [ ] `docs/DEFERRED.md` and "What does not work yet" on the website are still true
@@ -99,12 +99,12 @@ The release and update parts were built with it in mind. `SELANCAR_CHROMIUM=arm6
 
 | | With WebKit | With Chromium |
 | --- | --- | --- |
-| App on disk | 29 MB, when it was for both kinds of Mac | 593 MB for Apple silicon |
-| Download | 14 MB | 152 MB |
+| App on disk | 29 MB, when it was for both kinds of Mac | 626 MB for Apple silicon |
+| Download | 14 MB | 168 MB |
 | Making the dmg | seconds | 1 min 20 s |
 | Small update, only our own part changed a little | small | 6 KB, made in 4 s |
 
-Measured on 23 December 2026 on an M4 with a build that is not the fully optimized one. How big the small update to a **new Chromium** is has not been measured.
+Both sizes are of 0.1.0, measured on 28 December 2026. The rest was measured on 23 December 2026 on an M4 with an older build. How big the small update to a **new Chromium** is has not been measured.
 
 - **Only for Apple silicon.** Intel may follow. It would then be an app of its own with its own feed address, such as `appcast-x64.xml`, because one app for both would be a download of about 300 MB.
 - **Updating works.** An app with Chromium inside was updated by `scripts/try-update.sh` on this Mac, and came back with its tabs.

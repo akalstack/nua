@@ -6,14 +6,15 @@ What only you can do or decide: it needs your account, your hand, your money or 
 Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 
 **Only you can do it, and the download waits for it:**
-1. Say yes to publishing: the download, the feed and the website. [releasing.md](releasing.md#publish) has the commands.
+1. Say yes to publishing: the download, the feed and its link on the website. [releasing.md](releasing.md#publish) has the commands.
 2. Open the finished dmg on another Mac that never had Selancar, downloaded with a browser. macOS should not warn. No second Mac was here to try it on.
 3. Keep a second copy of the key for updates in your password manager.
-4. Use it for a day with your own sites and one real AI: import, sign in, a call with camera and microphone. A program tried all of that with made-up pages only.
+4. **See one notification.** Allow a site to notify, say Allow when macOS asks, and click what comes: once with Selancar in front, once behind another app, once with every window closed. Messages do arrive on the signed app, but nobody has seen one on the screen or clicked it. [What was seen](stage-4x-notifications.md#seen-working-on-the-signed-app). Until then the website and the changelog call notifications unfinished.
+5. Use it for a day with your own sites and one real AI: import, sign in, a call with camera and microphone. A program tried all of that with made-up pages only.
 
 **Soon after:** decide who watches Chromium's security releases, and on which machine they are built. The first fixes usually come within a week.
 
-**Everything else below can wait.** It is trying things with your own accounts, matters of taste, or services that let Selancar in only later. What does not work without it is named on the website and in the changelog: Apple Passwords, notifications after quitting, and some protected video.
+**Everything else below can wait.** It is trying things with your own accounts, matters of taste, or services that let Selancar in only later. What does not work without it is named on the website and in the changelog: Apple Passwords, notifications, and some protected video.
 
 ## Try these first
 1. Use Selancar as your main browser for a week and note what annoys you.
@@ -79,8 +80,8 @@ Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 What was built and tried is in [the findings](stage-3-findings.md), and the steps are in [releasing.md](releasing.md).
 
 - [ ] Keep a second copy of the real key for updates in another safe place, such as a password manager. The key was made on 2026-12-24 and lies on the owner's Mac, outside the repository
-- [ ] Approve the public download. The website is online since 2026-12-24 at https://selancar.akalstack.com, and its download button says that it is not out yet. A new one is ready in `website/`
-- [ ] Take the website's pictures again on a Retina screen, with `scripts/site-pictures.sh`. They show the app of 2026-12-27, but this Mac's display is not Retina, so they are a little soft. The ones online are older, until you say yes to publishing the website again
+- [ ] Approve the public download. The website is online since 2026-12-24 at https://selancar.akalstack.com, and its download button says that it is not out yet. The new one is online since 2026-12-28
+- [ ] Take the website's pictures again on a Retina screen, with `scripts/site-pictures.sh`. They show the app of 2026-12-27, but this Mac's display is not Retina, so they are a little soft. They are online since 2026-12-28
 - [ ] Finish the contributor agreement before code of others is taken in. Its draft needs akalstack's legal name and a contact. Issues and ideas do not wait for it
 - [ ] Register "Selancar" as a trademark, if you want to. Nothing waits for it. What was found about the name stands [below](#settled)
 - [ ] Two or three people who never saw Selancar, for the first day: install, import, browse, update

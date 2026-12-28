@@ -101,6 +101,7 @@ final class EngineCheck {
             ("sleeping", sleeping),
             ("tabs", manyTabs), ("tabrow", tabRow), ("extensions", tabExtension), ("blocker", adBlocker),
             ("blocking", blocking), ("clicks", clicks), ("clickcost", clickCost), ("realsites", realSites),
+            ("dangerous", dangerousPages),
             ("youtube", youTube), ("youtubekinds", youTubeKinds), ("youtubeads", youTubeAds),
             ("youtubesubtitles", youTubeSubtitles),
             ("panel", panelExtension),

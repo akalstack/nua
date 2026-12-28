@@ -34,13 +34,17 @@ The notes also said that closed sites need a key from Google. They do not. Tried
 - **Terms**, looked at on 2026-12-28 without legal advice: neither [Chromium's page on keys](https://www.chromium.org/developers/how-tos/api-keys/) nor the [terms for Google's APIs](https://developers.google.com/terms) or [Firebase](https://firebase.google.com/terms) name this use by another browser, neither as allowed nor as forbidden. Brave offers the same service behind a switch. A small risk that is accepted. If Google ever refuses it, sites that are open can still notify.
 
 ## Seen working on the signed app
-Not tried yet. It needs the build of Chromium with these patches.
+On 2026-12-28, with the build signed for release, a made-up site and a throwaway folder. Nobody was at the Mac and its screen was locked.
 
-To see in one run, with a made-up site and a throwaway folder:
-- [ ] A website's notification with Selancar in front, and with it behind
+- [x] macOS takes notifications of websites and no longer refuses them. Its log says that it delivers them
+- [x] A site signs up without a key. A message arrives while the site is open, and with every window closed
+- [x] After Command-Q nothing arrives
+- [x] A private window says no by itself. A second profile is asked separately
+- [x] No connection to Google's push service before a site signs up. The first came 0.4 s after it
+
+**Not seen, because it needs a person at the Mac.** The owner put it off on 2026-12-28, see [what is deferred](DEFERRED.md#before-010-is-out). Tests cover the decisions behind it, not what macOS shows:
+
+- [ ] The question of macOS, and a notification on the screen, with Selancar in front and behind
 - [ ] A click on it: its tab open, the tab closed, all windows closed, Selancar quit
 - [ ] News of Selancar itself, and a click on it that opens the chat
-- [ ] A message to a closed site, also without a window, and none after Command-Q
-- [ ] Two profiles, and a private window
 - [ ] macOS says no: the line in the window and in Settings
-- [ ] No connection to Google before a site signs up

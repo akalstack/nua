@@ -43,4 +43,31 @@ extension EngineCheck {
             "the person can go past it", await wait { self.page.failure == nil && self.page.title == "Locked reef" }, page.title)
         await show("page/1")
     }
+
+    /// Google's own pages for trying it, with the real list. Needs a build with SELANCAR_SAFE_BROWSING_KEY, and a new folder
+    /// first loads the list, which can take minutes.
+    func dangerousPages() async {
+        guard LaunchOptions.value(after: "--parts")?.contains("dangerous") == true else { return }
+        let start = CACurrentMediaTime()
+        for (name, kind) in [("phishing", PageWarning.Kind.phishing), ("malware", .harmful), ("unwanted", .harmful)] {
+            guard let url = URL(string: "https://testsafebrowsing.appspot.com/s/\(name).html") else { continue }
+            var isStopped = false
+            while !isStopped, CACurrentMediaTime() - start < 420 {
+                page.engine.load(url)
+                isStopped = await wait(6) {
+                    // Not the warning of the page before.
+                    guard case .stopped(let place, let warning) = self.page.failure else { return false }
+                    return place == url && warning.kind == kind
+                }
+                if !isStopped { await pause(4) }
+            }
+            check(
+                "Google's page for \(name) is stopped", isStopped,
+                "\(page.failure.map { "\($0)" } ?? page.title), after \(Int(CACurrentMediaTime() - start)) s")
+        }
+        page.engine.load(URL(string: "https://example.com/")!)
+        check(
+            "an ordinary page opens", await wait(20) { self.page.failure == nil && self.page.title == "Example Domain" },
+            page.title)
+    }
 }
