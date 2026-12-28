@@ -176,9 +176,13 @@ nonisolated struct Film {
     /// One picture of how it is now.
     @MainActor static func now(of window: NSWindow) -> Film? {
         let columns = Int(window.frame.width / 8), rows = Int(window.frame.height / 8)
-        return Camera.picture(of: window.windowNumber).flatMap { squares(of: $0, columns, rows) }.map {
-            Film(pictures: [Picture(time: 0, squares: $0)], columns: columns, rows: rows)
+        let maths = PictureMaths(columns: columns, rows: rows, square: 8)
+        // As in a film, one that is not whole is not what the app did, and says nothing.
+        for _ in 0..<5 {
+            guard let seen = Camera.picture(of: window.windowNumber).flatMap({ squares(of: $0, columns, rows) }) else { continue }
+            if maths.isWhole(seen) { return Film(pictures: [Picture(time: 0, squares: seen)], columns: columns, rows: rows) }
         }
+        return nil
     }
 
     private nonisolated static func squares(of picture: CGImage, _ columns: Int, _ rows: Int) -> [SIMD4<Float>]? {

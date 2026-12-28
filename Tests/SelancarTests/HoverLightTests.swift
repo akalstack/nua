@@ -61,7 +61,7 @@ extension AppTests {
                 func seen() -> [CGRect] { (try? lights(from: dark)) ?? [] }
                 if list.contains(place) {
                     try await until("no light beside the list at \(place), \(list)", sees: seen) {
-                        seen().allSatisfy { list.insetBy(dx: -9, dy: -9).contains($0) }
+                        (try? lights(from: dark))?.allSatisfy { list.insetBy(dx: -9, dy: -9).contains($0) } == true
                     }
                 } else {
                     try await until("beside the list it can still be clicked: \(place)") { !seen().isEmpty }
@@ -131,8 +131,10 @@ extension AppTests {
             await window.rest()
             window.makeFirstResponder(nil)
             await window.rest()
-            let lights = try lights(from: dark)
-            #expect(lights.allSatisfy { list.insetBy(dx: -9, dy: -9).contains($0) }, "\(lights), list \(list)")
+            // The light needs a moment to go, on a slow Mac a longer one.
+            try await until("no light beside the list \(list)", sees: { (try? lights(from: dark)) ?? [] }) {
+                (try? lights(from: dark))?.allSatisfy { list.insetBy(dx: -9, dy: -9).contains($0) } == true
+            }
             // It closes, and nobody moved.
             shell.togglePicker(.providers)
             await window.rest()

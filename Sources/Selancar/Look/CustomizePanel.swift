@@ -93,7 +93,8 @@ final class CustomizePanel: SurfaceView {
         addSubview(view)
         content = view
         view.layoutSubtreeIfNeeded()
-        view.catchUp()
+        // Out of sight each layout only notes that there is one to do, and the first one can ask for another.
+        for _ in 0..<4 where view.isBehind { view.catchUp() }
     }
 
     override func cancelOperation(_ sender: Any?) { shell.endCustomizing() }
