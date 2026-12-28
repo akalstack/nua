@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Selancar, an open source browser for Mac</title>
   <meta name="description" content="The calm browser that works with your own AI. Free, open source.">
-  <meta name="theme-color" content="#fcfdff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#040609" media="(prefers-color-scheme: dark)">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'">
+  <meta name="theme-color" content="#1553d6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#040812" media="(prefers-color-scheme: dark)">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'">
   <meta name="referrer" content="no-referrer">
   <link rel="canonical" href="https://selancar.akalstack.com/">
   <meta property="og:type" content="website">
@@ -22,38 +22,59 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <script src="page.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the content</a>
-  <header class="wide top">
-    <a class="name" href="index.html"><img src="images/logo.svg" width="30" height="30" alt="">Selancar</a>
+  <header class="bar">
+    <a class="name" href="index.html"><img src="images/logo.svg" width="28" height="28" alt="">Selancar</a>
     <a href="privacy.html">Privacy</a>
     <a href="https://github.com/akalstack/selancar">GitHub</a>
-    <a href="#download">Download</a>
   </header>
 
   <main id="main">
-    <section class="wide hero">
-      <h1>The calm browser that works with your own AI.</h1>
-      <p class="lead">Free, open source. For the Mac.</p>
-      <!-- When 0.1.0 is out, this and the button below become the link in website/README.md, "The download". -->
-      <div class="get">
-        <a class="button" href="#download">Version 0.1.0 is coming</a>
-        <p>Selancar (se-lan-char), Indonesian for surfing.</p>
+    <section class="sea hero">
+      <div class="scene">
+        <canvas class="far" aria-hidden="true"></canvas>
+        <div class="say">
+          <h1>The calm browser that works with your own AI.</h1>
+          <p class="lead">Free, open source. For the Mac.</p>
+        </div>
+        <div class="word" aria-hidden="true"><span>S</span><span>e</span><span>l</span><span>a</span><span>n</span><span>c</span><span>a</span><span>r</span></div>
+        <canvas class="middle" aria-hidden="true"></canvas>
+        <figure class="shot ship"><picture><source srcset="images/split-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/split-light.webp" width="1200" height="768" alt="The window of Selancar. Tabs stand in a sidebar on the left. Beside it are two pages: a tide table, and a surf school with a drawing of the sea."></picture></figure>
+        <canvas class="near" aria-hidden="true"></canvas>
+        <!-- When 0.1.0 is out, website/README.md says what changes, under "The download". -->
+        <div class="get">
+          <a class="button" href="https://github.com/akalstack/selancar">Follow it on GitHub</a>
+          <p>The first version is coming, there is nothing to download yet.</p>
+          <p>Selancar (se-lan-char), Indonesian for surfing.</p>
+        </div>
+        <button class="still" type="button">Stop the waves</button>
       </div>
-      <figure class="shot"><picture><source srcset="images/window-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/window-light.webp" width="1200" height="768" alt="The window of Selancar. Tabs stand in a sidebar on the left, two of them in a group named Trip to Bali, and an article about calm beaches fills the rest."></picture></figure>
     </section>
 
-    <section class="wide pair">
-      <div>
+    <section class="part shore ground ai">
+      <div class="wide intro">
         <h2>Bring the AI you already have</h2>
-        <p>Selancar has no AI of its own to sell you. It runs the programs you use on your Mac, such as Claude Code, Codex or OpenCode. It works just as well with an API key, or with a model that never leaves your Mac.</p>
-        <p>You choose how much of it you want. With <strong>No AI</strong>, every AI button disappears and nothing is sent to one.</p>
+        <p>Selancar has no AI of its own to sell you. It runs the programs you use on your Mac.</p>
       </div>
-      <figure class="shot small"><picture><source srcset="images/ai-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/ai-light.webp" width="404" height="420" loading="lazy" alt="A setup screen that asks how much AI you want, with three choices: all AI features, choose what I want, and no AI."></picture></figure>
+      <div class="stream" aria-hidden="true">
+        <div><span>Claude Code</span><span>Codex</span><span>OpenCode</span><span>Muse</span><span>Claude Code</span><span>Codex</span></div>
+        <div><span>Grok Build</span><span>A model on your Mac</span><span>Antigravity</span><span>An API key</span><span>Grok Build</span></div>
+      </div>
+      <fieldset class="choose wide">
+        <legend>How much AI do you want?</legend>
+        <label><input type="radio" name="ai" id="own" checked><span>My own AI</span></label>
+        <label><input type="radio" name="ai" id="none"><span>No AI</span></label>
+        <div aria-live="polite">
+          <p class="own-ai">Claude Code, Codex, OpenCode, Muse, Grok Build and Antigravity work. So does an API key, or a model that never leaves your Mac.</p>
+          <p class="none">Every AI button disappears, and nothing is sent to one. The rest is still a whole browser.</p>
+        </div>
+      </fieldset>
     </section>
 
-    <section class="wide">
+    <section class="part shore deep"><div class="wide">
       <div class="intro">
         <h2>Hand over a task and watch it happen</h2>
       </div>
@@ -80,32 +101,37 @@
         </li>
       </ol>
       <p class="aside">AI can sign in for you without ever seeing your password. You approve it with Touch ID or your Mac’s password.</p>
-    </section>
+    </div></section>
 
-    <section class="wide">
-      <div class="intro">
+    <section class="part shore ground">
+      <div class="wide intro">
         <h2>Tabs that stay tidy</h2>
         <p>Name a group, pin the sites you use every day, or put up to four pages side by side. Tabs you have not used for a while sleep, and wake up where you left them.</p>
         <p>Your bookmarks and history come along from Chrome, Safari, Firefox, Arc, Dia and others. Your old browser stays as it is.</p>
       </div>
-      <figure class="shot"><picture><source srcset="images/split-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/split-light.webp" width="1200" height="768" loading="lazy" alt="A tide table and a surf school side by side in one Selancar window."></picture></figure>
+      <div class="gather"><figure class="shot">
+        <picture><source srcset="images/window-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/window-light.webp" width="1200" height="768" loading="lazy" alt="The sidebar of Selancar holds two pinned sites, a group named Trip to Bali with two tabs, and two more tabs below it."></picture>
+        <div class="cover"></div>
+        <div class="loose" aria-hidden="true"><span class="pin"></span><span class="pin"></span><span>Wind forecast</span><span>Travel notes</span><span>Swell history</span><span>Three calm beaches</span></div>
+      </figure></div>
     </section>
 
-    <section class="themes" aria-labelledby="themes">
-      <div class="wide intro-row">
+    <section class="part themes" aria-labelledby="themes">
+      <div class="wide intro">
         <h2 id="themes">Wear something else</h2>
         <p>A theme changes the whole window: its colors, its letters, its corners and the picture behind a new tab. Take a ready one, or make your own from a photo or a few words.</p>
       </div>
-      <div class="wardrobe"><div class="mirror wide">
+      <div class="wardrobe"><div class="mirror">
+        <div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div>
         <figure class="wear own"><div class="pane"><picture><source srcset="images/theme-own-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-own-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in Selancar’s own look."></picture></div><figcaption>Selancar</figcaption></figure>
-        <figure class="wear"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-cherry-blossom-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-cherry-blossom-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Cherry Blossom."></picture></div></div></div><figcaption>Cherry Blossom</figcaption></figure>
-        <figure class="wear"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-deep-sea-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-deep-sea-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Deep Sea."></picture></div></div></div><figcaption>Deep Sea</figcaption></figure>
-        <figure class="wear"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-arcade-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-arcade-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Arcade."></picture></div></div></div><figcaption>Arcade</figcaption></figure>
-        <figure class="wear"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-night-city-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-night-city-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Night City."></picture></div></div></div><figcaption>Night City</figcaption></figure>
+        <figure class="wear w1"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-cherry-blossom-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-cherry-blossom-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Cherry Blossom."></picture></div></div></div><figcaption>Cherry Blossom</figcaption></figure>
+        <figure class="wear w2"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-deep-sea-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-deep-sea-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Deep Sea."></picture></div></div></div><figcaption>Deep Sea</figcaption></figure>
+        <figure class="wear w3"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-arcade-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-arcade-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Arcade."></picture></div></div></div><figcaption>Arcade</figcaption></figure>
+        <figure class="wear w4"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-night-city-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-night-city-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Night City."></picture></div></div></div><figcaption>Night City</figcaption></figure>
       </div></div>
     </section>
 
-    <section class="wide">
+    <section class="part shore floor"><div class="wide">
       <div class="intro">
         <h2>What you do stays on your Mac</h2>
       </div>
@@ -116,28 +142,29 @@
         <div><dt>Ads and trackers are blocked</dt><dd>The lists come with the app, and what you visit is compared on your Mac.</dd></div>
       </dl>
       <p class="aside">The <a href="privacy.html">privacy page</a> names every connection Selancar makes.</p>
-    </section>
+    </div></section>
 
-    <section class="wide" id="not-yet">
+    <section class="part shore ground" id="not-yet"><div class="wide">
       <div class="intro">
         <h2>What does not work yet</h2>
-        <p>0.1.0 is a beta, the first version anybody can install. Keep your other browser for banking.</p>
+        <p>The first version, 0.1.0, is not out yet. It will be a beta, so keep your other browser for banking.</p>
       </div>
       <ul class="not-yet">
         <li><strong>Apple Passwords</strong><span>It does not work in Selancar until Apple allows it. Selancar saves, fills in and imports passwords and passkeys itself.</span></li>
-        <li><strong>Notifications of closed sites</strong><span>A site can only notify you while Selancar runs.</span></li>
+        <li><strong>Notifications of websites</strong><span>We are still finishing and testing them. After you quit Selancar, none will arrive until you open it again.</span></li>
         <li><strong>Protected video</strong><span>Spotify and Apple TV have played in Selancar. Netflix and others have not been tried and may not play.</span></li>
         <li><strong>More languages</strong><span>Selancar speaks English and Indonesian.</span></li>
         <li><strong>Other computers</strong><span>Only Macs with Apple silicon for now, no Intel Macs, Windows or Linux.</span></li>
       </ul>
-    </section>
+    </div></section>
 
-    <section class="wide end" id="download">
+    <section class="sea end" id="download">
+      <canvas aria-hidden="true"></canvas>
       <h2>Open source, in the open</h2>
       <p>Read the code, build it yourself, or <a href="https://github.com/akalstack/selancar/issues">tell us what feels wrong</a>. Selancar is made by akalstack under the GPL-3.0 license.</p>
       <div class="get">
-        <button class="button" type="button" aria-disabled="true" aria-describedby="when">Download 0.1.0: coming soon</button>
-        <p id="when">Beta, for Macs with Apple silicon and macOS 14 or later.</p>
+        <a class="button" href="https://github.com/akalstack/selancar" aria-describedby="when">Follow it on GitHub</a>
+        <p id="when">The first version, 0.1.0, is coming. It will be a beta for Macs with Apple silicon and macOS 14 or later.</p>
       </div>
     </section>
   </main>
@@ -146,6 +173,7 @@
     <div class="wide">
       <p>Selancar by akalstack</p>
       <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/akalstack/selancar">GitHub</a>
       <a href="https://github.com/akalstack/selancar/blob/main/LICENSE">License</a>
       <a href="fonts/PlusJakartaSans-OFL.txt">Font license</a>
     </div>

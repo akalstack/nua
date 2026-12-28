@@ -27,13 +27,13 @@
   <a class="skip" href="#main">Skip to the content</a>
   <header class="wide top">
     <a class="name" href="index.html"><img src="images/logo.svg" width="30" height="30" alt="">Selancar</a>
-    <a href="index.html#download">Download</a>
+    <a href="https://github.com/akalstack/selancar">GitHub</a>
     <a href="privacy.html" aria-current="page">Privacy</a>
   </header>
   <main class="text" id="main">
     <h1>Privacy</h1>
     <p>What you do in Selancar stays on your Mac, unless you send it somewhere. This page says when that happens.</p>
-    <p>It describes version 0.1.0, a beta, and was last changed in December 2026. We wrote it ourselves from what the app does, and the code is open, so anybody can check it.</p>
+    <p>It describes version 0.1.0, a beta that is not out yet, and was last changed in December 2026. We wrote it ourselves from what the app does, and the code is open, so anybody can check it.</p>
     <p>Selancar shows pages with its own build of Chromium. A few sites with protected video can use the player of macOS instead, and this page says what that means.</p>
 
     <h2>What akalstack gets</h2>
@@ -72,6 +72,7 @@
       <li><strong>Secure DNS, if you choose a service.</strong> That service then looks up the addresses of the sites you open.</li>
       <li><strong>Extensions, if you add them.</strong> They come from Google's Chrome Web Store and are updated from there. Each one can also make connections of its own.</li>
       <li><strong>Chromium itself.</strong> It asks Google for its small security parts, such as lists of withdrawn certificates and dangerous files, and for the right time. These requests carry no account, but Google sees your internet address. We turned off Google sign-in, sync, its search suggestions, online spell checking and the check for leaked passwords.</li>
+      <li><strong>Notifications of websites, if you allow a site to send them.</strong> When such a site signs up for messages that also arrive while it is closed, Selancar connects to Google's push service, as Chrome does, at addresses of google.com and googleapis.com. Google then sees your internet address, a random number for this copy of Selancar, which site signed up and when it sends something. The message itself is encrypted, and Google cannot read it. Selancar only connects there once a site has signed up.</li>
       <li><strong>Warnings about dangerous sites.</strong> Selancar loads Google's list of sites and files that are suspected of being dangerous, from safebrowsing.googleapis.com, and compares addresses with it on your Mac. The list holds only the beginnings of scrambled addresses. When one fits, Selancar sends Google that beginning, a few characters, to ask for the full entries. Google does not get the address of the page, but sees your internet address. This finds many dangerous sites, not all of them, and it can be wrong. You can turn it off in Settings. Pages shown with the player of macOS follow the settings of macOS.</li>
       <li><strong>Updates.</strong> Selancar asks selancar-downloads.akalstack.com, which is hosted by Cloudflare, which version is the newest, and loads it from there. That request carries the version you have and, as every request, your internet address. You can turn automatic checks off.</li>
     </ul>
@@ -84,7 +85,7 @@
     <p>With all AI features off, no AI program is started and nothing is sent to one. AI is always off in a private window until you turn it on there.</p>
 
     <h2>This website</h2>
-    <p>It has no cookies, no scripts and no tracking, and loads nothing from other companies. It is hosted by Cloudflare, which sees your internet address, as the host of any website does. It also asks browsers to tell it when the website could not be reached. Cloudflare shows akalstack totals, such as how many requests there were and from which countries.</p>
+    <p>It has no cookies and no tracking. Its one script draws the waves on the first page and sends nothing. The website loads nothing from other companies. It is hosted by Cloudflare, which sees your internet address, as the host of any website does. It also asks browsers to tell it when the website could not be reached. Cloudflare shows akalstack totals, such as how many requests there were and from which countries.</p>
 
     <h2>Questions</h2>
     <p>Security problems can be reported <a href="https://github.com/akalstack/selancar/security">privately on GitHub</a>. For questions about privacy, <a href="https://github.com/akalstack/selancar/issues">open an issue on GitHub</a>. Everybody can read issues, so leave out anything private, or use the private report instead.</p>

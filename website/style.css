@@ -17,6 +17,12 @@
   --line: rgb(16 34 72 / 0.12);
   --glow: rgb(90 150 240 / 0.3);
   --out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* The sea: its sky from the top to the horizon, and its waves from the far ones to the near ones. */
+  --sky-top: #1553d6; --sky-low: #63a8ff;
+  --sea-1: #4f97fb; --sea-2: #347fee; --sea-3: #2069dd; --sea-4: #1450bb; --sea-5: #0c3a92;
+  --crest: rgb(255 255 255 / 0.42);
+  --deep: #1450bb; --deep-end: #0f43a3; --floor: #051a45; --floor-end: #030d26;
+  --blossom: #f8c6d6; --reef: #8adbe4; --arcade: #b4f2c6; --night: #bdb8ec;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -29,6 +35,11 @@
     --on-accent: #05101f;
     --line: rgb(150 185 255 / 0.14);
     --glow: rgb(46 108 214 / 0.42);
+    --sky-top: #040812; --sky-low: #123a86;
+    --sea-1: #123b88; --sea-2: #0e2f70; --sea-3: #0a2356; --sea-4: #07183c; --sea-5: #050f27;
+    --crest: rgb(150 200 255 / 0.5);
+    --deep: #071534; --deep-end: #050d20; --floor: #020408; --floor-end: #020305;
+    --blossom: #45203f; --reef: #0b4152; --arcade: #3c1566; --night: #221e5c;
   }
 }
 
@@ -62,7 +73,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 
-.skip { position: absolute; left: 16px; top: -80px; padding: 10px 14px; background: var(--ground); z-index: 1; }
+.skip { position: fixed; left: 16px; top: -80px; padding: 10px 14px; background: var(--ground); z-index: 20; }
 .skip:focus { top: 12px; }
 
 .wide, .text { margin-inline: auto; padding-inline: 24px; }
@@ -79,152 +90,261 @@ a:hover { text-decoration-thickness: 2px; }
 .top a:not(.name) { color: var(--quiet); text-decoration: none; padding-block: 10px; font-size: 1rem; }
 .top a:not(.name):hover { color: var(--ink); }
 
-/* First view */
+/* The first page has its bar in front of everything. */
 
-.hero { padding-top: clamp(40px, 8vw, 96px); }
-.hero h1 { max-width: 12.5em; }
-.lead { font-size: clamp(1.125rem, 2.4vw, 1.375rem); line-height: 1.5; color: var(--quiet); margin-top: 24px; }
+.bar {
+  position: fixed; z-index: 10; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px;
+  padding: 5px 8px 5px 14px; border-radius: 18px; background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 14px 34px -18px rgb(4 20 60 / 0.6);
+}
+.bar .name { margin-right: 10px; }
+.bar a:not(.name) { color: var(--ink); text-decoration: none; padding: 10px 12px; border-radius: 12px; line-height: 1.5; }
+.bar a:not(.name):hover { background: var(--frame); }
 
-.get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
-.get p { color: var(--quiet); }
+/* Buttons */
+
+.get { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; margin-top: 32px; }
 .button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px;
-  font: 600 1rem/1 -apple-system, system-ui, sans-serif; text-decoration: none; background: var(--accent); color: var(--on-accent);
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 30px; border: 0; border-radius: 18px;
+  font: 600 1.125rem/1.2 -apple-system, system-ui, sans-serif; text-decoration: none; text-align: center; background: var(--accent); color: var(--on-accent);
   transition: transform 160ms var(--out);
 }
+.sea .button { background: #ffffff; color: #0b2f78; }
 .button:not([aria-disabled]):active { transform: scale(0.97); }
-.button[aria-disabled="true"] { background: var(--frame); color: var(--quiet); cursor: not-allowed; }
+.button[aria-disabled="true"] { cursor: not-allowed; }
 
-/* Pictures of the app. Each has the light of the new tab below it. */
+/* The sea. Without movement it stands still, with everything in it below each other. */
+
+.sea { position: relative; color: #ffffff; background: linear-gradient(var(--sky-top) 24%, var(--sky-low) 62%, var(--sea-4)); }
+.sea :focus-visible { outline-color: #ffffff; }
+.sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.scene { position: relative; padding: 120px 24px 72px; text-align: center; overflow: clip; }
+.scene > * { position: relative; }
+.scene h1 { font-size: clamp(2.125rem, 4.7vw, 4rem); max-width: 15em; margin-inline: auto; }
+.lead { font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.5; margin-top: 14px; }
+.word { display: flex; justify-content: center; font: 500 min(21vw, 38svh)/1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -0.055em; user-select: none; }
+.word span { display: block; }
+.ship { width: min(100%, 1000px); margin: -5vw auto 0; }
+.sea .get { flex-direction: column; margin-top: 36px; gap: 12px; }
+.still { display: none; }
+
+/* Pictures of the app */
 
 figure { position: relative; margin: 0; }
 figure img { display: block; width: 100%; height: auto; }
-.shot img, .task img, .pane { border-radius: clamp(8px, 1.3vw, 16px); box-shadow: 0 0 0 1px var(--line), 0 30px 70px -36px rgb(20 50 110 / 0.45); }
-.shot::after {
-  content: ""; position: absolute; z-index: -1; inset: auto 6% -7%; height: 40%;
-  background: radial-gradient(50% 50% at 50% 50%, var(--glow), transparent); pointer-events: none;
+.shot img, .task figure, .pane { border-radius: clamp(8px, 1.3vw, 16px); box-shadow: 0 0 0 1px var(--line), 0 34px 80px -30px rgb(4 20 60 / 0.55); }
+
+/* Parts of the page. A colored one begins with a wave, which moves on while the page scrolls. */
+
+.part { position: relative; padding-block: clamp(96px, 13vw, 176px); }
+.shore { background: var(--from) linear-gradient(var(--from), var(--to, var(--from))); }
+.shore::before {
+  content: ""; position: absolute; inset: auto 0 calc(100% - 1px); height: clamp(32px, 7.4vw, 110px); background: var(--from);
+  mask: url("images/edge.svg") 0 0 / 1440px 100% repeat-x; pointer-events: none;
 }
-figcaption { color: var(--quiet); font-size: 1rem; margin-top: 14px; }
-.hero .shot { margin-top: clamp(48px, 6vw, 72px); }
+.ground { --from: var(--ground); }
+.part h2, .end h2 { font-size: clamp(2.25rem, 6.4vw, 5.25rem); line-height: 1.02; letter-spacing: -0.045em; max-width: 12em; }
+.intro p { color: var(--quiet); margin-top: 20px; max-width: 36em; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); }
+.intro + .shot { margin-top: 56px; }
+.aside { max-width: 40em; margin-top: 56px; }
 
-/* Parts of the page */
+/* Your own AI, or none */
 
-main section + section { padding-top: clamp(104px, 15vw, 184px); }
-.intro { max-width: 40em; }
-.intro p, .pair p, .end > p { color: var(--quiet); margin-top: 16px; }
-.intro p strong, .pair strong { color: var(--ink); font-weight: 600; }
-.intro + .shot { margin-top: 44px; }
-.aside { color: var(--quiet); max-width: 40em; margin-top: 44px; }
-
-.pair { display: grid; gap: 44px; align-items: center; }
-.small { max-width: 380px; }
-
-.facts { display: grid; gap: 36px 56px; margin: 44px 0 0; }
-.facts dt { font-weight: 600; }
-.facts dd { margin: 4px 0 0; color: var(--quiet); }
-
-.not-yet { margin: 36px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.not-yet li { border-bottom: 1px solid var(--line); padding: 18px 0; display: grid; gap: 2px 32px; }
-.not-yet span { color: var(--quiet); }
-
-.end > p { max-width: 38em; }
+.stream { margin-top: clamp(40px, 6vw, 72px); overflow: clip; }
+.stream div { display: flex; gap: 0.55em; width: max-content; font: 500 clamp(3rem, 9.4vw, 8.5rem)/1.22 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -0.05em; white-space: nowrap; overflow: clip; }
+.stream div + div { margin-left: -24vw; }
+.stream span { transition: transform 700ms cubic-bezier(0.65, 0, 0.2, 1); }
+.stream span:nth-child(even) { color: var(--accent); }
+.stream span:nth-child(3n) { transition-delay: 70ms; }
+.stream span:nth-child(3n + 1) { transition-delay: 140ms; }
+.choose { border: 0; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; }
+.choose legend { padding: 0; font-weight: 600; margin-bottom: 14px; }
+.choose label { position: relative; display: inline-flex; margin: 0 8px 8px 0; cursor: pointer; }
+.choose input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choose label span { padding: 14px 24px; border-radius: 18px; background: var(--frame); font: 600 1.125rem/1.4 -apple-system, system-ui, sans-serif; transition: background-color 160ms, color 160ms; }
+.choose :checked + span { background: var(--accent); color: var(--on-accent); }
+.choose :focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.choose p { color: var(--quiet); margin-top: 14px; max-width: 38em; min-height: 5em; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); }
+.choose .none, .ai:has(#none:checked) .own-ai { display: none; }
+.ai:has(#none:checked) .none { display: block; }
+.ai:has(#none:checked) .stream span { transform: translateY(125%) rotate(7deg); }
 
 /* A task, step by step. Without movement each step has its picture below its words. */
 
-.task { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 72px; }
-.task p { color: var(--quiet); margin-top: 8px; max-width: 34em; }
-.task h3, .wear figcaption { font: 500 1.375rem/1.3 "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; letter-spacing: -0.025em; }
-.task figure { margin-top: 24px; }
-.task li:first-child figure { margin-top: 24px; }
+.deep { --from: var(--deep); --to: var(--deep-end); color: #ffffff; }
+.deep a, .floor a { color: inherit; }
+.deep :focus-visible, .floor :focus-visible { outline-color: #ffffff; }
+.task { list-style: none; margin: 64px 0 0; padding: 0; display: grid; gap: 72px; }
+.task p { margin-top: 12px; max-width: 30em; font-size: 1.125rem; color: rgb(255 255 255 / 0.88); }
+.task h3 { font: 500 clamp(1.625rem, 2.7vw, 2.375rem)/1.15 "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; letter-spacing: -0.035em; }
+.task figure { margin-top: 24px; overflow: clip; }
+
+/* Tabs that find their place */
+
+.gather { max-width: 1120px; margin-inline: auto; padding: 56px 24px 0; }
+.loose, .cover { display: none; }
 
 /* Themes. Without movement they stand beside each other. */
 
-.intro-row { display: grid; gap: 16px 56px; }
-.intro-row p { color: var(--quiet); max-width: 34em; }
-.mirror { display: grid; gap: 40px 28px; margin-top: 44px; }
-.own { display: none; }
+.wardrobe { margin-top: 56px; }
+.mirror { display: grid; gap: 40px 28px; max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
+.own, .wash { display: none; }
 .pane { overflow: hidden; }
-.wear figcaption { color: var(--ink); font-size: 1.125rem; }
+.wear figcaption { font: 500 1.25rem/1.3 "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; letter-spacing: -0.025em; margin-top: 14px; }
+
+/* The bottom of the sea */
+
+.floor { --from: var(--floor); --to: var(--floor-end); color: #ffffff; }
+.facts { margin: clamp(56px, 8vw, 104px) 0 0; display: grid; gap: clamp(44px, 6vw, 80px); }
+.facts dt { font: 500 clamp(1.625rem, 4vw, 3.25rem)/1.1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -0.04em; text-wrap: balance; }
+.facts dd { margin: 12px 0 0; font-size: 1.125rem; max-width: 32em; color: rgb(255 255 255 / 0.84); }
+
+.not-yet { margin: 56px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.not-yet li { border-bottom: 1px solid var(--line); padding: 20px 0; display: grid; gap: 2px 32px; }
+.not-yet strong { font: 500 1.25rem/1.4 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -0.025em; }
+.not-yet span { color: var(--quiet); }
+
+.end { padding: clamp(120px, 16vw, 220px) 24px clamp(320px, 38vw, 480px); text-align: center; background: linear-gradient(var(--sky-top) 60%, var(--sky-low) 74%, var(--sea-2)); }
+.end > * { position: relative; }
+.end h2 { margin-inline: auto; }
+.end p { max-width: 36em; margin: 20px auto 0; font-size: 1.125rem; }
+.end a:not(.button) { color: inherit; }
+.end + footer, main:has(> .end) + footer { margin-top: 0; border: 0; }
 
 @media (min-width: 760px) {
-  .facts, .mirror { grid-template-columns: 1fr 1fr; }
-  .not-yet li { grid-template-columns: 15em 1fr; }
-}
-@media (min-width: 940px) {
-  .pair { grid-template-columns: 1fr 380px; gap: 96px; }
-  .pair > div { max-width: 32em; }
-  .intro-row { grid-template-columns: 1fr 1fr; align-items: end; }
+  .mirror { grid-template-columns: 1fr 1fr; }
+  .facts > div { display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-items: baseline; }
+  .facts dd { margin: 0; }
+  .not-yet li { grid-template-columns: 1fr 2fr; }
 }
 
-/* Movement. All of it follows the scrolling and rests when the page rests, but for the first view, which comes in once.
-   Only transform and opacity change. Where a browser cannot do it, or the person wants less of it, the page above is whole. */
+/* Movement. page.js says "moves" when it draws the sea; all else follows the scrolling and needs no script. */
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero h1, .hero .lead, .hero .get, .hero .shot { animation: rise 700ms var(--out) backwards; }
-  .hero .lead { animation-delay: 60ms; }
-  .hero .get { animation-delay: 110ms; }
-  .hero .shot { animation-delay: 170ms; }
+  /* The tide goes out while the page scrolls: --tide goes from 0 to 1. */
+  @media (min-height: 620px) {
+    .moves .hero { height: 210svh; }
+    .moves .scene { position: sticky; top: 0; height: 100svh; padding: 0; }
+    .moves .scene > * { position: absolute; }
+    .moves .say { inset: clamp(92px, 12svh, 128px) 24px auto; opacity: calc(1 - var(--tide) * 2.6); transform: translateY(calc(var(--tide) * -16svh)); }
+    .moves .word { inset: 31svh 0 auto; transform: translateY(calc(var(--tide) * 34svh)); }
+    .moves .word span { will-change: transform; }
+    .moves .ship {
+      --w: min(100vw - 40px, 1120px, (100svh - 150px) * 1.5625); left: 50%; width: var(--w); margin: 0; will-change: transform;
+      top: calc(56svh + (50svh + 34px - var(--w) * 0.32 - 56svh) * var(--rise));
+      transform: translate(-50%, var(--ride, 0px)) rotate(var(--lean, 0deg)) scale(calc(0.86 + 0.14 * var(--rise)));
+      transform-origin: 50% 0;
+    }
+    .moves .hero .get { inset: auto 24px 4.5svh; margin: 0; transform: translateY(calc(var(--tide) * 40svh)); }
+    .moves .hero .get p { font-size: 1rem; }
+    @media (max-width: 760px) {
+      .moves .word { top: max(31svh, 262px); }
+      .moves .hero .get { bottom: 72px; }
+    }
+  }
+  .moves .still {
+    display: block; position: absolute; z-index: 1; right: 16px; bottom: 16px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px;
+    background: rgb(3 16 48 / 0.55); color: #ffffff; font: 500 0.9375rem -apple-system, system-ui, sans-serif; cursor: pointer;
+  }
 
   @supports (animation-timeline: view()) and (timeline-scope: --a) {
-    .shot picture { display: block; animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-    .hero .shot picture { animation: none; }
+    .shore::before { animation: drift linear both; animation-timeline: view(block 0px -100vh); }
+    .part h2 { animation: surface linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+    .stream div { animation: left linear both; animation-timeline: --stream; }
+    .stream { view-timeline: --stream block; }
+    .stream div + div { animation-name: right; }
+    .facts > div { animation: lit linear both; animation-timeline: view(); animation-range: cover 12% cover 46%; }
 
-    /* The window stays, and what happens in it follows the words beside it. */
+    /* The window stays, and what happens in it follows the words beside it, like a camera. */
     @media (min-width: 940px) and (min-height: 560px) {
       .task {
-        --side: max(24px, (100vw - 1120px) / 2 + 24px); --w: min(58vw, 900px, 140vh - 160px); --step: 82vh;
+        --side: max(24px, (100vw - 1120px) / 2 + 24px); --w: min(60vw, 980px, 140vh - 160px); --step: 82vh;
         /* The words begin where all others do, and the window may use the empty side. */
         margin-right: calc(24px - var(--side));
         grid-template: repeat(5, var(--step)) / 1fr var(--w); gap: 0 clamp(32px, 5vw, 72px); margin-top: 0;
         view-timeline: --task block;
       }
       .task li { display: contents; }
-      .task .words { grid-column: 1; align-self: center; }
-      .task figure, .task li:first-child figure {
+      .task .words { grid-column: 1; align-self: center; animation: spoken linear both; animation-timeline: view(); animation-range: cover 18% cover 82%; }
+      .task figure {
         grid-area: 1 / 2 / -1 / 3; align-self: start; position: sticky; margin: 0; top: calc(50vh - var(--w) * 0.32);
         margin-block: calc(var(--step) / 2 - var(--w) * 0.32);
       }
-      .task li:not(:first-child) figure { animation: appear linear both; animation-timeline: --task; }
+      .task picture { display: block; transform-origin: 100% 56%; animation: camera linear both; animation-timeline: --task; animation-range: contain; }
+      .task li:not(:first-child) figure { animation: appear linear both; animation-timeline: --task; box-shadow: none; }
       .task li:nth-child(2) figure { animation-range: contain 10% contain 14%; }
       .task li:nth-child(3) figure { animation-range: contain 36% contain 40%; }
       .task li:nth-child(4) figure { animation-range: contain 61% contain 65%; }
       .task li:nth-child(5) figure { animation-range: contain 87% contain 91%; }
-      /* The shadow of the first is enough for all. */
-      .task li:not(:first-child) img { box-shadow: none; }
       .wide:has(> .task) > .aside { margin-top: 0; }
     }
 
-    /* The next theme comes over the window like a swell. The swell moves to the left and what is in it stays in place, so
+    /* Six loose tabs fly to where the picture has them. Places are those in the picture, which is 1200 wide. */
+    @media (min-width: 760px) and (min-height: 480px) {
+      .gather { max-width: none; padding: 0; height: 260vh; view-timeline: --gather block; }
+      .gather .shot {
+        --w: min(100vw - 48px, 1120px, (100vh - 120px) * 1.5625); --u: calc(var(--w) / 1200);
+        position: sticky; top: calc(50vh - var(--w) * 0.32 + 30px); width: var(--w); margin-inline: auto;
+      }
+      .cover, .loose { display: block; position: absolute; animation: gone linear both; animation-timeline: --gather; animation-range: contain 76% contain 84%; }
+      .cover { left: calc(9 * var(--u)); top: calc(46 * var(--u)); width: calc(222 * var(--u)); height: calc(266 * var(--u)); background: #f6faff; }
+      .loose { inset: 0; pointer-events: none; }
+      .loose span {
+        position: absolute; display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(32 * var(--u)); padding-inline: calc(8 * var(--u));
+        font: 500 calc(13 * var(--u))/1 -apple-system, system-ui, sans-serif; color: var(--ink); white-space: nowrap; border-radius: calc(8 * var(--u));
+        background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 calc(6 * var(--u)) calc(14 * var(--u)) calc(-6 * var(--u)) rgb(4 20 60 / 0.45);
+        animation: land linear both; animation-timeline: --gather; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+        --from-place: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u))) rotate(var(--r)) scale(var(--s));
+      }
+      .loose span::before { content: ""; width: calc(16 * var(--u)); height: calc(16 * var(--u)); border-radius: calc(4 * var(--u)); background: var(--c); }
+      .loose .pin { padding-inline: calc(17.5 * var(--u)); height: calc(38 * var(--u)); top: calc(50 * var(--u)); }
+      .loose span:nth-child(1) { left: calc(12 * var(--u)); --c: #c2472b; --x: 960; --y: 70; --r: 17deg; --s: 2.6; animation-range: contain 2% contain 40%; }
+      .loose span:nth-child(2) { left: calc(67 * var(--u)); --c: #385a9d; --x: 300; --y: 480; --r: -21deg; --s: 2.3; animation-range: contain 8% contain 47%; }
+      .loose span:nth-child(3) { left: calc(27 * var(--u)); top: calc(163 * var(--u)); --c: #8c5b00; --x: 640; --y: 330; --r: -9deg; --s: 3; animation-range: contain 14% contain 54%; }
+      .loose span:nth-child(4) { left: calc(27 * var(--u)); top: calc(199 * var(--u)); --c: #6c4b92; --x: 330; --y: -60; --r: 11deg; --s: 2.7; animation-range: contain 20% contain 60%; }
+      .loose span:nth-child(5) { left: calc(15 * var(--u)); top: calc(239 * var(--u)); --c: #2c7d3c; --x: 880; --y: 390; --r: 13deg; --s: 2.5; animation-range: contain 26% contain 66%; }
+      .loose span:nth-child(6) { left: calc(15 * var(--u)); top: calc(275 * var(--u)); --c: #b5522a; --x: 560; --y: -40; --r: -6deg; --s: 2.8; animation-range: contain 32% contain 72%; }
+    }
+
+    /* The next theme comes over everything like a swell. The swell moves to the left and what is in it stays in place, so
        only its edge seems to move. */
     @media (min-height: 480px) {
-      .wardrobe { height: 460vh; view-timeline: --wear block; }
+      .themes { padding-bottom: 0; }
+      .wardrobe { height: 500vh; view-timeline: --wear block; }
       .mirror {
-        --w: min(100vw - 48px, 1072px, (100vh - 150px) * 1.5625);
-        position: sticky; top: calc(50vh - var(--w) * 0.32 - 24px); display: grid; grid-template-columns: var(--w); justify-content: center;
+        --w: min(100vw - 48px, 1072px, (100vh - 210px) * 1.5625); --edge: polygon(100% 0, 8.80% 0.0%, 8.89% 2.8%, 8.71% 5.6%, 8.36% 8.3%, 7.96% 11.1%, 7.64% 13.9%, 7.47% 16.7%, 7.48% 19.4%, 7.66% 22.2%, 7.91% 25.0%, 8.12% 27.8%, 8.18% 30.6%, 7.99% 33.3%, 7.47% 36.1%, 6.63% 38.9%, 5.53% 41.7%, 4.27% 44.4%, 3.02% 47.2%, 1.91% 50.0%, 1.10% 52.8%, 0.66% 55.6%, 0.63% 58.3%, 0.99% 61.1%, 1.63% 63.9%, 2.42% 66.7%, 3.24% 69.4%, 3.95% 72.2%, 4.48% 75.0%, 4.78% 77.8%, 4.88% 80.6%, 4.88% 83.3%, 4.86% 86.1%, 4.96% 88.9%, 5.25% 91.7%, 5.79% 94.4%, 6.57% 97.2%, 7.51% 100.0%, 100% 100%);
+        position: sticky; top: 0; height: 100vh; overflow: clip; grid-template-columns: var(--w); place-content: center; max-width: none; padding: 48px 0 0;
       }
-      .wear { grid-area: 1 / 1; display: block; }
+      .wear { grid-area: 1 / 1; display: block; position: relative; }
       .wear:not(.own) .pane { box-shadow: none; }
       .swell, .calm { position: absolute; inset: 0 0 0 -12%; }
       .calm { inset: 0; }
       .wear:not(.own) .pane { position: relative; aspect-ratio: 1200 / 768; }
       .calm picture { position: absolute; inset: 0 0 0 10.714%; }
-      .swell {
-        clip-path: polygon(100% 0, 8.80% 0.0%, 8.89% 2.8%, 8.71% 5.6%, 8.36% 8.3%, 7.96% 11.1%, 7.64% 13.9%, 7.47% 16.7%, 7.48% 19.4%, 7.66% 22.2%, 7.91% 25.0%, 8.12% 27.8%, 8.18% 30.6%, 7.99% 33.3%, 7.47% 36.1%, 6.63% 38.9%, 5.53% 41.7%, 4.27% 44.4%, 3.02% 47.2%, 1.91% 50.0%, 1.10% 52.8%, 0.66% 55.6%, 0.63% 58.3%, 0.99% 61.1%, 1.63% 63.9%, 2.42% 66.7%, 3.24% 69.4%, 3.95% 72.2%, 4.48% 75.0%, 4.78% 77.8%, 4.88% 80.6%, 4.88% 83.3%, 4.86% 86.1%, 4.96% 88.9%, 5.25% 91.7%, 5.79% 94.4%, 6.57% 97.2%, 7.51% 100.0%, 100% 100%);
-        animation: swell linear both; animation-timeline: --wear; animation-range: var(--on);
-      }
+      .wash { display: block; position: absolute; inset: 0 0 0 -12%; background: var(--c); }
+      .swell, .wash { clip-path: var(--edge); animation: swell linear both; animation-timeline: --wear; animation-range: var(--on); }
       .calm { animation: calm linear both; animation-timeline: --wear; animation-range: var(--on); }
-      .wear:nth-child(2) { --on: contain 3% contain 23%; --words: contain 13% contain 38%; }
-      .wear:nth-child(3) { --on: contain 28% contain 48%; --words: contain 38% contain 63%; }
-      .wear:nth-child(4) { --on: contain 53% contain 73%; --words: contain 63% contain 88%; }
-      .wear:nth-child(5) { --on: contain 78% contain 98%; --words: contain 88% contain 113%; }
-      .wear figcaption { text-align: center; animation: named linear both; animation-timeline: --wear; animation-range: var(--words); }
-      .own figcaption { animation-name: gone; animation-range: contain 10% contain 14%; }
+      .w1 { --c: var(--blossom); --on: contain 3% contain 21%; --words: contain 11% contain 38%; }
+      .w2 { --c: var(--reef); --on: contain 28% contain 46%; --words: contain 36% contain 63%; }
+      .w3 { --c: var(--arcade); --on: contain 53% contain 71%; --words: contain 61% contain 88%; }
+      .w4 { --c: var(--night); --on: contain 78% contain 96%; --words: contain 86% contain 116%; }
+      .wear figcaption { text-align: center; font-size: clamp(1.75rem, 4.4vw, 3.5rem); line-height: 1.2; letter-spacing: -0.045em; animation: named linear both; animation-timeline: --wear; animation-range: var(--words); }
+      .own figcaption { animation-name: gone; animation-range: contain 6% contain 12%; }
     }
   }
 }
 
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-@keyframes settle { from { opacity: 0.4; transform: translateY(28px) scale(0.975); } }
+@media (prefers-color-scheme: dark) { .cover { background: #07080c !important; } }
+
+@keyframes drift { to { mask-position: -1440px 0; } }
+@keyframes surface { from { transform: translateY(0.9em) rotate(2.5deg); transform-origin: 0 100%; opacity: 0.2; } }
+@keyframes left { from { transform: translateX(4vw); } to { transform: translateX(-46vw); } }
+@keyframes right { from { transform: translateX(-26vw); } to { transform: translateX(20vw); } }
+@keyframes lit { from { opacity: 0.22; transform: translateX(-3vw); } }
+@keyframes spoken { 0%, 100% { opacity: 0.4; } 34%, 66% { opacity: 1; } }
+@keyframes camera {
+  0%, 9% { transform: scale(1.32); } 19%, 34% { transform: none; } 44%, 58% { transform: scale(1.42); } 69%, 100% { transform: none; }
+}
+@keyframes land { from { transform: var(--from-place); } }
 @keyframes appear { from { opacity: 0; } }
 @keyframes gone { to { opacity: 0; } }
 @keyframes named { 0%, 100% { opacity: 0; } 16%, 84% { opacity: 1; } }
@@ -245,6 +365,9 @@ footer a { color: inherit; padding-block: 10px; }
 .text li + li { margin-top: 8px; }
 
 @media (max-width: 480px) {
+  .bar { max-width: calc(100vw - 16px); }
+  .bar .name { margin-right: 0; }
+  .bar a { white-space: nowrap; }
   .top { gap: 16px; }
   .top a { white-space: nowrap; }
   .button { width: 100%; }
@@ -253,6 +376,8 @@ footer a { color: inherit; padding-block: 10px; }
 
 /* The smallest phones have no room for the name and both links in one line. */
 @media (max-width: 360px) {
+  /* It is also at the end of the page. */
+  .bar a:nth-child(2) { display: none; }
   .top { flex-wrap: wrap; gap: 0 24px; padding-block: 12px; }
   .name { width: 100%; }
 }
