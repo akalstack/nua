@@ -14,10 +14,9 @@
   --quiet: #56647d;
   --accent: #1f57b8;
   --on-accent: #ffffff;
-  --from: #0e1f45;
-  --to: #1f57b8;
   --line: rgb(16 34 72 / 0.12);
   --glow: rgb(90 150 240 / 0.3);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,8 +27,6 @@
     --quiet: #93a3bf;
     --accent: #6db3ff;
     --on-accent: #05101f;
-    --from: #ffffff;
-    --to: #9ccbff;
     --line: rgb(150 185 255 / 0.14);
     --glow: rgb(46 108 214 / 0.42);
   }
@@ -44,7 +41,7 @@ body {
   background: var(--ground);
   color: var(--ink);
   font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2 {
@@ -84,65 +81,155 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* First view */
 
-.hero { padding-top: clamp(40px, 8vw, 88px); }
-.hero h1 span { color: var(--quiet); display: block; }
-.hero h1 em {
-  font-style: normal; color: var(--to);
-  background: linear-gradient(90deg, var(--from), var(--to)); background-clip: text; -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent; padding-bottom: 0.08em;
-}
-.hero .say { color: var(--quiet); font-size: 1rem; margin-top: 12px; }
-.hero .lead { font-size: clamp(1.125rem, 2.4vw, 1.3125rem); line-height: 1.5; color: var(--quiet); max-width: 34em; margin-top: 24px; }
+.hero { padding-top: clamp(40px, 8vw, 96px); }
+.hero h1 { max-width: 12.5em; }
+.lead { font-size: clamp(1.125rem, 2.4vw, 1.375rem); line-height: 1.5; color: var(--quiet); margin-top: 24px; }
 
-.get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 32px; }
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
+.get p { color: var(--quiet); }
 .button {
-  font: 600 1rem/1 -apple-system, system-ui, sans-serif; min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px;
-  background: var(--accent); color: var(--on-accent);
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px;
+  font: 600 1rem/1 -apple-system, system-ui, sans-serif; text-decoration: none; background: var(--accent); color: var(--on-accent);
+  transition: transform 160ms var(--out);
 }
+.button:not([aria-disabled]):active { transform: scale(0.97); }
 .button[aria-disabled="true"] { background: var(--frame); color: var(--quiet); cursor: not-allowed; }
-.get p { color: var(--quiet); font-size: 1rem; }
 
 /* Pictures of the app. Each has the light of the new tab below it. */
 
-.shot { position: relative; margin: 0; }
-.shot img {
-  display: block; width: 100%; height: auto; border-radius: clamp(8px, 1.6vw, 18px);
-  box-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgb(20 50 110 / 0.4);
-}
+figure { position: relative; margin: 0; }
+figure img { display: block; width: 100%; height: auto; }
+.shot img, .task img, .pane { border-radius: clamp(8px, 1.3vw, 16px); box-shadow: 0 0 0 1px var(--line), 0 30px 70px -36px rgb(20 50 110 / 0.45); }
 .shot::after {
   content: ""; position: absolute; z-index: -1; inset: auto 6% -7%; height: 40%;
-  background: radial-gradient(50% 50% at 50% 60%, var(--glow), transparent); pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, var(--glow), transparent); pointer-events: none;
 }
-.shot figcaption { color: var(--quiet); font-size: 0.9375rem; margin-top: 14px; }
-.hero .shot { margin-top: clamp(48px, 7vw, 80px); }
+figcaption { color: var(--quiet); font-size: 1rem; margin-top: 14px; }
+.hero .shot { margin-top: clamp(48px, 6vw, 72px); }
 
 /* Parts of the page */
 
-main section + section { padding-top: clamp(88px, 13vw, 152px); }
+main section + section { padding-top: clamp(104px, 15vw, 184px); }
 .intro { max-width: 40em; }
-.intro p { color: var(--quiet); margin-top: 16px; }
-.intro + .shot { margin-top: 40px; }
+.intro p, .pair p, .end > p { color: var(--quiet); margin-top: 16px; }
+.intro p strong, .pair strong { color: var(--ink); font-weight: 600; }
+.intro + .shot { margin-top: 44px; }
+.aside { color: var(--quiet); max-width: 40em; margin-top: 44px; }
 
-.pair { display: grid; gap: 40px; align-items: center; }
-.pair .shot { max-width: 380px; }
-.pair p { color: var(--quiet); margin-top: 16px; }
+.pair { display: grid; gap: 44px; align-items: center; }
+.small { max-width: 380px; }
 
-.facts { display: grid; gap: 32px 40px; margin: 44px 0 0; }
+.facts { display: grid; gap: 36px 56px; margin: 44px 0 0; }
 .facts dt { font-weight: 600; }
 .facts dd { margin: 4px 0 0; color: var(--quiet); }
 
-.not-yet { margin: 32px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.not-yet { margin: 36px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .not-yet li { border-bottom: 1px solid var(--line); padding: 18px 0; display: grid; gap: 2px 32px; }
 .not-yet span { color: var(--quiet); }
 
+.end > p { max-width: 38em; }
+
+/* A task, step by step. Without movement each step has its picture below its words. */
+
+.task { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 72px; }
+.task p { color: var(--quiet); margin-top: 8px; max-width: 34em; }
+.task h3, .wear figcaption { font: 500 1.375rem/1.3 "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; letter-spacing: -0.025em; }
+.task figure { margin-top: 24px; }
+.task li:first-child figure { margin-top: 24px; }
+
+/* Themes. Without movement they stand beside each other. */
+
+.intro-row { display: grid; gap: 16px 56px; }
+.intro-row p { color: var(--quiet); max-width: 34em; }
+.mirror { display: grid; gap: 40px 28px; margin-top: 44px; }
+.own { display: none; }
+.pane { overflow: hidden; }
+.wear figcaption { color: var(--ink); font-size: 1.125rem; }
+
 @media (min-width: 760px) {
-  .facts { grid-template-columns: 1fr 1fr; }
+  .facts, .mirror { grid-template-columns: 1fr 1fr; }
   .not-yet li { grid-template-columns: 15em 1fr; }
 }
 @media (min-width: 940px) {
   .pair { grid-template-columns: 1fr 380px; gap: 96px; }
   .pair > div { max-width: 32em; }
+  .intro-row { grid-template-columns: 1fr 1fr; align-items: end; }
 }
+
+/* Movement. All of it follows the scrolling and rests when the page rests, but for the first view, which comes in once.
+   Only transform and opacity change. Where a browser cannot do it, or the person wants less of it, the page above is whole. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1, .hero .lead, .hero .get, .hero .shot { animation: rise 700ms var(--out) backwards; }
+  .hero .lead { animation-delay: 60ms; }
+  .hero .get { animation-delay: 110ms; }
+  .hero .shot { animation-delay: 170ms; }
+
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    .shot picture { display: block; animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .hero .shot picture { animation: none; }
+
+    /* The window stays, and what happens in it follows the words beside it. */
+    @media (min-width: 940px) and (min-height: 560px) {
+      .task {
+        --side: max(24px, (100vw - 1120px) / 2 + 24px); --w: min(58vw, 900px, 140vh - 160px); --step: 82vh;
+        /* The words begin where all others do, and the window may use the empty side. */
+        margin-right: calc(24px - var(--side));
+        grid-template: repeat(5, var(--step)) / 1fr var(--w); gap: 0 clamp(32px, 5vw, 72px); margin-top: 0;
+        view-timeline: --task block;
+      }
+      .task li { display: contents; }
+      .task .words { grid-column: 1; align-self: center; }
+      .task figure, .task li:first-child figure {
+        grid-area: 1 / 2 / -1 / 3; align-self: start; position: sticky; margin: 0; top: calc(50vh - var(--w) * 0.32);
+        margin-block: calc(var(--step) / 2 - var(--w) * 0.32);
+      }
+      .task li:not(:first-child) figure { animation: appear linear both; animation-timeline: --task; }
+      .task li:nth-child(2) figure { animation-range: contain 10% contain 14%; }
+      .task li:nth-child(3) figure { animation-range: contain 36% contain 40%; }
+      .task li:nth-child(4) figure { animation-range: contain 61% contain 65%; }
+      .task li:nth-child(5) figure { animation-range: contain 87% contain 91%; }
+      /* The shadow of the first is enough for all. */
+      .task li:not(:first-child) img { box-shadow: none; }
+      .wide:has(> .task) > .aside { margin-top: 0; }
+    }
+
+    /* The next theme comes over the window like a swell. The swell moves to the left and what is in it stays in place, so
+       only its edge seems to move. */
+    @media (min-height: 480px) {
+      .wardrobe { height: 460vh; view-timeline: --wear block; }
+      .mirror {
+        --w: min(100vw - 48px, 1072px, (100vh - 150px) * 1.5625);
+        position: sticky; top: calc(50vh - var(--w) * 0.32 - 24px); display: grid; grid-template-columns: var(--w); justify-content: center;
+      }
+      .wear { grid-area: 1 / 1; display: block; }
+      .wear:not(.own) .pane { box-shadow: none; }
+      .swell, .calm { position: absolute; inset: 0 0 0 -12%; }
+      .calm { inset: 0; }
+      .wear:not(.own) .pane { position: relative; aspect-ratio: 1200 / 768; }
+      .calm picture { position: absolute; inset: 0 0 0 10.714%; }
+      .swell {
+        clip-path: polygon(100% 0, 8.80% 0.0%, 8.89% 2.8%, 8.71% 5.6%, 8.36% 8.3%, 7.96% 11.1%, 7.64% 13.9%, 7.47% 16.7%, 7.48% 19.4%, 7.66% 22.2%, 7.91% 25.0%, 8.12% 27.8%, 8.18% 30.6%, 7.99% 33.3%, 7.47% 36.1%, 6.63% 38.9%, 5.53% 41.7%, 4.27% 44.4%, 3.02% 47.2%, 1.91% 50.0%, 1.10% 52.8%, 0.66% 55.6%, 0.63% 58.3%, 0.99% 61.1%, 1.63% 63.9%, 2.42% 66.7%, 3.24% 69.4%, 3.95% 72.2%, 4.48% 75.0%, 4.78% 77.8%, 4.88% 80.6%, 4.88% 83.3%, 4.86% 86.1%, 4.96% 88.9%, 5.25% 91.7%, 5.79% 94.4%, 6.57% 97.2%, 7.51% 100.0%, 100% 100%);
+        animation: swell linear both; animation-timeline: --wear; animation-range: var(--on);
+      }
+      .calm { animation: calm linear both; animation-timeline: --wear; animation-range: var(--on); }
+      .wear:nth-child(2) { --on: contain 3% contain 23%; --words: contain 13% contain 38%; }
+      .wear:nth-child(3) { --on: contain 28% contain 48%; --words: contain 38% contain 63%; }
+      .wear:nth-child(4) { --on: contain 53% contain 73%; --words: contain 63% contain 88%; }
+      .wear:nth-child(5) { --on: contain 78% contain 98%; --words: contain 88% contain 113%; }
+      .wear figcaption { text-align: center; animation: named linear both; animation-timeline: --wear; animation-range: var(--words); }
+      .own figcaption { animation-name: gone; animation-range: contain 10% contain 14%; }
+    }
+  }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes settle { from { opacity: 0.4; transform: translateY(28px) scale(0.975); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes gone { to { opacity: 0; } }
+@keyframes named { 0%, 100% { opacity: 0; } 16%, 84% { opacity: 1; } }
+@keyframes swell { from { transform: translateX(100%); } }
+@keyframes calm { from { transform: translateX(-100%); } }
 
 footer { margin-top: clamp(96px, 14vw, 160px); border-top: 1px solid var(--line); color: var(--quiet); font-size: 0.9375rem; }
 footer .wide { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-block: 24px 40px; align-items: center; }
@@ -156,7 +243,6 @@ footer a { color: inherit; padding-block: 10px; }
 .text p, .text ul { margin-top: 14px; }
 .text ul { padding-left: 1.2em; }
 .text li + li { margin-top: 8px; }
-.draft { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--frame); }
 
 @media (max-width: 480px) {
   .top { gap: 16px; }

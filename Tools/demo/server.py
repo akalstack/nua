@@ -34,6 +34,7 @@
 /hands      controls that ignore every script, also in frames of other sites, and made-up tests for people, see hands.py
 /macros/<name>  buttons that come, move, hide and lie, see macros.py
 /languages/<name>  german, german-2 or indonesian, see languages.py
+tides.example, surfschool.example, coastletters.example  the sites of the website's pictures, see trip.py
 /links      new windows, background tabs and a script that closes its own tab
 """
 import html
@@ -56,6 +57,7 @@ import media
 import replay
 import signin
 import shops
+import trip
 from quick import QuickServer
 
 COLORS = ["#0b7a75", "#c2492b", "#3d5a98", "#8a5a00", "#6b4d8f", "#2f7d3b", "#a23b63", "#4a5a5e"]
@@ -361,7 +363,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path, _, query = self.path.partition("?")
-        if by_hand := hands.answer(path, query, self.headers.get("Host", "")):
+        if place := trip.answer(self.headers.get("Host", ""), path):
+            self.send(place)
+        elif by_hand := hands.answer(path, query, self.headers.get("Host", "")):
             self.send(by_hand)
         elif letter := drafts.answer(path, self.server.server_address[1]):
             self.send(letter)

@@ -15,7 +15,7 @@
   <meta property="og:title" content="Selancar, an open source browser for Mac">
   <meta property="og:description" content="The calm browser that works with your own AI. Free, open source.">
   <meta property="og:url" content="https://selancar.akalstack.com/">
-  <meta property="og:image" content="https://selancar.akalstack.com/images/window-light.jpg">
+  <meta property="og:image" content="https://selancar.akalstack.com/images/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="768">
   <meta property="og:image:alt" content="The window of Selancar, with tabs in a sidebar on the left and a page about waves.">
@@ -27,68 +27,82 @@
   <a class="skip" href="#main">Skip to the content</a>
   <header class="wide top">
     <a class="name" href="index.html"><img src="images/logo.svg" width="30" height="30" alt="">Selancar</a>
-    <a href="#not-yet">What is missing</a>
     <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/akalstack/selancar">GitHub</a>
+    <a href="#download">Download</a>
   </header>
 
   <main id="main">
     <section class="wide hero">
-      <h1><span>The calm browser that works</span> <em>with your own AI.</em></h1>
-      <p class="lead">Free, open source. Selancar keeps your tabs in order and stays out of the way. Made by akalstack, for the Mac.</p>
-      <p class="say">Selancar (se-lan-char), Indonesian for surfing.</p>
+      <h1>The calm browser that works with your own AI.</h1>
+      <p class="lead">Free, open source. For the Mac.</p>
+      <!-- When 0.1.0 is out, this and the button below become the link in website/README.md, "The download". -->
       <div class="get">
-        <button class="button" type="button" aria-disabled="true" aria-describedby="when">Download for Mac: not out yet</button>
-        <p id="when">There is no date yet. It will need a Mac with Apple silicon and macOS 14 or later.</p>
+        <a class="button" href="#download">Version 0.1.0 is coming</a>
+        <p>Selancar (se-lan-char), Indonesian for surfing.</p>
       </div>
-      <figure class="shot">
-        <picture>
-          <source srcset="images/window-dark.jpg" media="(prefers-color-scheme: dark)">
-          <img src="images/window-light.jpg" width="1200" height="768" alt="The window of Selancar. Tabs stand in a sidebar on the left, some of them in named groups, and a page about waves fills the rest.">
-        </picture>
-      </figure>
+      <figure class="shot"><picture><source srcset="images/window-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/window-light.webp" width="1200" height="768" alt="The window of Selancar. Tabs stand in a sidebar on the left, two of them in a group named Trip to Bali, and an article about calm beaches fills the rest."></picture></figure>
+    </section>
+
+    <section class="wide pair">
+      <div>
+        <h2>Bring the AI you already have</h2>
+        <p>Selancar has no AI of its own to sell you. It runs the programs you use on your Mac, such as Claude Code, Codex or OpenCode. It works just as well with an API key, or with a model that never leaves your Mac.</p>
+        <p>You choose how much of it you want. With <strong>No AI</strong>, every AI button disappears and nothing is sent to one.</p>
+      </div>
+      <figure class="shot small"><picture><source srcset="images/ai-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/ai-light.webp" width="404" height="420" loading="lazy" alt="A setup screen that asks how much AI you want, with three choices: all AI features, choose what I want, and no AI."></picture></figure>
+    </section>
+
+    <section class="wide">
+      <div class="intro">
+        <h2>Hand over a task and watch it happen</h2>
+      </div>
+      <ol class="task">
+        <li>
+          <div class="words"><h3>Ask while you read</h3><p>Write what you want beside the page you are on. Here: a surf lesson for two on Saturday.</p></div>
+          <figure><picture><source srcset="images/task-ask-dark-phone.webp" width="570" height="768" media="(max-width: 700px) and (prefers-color-scheme: dark)"><source srcset="images/task-ask-light-phone.webp" width="570" height="768" media="(max-width: 700px)"><source srcset="images/task-ask-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/task-ask-light.webp" width="1200" height="768" fetchpriority="low" alt="A travel article in Selancar. Beside it, a panel with the question: Book a surf lesson for two on Saturday."></picture></figure>
+        </li>
+        <li>
+          <div class="words"><h3>It works in tabs of its own</h3><p>Your page stays where it is. A small picture shows what AI is doing, and you can stop it at any time.</p></div>
+          <figure><picture><source srcset="images/task-work-dark-phone.webp" width="570" height="768" media="(max-width: 700px) and (prefers-color-scheme: dark)"><source srcset="images/task-work-light-phone.webp" width="570" height="768" media="(max-width: 700px)"><source srcset="images/task-work-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/task-work-light.webp" width="1200" height="768" fetchpriority="low" alt="The article is still open. In the panel, a small picture shows a booking form that AI has opened."></picture></figure>
+        </li>
+        <li>
+          <div class="words"><h3>It asks before it matters</h3><p>Before it buys, sends or deletes something, Selancar shows you what is about to happen and waits for your yes, unless you gave it full access for this task.</p></div>
+          <figure><picture><source srcset="images/task-card-dark-phone.webp" width="570" height="768" media="(max-width: 700px) and (prefers-color-scheme: dark)"><source srcset="images/task-card-light-phone.webp" width="570" height="768" media="(max-width: 700px)"><source srcset="images/task-card-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/task-card-light.webp" width="1200" height="768" fetchpriority="low" alt="The filled-in booking form. A card in the panel asks: Pay Rp 700.000 on surfschool.example? Its buttons are Buy, Change and Don’t buy."></picture></figure>
+        </li>
+        <li>
+          <div class="words"><h3>You see what it did</h3><p>The answer comes with the steps behind it, and the page it ended on is right there.</p></div>
+          <figure><picture><source srcset="images/task-done-dark-phone.webp" width="570" height="768" media="(max-width: 700px) and (prefers-color-scheme: dark)"><source srcset="images/task-done-light-phone.webp" width="570" height="768" media="(max-width: 700px)"><source srcset="images/task-done-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/task-done-light.webp" width="1200" height="768" fetchpriority="low" alt="The page of the surf school says: See you on Saturday. The panel says what was booked, and has a button named Replay."></picture></figure>
+        </li>
+        <li>
+          <div class="words"><h3>Replay it later</h3><p>Go through the task again, picture by picture. Private fields are covered before a picture is kept.</p></div>
+          <figure><picture><source srcset="images/task-replay-dark-phone.webp" width="570" height="768" media="(max-width: 700px) and (prefers-color-scheme: dark)"><source srcset="images/task-replay-light-phone.webp" width="570" height="768" media="(max-width: 700px)"><source srcset="images/task-replay-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/task-replay-light.webp" width="1200" height="768" fetchpriority="low" alt="Replay in Selancar: a picture of the booking page, and beside it the list of steps that AI took."></picture></figure>
+        </li>
+      </ol>
+      <p class="aside">AI can sign in for you without ever seeing your password. You approve it with Touch ID or your Mac’s password.</p>
     </section>
 
     <section class="wide">
       <div class="intro">
         <h2>Tabs that stay tidy</h2>
-        <p>Put tabs into groups, pin the sites you use every day, or see up to four pages side by side. Tabs you have not used for a while sleep to save memory, and wake up where you left them.</p>
+        <p>Name a group, pin the sites you use every day, or put up to four pages side by side. Tabs you have not used for a while sleep, and wake up where you left them.</p>
+        <p>Your bookmarks and history come along from Chrome, Safari, Firefox, Arc, Dia and others. Your old browser stays as it is.</p>
       </div>
-      <figure class="shot">
-        <picture>
-          <source srcset="images/split-dark.jpg" media="(prefers-color-scheme: dark)">
-          <img src="images/split-light.jpg" width="1200" height="768" loading="lazy" alt="A tide table and an article side by side in one Selancar window.">
-        </picture>
-      </figure>
+      <figure class="shot"><picture><source srcset="images/split-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/split-light.webp" width="1200" height="768" loading="lazy" alt="A tide table and a surf school side by side in one Selancar window."></picture></figure>
     </section>
 
-    <section class="wide pair">
-      <div>
-        <h2>AI with an off switch</h2>
-        <p>Ask about a page, or let AI click through a site while you watch. It asks before it buys, sends or deletes something, unless you give it full access for one task.</p>
-        <p>Use the AI you already have, such as Claude Code, Codex or OpenCode, or a model that runs on your own Mac.</p>
-        <p>AI can sign in for you without ever seeing your password. You approve it with Touch ID or your Mac's password.</p>
-        <p>Don't want any of it? Choose <strong>No AI</strong>, and every AI button disappears.</p>
+    <section class="themes" aria-labelledby="themes">
+      <div class="wide intro-row">
+        <h2 id="themes">Wear something else</h2>
+        <p>A theme changes the whole window: its colors, its letters, its corners and the picture behind a new tab. Take a ready one, or make your own from a photo or a few words.</p>
       </div>
-      <figure class="shot">
-        <picture>
-          <source srcset="images/ai-dark.jpg" media="(prefers-color-scheme: dark)">
-          <img src="images/ai-light.jpg" width="420" height="620" loading="lazy" alt="A setup screen that asks how much AI you want, with three choices: all AI features, choose what I want, and no AI.">
-        </picture>
-      </figure>
-    </section>
-
-    <section class="wide pair">
-      <div>
-        <h2>Bring your old browser along</h2>
-        <p>Selancar takes over bookmarks and history from Chrome, Safari, Firefox, Arc, Dia and others. Open tabs come too, where your old browser allows it.</p>
-        <p>Nothing is changed in your old browser, so you can always go back.</p>
-      </div>
-      <figure class="shot">
-        <picture>
-          <source srcset="images/import-dark.jpg" media="(prefers-color-scheme: dark)">
-          <img src="images/import-light.jpg" width="420" height="620" loading="lazy" alt="A setup screen that lists Chrome, Safari, Firefox, Arc and Dia to import from.">
-        </picture>
-      </figure>
+      <div class="wardrobe"><div class="mirror wide">
+        <figure class="wear own"><div class="pane"><picture><source srcset="images/theme-own-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-own-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in Selancar’s own look."></picture></div><figcaption>Selancar</figcaption></figure>
+        <figure class="wear"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-cherry-blossom-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-cherry-blossom-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Cherry Blossom."></picture></div></div></div><figcaption>Cherry Blossom</figcaption></figure>
+        <figure class="wear"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-deep-sea-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-deep-sea-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Deep Sea."></picture></div></div></div><figcaption>Deep Sea</figcaption></figure>
+        <figure class="wear"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-arcade-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-arcade-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Arcade."></picture></div></div></div><figcaption>Arcade</figcaption></figure>
+        <figure class="wear"><div class="pane"><div class="swell"><div class="calm"><picture><source srcset="images/theme-night-city-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-night-city-light.webp" width="1200" height="768" fetchpriority="low" alt="A new tab in the theme Night City."></picture></div></div></div><figcaption>Night City</figcaption></figure>
+      </div></div>
     </section>
 
     <section class="wide">
@@ -96,34 +110,34 @@
         <h2>What you do stays on your Mac</h2>
       </div>
       <dl class="facts">
-        <div><dt>No tracking</dt><dd>Selancar does not report what you do, and has no account to sign in to.</dd></div>
-        <div><dt>Your history is a file on your Mac</dt><dd>Bookmarks, tabs and chats too. Deleted history is overwritten.</dd></div>
-        <div><dt>AI only sees what you give it</dt><dd>If you use an online AI, your question and the pages it works with go to that company. A model on your Mac keeps them there.</dd></div>
-        <div><dt>You can check all of this</dt><dd>The source code is under the GPL-3.0 license. The <a href="privacy.html">privacy page</a> says what Selancar connects to.</dd></div>
+        <div><dt>Nobody is counting</dt><dd>Selancar has no tracking, no usage statistics and no automatic crash reports.</dd></div>
+        <div><dt>Your history is a file on your Mac</dt><dd>So are your bookmarks, tabs and chats. Passwords are locked with a key in the Keychain.</dd></div>
+        <div><dt>AI sees what you give it</dt><dd>An online AI gets your question and the pages it works with, under the terms of its company. A model on your Mac keeps them there.</dd></div>
+        <div><dt>Ads and trackers are blocked</dt><dd>The lists come with the app, and what you visit is compared on your Mac.</dd></div>
       </dl>
+      <p class="aside">The <a href="privacy.html">privacy page</a> names every connection Selancar makes.</p>
     </section>
 
     <section class="wide" id="not-yet">
       <div class="intro">
         <h2>What does not work yet</h2>
-        <p>Selancar is early. Please don't use it for banking or as your only browser.</p>
+        <p>0.1.0 is a beta, the first version anybody can install. Keep your other browser for banking.</p>
       </div>
       <ul class="not-yet">
-        <li><strong>Password apps</strong><span>Selancar saves, fills in and imports passwords and passkeys itself. Apple Passwords does not work in it until Apple allows it, and Bitwarden has not been tried with a real account.</span></li>
-        <li><strong>Warnings about dangerous sites</strong><span>They need a key from Google that the app does not have yet.</span></li>
+        <li><strong>Apple Passwords</strong><span>It does not work in Selancar until Apple allows it. Selancar saves, fills in and imports passwords and passkeys itself.</span></li>
         <li><strong>Notifications of closed sites</strong><span>A site can only notify you while Selancar runs.</span></li>
-        <li><strong>Protected video</strong><span>Spotify and Apple TV have played in Selancar. Other services, such as Netflix, have not been tried and may not play.</span></li>
+        <li><strong>Protected video</strong><span>Spotify and Apple TV have played in Selancar. Netflix and others have not been tried and may not play.</span></li>
         <li><strong>More languages</strong><span>Selancar speaks English and Indonesian.</span></li>
-        <li><strong>Intel Macs</strong><span>Selancar is for Macs with Apple silicon. Intel may follow.</span></li>
-        <li><strong>Windows and Linux</strong><span>Only Mac for now.</span></li>
+        <li><strong>Other computers</strong><span>Only Macs with Apple silicon for now, no Intel Macs, Windows or Linux.</span></li>
       </ul>
     </section>
 
-    <section class="wide">
-      <div class="intro">
-        <h2>Open source, in the open</h2>
-        <p>Read the code, build it yourself, or tell us what feels wrong. Bug reports and ideas help most right now. Code from others has to wait until the contributor agreement is ready.</p>
-        <p><a href="https://github.com/akalstack/selancar">Selancar on GitHub</a></p>
+    <section class="wide end" id="download">
+      <h2>Open source, in the open</h2>
+      <p>Read the code, build it yourself, or <a href="https://github.com/akalstack/selancar/issues">tell us what feels wrong</a>. Selancar is made by akalstack under the GPL-3.0 license.</p>
+      <div class="get">
+        <button class="button" type="button" aria-disabled="true" aria-describedby="when">Download 0.1.0: coming soon</button>
+        <p id="when">Beta, for Macs with Apple silicon and macOS 14 or later.</p>
       </div>
     </section>
   </main>

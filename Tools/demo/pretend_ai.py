@@ -130,6 +130,17 @@ SCENES = [
                      {"values": ["Balangan", "High", "1–2.5 m", "Long lefts"], "source": PAGES + "/page/1"},
                      {"values": ["Dreamland", "Any", "1 m", "Beginners"]}]}}},
         {"text": "Dreamland is the calmest. I did not find a page for its numbers, so they have no source.", "slow": 0.04}]),
+    # The pictures of the website, on the sites of trip.py.
+    ("surf lesson for two", [
+        {"call": "open_page", "args": {"url": "https://tides.example/"}}, {"call": "read_page", "args": {}},
+        {"call": "open_page", "args": {"url": "https://surfschool.example/"}}, {"call": "read_page", "args": {}},
+        {"call": "click", "args": {"element": "Choose First waves"}}, {"call": "read_page", "args": {}},
+        {"call": "type_text", "args": {"element": "Name", "text": "Ayu"}},
+        {"call": "choose_option", "args": {"element": "People", "option": "2 people"}},
+        {"call": "choose_option", "args": {"element": "Day", "option": "Saturday"}},
+        {"call": "choose_option", "args": {"element": "Time", "option": "8:00"}},
+        {"call": "click", "args": {"element": "Send booking"}},
+        {"text": "**Booked: Saturday at 8:00, for two.** The tide is rising then and the wind is still light. You pay Rp 700.000 at the beach.", "slow": 0.02}]),
     # A page that wants to know whether a person is there.
     ("closed shop", [{"call": "open_page", "args": {"url": PAGES + "/hands/wall"}}, {"call": "read_page", "args": {}},
                      {"text": "I read it.", "slow": 0.02}]),

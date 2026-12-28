@@ -306,6 +306,12 @@ enum Rehearsal {
         case "growPicture": if let tab = window.stage.picture?.tab { shell.showPage(ofTask: tab, from: .pointer) }
         case "myPage": shell.showOwnPage(from: .pointer)
         case "panel": shell.finishPanel(at: CGFloat(Double(value) ?? 348))
+        // Replay of the chat in view, at its last step but this many: "replay:3"
+        case "replay":
+            guard let chat = shell.chat else { return }
+            shell.replay(chat)
+            await pause(1)
+            if let model = shell.replay { model.go(to: max(0, model.frames.count - 1 - (Int(value) ?? 0))) }
         case "watch": if let chat = shell.chat { shell.chats?.watch(chat.id) }
         case "used": if let id = shell.store.tabs.activeID { shell.chats?.personUsed(id) }
         case "fold": if let id = shell.store.tabs.groups.first?.id { shell.toggleFold(id, from: .pointer) }

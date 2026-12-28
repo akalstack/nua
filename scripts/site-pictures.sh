@@ -1,34 +1,57 @@
 #!/bin/sh
-# Takes the pictures of the website from the real app, in light and dark, with local test pages and made-up browsers.
-# macOS has to allow Screen Recording for the terminal.
+# Takes the pictures of the website from the real app, in light and dark, with made-up sites, a pretend AI and made-up browsers.
+#   SELANCAR_APP=build/chromium-arm64/Selancar.app scripts/site-pictures.sh [folder, default website/images]
+# macOS has to allow Screen Recording for the terminal, and the screen has to be on. Needs Pillow for python3, to write WebP.
 set -eu
 cd "$(dirname "$0")/.."
-scripts/build.sh --debug | tail -1
+app="${SELANCAR_APP:-build/chromium-arm64/Selancar.app}"
+to="${1:-website/images}"
 work="$(mktemp -d)"
-python3 Tools/demo/server.py 8126 & server=$!
-trap 'kill $server 2>/dev/null; rm -rf "$work"' EXIT
+python3 -B Tools/demo/locked.py 8230 "$work" >/dev/null 2>&1 & sites=$!
+PACE=1.2 python3 -B Tools/demo/pretend_ai.py 8227 >/dev/null 2>&1 & ai=$!
+trap 'kill $sites $ai 2>/dev/null; rm -rf "$work"' EXIT
 python3 Tools/demo/browsers.py "$work/library" >/dev/null
-site=http://127.0.0.1:8126
+while [ ! -s "$work/trusted.key" ]; do kill -0 $sites; sleep 0.1; done
 
 take() {
-  build/Selancar.app/Contents/MacOS/Selancar --scratch --demo --browsers "$work/library" --steps "size:1200,768;$1;quit"
+  "$app/Contents/MacOS/Selancar" --scratch --ai --ai-api http://127.0.0.1:8227/v1 -knowsAIActs YES --browsers "$work/library" \
+    --disable-backgrounding-occluded-windows --mute-audio "--ignore-certificate-errors-spki-list=$(cat "$work/trusted.key")" \
+    "--host-resolver-rules=MAP *.example 127.0.0.1:8240" --steps "size:1200,768;look:$look;$1;quit" >"$work/log" 2>&1 ||
+    { cat "$work/log"; exit 1; }
 }
-for look in light dark; do
-  take "look:$look;open:$site/page/7;open:$site/page/2;open:$site/page/3;open:$site/page/6;open:$site/page/4;open:$site/tides;tab#:1;command:w;app:1;group:2,3=Trip to the reef;group:4,5=Read later;tab#:9;repaint;wait:0.8;shot:$work/window-$look.png"
-  take "look:$look;open:$site/tides;open:$site/waves;tab#:1;command:w;split:1,2;repaint;wait:0.8;shot:$work/split-$look.png"
-  take "look:$look;setup;wait:1.6;enter;wait:0.8;shot:$work/import-$look.png"
-  take "look:$look;setup;wait:1.6;enter;wait:0.5;right;wait:0.9;shot:$work/ai-$look.png"
+# The click into the empty part of the sidebar gives the window the colors it has while somebody uses it.
+tabs="open:https://boards.example/page/1;open:https://reef.example/page/2;open:https://wind.example/page/3;open:https://journal.example/page/4;open:https://swell.example/page/5"
+tidy="tab#:1;command:w;app:1,2;group:3,4=Trip to Bali;click:100,640"
+for look in ${LOOKS:-light dark}; do
+  shot() { echo "shot:$work/$1-$look.png"; }
+  # One task from the question to its Replay.
+  take "$tabs;open:https://coastletters.example/;$tidy;tab#:9;wait:2.5;$(shot window);ask:Book a surf lesson for two on Saturday;wait:0.3;button;wait:1;$(shot task-ask);wait:7.6;$(shot task-work);wait:9;growPicture;wait:7;$(shot task-card);answer:Buy;wait:7;$(shot task-done);${REPLAY:-replay:3};wait:3;$(shot task-replay)"
+  # The same window in other clothes, so nothing but the look differs.
+  themes="$(for theme in cherry-blossom deep-sea arcade night-city; do echo "wear:selancar-$theme;wait:1.5;$(shot "theme-$theme")"; done | tr '\n' ';')"
+  take "$tabs;open:https://coastletters.example/;$tidy;command:t;wait:1;$(shot theme-own);${themes%;}"
+  take "$tabs;open:https://tides.example/;open:https://surfschool.example/;$tidy;split:6,7;wait:1.5;$(shot split)"
+  take "setup;wait:1.6;enter;wait:0.6;right;wait:0.6;right;wait:0.9;$(shot ai)"
 done
-# 2 on a Retina screen, which gives sharper pictures.
-scale=$(($(sips -g pixelWidth "$work/ai-light.png" | awk '/pixelWidth/ { print $2 }') / 1200))
-for picture in "$work"/*.png; do
-  # Of the setup only the left side, so its words stay readable in a small picture.
-  case "$picture" in
-    */ai-* | */import-*)
-      sips --cropToHeightWidth $((620 * scale)) $((420 * scale)) --cropOffset $((56 * scale)) 0 "$picture" >/dev/null
-      ;;
-  esac
-  # JPEG has no clear corners, and the page rounds them again.
-  sips -s format jpeg -s formatOptions 88 "$picture" --out "website/images/$(basename "$picture" .png).jpg" >/dev/null
-done
-ls -l website/images
+python3 - "$work" "$to" <<'END'
+import pathlib
+import sys
+
+from PIL import Image
+
+work, to = map(pathlib.Path, sys.argv[1:])
+for file in sorted(work.glob("*.png")):
+    picture = Image.open(file).convert("RGB")
+    scale = picture.width // 1200  # 2 on a Retina screen, which gives sharper pictures.
+    def save(box, name):
+        part = picture.crop([side * scale for side in box]) if box else picture
+        part.save(to / f"{name}.webp", quality=86, method=6)
+    # Of the setup only the left side, so its words stay readable in a small picture.
+    save((8, 62, 412, 482) if file.stem.startswith("ai-") else None, file.stem)
+    # On a phone only the side of the window where the task is.
+    if file.stem.startswith("task-"):
+        save((630, 0, 1200, 768), file.stem + "-phone")
+    # For the preview of a link. Not every app shows WebP there.
+    if file.stem == "window-light":
+        picture.resize((1200, 768)).save(to / "share.jpg", quality=86)
+END
+ls -l "$to"

@@ -11,7 +11,26 @@ Online at https://selancar.akalstack.com. Plain files, without scripts, tracking
   WRANGLER_SEND_METRICS=false wrangler deploy
   ```
 
-- **The words have to be true.** When the app changes, check the list of what does not work yet and every connection on the privacy page, then deploy. The privacy page stays marked as a draft until a lawyer has checked it.
-- **Pictures** come from the real app with `scripts/site-pictures.sh`. Take new ones when the interface changes. Nothing in them is drawn or edited, and the pages in them are the local test pages from `Tools/demo`.
+- **The words have to be true.** When the app changes, check the list of what does not work yet and every connection on the privacy page, then deploy. The privacy page has to name every connection of the app.
+- **Pictures** come from the real app with `scripts/site-pictures.sh`. Take new ones when the interface changes. Nothing in them is drawn; some are cut to a part of the window. The pages in them are made up, in `Tools/demo`.
+- **Movement** is CSS only and follows the scrolling. Where a browser cannot do that, with reduced motion and on a small window, everything stands still and is complete. Look at both after a change.
 - **Colors** are those of the app. The font is Plus Jakarta Sans under the [SIL Open Font License](fonts/PlusJakartaSans-OFL.txt).
-- **There is no download yet.** The owner approves it first, see [DEFERRED.md](../docs/DEFERRED.md). Then replace the download button.
+- **The download** is not linked until the owner has published it, see [releasing.md](../docs/releasing.md).
+
+## The download
+
+When the disk image is online, change `index.html` in two places and deploy:
+
+1. The first button, `Version 0.1.0 is coming`, becomes
+
+   ```html
+   <a class="button" href="https://selancar-downloads.akalstack.com/Selancar-0.1.0-arm64.dmg">Download 0.1.0 for Mac</a>
+   ```
+
+2. The last button, `Download 0.1.0: coming soon`, becomes the same line.
+
+Open the address once before, it has to answer with the file:
+
+```sh
+curl -sI https://selancar-downloads.akalstack.com/Selancar-0.1.0-arm64.dmg | head -1
+```
