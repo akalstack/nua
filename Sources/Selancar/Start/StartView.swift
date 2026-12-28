@@ -120,9 +120,16 @@ private struct Rise: ViewModifier {
 private struct CustomizeButton: View {
     let shell: ShellModel
     let isOnPicture: Bool
+    @State private var isPointedAt = false
 
     var body: some View {
         IconButton(symbol: "paintpalette", label: say("Customize")) { shell.customize(from: .pointer) }
+            .onHover { isPointedAt = $0 }
+            .task(id: isPointedAt) {
+                // Who only passes by does not want it, and the button lights up first.
+                guard isPointedAt, (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
+                shell.customizer.approach()
+            }
             .background { if isOnPicture { Circle().fill(Theme.surface.opacity(0.75)).padding(3) } }
     }
 }

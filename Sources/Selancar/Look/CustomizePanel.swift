@@ -13,6 +13,8 @@ final class Customizer {
     fileprivate(set) var problem: String?
     fileprivate(set) var isReading = false
     @ObservationIgnored fileprivate var moved: () -> Void = {}
+    /// Somebody is about to open it, so it can be built before the click.
+    @ObservationIgnored fileprivate(set) var approach: () -> Void = {}
 
     func use(_ file: URL, in look: ProfileLook, at place: PicturePlace, isForDark: Bool) {
         read { () async throws(OwnPictures.Problem) in try await look.usePicture(file, at: place, isForDark: isForDark) }
@@ -54,14 +56,14 @@ extension ShellModel {
 /// The editor beside a new tab: a sheet of its own, and in a narrow window a panel over it.
 final class CustomizePanel: SurfaceView {
     private let shell: ShellModel
-    private let content: HostView<AnyView>
+    /// Most windows are never customized, so it is built when it is opened for the first time, and then kept.
+    private(set) var content: HostView<AnyView>?
+    private var room = CGSize.zero
     private let shade = PanelShadow(fill: Theme.surface, radius: Theme.sheetRadius)
 
     init(shell: ShellModel) {
         self.shell = shell
-        content = HostView.of(CustomizeView(shell: shell), shell.motion, shell.space.look)
         super.init(fill: Theme.surface, border: Theme.sheetEdge, radius: Theme.sheetRadius, clips: true)
-        addSubview(content)
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityLabel(say("Customize"))
@@ -71,6 +73,7 @@ final class CustomizePanel: SurfaceView {
             stage.arrange(self.shell.motion.panelSpring())
             if self.shell.customizer.isOpen { window?.makeFirstResponder(content) }
         }
+        shell.customizer.approach = { [weak self] in self?.build() }
         isHidden = true
         shade.isHidden = true
     }
@@ -82,6 +85,17 @@ final class CustomizePanel: SurfaceView {
         superview?.addSubview(shade, positioned: .below, relativeTo: self)
     }
 
+    /// All of it, also while it is out of sight, so nothing is left to do while it moves.
+    private func build() {
+        guard content == nil else { return }
+        let view = HostView.of(CustomizeView(shell: shell), shell.motion, shell.space.look)
+        view.frame = CGRect(origin: .zero, size: room)
+        addSubview(view)
+        content = view
+        view.layoutSubtreeIfNeeded()
+        view.catchUp()
+    }
+
     override func cancelOperation(_ sender: Any?) { shell.endCustomizing() }
 
     /// It belongs to a new tab. Going anywhere else closes it.
@@ -89,16 +103,18 @@ final class CustomizePanel: SurfaceView {
         if layout.view != .start { shell.customizer.isOpen = false }
         let isOpen = shell.customizer.isOpen, place = layout.editor
         let away = place.offsetBy(dx: place.width + ShellLayout.margin * 2, dy: 0)
+        room = place.size
         if isOpen, isHidden {
             for view in [self, shade] as [NSView] {
                 view.move(to: away, with: nil)
                 view.alphaValue = 0
                 view.isHidden = false
             }
+            build()
         }
         guard !isHidden else { return }
         shade.isLow = layout.isEditorBeside
-        content.frame = CGRect(origin: .zero, size: place.size)
+        content?.frame = CGRect(origin: .zero, size: place.size)
         for view in [self, shade] as [NSView] {
             view.move(to: isOpen ? place : away, with: spring)
             view.fade(to: isOpen ? 1 : 0, over: spring == nil ? nil : MotionToken.dissolve)

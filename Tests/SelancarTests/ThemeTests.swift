@@ -543,6 +543,33 @@ extension AppTests {
             try await until("it is gone") { panel.isHidden }
         }
 
+        @Test func `Customize is built when it is first opened, before it moves, and then kept`() async throws {
+            let (shell, window) = testWindow()
+            defer { window.close() }
+            let panel = window.stage.customizing
+            await window.rest()
+            #expect(panel.content == nil)
+            shell.customize(from: .pointer)
+            let content = try #require(panel.content)
+            #expect(!content.isBehind && content.frame.size == panel.frame.size && !content.subviews.isEmpty)
+            shell.endCustomizing()
+            try await until("it is gone") { panel.isHidden }
+            shell.customize(from: .pointer)
+            #expect(panel.content === content)
+        }
+
+        @Test func `Customize is ready before the click when the pointer rests on its button`() async throws {
+            let (shell, window) = testWindow()
+            defer { window.close() }
+            let panel = window.stage.customizing
+            await window.rest()
+            shell.customizer.approach()
+            let content = try #require(panel.content)
+            #expect(panel.isHidden && !shell.customizer.isOpen && !content.isBehind && !content.subviews.isEmpty)
+            shell.customize(from: .pointer)
+            #expect(!panel.isHidden && panel.content === content)
+        }
+
         @Test func `nothing runs on a new tab with a picture`() async throws {
             let (shell, window) = testWindow()
             defer { window.close() }
