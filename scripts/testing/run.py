@@ -43,8 +43,8 @@ LOOK = 40
 WAIT = int(os.environ.get("SELANCAR_TEST_WAIT", "2400"))
 SWIFT_GROUPS = ("rules", "window", "movement", "ai")
 # As many processes test windows at the same time. There are as many places for the screen, for all checkouts together.
-# Window tests wait two thirds of their time: five on a small Mac and on GitHub, nine with ten cores.
-LANES = int(os.environ.get("SELANCAR_LANES") or min(9, max(5, (os.cpu_count() or 6) - 1)))
+# Window tests wait two thirds of their time: six on a small Mac and on GitHub, nine with ten cores.
+LANES = int(os.environ.get("SELANCAR_LANES") or min(9, max(6, (os.cpu_count() or 6) - 1)))
 # So many of them are for films and counted work, which need pictures at an even pace.
 PAIRS = max(1, min(3, (LANES + 1) // 3))
 # What did not run, because the display stays dark.
@@ -577,11 +577,14 @@ def keep_times(new):
         os.replace(f"{path}.{os.getpid()}", path)
 
 
-def lanes(files, times, count=LANES):
-    """Deals the files out so that each lane takes about as long. One that never ran here counts as a middle one."""
+def lanes(files, times, count=LANES, dealt=()):
+    """Deals the files out so that each lane takes about as long. One that never ran here counts as a middle one.
+
+    dealt: lanes that have files already. They get fewer of these."""
     known = sorted(times[path] for path in files if path in times)
     usual = known[len(known) // 2] if known else 1.0
-    dealt, sums = [[] for _ in range(count)], [0.0] * count
+    dealt = [*(list(lane) for lane in dealt), *([] for _ in range(count - len(dealt)))]
+    sums = [sum(times.get(path, usual) for path in lane) for lane in dealt]
     for path in sorted(files, key=lambda path: (-times.get(path, usual), path)):
         shortest = sums.index(min(sums))
         dealt[shortest].append(path)
@@ -636,10 +639,10 @@ def run_app(tests_map, groups, choice, scratch):
         with screen():
             return run_swift(tests_map, mine, choice, folder, name, files, skips)
 
-    jobs, times = [], past_times()
-    # What there is only one kind of gets all places, but never more films at once.
-    for title, files, count in (("app-pair", pairs, PAIRS), ("app", calm, max(1, LANES - PAIRS) if pairs else LANES)):
-        jobs += [lambda name=f"{title}-{index + 1}", files=files: lane(name, files) for index, files in enumerate(lanes(files, times, count))]
+    # Never more films at once than PAIRS. Whoever is through with them helps with the rest.
+    times = past_times()
+    dealt = lanes(calm, times, LANES, lanes(pairs, times, PAIRS))
+    jobs = [lambda name=f"app-{index + 1}", files=files: lane(name, files) for index, files in enumerate(dealt)]
     results = side_by_side(jobs, quiet=True)
     if measures:
         results += lane("app-alone", measures)

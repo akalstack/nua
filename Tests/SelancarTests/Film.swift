@@ -177,12 +177,16 @@ nonisolated struct Film {
     @MainActor static func now(of window: NSWindow) -> Film? {
         let columns = Int(window.frame.width / 8), rows = Int(window.frame.height / 8)
         let maths = PictureMaths(columns: columns, rows: rows, square: 8)
-        // As in a film, one that is not whole is not what the app did, and says nothing.
-        for _ in 0..<5 {
-            guard let seen = Camera.picture(of: window.windowNumber).flatMap({ squares(of: $0, columns, rows) }) else { continue }
-            if maths.isWhole(seen) { return Film(pictures: [Picture(time: 0, squares: seen)], columns: columns, rows: rows) }
+        // Now and then macOS hands out one that shows the window halfway, or in other colors, while nothing in it changed. So
+        // it counts when the next one is the same. Where something never stands still, the last one has to do.
+        var last: [SIMD4<Float>]?
+        for _ in 0..<6 {
+            let picture = Camera.picture(of: window.windowNumber)
+            guard let seen = picture.flatMap({ squares(of: $0, columns, rows) }), maths.isWhole(seen) else { continue }
+            defer { last = seen }
+            if let last, zip(last, seen).allSatisfy({ difference($0, $1) < 0.004 }) { break }
         }
-        return nil
+        return last.map { Film(pictures: [Picture(time: 0, squares: $0)], columns: columns, rows: rows) }
     }
 
     private nonisolated static func squares(of picture: CGImage, _ columns: Int, _ rows: Int) -> [SIMD4<Float>]? {

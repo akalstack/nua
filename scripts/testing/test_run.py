@@ -229,8 +229,9 @@ class Lanes(unittest.TestCase):
         self.pretend(tests_map, ran, is_dark=False)
         self.assertEqual(sorted(path for _, files in ran for path in files), sorted(path for group in run.APP_GROUPS for path in tests_map.files(group)))
         self.assertEqual({os.path.basename(path).removesuffix(".swift") for path in ran[-1][1]}, tests_map.alone)
-        pairs = [(name, files) for name, files in ran if name.startswith("app-pair")]
-        self.assertEqual({os.path.basename(path).removesuffix(".swift") for _, files in pairs for path in files}, tests_map.pairs)
+        pairs = [[path for path in files if os.path.basename(path).removesuffix(".swift") in tests_map.pairs] for _, files in ran]
+        pairs = [files for files in pairs if files]
+        self.assertEqual({os.path.basename(path).removesuffix(".swift") for files in pairs for path in files}, tests_map.pairs)
         self.assertEqual(len(pairs), run.PAIRS)
         self.assertEqual(len(ran), run.LANES + 1)
 

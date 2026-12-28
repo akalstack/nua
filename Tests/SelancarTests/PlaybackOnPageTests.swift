@@ -358,7 +358,7 @@ extension AppTests {
             PlaybackLists.isOn = false
             defer { PlaybackLists.isOn = true }
             await lists.lookForNewer()
-            #expect(server.requests.isEmpty && lists.list.number == 3)
+            #expect(server.requests == [] && lists.list.number == 3)
         }
 
         @Test(arguments: [
@@ -393,6 +393,8 @@ final class PretendServer {
     }
 
     private let listener: NWListener
+    /// A port is given out again soon, also by another test process, and somebody may still ask for what was there before.
+    private let path = "/\(UUID().uuidString)/list.json"
     private(set) var requests: [String] = []
     private(set) var address = URL(string: "http://127.0.0.1/")!
 
@@ -405,7 +407,9 @@ final class PretendServer {
             connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, _, _ in
                 MainActor.assumeIsolated {
                     guard let self else { return connection.cancel() }
-                    self.requests.append(String(decoding: data ?? Data(), as: UTF8.self))
+                    let request = String(decoding: data ?? Data(), as: UTF8.self)
+                    guard request.contains(self.path) else { return connection.cancel() }
+                    self.requests.append(request)
                     let text = self.text(answer)
                     connection.send(content: Data(text.utf8), completion: .contentProcessed { _ in connection.cancel() })
                 }
@@ -413,7 +417,7 @@ final class PretendServer {
         }
         listener.start(queue: .main)
         try await until("the server") { self.listener.port != nil && self.listener.state == .ready }
-        address = URL(string: "http://127.0.0.1:\(listener.port?.rawValue ?? 0)/list.json")!
+        address = URL(string: "http://127.0.0.1:\(listener.port?.rawValue ?? 0)\(path)")!
     }
 
     private func text(_ answer: Answer) -> String {
@@ -427,7 +431,7 @@ final class PretendServer {
         case .elsewhere:
             // The same server under its other name, so a followed redirect would really get a list.
             if requests.last?.lowercased().contains("host: localhost") == true { return reply("200 OK", list) }
-            return reply("302 Found", "", "Location: http://localhost:\(listener.port?.rawValue ?? 0)/list.json\r\n")
+            return reply("302 Found", "", "Location: http://localhost:\(listener.port?.rawValue ?? 0)\(path)\r\n")
         }
     }
 

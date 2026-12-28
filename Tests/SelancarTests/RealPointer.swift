@@ -25,6 +25,7 @@ final class RealPointer {
         hasBegun = true
         let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent(), 0, 0, 0) { _ in
             MainActor.assumeIsolated {
+                isLooping = true
                 while true {
                     autoreleasepool {
                         guard count > 0 else { return _ = CFRunLoopRunInMode(.defaultMode, 1, true) }
@@ -39,6 +40,7 @@ final class RealPointer {
     }
     private static var count = 0
     private static var hasBegun = false
+    private static var isLooping = false
 
     /// It leaves everything it was on. The window goes with it, so that AppKit has nothing left to say about it.
     isolated deinit {
@@ -52,6 +54,8 @@ final class RealPointer {
     /// - Parameter point: Counted from the top left of the window, or nil to take it out.
     func move(to point: CGPoint?) async {
         if !isReady { try? await Task.sleep(for: .milliseconds(30)) }
+        // On a busy Mac the loop begins later than that, and an event before it would end all tests of this process.
+        while !Self.isLooping { try? await Task.sleep(for: .milliseconds(5)) }
         isReady = true
         follow(point)
     }
