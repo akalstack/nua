@@ -240,13 +240,16 @@ The whole job on GitHub's Mac, without waiting for one:
 
 ## On GitHub
 
-[`ci.yml`](../.github/workflows/ci.yml) runs for every push to main and every pull request, on free Macs and Linux only.
+**GitHub's Macs decide nothing for now.** Since 2026-12-28 the checks that need a Mac run on a Mac of ours, because the free ones of GitHub were nearly always taken. `make test-all` runs all that the job for a Mac ran: style, rules, the core, building the app, and all tests with a window. Its result on the commit counts, also for a release. A green mark on GitHub only says that the Linux part passed.
 
-- **What a change cannot touch is skipped**, by the same map as `make test`. Compared with the last run on main that passed, not with the last push.
-- **Texts, scripts and layers** run on Linux, which is there in seconds and tells most mistakes within a minute.
-- **All that needs a Mac is one job on one Mac**: style, rules, the core, building, and all tests with a window. All repositories of an account share its few free Macs, and on 2026-12-26 each job waited 10 to 60 minutes for one, whatever Mac it asked for. Six jobs, the last three after the first, took over two hours and worked for 11 minutes each at most. A failure does not stop the steps after it, so one wait tells everything.
-- **With macOS 26 and its Xcode**, not `xcode-27`: GitHub gave up on four of nine such jobs, because it had no Mac for them for half an hour. The Mac you work on has Xcode 27, so both are tried. What only macOS 27 has stands behind `#if compiler(>=6.4)`.
-- **When GitHub has no Mac** it gives the job up without starting it. [`no-mac.yml`](../.github/workflows/no-mac.yml) then asks again, up to seven times. It never repeats a job that began, so a test that fails stays failed.
+[`ci.yml`](../.github/workflows/ci.yml) runs for every push to main and every pull request, on Linux only:
+
+- **Texts, scripts and layers** tells most mistakes within a minute. **Check** fails when it fails.
+
+The job for a Mac is still there, by hand: `gh workflow run ci.yml --ref main`. It may wait for hours. What is good to know about it:
+
+- **It runs everything**, one job on one Mac: all repositories of an account share its few free Macs, and on 2026-12-26 each job waited 10 to 60 minutes for one. A failure does not stop the steps after it, so one wait tells everything.
+- **With macOS 26 and its Xcode**, not `xcode-27`: GitHub gave up on four of nine such jobs, because it had no Mac for them for half an hour. The Mac you work on has Xcode 27, so only this job tries the older one. What only macOS 27 has stands behind `#if compiler(>=6.4)`.
 - **The core stays on a Mac**, although Rust runs on Linux: it uses the sandbox, the signatures and the archives of macOS, and its tests look at exactly those.
 - **It goes on from its last build**, as your own checkout does: main keeps `.build`, and `scripts/testing/kept_build.py` gives every file that is the same to the last byte the time it had then, so the compiler takes only the others for changed. Swift 6.3 has no cache of compiled files that would do this. When Xcode, `Package.swift` or `scripts/swift.sh` changes, it begins anew.
 - **Only main writes the caches**, of the finished core, of Rust, of the app and of how long each test took. Pull requests read them. A run started by hand on another branch keeps its own.

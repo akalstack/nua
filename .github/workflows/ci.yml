@@ -1,10 +1,10 @@
 name: CI
 
-# GitHub's standard runners are free for public repositories, Macs too. How this fits together is in docs/testing.md.
+# A push and a pull request only ask for Linux, which comes within seconds. GitHub's free Macs were nearly always taken, so
+# since 2026-12-28 "make test-all" on a Mac of ours decides about everything else. See docs/testing.md.
 #
-# All repositories of an account share its few Macs, so each job for one waits again: on 2026-12-26 for 10 to 60 minutes,
-# whatever Mac it asked for, while Linux came within seconds. So all that needs a Mac is one job, and the rest is on Linux.
-# A test that hangs is ended by the runner of the tests after three minutes.
+# The job for a Mac is only there when somebody starts this by hand: gh workflow run ci.yml --ref main
+# To have it for every push again, take away the first part of its "if", and the exception for it in "check".
 on:
   push:
     branches: [main]
@@ -16,7 +16,8 @@ permissions:
   actions: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # One by hand may wait for hours for its Mac. No push waits for it, or takes its place.
+  group: ci-${{ github.event_name == 'workflow_dispatch' && 'by-hand-' || '' }}${{ github.ref }}
   # On main the run on its way ends, and of those that wait only the newest stays. Elsewhere a newer push ends the older run.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
@@ -72,7 +73,7 @@ jobs:
   mac:
     name: Style, rules, AI core and windows
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.rules != 'false' || needs.changes.outputs.core != 'false' || needs.changes.outputs.app != 'false') }}
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && (needs.changes.outputs.rules != 'false' || needs.changes.outputs.core != 'false' || needs.changes.outputs.app != 'false') }}
     # Not xcode-27: GitHub has too few of them, and gave up on four of nine jobs after half an hour of waiting. What needs
     # macOS 27 stands behind "#if compiler(>=6.4)", so this also keeps the app building with the Xcode before.
     runs-on: macos-26
@@ -156,7 +157,7 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  # The one to require: it passes when all others passed, or were skipped because the change does not touch them.
+  # The one to require: it passes when all others passed. The one for a Mac may be left out unless somebody asked for it.
   check:
     name: Check
     if: always()
@@ -166,9 +167,10 @@ jobs:
     steps:
       - env:
           RESULTS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          echo "$RESULTS" | jq -e '.changes.outputs as $needed | all(to_entries[];
+          echo "$RESULTS" | jq -e --arg event "$EVENT" 'all(to_entries[];
             .value.result == "success"
-            or (.value.result == "skipped" and .key == "mac"
-              and $needed.app == "false" and $needed.core == "false" and $needed.rules == "false"))' > /dev/null
+            or (.value.result == "skipped" and .key == "mac" and $event != "workflow_dispatch"))' > /dev/null
+          [ "$EVENT" = workflow_dispatch ] || echo "The tests that need a Mac did not run here. make test-all on a Mac decides."

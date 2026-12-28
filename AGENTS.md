@@ -22,6 +22,7 @@ A browser for Mac with Apple silicon: Swift, SwiftUI and AppKit, an AI core in R
 - **A merge needs no new full run.** `make test` then runs what came in and what you changed to solve conflicts, and the rest has passed.
 - `make test` ends with "Not tested here" when a change also needs a built app: `make test ONLY=engine` or `ONLY=updates`.
 - Words only (`.md`, `docs/`, `website/`) need no tests.
+- **What needs a Mac is tested on this Mac, for now.** GitHub only checks texts, scripts and layers for a push, on Linux. Its green mark says nothing about the app: `make test` and `make test-all` do.
 
 ## Texts
 

@@ -266,7 +266,7 @@ Services that let Selancar in only after you registered it or asked them. Until 
 - [x] Do the folders of other browsers open after Allow Access? Yes, the owner tried it on macOS 27 on 2026-12-25 with `Tools/FolderAccess`
 - [x] Chromium's own Memory Saver with Selancar's window. It works, see [Sleeping tabs](stage-0b-findings.md#sleeping-tabs). A race against Chrome says little, because both use the same engine
 - [x] Reading and using frames from other sites, and real clicks. Both came with Chromium and are tried by `make test ONLY=engine/hands`
-- [x] The full run of tests for Stages 4L, 4O and 4T, and of everything on main. All of it runs on GitHub after every push to main since 2026-12-26
+- [x] The full run of tests for Stages 4L, 4O and 4T, and of everything on main. It ran on GitHub's Macs from 2026-12-26 to 28, and runs on this Mac since
 - [x] Typing, measured on 2026-12-26 and 27: no letter is late. The search of Settings and of passwords lagged now and then, and does not any more
 - [x] `make test ONLY=updates` also passes when an agent starts it, seen on 2026-12-26
 - [x] The small settings files of old test runs in `~/Library/Preferences`. All 834 are in the Trash since 2026-12-27
