@@ -120,13 +120,13 @@ extension AppTests {
         }
 
         /// A new app must not fall back to the plain symbol without anybody noticing.
-        @Test func `each AI app has its mark for light and dark, except the two whose makers do not offer theirs`() throws {
+        @Test func `each AI app has its mark for light and dark, except Muse, which has none`() throws {
             let folder = sourceFile().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
                 .appending(path: "Resources/Providers")
             for provider in AIProvider.allCases where ![.demo, .other].contains(provider) {
                 for isDark in [false, true] {
                     guard let name = ProviderIcon.file(provider, isDark: isDark) else {
-                        #expect([.claude, .muse].contains(provider), "\(provider.title) has no mark")
+                        #expect(provider == .muse, "\(provider.title) has no mark")
                         continue
                     }
                     let image = try #require(NSImage(contentsOf: folder.appending(path: name)), "\(name)")

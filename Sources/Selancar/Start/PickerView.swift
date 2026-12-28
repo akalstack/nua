@@ -374,13 +374,14 @@ struct ProviderIcon: View {
     /// Nil for one without a mark, which shows a plain symbol.
     static func file(_ provider: AIProvider, isDark: Bool) -> String? {
         switch provider {
+        case .claude: "claude.svg"
         case .codex: isDark ? "openai-dark.svg" : "openai.svg"
         case .openCode: isDark ? "opencode-dark.svg" : "opencode.svg"
         case .grokBuild: isDark ? "grok-build-dark.svg" : "grok-build.svg"
         // macOS draws the soft colors of Google's SVG wrongly, so this is Google's PNG.
         case .antigravity: "antigravity.png"
-        // Anthropic and Meta let others name what they run, but not use their marks.
-        case .claude, .muse, .demo, .other: nil
+        // Meta offers no mark of Muse for others, and its trademarks may only be used with its permission.
+        case .muse, .demo, .other: nil
         }
     }
 

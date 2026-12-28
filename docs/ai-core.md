@@ -300,7 +300,7 @@ Read on 2026-12-23 and again on 2026-12-28. This is not legal advice. The owner 
 **Anthropic, Claude Code: in 0.1.0, within narrow limits.**
 - [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance.md) lets a person sign in to the unmodified program with their own plan. Developers of other products should use API keys, and may not offer the Claude login or route requests through plans for their users. The name and the logo may not be used as own branding.
 - [Using the Agent SDK with a plan](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan) says that use by third-party apps counts against the limits of the plan.
-- So Selancar keeps to this: it starts only the program the person installed, unchanged. It never starts a sign-in, and only names the command for Terminal. It reads, stores and passes on no token. A key from the person is an equal choice. No text says that a plan is included. The name stands in plain words where it says what runs, and Anthropic's logo is nowhere.
+- So Selancar keeps to this: it starts only the program the person installed, unchanged. It never starts a sign-in, and only names the command for Terminal. It reads, stores and passes on no token. A key from the person is an equal choice. No text says that a plan is included. The name and Claude's logo stand only beside the choice of AI, to tell one from another, never as part of Selancar's own look. Anthropic's page does not offer the logo for this. The owner decided on 2026-12-28 to keep it, as other open apps such as T3 Code do; if Anthropic objects, `ProviderIcon` shows a plain symbol instead.
 
 **OpenAI, Codex: looks allowed.**
 - The [app server](https://learn.chatgpt.com/docs/app-server.md) is described as the way to build Codex into your own product, including its login and approvals. For automated workflows they recommend an API key.
@@ -314,7 +314,7 @@ Read on 2026-12-23 and again on 2026-12-28. This is not legal advice. The owner 
 
 **Grok Build: as the SDK is meant, a small risk accepted.** The [SDK](https://cursor.com/docs/api/sdk/typescript) is made for calling the agent from other code and has a sign-in for other products. Its licence says "All rights reserved. Use is subject to Cursor's Terms of Service", and nothing there expressly allows or forbids what Selancar does. So Selancar passes nothing of it on: the person gets it from the maker with a click, it is not changed, and they sign in themselves.
 
-**For all of them:** the app names these programs only to say what runs, and never suggests that a plan is part of Selancar. A logo is shown only where its maker offers it for that, see [Resources/Providers](../Resources/Providers/README.md). APIs and local models have no such question.
+**For all of them:** the app names these programs only to say what runs, and never suggests that a plan is part of Selancar. Their logos only show which is which. Where each comes from is in [Resources/Providers](../Resources/Providers/README.md). APIs and local models have no such question.
 
 ## Added models and keys without an app
 

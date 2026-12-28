@@ -244,7 +244,7 @@ Services that let Selancar in only after you registered it or asked them. Until 
 
 ## Settled
 - [x] **Terms, licences and the name, without a lawyer and without letters to companies.** Decided by the owner on 2026-12-28, after reading the sources. The risks left are small and accepted:
-  - **Claude Code** is in 0.1.0: the unmodified program, signed in outside of Selancar, with an API key as an equal choice, named only in plain words. If Anthropic objects, one line and a new version take it out, see [ai-core.md](ai-core.md#what-the-providers-terms-say)
+  - **Claude Code** is in 0.1.0: the unmodified program, signed in outside of Selancar, with an API key as an equal choice. Its logo stays beside its name, as in other open apps, though Anthropic does not offer it for that. If Anthropic objects, one line and a new version take it out, see [ai-core.md](ai-core.md#what-the-providers-terms-say)
   - **Codex and Muse Code** the same way: the unmodified program and the person's own sign-in
   - **Grok Build** stays fetched from the maker's package after a click, never bundled, copied or changed
   - **H.264, AAC and HEVC:** only the Mac's own players. Via LA says that makers of products with an encoder or decoder need a licence ([AAC](https://via-la.com/licensing-programs/aac/), [H.264](https://via-la.com/licensing-programs/avc-h-264/)), and does not say how it sees an app that calls those of the system. `scripts/chromium/codecs.sh` proves that ours has none
