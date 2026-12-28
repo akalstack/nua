@@ -428,6 +428,9 @@ public protocol BrowserEngine: AnyObject {
     func permissions() async -> [String: [PagePermission: Bool]]
     /// - Parameter isAllowed: Nil asks again next time.
     func setPermission(_ isAllowed: Bool?, _ permission: PagePermission, for site: String)
+    /// Something without a page wants one, such as a notification of a site that is closed. The interface opens the address
+    /// in a window of this profile, also when there is none yet, and answers once. Nil when it opened no page.
+    var wantsPage: (URL, _ opened: @escaping ((any PageEngine)?) -> Void) -> Void { get set }
     /// Something in `permissions` is different now. Also when an answer came from a page.
     var permissionsChanged: () -> Void { get set }
     /// Cameras and microphones, the one pages get first. Nil when the engine leaves that to macOS.
@@ -490,6 +493,10 @@ extension BrowserEngine {
     public var keepsPermissions: Bool { false }
     public func permissions() async -> [String: [PagePermission: Bool]] { [:] }
     public func setPermission(_ isAllowed: Bool?, _ permission: PagePermission, for site: String) {}
+    public var wantsPage: (URL, _ opened: @escaping ((any PageEngine)?) -> Void) -> Void {
+        get { { $1(nil) } }
+        set {}
+    }
     public var permissionsChanged: () -> Void {
         get { {} }
         set {}

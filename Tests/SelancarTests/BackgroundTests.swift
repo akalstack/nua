@@ -3,6 +3,7 @@ import SelancarAI
 import SelancarCore
 import SelancarEngine
 import Testing
+import UserNotifications
 
 @testable import Selancar
 
@@ -247,6 +248,77 @@ extension AppTests {
                 await other.prepareToQuit()
             }
             try await until("it is let go") { gone == nil }
+            await finish()
+        }
+
+        // MARK: In the Dock
+
+        @Test func `closing the last window keeps Selancar in the Dock, and its tabs come back`() async throws {
+            center.lastClosed = { [background] in background.stayInDock() }
+            let page = first.store.open(ai.pages.appending(path: "waves"), from: .keyboard)
+            center.windows[0].window.close()
+            try await until("the window is gone") { background.isInDock }
+            #expect(background.isActive && center.windows.isEmpty && center.front == nil)
+            await background.leave()
+            #expect(!background.isActive && !background.isInDock && center.windows.count == 1)
+            #expect(first.store.tabs[page]?.url?.path() == "/waves")
+            #expect(first.notice == nil, "nothing went wrong")
+            await finish()
+        }
+
+        @Test func `from the Dock, quitting leaves the icon only for a routine`() async throws {
+            _ = try await add(.every(minutes: 120), in: first.profile)
+            center.lastClosed = { [background] in background.stayInDock() }
+            center.windows[0].window.close()
+            #expect(!background.staysAfterQuit)
+            background.setKeepsRunning(true)
+            #expect(background.staysAfterQuit)
+            await background.enter()
+            #expect(background.isActive && !background.isInDock && !background.staysAfterQuit)
+            await finish()
+        }
+
+        @Test func `a click on news of a closed site opens it in its own profile, also without a window`() async throws {
+            center.lastClosed = { [background] in background.stayInDock() }
+            let work = center.addProfile("Work"), url = ai.pages.appending(path: "mail")
+            for open in center.windows { open.window.close() }
+            try await until("the windows are gone") { background.isInDock }
+            var given = 0
+            center.openWanted(url, in: work.id) { given += $0 == nil ? 0 : 1 }
+            try await until("the page") { given == 1 }
+            #expect(!background.isActive && center.front?.space.profile.id == work.id)
+            let shell = try #require(center.front)
+            #expect(shell.store.activeID.flatMap { shell.store.tabs[$0]?.url } == url)
+            // Nothing but the web, and its own Settings.
+            center.openWanted(URL(filePath: "/etc/hosts"), in: work.id) { given += $0 == nil ? 10 : 100 }
+            #expect(given == 11)
+            await finish()
+        }
+
+        @Test func `a click that starts Selancar waits for the engine, and then reaches it once`() async {
+            final class Engine: NSObject, UNUserNotificationCenterDelegate {}
+            let clicks = News.Clicks(), engine = Engine()
+            var heard = 0
+            clicks.forSite { _ in heard += 1 }
+            #expect(heard == 0)
+            clicks.setEngineDelegate(engine)
+            clicks.setEngineDelegate(engine)
+            #expect(heard == 1)
+            clicks.forSite {
+                #expect($0 === engine); heard += 1
+            }
+            #expect(heard == 2)
+            #expect(News.Clicks.isOfSite(["notificationId": "p#1"]) && !News.Clicks.isOfSite(["chat": "1"]))
+            await finish()
+        }
+
+        @Test func `a site may notify but macOS blocks it, and Selancar says so`() async throws {
+            let usual = News.mayNotify
+            defer { News.mayNotify = usual }
+            News.mayNotify = { false }
+            first.siteMayNotify()
+            try await until("it is said") { first.notice?.text == "macOS does not let Selancar show notifications" }
+            #expect(first.notice?.action?.title == "Open System Settings")
             await finish()
         }
 

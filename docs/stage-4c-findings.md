@@ -37,7 +37,8 @@ Without a window there is one small object, `Background`, and nothing else: no w
 
 | Situation | What happens |
 | --- | --- |
-| Command-Q, Quit in the Dock, or the last window closes | With the switch on and a routine that runs by itself, the windows go and the icon stays. Otherwise Selancar ends |
+| Command-Q or Quit in the Dock | With the switch on and a routine that runs by itself, the windows go and the icon stays. Otherwise Selancar ends |
+| The last window closes | Selancar stays in the Dock since 2026-12-28, as apps of the Mac do. Routines, downloads and notifications go on, and a click in the Dock brings the window back with its tabs |
 | The first time | One note says that routines keep running, with **Keep Running** and **Quit Completely** |
 | Option-Command-Q, or **Quit Completely** in the icon's menu | Selancar ends |
 | macOS logs out, restarts or shuts down | Selancar ends at once and asks nothing. An open question or sheet does not hold it up |

@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/dom/element.cc b/third_party/blink/renderer/core/dom/element.cc
-index 3c81b37b05..4036e2a51d 100644
+index 06ebbb6cb1..c5a9018191 100644
 --- a/third_party/blink/renderer/core/dom/element.cc
 +++ b/third_party/blink/renderer/core/dom/element.cc
-@@ -8425,8 +8425,25 @@ ShadowRoot& Element::AttachShadowRootForTesting(ShadowRootMode type) {
+@@ -8451,8 +8451,25 @@ ShadowRoot& Element::AttachShadowRootForTesting(ShadowRootMode type) {
                                    /*reference_target*/ g_null_atom);
  }
  

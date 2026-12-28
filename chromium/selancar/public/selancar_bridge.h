@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 // Change it with every change to this file. The engine refuses an interface with another version.
-#define SELANCAR_BRIDGE_VERSION 26
+#define SELANCAR_BRIDGE_VERSION 27
 
 // The same number that extensions see as the tab's id. 0 is no page.
 typedef int32_t SelancarPageID;
@@ -371,6 +371,9 @@ typedef struct SelancarClient {
   void (*page_activated)(void* context, SelancarPageID page);
   // It wants to be in front of everything, with its window. The person clicked on its notification or its floating video.
   void (*page_comes_forward)(void* context, SelancarPageID page);
+  // A notification of a site without a page was clicked, or its settings were asked for with selancar:settings/permissions.
+  // The interface opens `url` in a window of this profile and answers with page_give, once.
+  void (*page_wanted)(void* context, SelancarProfileID profile, const char* url, int request);
   void (*page_moved)(void* context, SelancarPageID page, int index, bool pinned);
   // The same tab goes on under another id and with another view, for example when it falls asleep.
   void (*page_replaced)(void* context, SelancarPageID old_page, SelancarPageID new_page);
@@ -562,6 +565,8 @@ typedef struct SelancarEngine {
 
   // Pages. A page opened here is not reported with page_opened.
   SelancarPageID (*page_open)(SelancarWindowID window, const char* url, bool active);
+  // The answer to page_wanted. 0 when none opened.
+  void (*page_give)(int request, SelancarPageID page);
   void (*page_close)(SelancarPageID page);
   void (*page_activate)(SelancarPageID page);
   // Also from one window to another of the same profile. The page goes on without loading again.

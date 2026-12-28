@@ -28,9 +28,21 @@ enum News {
 
     /// macOS asks the person once. After that this only says what they answered.
     @discardableResult
-    static func ask() async -> Bool {
+    static func ask() async -> Bool { await mayNotify() == true }
+
+    /// Nil in runs that leave macOS alone. Tests answer by themselves.
+    static var mayNotify: @MainActor () async -> Bool? = {
+        guard isUsable else { return nil }
+        return (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) == true
+    }
+    /// The person said no to macOS, or turned them off there. Never asks.
+    static var isBlocked: @MainActor () async -> Bool = {
         guard isUsable else { return false }
-        return (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])) == true
+        return await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+    }
+    static func openSystemSettings() {
+        let place = "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id="
+        URL(string: place + (Bundle.main.bundleIdentifier ?? "")).map { _ = NSWorkspace.shared.open($0) }
     }
 
     static func listen(_ center: WindowCenter) {
@@ -39,17 +51,68 @@ enum News {
         UNUserNotificationCenter.current().delegate = clicks
     }
 
-    private final class Clicks: NSObject, UNUserNotificationCenterDelegate {
+    /// macOS tells one object of an app about all of its notifications. This is that one, and passes on what belongs to
+    /// websites: the engine shows those and knows what a click means.
+    final class Clicks: NSObject, UNUserNotificationCenterDelegate {
         weak var center: WindowCenter?
+        private weak var engine: (any UNUserNotificationCenterDelegate)?
+        /// Clicks on a website's notification that came before the engine listened, as when a click starts Selancar.
+        private var early: [(any UNUserNotificationCenterDelegate) -> Void] = []
 
-        nonisolated func userNotificationCenter(_: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-            let chat = response.notification.request.content.userInfo["chat"] as? String
-            await open(chat)
+        /// Chromium calls this by its name, see mac_notification_service_un.mm.
+        @objc(setEngineDelegate:) func setEngineDelegate(_ delegate: (any UNUserNotificationCenterDelegate)?) {
+            engine = delegate
+            guard let delegate else { return }
+            let all = early
+            early = []
+            all.forEach { $0(delegate) }
+        }
+
+        /// Every one of a website carries its id in there.
+        nonisolated static func isOfSite(_ info: [AnyHashable: Any]) -> Bool { info["notificationId"] != nil }
+
+        nonisolated func userNotificationCenter(
+            _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+            withCompletionHandler done: @escaping () -> Void
+        ) {
+            let info = response.notification.request.content.userInfo
+            let chat = info["chat"] as? String, isOfSite = Self.isOfSite(info)
+            nonisolated(unsafe) let (center, response) = (center, response)
+            DispatchQueue.main.async { [self] in
+                guard isOfSite else { return open(chat) }
+                forSite { $0.userNotificationCenter?(center, didReceive: response, withCompletionHandler: {}) }
+            }
+            done()
+        }
+
+        func forSite(_ click: @escaping (any UNUserNotificationCenterDelegate) -> Void) {
+            if let engine { click(engine) } else { early.append(click) }
+        }
+
+        /// A site's shows also while Selancar is in front, as in other browsers. Selancar's own news are in its window then.
+        nonisolated func userNotificationCenter(
+            _: UNUserNotificationCenter, willPresent notification: UNNotification,
+            withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void
+        ) {
+            done(Self.isOfSite(notification.request.content.userInfo) ? [.banner, .list, .sound] : [])
         }
 
         private func open(_ chat: String?) {
             NSApp.activate(ignoringOtherApps: true)
             if let chat { center?.openRun(chat) }
+        }
+    }
+}
+
+extension ShellModel {
+    /// Allowing a site is not enough: macOS has its own yes for all of Selancar.
+    func siteMayNotify() {
+        Task {
+            guard await News.mayNotify() == false else { return }
+            notify(
+                Notice(
+                    text: say("macOS does not let Selancar show notifications"), kind: "notifications", lasts: 12,
+                    action: (say("Open System Settings"), { News.openSystemSettings() })))
         }
     }
 }

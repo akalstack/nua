@@ -1620,6 +1620,7 @@
     "macOS cannot translate {0} on this Mac.": "macOS tidak bisa menerjemahkan bahasa {0} di Mac ini.",
     "macOS cannot translate {0} on this Mac. An AI can, and gets the text of the page for it.": "macOS tidak bisa menerjemahkan bahasa {0} di Mac ini. AI bisa, dan untuk itu mendapat teks halamannya.",
     "macOS closed the folder of Chrome again": "macOS menutup folder Chrome lagi",
+    "macOS does not let Selancar show notifications": "macOS tidak mengizinkan Selancar menampilkan notifikasi",
     "macOS did not allow it. Move Selancar to the Applications folder and try again.": "macOS tidak mengizinkannya. Pindahkan Selancar ke folder Aplikasi lalu coba lagi.",
     "macOS did not give Selancar the key of {0}.": "macOS tidak memberi Selancar kunci {0}.",
     "macOS does not let Selancar see your calendar": "macOS tidak mengizinkan Selancar melihat kalender Anda",

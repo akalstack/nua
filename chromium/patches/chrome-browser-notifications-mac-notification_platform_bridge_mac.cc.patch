@@ -1,0 +1,68 @@
+diff --git a/chrome/browser/notifications/mac/notification_platform_bridge_mac.cc b/chrome/browser/notifications/mac/notification_platform_bridge_mac.cc
+index 49af479e94..0b89d05b11 100644
+--- a/chrome/browser/notifications/mac/notification_platform_bridge_mac.cc
++++ b/chrome/browser/notifications/mac/notification_platform_bridge_mac.cc
+@@ -98,6 +98,41 @@ bool HasLoadedRegularProfileForApp(base::span<Profile* const> loaded_profiles,
+   });
+ }
+ 
++// Chromium shows notifications that stay until they are closed with a second
++// app, which has its own name and its own permission in macOS. In Selancar all
++// of them come from Selancar, and macOS decides how long they stay.
++class NoAlerts : public NotificationDispatcherMac {
++ public:
++  void DisplayNotification(NotificationHandler::Type,
++                           Profile*,
++                           const message_center::Notification&,
++                           DisplayNotificationCallback callback) override {
++    std::move(callback).Run(
++        mac_notifications::mojom::DisplayNotificationResult::kDeliveryFailed);
++  }
++  void CloseNotificationWithId(const MacNotificationIdentifier&) override {}
++  void CloseNotificationsWithProfileId(const std::string&, bool) override {}
++  void CloseAllNotifications() override {}
++  void GetDisplayedNotificationsForProfileId(
++      const std::string&,
++      bool,
++      GetDisplayedNotificationsCallback callback) override {
++    std::move(callback).Run({}, /*supports_synchronization=*/true);
++  }
++  void GetDisplayedNotificationsForProfileIdAndOrigin(
++      const std::string&,
++      bool,
++      const GURL&,
++      GetDisplayedNotificationsCallback callback) override {
++    std::move(callback).Run({}, /*supports_synchronization=*/true);
++  }
++  void GetAllDisplayedNotifications(
++      GetAllDisplayedNotificationsCallback callback) override {
++    std::move(callback).Run({});
++  }
++  void UserInitiatedShutdown() override {}
++};
++
+ }  // namespace
+ 
+ NotificationPlatformBridgeMac::NotificationPlatformBridgeMac(
+@@ -120,9 +155,7 @@ NotificationPlatformBridge::Create() {
+   auto banner_dispatcher = std::make_unique<NotificationDispatcherMojo>(
+       std::make_unique<MacNotificationProviderFactory>(
+           mac_notifications::NotificationStyle::kBanner));
+-  auto alert_dispatcher = std::make_unique<NotificationDispatcherMojo>(
+-      std::make_unique<MacNotificationProviderFactory>(
+-          mac_notifications::NotificationStyle::kAlert));
++  auto alert_dispatcher = std::make_unique<NoAlerts>();
+   auto create_dispatcher_for_web_app =
+       base::BindRepeating([](const webapps::AppId& web_app_id)
+                               -> std::unique_ptr<NotificationDispatcherMac> {
+@@ -176,9 +209,7 @@ void NotificationPlatformBridgeMac::Display(
+     }
+   }
+ 
+-  bool is_alert = IsAlertNotificationMac(notification);
+-  NotificationDispatcherMac* dispatcher =
+-      is_alert ? alert_dispatcher_.get() : banner_dispatcher_.get();
++  NotificationDispatcherMac* dispatcher = banner_dispatcher_.get();
+   dispatcher->DisplayNotification(notification_type, profile, notification,
+                                   base::DoNothing());
+   CloseImpl(profile, notification.id(), {dispatcher});

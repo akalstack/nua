@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 9bf9d52971..a210d0c88b 100644
+index a9ea65b850..c1a1d1fcb5 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
 @@ -435,6 +435,7 @@
@@ -10,7 +10,24 @@ index 9bf9d52971..a210d0c88b 100644
  #include "services/network/public/cpp/features.h"
  #include "services/network/public/cpp/is_potentially_trustworthy.h"
  #include "services/network/public/cpp/network_switches.h"
-@@ -5912,6 +5913,9 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
+@@ -5859,6 +5860,16 @@ void ChromeContentBrowserClient::OpenURL(
+                             params.url, params.transition);
+   nav_params.FillNavigateParamsFromOpenURLParams(params);
+ 
++  // Selancar: there may be no window, or only one without a page.
++  if (const auto open = selancar::GetHooks().open_page) {
++    auto [first, second] = base::SplitOnceCallback(std::move(callback));
++    if (open(Profile::FromBrowserContext(browser_context), params.url,
++             std::move(first))) {
++      return;
++    }
++    callback = std::move(second);
++  }
++
+   Navigate(&nav_params);
+   std::move(callback).Run(nav_params.navigated_or_inserted_contents);
+ #endif
+@@ -5912,6 +5923,9 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
@@ -20,7 +37,7 @@ index 9bf9d52971..a210d0c88b 100644
  }
  
  void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
-@@ -7689,6 +7693,14 @@ ChromeContentBrowserClient::CreateLoginDelegate(
+@@ -7695,6 +7709,14 @@ ChromeContentBrowserClient::CreateLoginDelegate(
    }
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
@@ -35,7 +52,7 @@ index 9bf9d52971..a210d0c88b 100644
    if (!http_auth_coordinator_) {
      http_auth_coordinator_ = CreateHttpAuthCoordinator();
    }
-@@ -7820,6 +7832,11 @@ bool ChromeContentBrowserClient::HandleExternalProtocol(
+@@ -7826,6 +7848,11 @@ bool ChromeContentBrowserClient::HandleExternalProtocol(
  std::unique_ptr<content::VideoOverlayWindow>
  ChromeContentBrowserClient::CreateWindowForVideoPictureInPicture(
      content::VideoPictureInPictureWindowController* controller) {

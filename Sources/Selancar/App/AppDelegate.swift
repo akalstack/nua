@@ -8,6 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// There is always a window before anything asks for it.
     /// Nil without a window.
     private var menu: MainMenu?
+    /// The one of the Dock without a window.
+    private var windowless: WindowlessMenu?
     private func showMenu() {
         guard center.front != nil else { return }
         if menu == nil { menu = MainMenu(center: center) }
@@ -62,16 +64,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 shell.extensions.attach(to: window)
             }
         }
-        // Not from inside the main queue: a question may open, and what is saved on the way out needs that queue.
-        center.lastClosed = { [center] in
-            RunLoop.main.perform(inModes: [.common]) { MainActor.assumeIsolated { center.quit() } }
-        }
+        // As apps of the Mac do: only quitting ends it. So a website can still notify, and downloads go on.
+        center.lastClosed = { [unowned self] in if !isQuitting { center.background.stayInDock() } }
         center.background.end = { [unowned self] in quitCompletely() }
         center.background.didChange = { [unowned self] in
             // The menus know the window they are about, and nothing of it may stay.
             if center.background.isActive {
                 menu = nil
                 NSApp.mainMenu = nil
+                windowless = center.background.isInDock ? WindowlessMenu(center: center) : nil
+                windowless?.show()
             }
         }
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -136,7 +138,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.handleShortcut = { [unowned self] in menu?.handleShortcut($0) ?? false }
         // Somebody closed the window of setup and opens another one.
         if isReady, !LaunchOptions.skipsSetup, !shell.isLinkWindow, !shell.space.search.isChosen {
-            Task { [weak window] in window?.showSetup(only: .search) }
+            Task { [weak window] in window?.showSetup(only: Preferences.hasSeenSetup ? .search : nil) }
         }
     }
 

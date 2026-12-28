@@ -243,6 +243,8 @@ struct PrivacySettings: View {
 
 private struct SitePermissionRows: View {
     let sites: SiteSettings
+    /// macOS has its own yes for all of Selancar, and a site that is allowed here shows nothing without it.
+    @State private var macBlocksNews = false
 
     private struct Row: Identifiable {
         let site: String, kind: SitePermission, isAllowed: Bool
@@ -258,13 +260,22 @@ private struct SitePermissionRows: View {
             if rows.isEmpty {
                 Text(say("No site has asked yet.")).foregroundStyle(Theme.quiet)
             }
+            if macBlocksNews, rows.contains(where: { $0.kind == .notifications && $0.isAllowed }) {
+                LabeledContent(say("macOS does not let Selancar show notifications")) {
+                    Button(say("Open System Settings")) { News.openSystemSettings() }
+                }
+            }
             ForEach(rows) { row in
                 LabeledContent {
                     ChoiceMenu(
                         "\(row.name) \(row.kind.title)",
                         selection: Binding(
                             get: { Bool?.some(row.isAllowed) },
-                            set: { answer in sites.setPermission(answer, [row.kind], for: row.site) })
+                            set: { answer in
+                                sites.setPermission(answer, [row.kind], for: row.site)
+                                guard answer == true, row.kind == .notifications else { return }
+                                Task { macBlocksNews = await News.mayNotify() == false }
+                            })
                     ) {
                         Text(say("Allow")).tag(Bool?.some(true))
                         Text(say("Don’t allow")).tag(Bool?.some(false))
@@ -292,6 +303,10 @@ private struct SitePermissionRows: View {
             .modifier(SettingsFooter())
         }
         .settings(.permissions)
+        .task { macBlocksNews = await News.isBlocked() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { macBlocksNews = await News.isBlocked() }
+        }
     }
 }
 

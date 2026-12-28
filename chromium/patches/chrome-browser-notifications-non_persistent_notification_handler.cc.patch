@@ -1,0 +1,32 @@
+diff --git a/chrome/browser/notifications/non_persistent_notification_handler.cc b/chrome/browser/notifications/non_persistent_notification_handler.cc
+index 871caa19ec..cc1123d287 100644
+--- a/chrome/browser/notifications/non_persistent_notification_handler.cc
++++ b/chrome/browser/notifications/non_persistent_notification_handler.cc
+@@ -6,6 +6,7 @@
+ 
+ #include "base/functional/bind.h"
+ #include "base/functional/callback.h"
++#include "base/functional/callback_helpers.h"
+ #include "base/metrics/histogram_macros.h"
+ #include "base/task/sequenced_task_runner.h"
+ #include "build/build_config.h"
+@@ -29,6 +30,7 @@
+ #include "chrome/browser/notifications/platform_notification_service_impl.h"
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
++#include "selancar/hooks.h"
+ #include "ui/base/page_transition_types.h"
+ #endif  // !BUILDFLAG(IS_ANDROID)
+ 
+@@ -119,7 +121,10 @@ void NonPersistentNotificationHandler::DidDispatchClickEvent(
+ 
+     params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+     params.window_action = NavigateParams::WindowAction::kShowWindow;
+-    Navigate(&params);
++    const auto open = selancar::GetHooks().open_page;
++    if (!open || !open(profile, origin, base::DoNothing())) {
++      Navigate(&params);
++    }
+ 
+     // Close the |notification_id| as the user has explicitly acknowledged it.
+     // Close it asynchronously to prevent use-after-free errors, since the

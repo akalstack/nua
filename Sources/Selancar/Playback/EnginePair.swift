@@ -130,6 +130,10 @@ final class EnginePair: BrowserEngine {
     func setPermission(_ isAllowed: Bool?, _ permission: PagePermission, for site: String) {
         main.setPermission(isAllowed, permission, for: site)
     }
+    var wantsPage: (URL, _ opened: @escaping ((any PageEngine)?) -> Void) -> Void {
+        get { main.wantsPage }
+        set { main.wantsPage = newValue }
+    }
     var permissionsChanged: () -> Void {
         get { main.permissionsChanged }
         set { main.permissionsChanged = newValue }

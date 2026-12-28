@@ -1,5 +1,5 @@
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
-index d3b89b6503..fbc7e9b972 100644
+index 4c578ba1a6..8905bb9d17 100644
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
 @@ -267,6 +267,7 @@
@@ -10,7 +10,7 @@ index d3b89b6503..fbc7e9b972 100644
  #include "services/network/public/cpp/connection_allowlist.h"
  #include "services/network/public/cpp/constants.h"
  #include "services/network/public/cpp/cors/origin_access_list.h"
-@@ -10403,6 +10404,23 @@ void RenderFrameHostImpl::ShowPopupMenu(
+@@ -10409,6 +10410,23 @@ void RenderFrameHostImpl::ShowPopupMenu(
      return;
    }
  
@@ -34,7 +34,7 @@ index d3b89b6503..fbc7e9b972 100644
    if (delegate()->GetVisibility() != Visibility::VISIBLE) {
      // Don't create popups for hidden tabs. https://crbug.com/1521345
      send_did_cancel(std::move(popup_client));
-@@ -11077,6 +11095,15 @@ void RenderFrameHostImpl::CreateNewWindow(
+@@ -11083,6 +11101,15 @@ void RenderFrameHostImpl::CreateNewWindow(
      return;
    }
  

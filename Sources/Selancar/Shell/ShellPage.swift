@@ -205,6 +205,7 @@ extension ShellModel {
         space.sites.remember(isAllowed, question.kinds, for: question.site, byEngine: question.isKeptByEngine)
         withAnimation(motion.morph(.entry)) { _ = questions.remove(at: index) }
         question.answer(isAllowed)
+        if isAllowed, question.kinds.contains(.notifications) { siteMayNotify() }
     }
 
     /// Its tab is gone. That is no answer to remember.

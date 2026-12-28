@@ -1,8 +1,8 @@
 diff --git a/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm b/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
-index 593a58f174..9bfd0b6e51 100644
+index 60374203e0..efd30a1ed5 100644
 --- a/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
 +++ b/content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
-@@ -3259,6 +3259,16 @@ - (BOOL)shouldChangeCurrentCursor {
+@@ -3276,6 +3276,16 @@ - (BOOL)shouldChangeCurrentCursor {
      return NO;
    }
  

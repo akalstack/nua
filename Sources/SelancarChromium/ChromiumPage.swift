@@ -63,6 +63,15 @@ final class ChromiumPage: @MainActor ReaderPage {
     /// The one its tab is in.
     var window: SelancarWindowID = 0
 
+    private var hopes: [(SelancarPageID) -> Void] = []
+    /// Once Chromium has made the page. 0 when it never will.
+    func whenThere(_ body: @escaping (SelancarPageID) -> Void) { if id == 0 { hopes.append(body) } else { body(id) } }
+    private func fulfil() {
+        let all = hopes
+        hopes = []
+        all.forEach { $0(id) }
+    }
+
     func attach(_ id: SelancarPageID, in window: SelancarWindowID) {
         self.id = id
         self.window = window
@@ -70,6 +79,7 @@ final class ChromiumPage: @MainActor ReaderPage {
         if isMuted { bridge.page_mute(id, true) }
         if let waiting { bridge.page_show(id, waiting.html, waiting.url.absoluteString) }
         waiting = nil
+        defer { fulfil() }
         guard let pointer = bridge.page_view(id) else { return }
         let page = Unmanaged<NSView>.fromOpaque(pointer).takeUnretainedValue()
         page.frame = view.bounds
@@ -89,6 +99,7 @@ final class ChromiumPage: @MainActor ReaderPage {
     }
 
     func couldNotOpen() {
+        fulfil()
         state.failure = .couldNotLoad(state.url, reason: say("The data of this profile could not be opened."))
         delegate?.pageDidChange(self)
     }

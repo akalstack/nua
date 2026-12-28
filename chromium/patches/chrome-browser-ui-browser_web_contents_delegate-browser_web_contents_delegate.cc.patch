@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-index 5b0f5bb4ff..4b534efcc8 100644
+index c1b315e96e..8dd57cc2c2 100644
 --- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
 +++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-@@ -106,6 +106,7 @@
+@@ -107,6 +107,7 @@
  #include "third_party/blink/public/mojom/frame/fullscreen.mojom.h"
  #include "third_party/blink/public/mojom/use_counter/metrics/web_feature.mojom.h"
  #include "third_party/blink/public/mojom/window_features/window_features.mojom.h"
@@ -10,7 +10,7 @@ index 5b0f5bb4ff..4b534efcc8 100644
  #include "ui/base/base_window.h"
  #include "ui/base/mojom/window_open_disposition.mojom.h"
  #include "ui/base/page_transition_types.h"
-@@ -616,6 +617,15 @@ content::WebContents* BrowserWebContentsDelegate::OpenURLFromTab(
+@@ -617,6 +618,15 @@ content::WebContents* BrowserWebContentsDelegate::OpenURLFromTab(
                                    std::move(navigation_handle_callback));
    }
  
@@ -26,7 +26,7 @@ index 5b0f5bb4ff..4b534efcc8 100644
    tabs::TabInterface* const source_tab =
        source ? tabs::TabInterface::MaybeGetFromContents(source) : nullptr;
    const bool is_already_split =
-@@ -825,6 +835,9 @@ void BrowserWebContentsDelegate::ActivateContents(
+@@ -829,6 +839,9 @@ void BrowserWebContentsDelegate::ActivateContents(
    }
    browser_->GetTabStripModel()->ActivateTabAt(index);
    window_->Activate();
@@ -36,7 +36,7 @@ index 5b0f5bb4ff..4b534efcc8 100644
  }
  
  bool BrowserWebContentsDelegate::IsContentsActive(
-@@ -1161,6 +1174,10 @@ void BrowserWebContentsDelegate::RendererUnresponsive(
+@@ -1165,6 +1178,10 @@ void BrowserWebContentsDelegate::RendererUnresponsive(
      content::WebContents* source,
      content::RenderWidgetHost* render_widget_host,
      base::RepeatingClosure hang_monitor_restarter) {
@@ -47,7 +47,7 @@ index 5b0f5bb4ff..4b534efcc8 100644
    // Don't show the page hung dialog when a HTML popup hangs because
    // the dialog will take the focus and immediately close the popup.
    content::RenderWidgetHostView* view = render_widget_host->GetView();
-@@ -1187,6 +1204,11 @@ BrowserWebContentsDelegate::GetJavaScriptDialogManager(
+@@ -1191,6 +1208,11 @@ BrowserWebContentsDelegate::GetJavaScriptDialogManager(
            actor::JavaScriptDialogInterceptor::MaybeGetForWebContents(source)) {
      return interceptor;
    }

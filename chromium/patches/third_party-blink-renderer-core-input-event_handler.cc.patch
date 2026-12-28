@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/core/input/event_handler.cc b/third_party/blink/renderer/core/input/event_handler.cc
-index 5a6122e31a..a7d33f86d5 100644
+index 949f9d8dee..99a5ddafd8 100644
 --- a/third_party/blink/renderer/core/input/event_handler.cc
 +++ b/third_party/blink/renderer/core/input/event_handler.cc
 @@ -26,6 +26,7 @@
@@ -10,7 +10,7 @@ index 5a6122e31a..a7d33f86d5 100644
  #include "third_party/blink/renderer/core/input/event_handler.h"
  
  #include <memory>
-@@ -948,6 +949,7 @@ WebInputEventResult EventHandler::HandleMousePressEvent(
+@@ -995,6 +996,7 @@ WebInputEventResult EventHandler::HandleMousePressEvent(
  
    mouse_event_manager_->SetClickCount(mouse_event.click_count);
    mouse_event_manager_->SetMouseDownElement(mev.InnerPossiblyPseudoElement());

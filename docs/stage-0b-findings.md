@@ -193,7 +193,7 @@ What was missing here now comes from Chromium's own parts:
 **What stays, and why:**
 - Pop-ups of sites and developer tools open in Chromium's own window. They are rare, and it keeps the address in view
 - Addresses and cards in forms come with the second half of [Stage 4X](PLAN.md#stage-4x-ready-for-everyday-sites)
-- A notification of a site that is closed needs Google's push service with a key of the publisher, see [what waits for the owner](DEFERRED.md#stage-4x)
+- Notifications of a site that is closed come through Google's push service, see [notifications](stage-4x-notifications.md)
 - The bridge's own page control does not read frames from other sites. That belongs to Stage 4R
 - Chromium's timer for Memory Saver was not seen running out, see [Sleeping tabs](#sleeping-tabs). The check for it takes two hours and runs at the end
 

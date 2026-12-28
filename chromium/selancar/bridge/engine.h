@@ -106,6 +106,9 @@ class Engine : public TabStripModelObserver {
   // The hook for a quit that did not come from the interface.
   static bool MayQuit();
   static void ComesForward(content::WebContents* contents);
+  static bool WantsPage(Profile* profile, const GURL& url,
+                        base::OnceCallback<void(content::WebContents*)> opened);
+  void GivePage(int request, SelancarPageID id);
   SelancarProfileID OpenProfile(const std::string& folder);
   SelancarProfileID OpenPrivate(SelancarProfileID parent);
   void CloseProfile(SelancarProfileID id, bool deletes);
@@ -188,6 +191,8 @@ class Engine : public TabStripModelObserver {
   // Set while the interface itself changes the tabs. It must not hear its own changes back.
   bool interface_acts_ = false;
   std::map<SelancarPageID, std::unique_ptr<Page>> pages_;
+  // Who waits for a page that the interface opens.
+  std::map<int, base::OnceCallback<void(content::WebContents*)>> wanted_;
 
   std::unique_ptr<Downloads> downloads_;
   std::unique_ptr<Devices> devices_;

@@ -31,7 +31,7 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 
 **What does not work yet**
 - Apple Passwords, until Apple allows it
-- Notifications of a site that is closed. A site can notify you while Selancar runs
+- Notifications after you quit. They arrive while Selancar runs, also when the site or every window is closed
 - Some protected video. Spotify and Apple TV have played, Netflix and others have not been tried
 - Intel Macs, Windows, Linux and phones
 - It is young. Keep your other browser for banking, and [tell us what feels wrong](https://github.com/akalstack/selancar/issues)

@@ -13,7 +13,7 @@ Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 
 **Soon after:** decide who watches Chromium's security releases, and on which machine they are built. The first fixes usually come within a week.
 
-**Everything else below can wait.** It is trying things with your own accounts, matters of taste, or services that let Selancar in only later. What does not work without it is named on the website and in the changelog: Apple Passwords, notifications of closed sites, and some protected video.
+**Everything else below can wait.** It is trying things with your own accounts, matters of taste, or services that let Selancar in only later. What does not work without it is named on the website and in the changelog: Apple Passwords, notifications after quitting, and some protected video.
 
 ## Try these first
 1. Use Selancar as your main browser for a week and note what annoys you.
@@ -148,7 +148,7 @@ Checked on the web on 2026-12-23, without legal advice.
 - [ ] **Ask castLabs for the price and the steps of a check for Widevine** (3pl@castlabs.com). Google itself answers that browsers go through such partners. After the check, castLabs' service signs each build. The price is not public: people in forums name about 9,000 to 10,000 dollars, which nobody has confirmed. Helium asked Google in October 2025 and had it in December 2026, Zen is still waiting, so ask early. Nothing is sent, signed or paid without the owner. Sources: [castLabs on custom browsers](https://github.com/castlabs/electron-releases/wiki/EVS#3pl), [Helium's request](https://github.com/imputnet/helium/issues/116)
 - [ ] **Try your own streaming services with protected playback**, such as Netflix. On 2026-12-23 Spotify and Apple TV played in Selancar, after Apple TV had shown an error once whose reason is open. The rest needs your subscription
 - [ ] **Protected playback on Windows, with Stage 6.** Check on a real PC which protection WebView2 offers to other apps, and whether extensions, passkeys and real clicks work in it. Its official pages do not say this clearly
-- [ ] **Notifications of sites that are closed** go through Google's push service. It needs a key of whoever publishes the app, and the one for dangerous sites is not for this. While Selancar runs, an open site can show them without it
+- [x] **Notifications of sites that are closed.** They need no key, unlike this list said until 2026-12-28: Chromium signs up at Google's push service without one. See [notifications](stage-4x-notifications.md)
 - [ ] **Try your everyday sites once** and what needs a real thing plugged in. [everyday-sites.md](everyday-sites.md) has the list: Meet, Zoom, WhatsApp, YouTube, Spotify, Netflix, Google Docs, your bank and a shop, and below it passkeys on a phone or a key, USB and Bluetooth devices, a card with Touch ID and a proxy. Among them signing in with Google or Apple in a small window, a payment and a shared document: made-up ones pass, but every service does it a little differently. If something is wrongly stopped, say at which site
 - [ ] **Media keys, full screen video and VoiceOver**, with the screen unlocked: play a song, press the keys of the keyboard and of your headphones, make a film full screen, and listen once to the player and the Solve window
 - [ ] **The makers' test pages for CAPTCHAs.** Selancar was only tried with made-up copies. Open the demo pages of reCAPTCHA, hCaptcha and Turnstile in a task once, and see that **Solve** comes and AI goes on after you did it

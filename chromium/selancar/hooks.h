@@ -122,6 +122,10 @@ struct Hooks {
   // A page wants to be in front, for example because its notification was clicked. Also comes when its tab is the active one
   // of Chromium already, which knows nothing of the tabs that have no page.
   void (*comes_forward)(content::WebContents* contents) = nullptr;
+  // Something without a page wants one, such as a notification of a site that is closed. True: the interface opens `url`
+  // in a window of this profile, also when there is none yet, and `opened` hears which page it is, or null.
+  bool (*open_page)(Profile* profile, const GURL& url,
+                    base::OnceCallback<void(content::WebContents*)> opened) = nullptr;
   // Instead of Chromium's dialog for a page that does not answer. `wait` gives it more time.
   bool (*page_hangs)(content::WebContents* contents, base::RepeatingClosure wait) = nullptr;
   // Null for Chromium's own.

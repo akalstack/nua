@@ -3,8 +3,8 @@ import SelancarAI
 import SelancarCore
 import SwiftUI
 
-/// Selancar without a window: only a small icon in the menu bar, and routines that go on. There while a routine needs it,
-/// and never otherwise.
+/// Selancar without a window. After the last one is closed it stays in the Dock, as apps of the Mac do, and websites can
+/// still notify. After Command-Q there is only a small icon in the menu bar, while a routine needs it and never otherwise.
 @Observable
 final class Background {
     /// Command-Q leaves the icon.
@@ -13,8 +13,10 @@ final class Background {
     private(set) var login = LoginItem.State.off
     /// Why macOS did not take the choice.
     private(set) var loginProblem: String?
-    /// No window is open, and the icon is there.
+    /// No window is open, and Selancar is in the Dock or has its icon in the menu bar.
     private(set) var isActive = false
+    /// The last window was closed, and nobody quit.
+    private(set) var isInDock = false
 
     @ObservationIgnored var loginItem: LoginItem
     @ObservationIgnored private unowned let center: WindowCenter
@@ -81,7 +83,7 @@ final class Background {
     /// A routine that runs by itself is on, in any profile.
     var hasWork: Bool { routines.contains { $0.info.runsByItself && $0.ai.routines?.restsBecause($0.info.routine.plan) == nil } }
     /// Command-Q would leave the icon.
-    var staysAfterQuit: Bool { keepsRunning && !isActive && !isTelling && hasWork }
+    var staysAfterQuit: Bool { keepsRunning && (!isActive || isInDock) && !isTelling && hasWork }
 
     /// Everything the icon and its menu show.
     struct Now: Equatable {
@@ -155,7 +157,7 @@ final class Background {
 
     /// The person quits, and the routines go on.
     func enter() async {
-        guard !isActive, !isEntering else { return }
+        guard !isActive || isInDock, !isEntering else { return }
         isEntering = true
         await center.closeForBackground()
         isEntering = false
@@ -165,9 +167,17 @@ final class Background {
     /// Whoever quits again while the note is open means it.
     @ObservationIgnored private var isTelling = false
 
+    /// The last window was closed.
+    func stayInDock() {
+        guard !isActive, !isEntering else { return }
+        center.restWithoutWindow()
+        (isActive, isInDock) = (true, true)
+        didChange()
+    }
+
     /// At login there was no window to close.
     func begin() {
-        isActive = true
+        (isActive, isInDock) = (true, false)
         didChange()
         if showsOnScreen {
             icon = StatusIcon(background: self)
@@ -179,7 +189,7 @@ final class Background {
     /// Everything that was open comes back.
     func leave() async {
         guard isActive else { return }
-        isActive = false
+        (isActive, isInDock) = (false, false)
         icon?.remove()
         icon = nil
         if showsOnScreen { NSApp.setActivationPolicy(.regular) }
@@ -198,7 +208,7 @@ final class Background {
 
     /// Looks again whenever something it depends on changes. Between that, nothing here takes any time.
     private func follow() {
-        guard isActive else { return }
+        guard isActive, !isInDock else { return }
         withObservationTracking {
             icon?.show(now)
             decide()

@@ -177,6 +177,9 @@ final class WindowCenter {
             engine: profile.id == engineProfile ? engine : engine?.sibling(folder: profiles.engineFolder(of: profile.id)),
             search: beginning)
         spaces[profile.id] = space
+        space.engine.wantsPage = { [weak self, id = profile.id] url, opened in
+            if let self { openWanted(url, in: id, opened) } else { opened(nil) }
+        }
         return space
     }
 
@@ -554,6 +557,32 @@ final class WindowCenter {
     }
 
     func openFromBackground() async { await openSession() }
+
+    /// The last window was closed, and what was in it is saved already.
+    func restWithoutWindow() {
+        front = nil
+        session.endedWell = true
+        session.crashes = 0
+        sessionFile.save(session)
+    }
+
+    /// Something without a page wants one: a notification was clicked, and its tab, its window or all of them are gone.
+    func openWanted(_ url: URL, in id: Profile.ID, _ opened: @escaping ((any PageEngine)?) -> Void) {
+        let isSettings = url.absoluteString == "selancar:settings/permissions"
+        guard isSettings || ["http", "https"].contains(url.scheme?.lowercased()) else { return opened(nil) }
+        Task {
+            if background.isActive { await background.leave() }
+            guard let profile = profiles[id] else { return opened(nil) }
+            let shell = (windows.last { $0.isOf(id) } ?? open(profile)).shell
+            bringForward(shell)
+            if isSettings {
+                shell.openSettings(.permissions)
+                return opened(nil)
+            }
+            let tab = shell.store.open(url, from: .pointer)
+            opened(shell.store.models[tab]?.page?.engine)
+        }
+    }
 
     // MARK: Moving tabs
 

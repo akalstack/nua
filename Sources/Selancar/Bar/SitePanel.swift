@@ -136,6 +136,7 @@ extension ShellModel {
     func setPermission(_ kind: SitePermission, _ isAllowed: Bool?) {
         guard let origin = sitePanel.site?.origin, space.sites.permissions[origin]?[kind] != isAllowed else { return }
         space.sites.setPermission(isAllowed, [kind], for: origin)
+        if isAllowed == true, kind == .notifications { siteMayNotify() }
         withAnimation(motion.fade) { sitePanel.hasChanged = true }
     }
 

@@ -5,7 +5,7 @@ What was really tried, and what only looks right on test pages. Signing in, a ca
 | --- | --- | --- | --- |
 | Google Meet | Camera, microphone, sharing the screen | Pretended devices, changing them in a call, sharing a tab | Not tried. By you |
 | Zoom in the browser | The same, and its own video code | As above | Not tried. By you |
-| WhatsApp Web | Pairing with a phone, notifications, voice messages | Recording, notifications while the site is open | Not tried. By you |
+| WhatsApp Web | Pairing with a phone, notifications, voice messages | Recording, and signing up for push messages, see [notifications](stage-4x-notifications.md) | Not tried. By you |
 | YouTube | H.264 or VP9, Media Source, full screen, the media player | MP4, HLS and Media Source | Not tried |
 | Spotify | Protected sound (Widevine) | Does not play in our Chromium. The Mac's own engine plays FairPlay only | Not tried. By you |
 | Netflix | Protected video | A tab with the Mac's own engine, with made-up protected video | Not tried. By you |

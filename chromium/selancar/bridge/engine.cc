@@ -197,6 +197,7 @@ const SelancarEngine kTable = {
     .window_close = [](SelancarWindowID id) { Engine::Get().CloseWindow(id); },
     .page_open = [](SelancarWindowID window, const char* url,
                     bool active) { return Engine::Get().Open(window, url, active); },
+    .page_give = [](int request, SelancarPageID id) { Engine::Get().GivePage(request, id); },
     .page_close = [](SelancarPageID id) { Engine::Get().Close(id); },
     .page_activate = [](SelancarPageID id) { Engine::Get().Activate(id); },
     .page_move = [](SelancarPageID id, SelancarWindowID window, int index,
@@ -1224,6 +1225,29 @@ void Engine::ComesForward(content::WebContents* contents) {
   const Engine& engine = Get();
   if (!engine.interface_acts_) {
     engine.client_->page_comes_forward(engine.client_->context, IdOf(contents));
+  }
+}
+
+// static
+bool Engine::WantsPage(Profile* profile, const GURL& url,
+                       base::OnceCallback<void(content::WebContents*)> opened) {
+  Engine& engine = Get();
+  const SelancarProfileID id = engine.ProfileIDOf(profile);
+  if (!id || engine.is_quitting_ || !engine.is_running_) {
+    return false;
+  }
+  const int request = ++engine.last_id_;
+  engine.wanted_[request] = std::move(opened);
+  engine.client_->page_wanted(engine.client_->context, id, url.spec().c_str(), request);
+  return true;
+}
+
+void Engine::GivePage(int request, SelancarPageID id) {
+  auto waits = wanted_.extract(request);
+  if (!waits.empty()) {
+    int index = 0;
+    TabStripModel* tabs = id ? Find(id, &index) : nullptr;
+    std::move(waits.mapped()).Run(tabs ? tabs->GetWebContentsAt(index) : nullptr);
   }
 }
 

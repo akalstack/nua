@@ -211,6 +211,8 @@ public final class ChromiumEngine: BrowserEngine {
         all.forEach { $0() }
     }
 
+    public var wantsPage: (URL, _ opened: @escaping ((any PageEngine)?) -> Void) -> Void = { $1(nil) }
+
     func whenReady(_ body: @escaping () -> Void) { if hasLoaded == nil { waiting.append(body) } else { body() } }
     func ready() async { await withCheckedContinuation { waiting in whenReady { waiting.resume() } } }
 
@@ -677,6 +679,17 @@ private final class Session {
         client.page_closed = { context, id in Session.from(context).engines.values.forEach { $0.closed(id) } }
         client.page_activated = { Session.page($0, $1) { $0.delegate?.pageDidActivate($0) } }
         client.page_comes_forward = { Session.page($0, $1) { $0.delegate?.pageComesForward($0) } }
+        client.page_wanted = { context, profile, address, request in
+            let session = Session.from(context)
+            let give = { (id: SelancarPageID) in if !session.isQuitting { session.bridge?.page_give(request, id) } }
+            guard let engine = session.engines[profile], let address, let url = URL(string: String(cString: address)) else {
+                return give(0)
+            }
+            engine.wantsPage(url) { page in
+                guard let page = page as? ChromiumPage else { return give(0) }
+                page.whenThere { give($0) }
+            }
+        }
         client.page_moved = { context, id, index, isPinned in
             Session.page(context, id) { $0.delegate?.page($0, didMoveTo: Int(index), isPinned: isPinned) }
         }
