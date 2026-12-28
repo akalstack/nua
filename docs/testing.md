@@ -228,6 +228,14 @@ On 2026-12-28 on the same Mac, all 920 tests with a window:
 | --- | --- | --- |
 | Films beside the other tests and nine processes, short fades, and `rest()` no longer waits for what it has seen | 474 to 480 s | 235 and 253 s |
 
+The whole job on GitHub's Mac, without waiting for one:
+
+| What | Before | After, 2026-12-28 |
+| --- | --- | --- |
+| Compiling the app and its tests | 545 s | 59 s with six changed files, 463 s without a kept build |
+| All tests with a window, three processes against six | 2178 s | 817 s |
+| The whole job | 50 min | 19 min with a kept build, 29 min without one |
+
 ## On GitHub
 
 [`ci.yml`](../.github/workflows/ci.yml) runs for every push to main and every pull request, on free Macs and Linux only.
@@ -238,7 +246,8 @@ On 2026-12-28 on the same Mac, all 920 tests with a window:
 - **With macOS 26 and its Xcode**, not `xcode-27`: GitHub gave up on four of nine such jobs, because it had no Mac for them for half an hour. The Mac you work on has Xcode 27, so both are tried. What only macOS 27 has stands behind `#if compiler(>=6.4)`.
 - **When GitHub has no Mac** it gives the job up without starting it. [`no-mac.yml`](../.github/workflows/no-mac.yml) then asks again, up to seven times. It never repeats a job that began, so a test that fails stays failed.
 - **The core stays on a Mac**, although Rust runs on Linux: it uses the sandbox, the signatures and the archives of macOS, and its tests look at exactly those.
-- **Only main writes the caches**, of the finished core and of Rust. Pull requests read them. The app is compiled anew each time, in about 8 minutes: Swift 6.3 has no cache for it. Its newer build system has one, but cannot build this package, because a part and a product are both called Selancar (tried on 2026-12-26).
+- **It goes on from its last build**, as your own checkout does: main keeps `.build`, and `scripts/testing/kept_build.py` gives every file that is the same to the last byte the time it had then, so the compiler takes only the others for changed. Swift 6.3 has no cache of compiled files that would do this. When Xcode, `Package.swift` or `scripts/swift.sh` changes, it begins anew.
+- **Only main writes the caches**, of the finished core, of Rust, of the app and of how long each test took. Pull requests read them. A run started by hand on another branch keeps its own.
 - **What a hanging test was doing** is in the logs as `…-hangs.txt`, and the picture in which something flashed as `film-….png`.
 - Its Macs have three cores, a screen 1024 points wide, and ask for less motion and transparency. Tests set what they need themselves (`DisplayNeeds`), so none may read it from the Mac.
 
@@ -254,6 +263,6 @@ Only ideas were taken, no code.
 - [Chromium](https://github.com/chromium/chromium/blob/main/docs/testing/on_disabling_tests.md): a test that is switched off needs a reason and somebody who brings it back.
 - [Servo](https://github.com/servo/servo/blob/main/Cargo.toml): a profile of its own for every day, between a debug build and what is published.
 - [Zed](https://github.com/zed-industries/zed/blob/main/.config/nextest.toml): the longest tests begin first.
-- [DuckDuckGo for Mac](https://github.com/duckduckgo/apple-browsers): building and testing in one job, and a cache that only main writes. Its retries were left out, for the same reason as above.
+- [DuckDuckGo for Mac](https://github.com/duckduckgo/apple-browsers): building and testing in one job, and a cache of what was compiled that only main writes. Its retries were left out, for the same reason as above.
 - [Ladybird](https://github.com/LadybirdBrowser/ladybird): a cache of finished builds, and what needs no Mac runs on Linux.
 - [Ghostty](https://github.com/ghostty-org/ghostty/blob/main/AGENTS.md) and [CodexBar](https://github.com/steipete/CodexBar/blob/main/AGENTS.md): a short AGENTS.md with commands first, and one test by name while working.

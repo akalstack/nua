@@ -137,6 +137,7 @@ nonisolated struct Film {
         // It counts from the moment the movement was really asked for. A Mac that stood still just then would film nothing.
         let start = ContinuousClock.now,
             asked = OSAllocatedUnfairLock<(from: ContinuousClock.Instant, to: ContinuousClock.Instant?)?>(initialState: nil)
+        let ready = OSAllocatedUnfairLock(initialState: 0)
         let camera = Task.detached {
             var taken: [(time: Double, image: CGImage)] = [], since = 0
             // A movement that never ends is a failure of the test, and not a film for ever.
@@ -145,6 +146,7 @@ nonisolated struct Film {
                 if let end, now >= end + .seconds(seconds), since >= least { break }
                 if let image = Camera.picture(of: number) {
                     taken.append(((now - start) / .seconds(1), image))
+                    ready.withLock { $0 += 1 }
                     if let end, now >= end { since += 1 }
                 }
                 try? await Task.sleep(for: .milliseconds(4))
@@ -160,6 +162,10 @@ nonisolated struct Film {
             return seen.withLock { $0.compactMap(\.self) }
         }
         try await Task.sleep(for: .milliseconds(120))
+        // How it was before. On a busy Mac the first picture takes longer than that, and would show how it ended.
+        while ready.withLock({ $0 }) < 2, ContinuousClock.now < start + .seconds(10) {
+            try await Task.sleep(for: .milliseconds(5))
+        }
         let from = ContinuousClock.now
         do { try await move() } catch {
             camera.cancel()
