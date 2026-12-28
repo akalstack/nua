@@ -24,7 +24,10 @@ public struct ShellLayout: Equatable, Sendable {
     /// The middle of the window buttons, as macOS places them, and of everything beside them.
     private static let sidebarRowMiddle: CGFloat = 26
     /// The row of tabs on top. Everything below it is as with tabs in the sidebar, only lower.
-    public static let tabRow: CGFloat = 40
+    public static let tabRow: CGFloat = 37
+    /// The middle of the window buttons there, as macOS places them, and of what stands on every tab. The open tab ends at the
+    /// toolbar, and begins as far above this line as that is below it.
+    public static let tabMiddle: CGFloat = 20
     /// The open tab covers the edge of the sheet below it, so there is no line between them.
     public static let tabOverlap: CGFloat = 1
     /// Behind the last tab the window can always be taken and moved.
@@ -297,7 +300,7 @@ public struct ShellLayout: Equatable, Sendable {
     /// Before the tabs on top, because they belong to it.
     public var tabBadge: CGRect {
         CGRect(
-            x: isFullScreen ? Self.margin + Corner.edge : Self.windowButtons, y: (Self.tabRow - Self.button) / 2,
+            x: isFullScreen ? Self.margin + Corner.edge : Self.windowButtons, y: Self.tabMiddle - Self.button / 2,
             width: tabBadgeWidth, height: Self.button)
     }
 

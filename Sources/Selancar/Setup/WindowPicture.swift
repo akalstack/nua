@@ -25,7 +25,7 @@ struct WindowPicture: View {
                         Circle().fill($0.element).frame(width: 14, height: 14)
                     }
                 }
-                .offset(x: 19, y: layout.tabs == .vertical ? 19 : (ShellLayout.tabRow - 14) / 2)
+                .offset(x: 19, y: layout.tabs == .vertical ? 19 : ShellLayout.tabMiddle - 7)
                 toolbar(layout, showsPage: showsPage, ai)
                 tabs(layout)
                 if showsPage { page(layout, ai).transition(.opacity) } else { newTab(layout, ai).transition(.opacity) }
@@ -80,8 +80,8 @@ struct WindowPicture: View {
             isVertical
             ? area.width
             : max(0, min(HorizontalTabArrangement.widest, (area.width - pinRoom - height) / 4 - space))
-        // On top they stand in the middle of the row, and the open one reaches down to the toolbar.
-        let above = isVertical ? 0 : (ShellLayout.tabRow - height) / 2
+        // On top they stand beside the window buttons, and the open one reaches down to the toolbar.
+        let above = isVertical ? 0 : ShellLayout.tabMiddle - height / 2
         // Four in a row at the side, all of them in one on top.
         let lines = CGFloat((pins + 3) / 4)
         let below: CGFloat = pins > 0 && isVertical ? lines * (pinHeight + gap) + 4 : 0
@@ -118,8 +118,11 @@ struct WindowPicture: View {
                         Rounded(Theme.tabRadius).fill(index == 0 ? Theme.highlight : .clear)
                             .shadow(color: Theme.shadow.opacity(index == 0 ? 0.08 : 0), radius: 3, y: 1)
                     } else if index == 0 {
-                        JoinedShape(radius: Theme.tabRadius, flare: HorizontalTabArrangement.flare, drop: above)
-                            .fill(Theme.pageLayer)
+                        JoinedShape(
+                            radius: Theme.tabRadius, flare: HorizontalTabArrangement.flare,
+                            drop: ShellLayout.tabRow - above - height
+                        )
+                        .fill(Theme.pageLayer)
                     }
                 }
                 .offset(

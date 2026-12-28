@@ -130,6 +130,18 @@ extension AppTests {
                 icons.contains { abs($0.midX - tile.midX) <= 0.5 && abs($0.midY - tile.midY) <= 0.5 }, "\(icons) in \(tile)")
         }
 
+        /// Until 2026-12-28 it began at the edge of its content and reached six points below it, so all on it stood too high.
+        @Test(arguments: TabSize.allCases) func `what stands on the open tab is in its middle`(_ size: TabSize) async throws {
+            shell.look.set(size)
+            let id = await page("reef")
+            await window.rest()
+            let tab = try frame(id), pixels = try Pixels(of: window), ground = pixels.at(tab.midX, 1)
+            // Where nothing is written, from the bare ground above it down.
+            let place = tab.maxX - 34
+            let top = try #require((1..<20).first { Pixels.far(pixels.at(place, CGFloat($0)), ground) > 3 })
+            #expect(abs((CGFloat(top) + ShellLayout.tabRow) / 2 - tab.midY) <= 0.5, "from \(top), with \(tab)")
+        }
+
         @Test func `the window buttons stand in the middle of the row, and beside the sidebar where they were`() async throws {
             _ = await page("reef")
             func middle() throws -> CGFloat {
@@ -137,13 +149,13 @@ extension AppTests {
                 let place = button.convert(button.bounds, to: nil)
                 return window.frame.height - place.midY
             }
-            #expect(abs(try middle() - ShellLayout.tabRow / 2) <= 1)
+            #expect(abs(try middle() - ShellLayout.tabMiddle) <= 1)
             shell.look.set(TabLayout.vertical)
             await window.rest()
             #expect(abs(try middle() - layout.rowMiddle) <= 1)
             shell.look.set(TabLayout.horizontal)
             await window.rest()
-            #expect(abs(try middle() - ShellLayout.tabRow / 2) <= 1)
+            #expect(abs(try middle() - ShellLayout.tabMiddle) <= 1)
         }
 
         @Test func `in full screen the first tab is at the edge, and after it the window buttons are in the middle again`()
@@ -161,7 +173,7 @@ extension AppTests {
             #expect(try frame(id) == before)
             let button = try #require(window.standardWindowButton(.closeButton))
             let middle = window.frame.height - button.convert(button.bounds, to: nil).midY
-            #expect(abs(middle - ShellLayout.tabRow / 2) <= 1)
+            #expect(abs(middle - ShellLayout.tabMiddle) <= 1)
         }
 
         enum Ground: CaseIterable { case page, theme, coloredTheme }
@@ -254,7 +266,7 @@ extension AppTests {
                 await window.rest()
                 let tab = try frame(id), foot = layout.foot(ofTab: tab), pixels = try Pixels(of: window)
                 kinds.insert(foot.isFree)
-                let first = pixels.at(tab.midX, tab.minY + 4), below = pixels.at(tab.midX, 38)
+                let first = pixels.at(tab.midX, tab.minY + 4), below = pixels.at(tab.midX, ShellLayout.tabRow - 2)
                 #expect((Pixels.far(first, below) > 6) == (tab.midX > layout.sheet.maxX), "\(tab), \(first), \(below)")
             }
             #expect(kinds == [true, false], "one of each in this window")

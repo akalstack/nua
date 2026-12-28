@@ -585,7 +585,7 @@ struct SidebarLayoutTests {
                     isFullScreen: isFullScreen)
             }
             let side = layout(.vertical), top = layout(.horizontal), row = ShellLayout.tabRow
-            #expect(top.tabBar.minY == 0 && row == 40 && top.sheet.minY == row)
+            #expect(top.tabBar.minY == 0 && row == 37 && top.sheet.minY == row)
             // The sheet is the same one, only lower.
             for part in [\ShellLayout.assistantButton, \.assistantPanel, \.sheet, \.card, \.mediaButton] {
                 #expect(top[keyPath: part].minY - side[keyPath: part].minY == row - ShellLayout.margin, "\(part)")
@@ -633,7 +633,7 @@ struct SidebarLayoutTests {
         layout.tabBadgeWidth = ShellLayout.button
         let first = layout.tabBar.minX + HorizontalTabArrangement.inset
         #expect(layout.tabBadge.minX == ShellLayout.windowButtons && layout.tabBadge.maxX < first)
-        #expect(layout.tabBadge.midY == ShellLayout.tabRow / 2)
+        #expect(layout.tabBadge.midY == ShellLayout.tabMiddle)
         layout.isFullScreen = true
         #expect(layout.tabBadge.minX < 20)
         layout.tabBadgeWidth = 0

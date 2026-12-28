@@ -5,7 +5,7 @@ import SwiftUI
 nonisolated struct JoinedShape: Shape {
     var radius: CGFloat
     var flare: CGFloat
-    /// From the lower edge of the tab to the toolbar.
+    /// From the lower edge of the tab to the toolbar. It reaches as far above the tab, so what stands on it is in its middle.
     let drop: CGFloat
     /// Only the line around its free sides, which goes on in the edge of the toolbar.
     private var isLine = false
@@ -29,8 +29,10 @@ nonisolated struct JoinedShape: Shape {
 
     func path(in rect: CGRect) -> Path {
         let half = isLine ? Self.line / 2 : 0, floor = rect.maxY + drop + half
-        let tab = CGRect(x: rect.minX + half, y: rect.minY + half, width: rect.width - half * 2, height: rect.height - half * 2)
+        var tab = CGRect(x: rect.minX + half, y: rect.minY + half, width: rect.width - half * 2, height: rect.height - half * 2)
         guard !isFree else { return Path(roundedRect: tab, cornerRadius: max(0, radius - half), style: .continuous) }
+        tab.origin.y -= drop
+        tab.size.height += drop
         var path = Path()
         if !isLine { path.move(to: CGPoint(x: rect.minX - flare, y: floor + Self.line)) }
         Self.add(
@@ -166,7 +168,10 @@ nonisolated struct GroupLine: Shape {
         var path = Path()
         path.move(to: CGPoint(x: start, y: floor))
         if let tab {
-            let inside = CGRect(x: tab.minX + half, y: tab.minY + half, width: tab.width - half * 2, height: tab.height)
+            // As the open tab does, see `JoinedShape`.
+            let above = ShellLayout.tabRow - tab.maxY
+            let inside = CGRect(
+                x: tab.minX + half, y: tab.minY - above + half, width: tab.width - half * 2, height: tab.height + above)
             JoinedShape.add(to: &path, over: inside, floor: floor, radius: radius - half, flare: flare)
         }
         path.addLine(to: CGPoint(x: max(end, tab.map { $0.maxX + flare } ?? end), y: floor))
@@ -196,7 +201,7 @@ struct TabLines: View {
         let _ = WorkCount.built("TabLines")
         ForEach(places, id: \.id) { place in
             Rectangle().fill(Theme.hairline).frame(width: 1, height: 16)
-                .offset(x: place.x - 0.5, y: (ShellLayout.tabRow - 16) / 2)
+                .offset(x: place.x - 0.5, y: ShellLayout.tabMiddle - 8)
         }
         .transaction { $0.animation = nil }
         .allowsHitTesting(false)

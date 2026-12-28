@@ -1354,8 +1354,8 @@ private struct NewTabButton: View {
                 Text(say("New Tab")).words(13).lineLimit(1).fixedSize()
             }
             .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 7)
-            // On top there is only room for the symbol.
+            // The symbol and the word stand below those of the tabs.
+            .padding(.leading, 9).padding(.trailing, 7)
             .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .clipped()
             .background(

@@ -344,8 +344,8 @@ public struct HorizontalTabArrangement: TabArrangement, Equatable {
     public static let flare: CGFloat = 8
     /// Before the first tab, for that curve.
     public static let inset: CGFloat = flare
-    /// Between the row's edge and a tab, above and below it.
-    private var above: CGFloat { (ShellLayout.tabRow - height) / 2 }
+    /// Between the edge of the window and a tab.
+    private var above: CGFloat { ShellLayout.tabMiddle - height / 2 }
     private static let widthOfActive: CGFloat = 132
     /// A few tabs do not spread over the whole bar, so the button for a new one stays beside them.
     public static let widest: CGFloat = 240
