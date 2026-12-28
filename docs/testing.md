@@ -41,9 +41,10 @@ The groups of `scripts/testing/map.ini` are files, so a new test file or a new f
 1. Style of the changed files, the layers, and the scripts, side by side.
 2. `rules`, which need only a small part of the build. When they fail, the app is not built.
 3. Builds, one after the other, because two at once need too much memory.
-4. The AI core and the window tests, side by side. Window tests run in as many processes as two thirds of the cores of the Mac, from three to six, one test at a time in each. The runner deals the files out by how long they took the last time, so that all end at about the same time. `SELANCAR_LANES` sets another number.
-5. The files of `[in pairs]` in the map, two or three at a time: they count what is done while something moves, or film it. On a Mac with few cores one after the other. Long films are in several files, because a file is never divided.
-6. The files of `[alone]`, with no other window test beside them: they measure how long something takes, or need the whole Mac.
+4. The AI core and the window tests, side by side. Window tests wait most of the time, so there is a process for each core but one, from five to nine, with one test at a time in each. Up to three of them take the files of `[in pairs]` in the map, which film something or count what is done while it moves, so never more than three films at once. The runner deals the files out by how long they took the last time, so that all end at about the same time. Long films are in several files, because a file is never divided. `SELANCAR_LANES` sets another number of processes.
+5. The files of `[alone]`, with no other window test beside them: they measure how long something takes, or need the whole Mac.
+
+**Waiting is what costs time**, not computing: on 2026-12-28 a process computed for a third of its time, and more than half of all time went into `window.rest()`. So the fades of a test window take a twentieth of their usual time. A test about a fade or a movement sets `shell.motion.override(.full)`, and all plays as it does for a person.
 
 **A display that sleeps.** macOS then has only empty pictures of all windows, whatever our code does. So the runner turns the display on and keeps it on while windows are tested. The screen may be locked and stays so. If it stays dark all the same, what is in `[awake]` in the map is left out, named at the end as "NOT RUN" with the command for later, and `make test-all` does not count as passed.
 
@@ -221,6 +222,12 @@ On 2026-12-26 on the same Mac, which nobody else used:
 | The whole engine check, up to four apps side by side (2026-12-27) | about 23 min | 7 min 31 s |
 | Everything `make test` can choose, with building. The screen was locked, so without films and drags | 1102 s | 419 s |
 
+On 2026-12-28 on the same Mac, all 920 tests with a window:
+
+| What | Before | After |
+| --- | --- | --- |
+| Films beside the other tests and nine processes, short fades, and `rest()` no longer waits for what it has seen | 474 to 480 s | 235 and 253 s |
+
 ## On GitHub
 
 [`ci.yml`](../.github/workflows/ci.yml) runs for every push to main and every pull request, on free Macs and Linux only.
@@ -240,6 +247,8 @@ On 2026-12-26 on the same Mac, which nobody else used:
 Only ideas were taken, no code.
 
 - [Swift Testing](https://github.com/swiftlang/swift-testing/tree/main/Sources/Testing/Testing.docc): time limits, one test at a time only where something is shared, arguments instead of loops, and its event stream as what the runner reads.
+- [Chromium](https://github.com/chromium/chromium/blob/main/ui/gfx/scoped_animation_duration_scale_mode.h): one switch for how long animations take in tests. Most of its tests have none, and some a twentieth of the usual time.
+- [WebKit](https://github.com/WebKit/WebKit/blob/main/Tools/Scripts/webkitpy/layout_tests/controllers/layout_test_runner.py): one pool of processes for all kinds of tests, with the longest first.
 - [cargo-nextest](https://nexte.st): say which test is slow or hangs and end it with everything it started. Its retries were left out on purpose, because they hide a flaky test.
 - [Firefox](https://github.com/mozilla-firefox/firefox/blob/main/AGENTS.md): `mach test --auto` chooses by what changed, and long output goes to a file instead of being run twice.
 - [Chromium](https://github.com/chromium/chromium/blob/main/docs/testing/on_disabling_tests.md): a test that is switched off needs a reason and somebody who brings it back.
