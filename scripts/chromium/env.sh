@@ -93,6 +93,18 @@ note() {
     "$(sysctl -n vm.loadavg | awk '{print " " $2}')" "${1:-}" >>"$logs/machine.log"
 }
 
+# end_group <process group>: asks it to stop, which keeps what is done, and makes sure that it does. On a Mac without free
+# memory one that was only asked once went on for more than a minute and nearly filled the disk.
+end_group() {
+  kill -INT -"$1" 2>/dev/null; kill -CONT -"$1" 2>/dev/null
+  for second in $(seq 1 "${END_WAIT:-30}"); do kill -0 -"$1" 2>/dev/null || return 0; sleep 1; done
+  note "asked again to stop"
+  kill -INT -"$1" 2>/dev/null
+  for second in $(seq 1 "${END_WAIT:-30}"); do kill -0 -"$1" 2>/dev/null || return 0; sleep 1; done
+  note "ended by force"
+  kill -KILL -"$1" 2>/dev/null
+}
+
 # watch_space <process group>: looks every 10 seconds, writes a line every minute.
 watch_space() {
   paused=0; turn=0
@@ -103,16 +115,16 @@ watch_space() {
     if ! kill -0 $$ 2>/dev/null; then
       # The script itself was stopped from outside. The compilers must not go on without a guard.
       note "stopped with the script"
-      kill -INT -"$1" 2>/dev/null; kill -CONT -"$1" 2>/dev/null
+      end_group "$1"
       break
     elif ! check_space || [ $paused -gt "$LONGEST_PAUSE" ]; then
       note stopped; echo space >"$logs/stopped-by-guard"
       echo "Stopped: running again continues from here." >&2
-      kill -INT -"$1" 2>/dev/null; kill -CONT -"$1" 2>/dev/null
+      end_group "$1"
       break
     elif [ -n "${CAN_LOWER_JOBS:-}" ] && [ "$(sysctl -n vm.swapusage | awk '{print int($6)}')" -gt "$MOST_SWAP" ]; then
       note "stopped to go on with fewer compilers"; echo swap >"$logs/stopped-by-guard"
-      kill -INT -"$1" 2>/dev/null; kill -CONT -"$1" 2>/dev/null
+      end_group "$1"
       break
     elif [ $paused -eq 0 ] && [ "$system" -lt "$PAUSE_BELOW" ]; then
       note paused; kill -STOP -"$1" 2>/dev/null; paused=1
