@@ -190,19 +190,27 @@ extension AppTests {
         }
 
         @Test func `Settings that open below a pointer light up what it is on`() async throws {
-            _ = await page("bay")
-            window.makeFirstResponder(nil)
-            let row = CGPoint(x: layout.card.minX + 80, y: layout.card.minY + 180), pointer = RealPointer(in: window)
-            await pointer.move(to: row)
+            let bay = await page("bay"), pointer = RealPointer(in: window)
             shell.openSettings()
             await window.rest()
             window.makeFirstResponder(nil)
             await window.rest()
-            let lit = try #require(Film.now(of: window))
-            await pointer.move(to: nil)
+            let dark = try #require(Film.now(of: window))
+            // They open anew, not again.
+            shell.store.close(try #require(shell.store.activeID), from: .keyboard)
+            shell.store.select(bay, from: .keyboard)
             await window.rest()
-            let lights = try lights(from: lit)
-            #expect(lights.contains { $0.insetBy(dx: -9, dy: -9).contains(row) }, "\(lights)")
+            window.makeFirstResponder(nil)
+            let row = CGPoint(x: layout.card.minX + 80, y: layout.card.minY + 180)
+            await pointer.move(to: row)
+            shell.openSettings()
+            await window.rest()
+            window.makeFirstResponder(nil)
+            // The light needs a moment to come, on a slow Mac a longer one.
+            func seen() -> [CGRect] { (try? lights(from: dark)) ?? [] }
+            try await until("the light at \(row)", sees: seen) {
+                seen().contains { $0.insetBy(dx: -9, dy: -9).contains(row) }
+            }
         }
 
         /// The surface that takes a click there.

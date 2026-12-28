@@ -56,20 +56,28 @@ extension AppTests {
             return await AccessibilityTree.settled(content).names("Button")
         }
 
-        /// The hand on the video, from place to place on the screen.
-        private func drag(_ video: FloatingVideo, from start: CGPoint, to end: CGPoint) throws {
+        private func event(
+            _ type: NSEvent.EventType, on video: FloatingVideo, at place: CGPoint, _ time: Double
+        ) throws -> NSEvent {
+            try #require(
+                NSEvent.mouseEvent(
+                    with: type, location: video.window.convertPoint(fromScreen: place), modifierFlags: [], timestamp: time,
+                    windowNumber: video.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+
+        @discardableResult private func press(_ video: FloatingVideo, at place: CGPoint) throws -> FloatingHandleView {
             video.window.contentView?.layoutSubtreeIfNeeded()
             let handle = try #require(find(FloatingHandleView.self, in: video.window.contentView))
-            func event(_ type: NSEvent.EventType, _ place: CGPoint, _ time: Double) throws -> NSEvent {
-                try #require(
-                    NSEvent.mouseEvent(
-                        with: type, location: video.window.convertPoint(fromScreen: place), modifierFlags: [], timestamp: time,
-                        windowNumber: video.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
-            }
-            handle.mouseDown(with: try event(.leftMouseDown, start, 1))
-            handle.mouseDragged(with: try event(.leftMouseDragged, end, 2))
+            handle.mouseDown(with: try event(.leftMouseDown, on: video, at: place, 1))
+            return handle
+        }
+
+        /// The hand on the video, from place to place on the screen.
+        private func drag(_ video: FloatingVideo, from start: CGPoint, to end: CGPoint) throws {
+            let handle = try press(video, at: start)
+            handle.mouseDragged(with: try event(.leftMouseDragged, on: video, at: end, 2))
             // It stood still before it let go.
-            handle.mouseUp(with: try event(.leftMouseUp, end, 3))
+            handle.mouseUp(with: try event(.leftMouseUp, on: video, at: end, 3))
         }
 
         private func find<View: NSView>(_ kind: View.Type, in view: NSView?) -> View? {
@@ -277,8 +285,10 @@ extension AppTests {
             let (video, _, _) = try float()
             let start = video.window.frame
             try await until("it to move") { video.window.frame != start }
-            video.held()
+            try press(video, at: CGPoint(x: video.window.frame.midX, y: video.window.frame.midY))
             let caught = video.window.frame
+            // On a slow Mac the new tab is laid out only now. It leaves the video in the hand.
+            video.follow()
             try await Task.sleep(for: .milliseconds(120))
             #expect(video.window.frame == caught)
         }
