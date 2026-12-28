@@ -391,6 +391,7 @@ private struct PageOverlay: View {
                         ),
                     openAnyway: { shell.store.openAnyway(id) }, close: { shell.store.close(id, from: .pointer) },
                     proxy: shell.space.proxy.choice.map { ($0.host, { shell.openSettings(.profiles) }) },
+                    read: { shell.store.open($0, from: .pointer) },
                     retry: { shell.store.tryAgain(id) }
                 )
                 .id(id)

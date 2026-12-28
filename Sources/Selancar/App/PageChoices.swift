@@ -91,7 +91,9 @@ struct WarningSettings: View {
                 SettingRow(
                     say("Dangerous sites and files"),
                     SafeBrowsing.hasKey
-                        ? say("Compared on this Mac with Google's list. Addresses are not sent")
+                        ? say(
+                            "Compared on this Mac with Google's list. It cannot be complete or free of errors: some dangerous sites are missing, and some good ones may be stopped"
+                        )
                         : say("This build of Selancar has no list, so it cannot warn of them")
                 ) {
                     Text(SafeBrowsing.hasKey ? say("Stopped") : say("Off")).foregroundStyle(Theme.quiet)

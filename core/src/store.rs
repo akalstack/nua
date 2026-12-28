@@ -173,9 +173,32 @@ impl AppUse {
     }
 }
 
+/// AI apps that Selancar does not offer any more, for instance because a maker objects. One name here and a new version are
+/// all it takes: the app is neither started nor looked for, it is in no list, and chats with it say that it is off. Their
+/// text, all other AI and what the person chose stay as they are.
+pub const WITHDRAWN: &[AiKind] = &[];
+
 impl CommonSettings {
     pub fn app(&self, kind: AiKind) -> AppUse {
-        self.apps.iter().find(|a| a.kind == kind).cloned().unwrap_or_else(|| AppUse::new(kind))
+        self.app_without(kind, WITHDRAWN)
+    }
+
+    fn app_without(&self, kind: AiKind, withdrawn: &[AiKind]) -> AppUse {
+        let one = self.apps.iter().find(|a| a.kind == kind).cloned().unwrap_or_else(|| AppUse::new(kind));
+        if withdrawn.contains(&kind) { AppUse { way: AppWay::Off, ..one } } else { one }
+    }
+
+    /// How each AI app that is offered is used, in the order of the list.
+    pub fn offered(&self) -> Vec<AppUse> {
+        self.offered_without(WITHDRAWN)
+    }
+
+    fn offered_without(&self, withdrawn: &[AiKind]) -> Vec<AppUse> {
+        [AiKind::ClaudeCode, AiKind::Codex, AiKind::OpenCode, AiKind::GrokBuild, AiKind::Antigravity, AiKind::Muse]
+            .into_iter()
+            .filter(|kind| !withdrawn.contains(kind))
+            .map(|kind| self.app_without(kind, withdrawn))
+            .collect()
     }
 
     pub fn change_app(&mut self, kind: AiKind, change: impl FnOnce(&mut AppUse)) {
@@ -400,6 +423,20 @@ fn private_file(_file: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_app_that_is_withdrawn_is_off_and_nothing_else_changes() {
+        let mut settings = CommonSettings::default();
+        settings.change_app(AiKind::ClaudeCode, |a| a.set(AppWay::Key));
+        settings.change_app(AiKind::Codex, |a| a.set(AppWay::Key));
+        let gone = [AiKind::ClaudeCode];
+        assert_eq!(settings.app_without(AiKind::ClaudeCode, &gone).way, AppWay::Off);
+        let offered = settings.offered_without(&gone);
+        assert!(offered.iter().all(|a| a.kind != AiKind::ClaudeCode));
+        assert_eq!(offered.len(), settings.offered().len() - 1);
+        assert_eq!(offered[0], settings.app(AiKind::Codex));
+        assert_eq!(settings.app(AiKind::ClaudeCode).way, AppWay::Key, "what the person chose is kept");
+    }
 
     fn record(id: &str, at: u64) -> Record {
         Record {

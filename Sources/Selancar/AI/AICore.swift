@@ -51,10 +51,10 @@ final class AICore {
         self.hasRoutines = hasRoutines
         replays = Replays(home: home)
         macroProfiles = home.isTemporary ? [] : Set(Preferences.load("macroRoutines", [String]()))
-        sources = home.isTemporary ? [] : Preferences.load("aiSources", [AISource]())
+        sources = home.isTemporary ? [] : Self.offered(Preferences.load("aiSources", [AISource]()), of: offeredApps())
         skills = Skills(shared: self)
         otherApps = OtherApps(shared: self)
-        for provider in Self.apps where downloadSize(kind: AIModels.kind(of: provider)) != nil {
+        for provider in Self.known where downloadSize(kind: AIModels.kind(of: provider)) != nil {
             programs[provider] = ProgramHelper(provider, shared: self)
         }
     }
@@ -255,7 +255,19 @@ final class AICore {
 
     // MARK: Looking who is there
 
-    static let apps: [AIProvider] = [.claude, .codex, .openCode, .grokBuild, .antigravity, .muse]
+    /// Those that are offered. One that was withdrawn is in no list, see `WITHDRAWN` in the core.
+    static let apps = offered(offeredApps())
+    static let known: [AIProvider] = [.claude, .codex, .openCode, .grokBuild, .antigravity, .muse]
+
+    static func offered(_ kinds: [AiKind]) -> [AIProvider] {
+        known.filter { kinds.contains(AIModels.kind(of: $0)) }
+    }
+
+    /// Without what was remembered of a withdrawn one.
+    static func offered(_ sources: [AISource], of kinds: [AiKind]) -> [AISource] {
+        let gone = known.filter { !kinds.contains(AIModels.kind(of: $0)) }
+        return sources.filter { !gone.contains($0.provider) }
+    }
 
     /// Asks the installed AI apps. This starts each of them for a moment, so it only happens when someone needs it.
     /// Whoever asks while it is under way waits for the same answer.
@@ -335,7 +347,7 @@ final class AICore {
     }
 
     private func sort() {
-        let order = Self.apps + [.other, .demo]
+        let order = Self.known + [.other, .demo]
         let sorted = sources.enumerated().sorted {
             let (a, b) = (order.firstIndex(of: $0.element.provider)!, order.firstIndex(of: $1.element.provider)!)
             return a != b ? a < b : $0.offset < $1.offset

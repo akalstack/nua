@@ -33,7 +33,7 @@ public struct Download: Identifiable, Equatable, Sendable, Codable {
             switch self {
             case .unusual: say("A file of this kind can change your Mac. Keep it only if you trust the site.")
             case .insecure: say("It came without encryption, so somebody could have changed it on the way.")
-            case .harmful: say("This file is known to be dangerous.")
+            case .harmful: say("Google suspects that this file is dangerous.")
             }
         }
     }

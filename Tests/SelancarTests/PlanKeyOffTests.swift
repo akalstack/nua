@@ -39,6 +39,14 @@ extension AppTests {
             #expect(AIList.usage(of: claude(.key, hasKey: true)) == "API key")
         }
 
+        @Test func `an app that is withdrawn is in no list, and the others stay`() {
+            let codex = AISource(provider: .codex, name: "Codex", isReady: true)
+            let kinds = offeredApps().filter { $0 != .claudeCode }
+            #expect(AICore.offered(kinds) == AICore.apps.filter { $0 != .claude })
+            #expect(AICore.offered([claude(), codex], of: kinds) == [codex])
+            #expect(AICore.offered([claude(), codex], of: offeredApps()) == [claude(), codex])
+        }
+
         @Test func `a chat that needs OpenCode offers it with its size, and nothing is fetched by itself`() async throws {
             #expect(shell.title(of: .getOpenCode) == "Get OpenCode (114 MB)")
             let helper = center.shared.openCode
@@ -112,13 +120,13 @@ extension AppTests {
         }
 
         /// A new app must not fall back to the plain symbol without anybody noticing.
-        @Test func `each AI app has its mark for light and dark, except Muse, which has none`() throws {
+        @Test func `each AI app has its mark for light and dark, except the two whose makers do not offer theirs`() throws {
             let folder = sourceFile().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
                 .appending(path: "Resources/Providers")
             for provider in AIProvider.allCases where ![.demo, .other].contains(provider) {
                 for isDark in [false, true] {
                     guard let name = ProviderIcon.file(provider, isDark: isDark) else {
-                        #expect(provider == .muse, "\(provider.title) has no mark")
+                        #expect([.claude, .muse].contains(provider), "\(provider.title) has no mark")
                         continue
                     }
                     let image = try #require(NSImage(contentsOf: folder.appending(path: name)), "\(name)")

@@ -36,7 +36,8 @@ public enum SecureFirst: Int, CaseIterable, Sendable {
     case never, unusual, always
 }
 
-/// Google's lists of dangerous sites and files. They come to this Mac, and the addresses of pages stay here.
+/// Google's lists of dangerous sites and files. They come to this Mac. Only when a page seems to be on one, a
+/// few characters of a fingerprint of its address go to Google, which many addresses share.
 public enum SafeBrowsing {
     /// From the settings of the build. Empty when it has none, and then nothing can be warned of.
     public static let key = Bundle.main.object(forInfoDictionaryKey: "SelancarSafeBrowsingKey") as? String ?? ""

@@ -57,7 +57,7 @@ extension PageState.Failure {
     private func title(of warning: PageWarning.Kind) -> String {
         switch warning {
         case .phishing: say("This site may be a trap")
-        case .harmful: say("This site can harm your Mac")
+        case .harmful: say("This site may harm your Mac")
         case .billing: say("This site may charge you without saying so")
         case .lookalike: say("This may not be the site you mean")
         case .notPrivate: say("This connection is not private")
@@ -70,10 +70,14 @@ extension PageState.Failure {
     private func words(of warning: PageWarning.Kind) -> String {
         switch warning {
         case .phishing:
-            say("\(site) is known for pretending to be another site, to get passwords, cards or codes. Nothing of it was opened.")
+            say(
+                "Google suspects that \(site) pretends to be another site, to get passwords, cards or codes. Nothing of it was opened."
+            )
         case .harmful:
-            say("\(site) is known for programs that harm computers or change them without asking. Nothing of it was opened.")
-        case .billing: say("\(site) is known for costs that people only see later. Nothing of it was opened.")
+            say(
+                "Google suspects that \(site) has programs that harm computers or change them without asking. Nothing of it was opened."
+            )
+        case .billing: say("Google suspects that \(site) charges people who only see it later. Nothing of it was opened.")
         case .lookalike: say("\(site) is almost the name of a well-known site, but it is another one. Look at the address again.")
         case .notPrivate:
             say(
@@ -107,6 +111,8 @@ struct TroubleView: View {
     var close: (() -> Void)?
     /// The proxy of the profile, and the way to change it. macOS does not say when it was the proxy that did not answer.
     var proxy: (name: String, show: () -> Void)?
+    /// Opens a page that says more, in another tab.
+    var read: (URL) -> Void = { _ in }
     let retry: () -> Void
 
     private var isWarning: Bool {
@@ -147,6 +153,10 @@ struct TroubleView: View {
     var body: some View {
         EmptyState(symbol: symbol, title: failure.title, text: words, isWarning: isWarning, note: failure.name) {
             if let warning = failure.warning {
+                // Google asks for these words and this link wherever its list is the reason.
+                if let advisory = warning.kind.advisory {
+                    Button(say("Advisory provided by Google")) { read(advisory) }.buttonStyle(.quiet)
+                }
                 buttons(for: warning)
             } else {
                 if failure.trouble == .crashed, let close { Button(say("Close Tab"), action: close).buttonStyle(.quiet) }
@@ -172,6 +182,16 @@ struct TroubleView: View {
         default:
             if warning.canOpen { Button(say("Open Anyway"), action: openAnyway).buttonStyle(.quiet).disabled(isTrying) }
             if let leave { Button(leave.name, action: leave.act).buttonStyle(.main).keyboardShortcut(.defaultAction) }
+        }
+    }
+}
+
+extension PageWarning.Kind {
+    /// What Google says about its list, when that list is why the page was stopped.
+    var advisory: URL? {
+        switch self {
+        case .phishing, .harmful, .billing: URL(string: "https://developers.google.com/safe-browsing/v4/advisory")
+        case .lookalike, .notPrivate, .notEncrypted, .clock, .networkSignIn: nil
         }
     }
 }

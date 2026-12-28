@@ -162,6 +162,12 @@ struct Getting {
     from: Mutex<Option<Source>>,
 }
 
+/// The AI apps that Selancar offers. One that was withdrawn is in no list.
+#[uniffi::export]
+pub fn offered_apps() -> Vec<AiKind> {
+    CommonSettings::default().offered().into_iter().map(|a| a.kind).collect()
+}
+
 /// How many megabytes the program of this AI is when Selancar gets it. None when it cannot.
 #[uniffi::export]
 pub fn download_size(kind: AiKind) -> Option<u32> {
@@ -948,8 +954,7 @@ impl Core {
 
     /// How each installed app is used, in the order of the list.
     pub async fn app_uses(&self) -> Result<Vec<AppUse>> {
-        let settings = self.house.common.settings();
-        Ok([AiKind::ClaudeCode, AiKind::Codex, AiKind::OpenCode, AiKind::GrokBuild, AiKind::Antigravity, AiKind::Muse].map(|kind| settings.app(kind)).into())
+        Ok(self.house.common.settings().offered())
     }
 
     /// Turns an app off or on, or changes between its login and the key. Counts from the next message on.
