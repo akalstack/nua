@@ -481,6 +481,7 @@ enum Rehearsal {
             }
         case "slow": shell.motion.isSlow = value != "off"
         case "setup": shell.openSetup()
+        case "about": NSApp.showAboutSelancar(nil)
         // Only the page, as its engine draws it: also right while the screen is locked.
         case "page":
             guard let picture = await shell.store.activePage?.engine.snapshot() else { return print("no picture") }

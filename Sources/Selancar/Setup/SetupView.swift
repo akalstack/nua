@@ -60,7 +60,7 @@ struct SetupView: View {
 
                 // The same logo the whole way.
                 let logo: CGFloat = isWelcome ? 132 : 44
-                LogoView(motion: .settle)
+                LogoView(motion: .settle, isRaised: true)
                     .frame(width: logo, height: logo)
                     .offset(x: isWelcome ? (size.width - logo) / 2 : left, y: isWelcome ? size.height / 2 - 170 : columnTop(size))
                     .accessibilityHidden(true)

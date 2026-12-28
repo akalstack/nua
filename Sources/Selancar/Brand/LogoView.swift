@@ -12,6 +12,11 @@ final class LogoLayerView: SeenView {
     private let turn = CALayer()
     private let lower = CAGradientLayer()
     private let upper = CAGradientLayer()
+    /// How much it stands out: 0 is flat, 1 as in the icon.
+    private(set) var height: CGFloat = 0
+    private let raised = [RaisedDrop(isTurned: false), RaisedDrop(isTurned: true)]
+    /// Stands out from what is behind it, as in the app's icon. Only while it is large: small, the edges are only noise.
+    var isRaised = false { didSet { if isRaised != oldValue { (needsLayout, needsDisplay) = (true, true) } } }
     var motion = Motion.still { didSet { if motion != oldValue { motionChanged() } } }
     var isReduced = false {
         didSet {
@@ -39,8 +44,12 @@ final class LogoLayerView: SeenView {
         }
         // One drop is the other turned by half a circle, gradient and all.
         upper.transform = CATransform3DMakeRotation(.pi, 0, 0, 1)
+        // Both sides lie under both drops, so that no drop has the shadow of the other one on it.
+        for part in raised { turn.addSublayer(part.shadow) }
+        for part in raised { turn.addSublayer(part.side) }
         turn.addSublayer(lower)
         turn.addSublayer(upper)
+        for (part, drop) in zip(raised, [lower, upper]) { drop.addSublayer(part.light) }
         layer?.addSublayer(turn)
         setAccessibilityElement(false)
     }
@@ -54,6 +63,7 @@ final class LogoLayerView: SeenView {
         {
             drop.colors = (isSmall ? [flat, flat] : tones).map { $0.cg(in: self) }
         }
+        for (part, tones) in zip(raised, [Theme.logoLower, Theme.logoUpper]) { part.color(tones.map { $0.cg(in: self) }) }
         CATransaction.commit()
     }
 
@@ -77,6 +87,10 @@ final class LogoLayerView: SeenView {
             // Drawn on 96 points and then scaled, so a larger logo needs more pixels.
             shape.contentsScale = (window?.backingScaleFactor ?? 2) * max(1, scale)
         }
+        // It grows with the logo, so that nothing jumps while setup makes the logo smaller.
+        height = isRaised ? min(max((bounds.width - 44) / (96 - 44), 0), 1) : 0
+        for part in raised { part.rise(height, pixels: (window?.backingScaleFactor ?? 2) * max(1, scale)) }
+        for (drop, part) in zip([lower, upper], raised) { drop.position = CGPoint(x: 48, y: 48 - part.lift) }
         CATransaction.commit()
     }
 
@@ -95,7 +109,9 @@ final class LogoLayerView: SeenView {
         super.viewDidUnhide()
     }
 
-    private func stop() { for part in [turn, lower, upper] { part.removeAllAnimations() } }
+    private func stop() {
+        for part in [turn, lower, upper] + raised.flatMap { [$0.shadow, $0.side] } { part.removeAllAnimations() }
+    }
 
     /// For tests.
     var isPlaying: Bool { turn.animationKeys()?.isEmpty == false }
@@ -137,10 +153,12 @@ final class LogoLayerView: SeenView {
         rotation.timingFunctions = [glide, glide, glide]
         rotation.duration = 1.8
         turn.add(rotation, forKey: "settle")
-        for (drop, distance) in [(lower, CGPoint(x: -5, y: 5)), (upper, CGPoint(x: 5, y: -5))] {
+        let left = CGPoint(x: -5, y: 5), right = CGPoint(x: 5, y: -5)
+        let lowers = [lower, raised[0].side, raised[0].shadow], uppers = [upper, raised[1].side, raised[1].shadow]
+        for (drop, distance) in lowers.map({ ($0, left) }) + uppers.map({ ($0, right) }) {
             let position = CABasicAnimation(keyPath: "position")
             position.fillMode = .backwards
-            position.fromValue = NSValue(point: CGPoint(x: 48 + distance.x, y: 48 + distance.y))
+            position.fromValue = NSValue(point: CGPoint(x: drop.position.x + distance.x, y: drop.position.y + distance.y))
             let scale = CABasicAnimation(keyPath: "transform.scale")
             scale.fillMode = .backwards
             scale.fromValue = 0.86
@@ -190,19 +208,81 @@ final class LogoLayerView: SeenView {
     }
 }
 
+/// What makes a drop stand out: its side below it, light along its edges and a soft shadow, as macOS draws them in the icon.
+private final class RaisedDrop {
+    let shadow = CALayer()
+    let side = CAGradientLayer()
+    let light = CAGradientLayer()
+    private let edge = CAShapeLayer()
+    /// Half of the drop's thickness, so the logo stays in the middle. The same share of the logo as in the icon.
+    private(set) var lift: CGFloat = 0
+
+    init(isTurned: Bool) {
+        for part in [shadow, side, light] {
+            part.bounds = CGRect(x: 0, y: 0, width: 96, height: 96)
+            part.position = CGPoint(x: 48, y: 48)
+        }
+        let shape = CAShapeLayer()
+        shape.path = LogoLayerView.drop
+        side.mask = shape
+        (side.startPoint, side.endPoint) = (CGPoint(x: 13.0 / 96, y: 20.0 / 96), CGPoint(x: 60.0 / 96, y: 88.0 / 96))
+        shadow.shadowPath = LogoLayerView.drop
+        shadow.shadowOpacity = 0.28
+        shadow.shadowRadius = 2.4
+        // It falls down also from the drop that is turned by half a circle.
+        shadow.shadowOffset = CGSize(width: 0, height: isTurned ? -1.6 : 1.6)
+        if isTurned { for part in [shadow, side] { part.transform = CATransform3DMakeRotation(.pi, 0, 0, 1) } }
+        light.colors = [0.5, 0, 0, 0.6].map { CGColor(gray: 1, alpha: $0) }
+        light.locations = [0.03, 0.3, 0.62, 0.97]
+        edge.path = LogoLayerView.drop
+        edge.fillColor = nil
+        edge.strokeColor = CGColor(gray: 0, alpha: 1)
+        // The drop cuts off the outer half.
+        edge.lineWidth = 1.2
+        light.mask = edge
+    }
+
+    func rise(_ height: CGFloat, pixels: CGFloat) {
+        lift = 0.95 * height
+        for part in [shadow, side] { part.position = CGPoint(x: 48, y: 48 + lift) }
+        side.mask?.contentsScale = pixels
+        edge.contentsScale = pixels
+        for part in [shadow, side, light] { part.isHidden = height == 0 }
+        for part in [shadow, light] { part.opacity = Float(height) }
+    }
+
+    func color(_ tones: [CGColor]) {
+        guard let tail = tones.first.flatMap(NSColor.init(cgColor:)), let head = tones.last.flatMap(NSColor.init(cgColor:)) else {
+            return
+        }
+        side.colors = [tail, head.blended(withFraction: 0.5, of: tail) ?? tail].map(Self.shaded)
+    }
+
+    private static func shaded(_ color: NSColor) -> CGColor {
+        guard let color = color.usingColorSpace(.sRGB) else { return color.cgColor }
+        return NSColor(
+            colorSpace: .sRGB, hue: color.hueComponent, saturation: min(color.saturationComponent * 1.2, 1),
+            brightness: color.brightnessComponent * 0.76, alpha: color.alphaComponent
+        ).cgColor
+    }
+}
+
 struct LogoView: NSViewRepresentable {
     var motion: LogoLayerView.Motion = .still
+    var isRaised = false
     @Environment(MotionSettings.self) private var settings
 
     func makeNSView(context: Context) -> LogoLayerView {
         let view = LogoLayerView()
         view.isReduced = settings.effects == .reduced
+        view.isRaised = isRaised
         view.motion = motion
         return view
     }
 
     func updateNSView(_ view: LogoLayerView, context: Context) {
         view.isReduced = settings.effects == .reduced
+        view.isRaised = isRaised
         view.motion = motion
     }
 }

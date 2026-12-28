@@ -40,6 +40,19 @@ extension AppTests {
             #expect(logos(content).allSatisfy { $0.motion == .still && !$0.isPlaying })
         }
 
+        @Test func `the logo stands out only where it is large and asked to`() async throws {
+            func height(_ side: CGFloat, isRaised: Bool) -> CGFloat {
+                let logo = LogoLayerView(frame: NSRect(x: 0, y: 0, width: side, height: side))
+                logo.isRaised = isRaised
+                logo.layoutSubtreeIfNeeded()
+                return logo.height
+            }
+            #expect(height(132, isRaised: true) == 1, "on the first page of setup")
+            #expect(height(44, isRaised: true) == 0, "on its other pages")
+            #expect(height(16, isRaised: true) == 0)
+            #expect(height(132, isRaised: false) == 0)
+        }
+
         private func pictures(_ view: NSView) -> [FeaturePictureView] {
             (view as? FeaturePictureView).map { [$0] } ?? view.subviews.flatMap(pictures)
         }
