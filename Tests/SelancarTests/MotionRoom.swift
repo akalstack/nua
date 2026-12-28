@@ -38,6 +38,29 @@ extension MotionRoom {
         return chat
     }
 
+    /// What can be seen at many moments of a movement. A busy Mac looks too seldom to say anything, so there it is done again,
+    /// and takes longer each time.
+    /// - Parameter back: To how it was before, at once. Without it, the movement is done once.
+    func watch<Seen>(_ look: () -> Seen?, _ move: () -> Void, back: (() -> Void)? = nil) async -> [Seen] {
+        let usual = shell.motion.slowness
+        defer { shell.motion.slowness = usual }
+        while true {
+            var seen: [Seen] = []
+            move()
+            let start = ContinuousClock.now
+            while start.duration(to: .now) < .milliseconds(240) * shell.motion.slowness {
+                CATransaction.flush()
+                if let now = look() { seen.append(now) }
+                try? await Task.sleep(for: .milliseconds(8))
+            }
+            await window.rest()
+            guard let back, seen.count <= 8, shell.motion.slowness < usual * 8 else { return seen }
+            back()
+            await window.rest()
+            shell.motion.slowness *= 2
+        }
+    }
+
     /// A page beside a chat.
     func pageAndChat() async {
         _ = await page("reef")

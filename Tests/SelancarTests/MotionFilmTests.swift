@@ -201,19 +201,6 @@ extension AppTests {
 
         // MARK: Between a page and the full chat
 
-        /// How far things are from the window's left side, at many moments of a movement.
-        private func watch(_ move: () -> Void) async -> [[String: CGRect]] {
-            var seen: [[String: CGRect]] = []
-            move()
-            let start = ContinuousClock.now
-            while start.duration(to: .now) < .milliseconds(240) * shell.motion.slowness {
-                CATransaction.flush()
-                seen.append(window.stage.framesOnScreen)
-                try? await Task.sleep(for: .milliseconds(8))
-            }
-            return seen
-        }
-
         /// The person said that everything moved at once in different directions. Now the page stays, the edge goes one way, and
         /// the input goes with it.
         @Test(arguments: TabLayout.allCases) func `between a page and the full chat only the edge moves`(
@@ -226,20 +213,28 @@ extension AppTests {
             let page = window.stage.pages.frameOnScreenOfActive, layouts = PageHostView.layoutCount
             let panel = layout.assistantPanel, host = host
             for isFull in [true, false] {
-                let seen = await watch { isFull ? shell.showFullChat(from: .pointer) : shell.showPage(from: .pointer) }
+                func show(_ isFull: Bool, _ origin: ActionOrigin) {
+                    if isFull { shell.showFullChat(from: origin) } else { shell.showPage(from: origin) }
+                }
+                let seen = await watch {
+                    #expect(!host.isHidden)
+                    return window.stage.framesOnScreen
+                } _: {
+                    show(isFull, .pointer)
+                } back: {
+                    show(!isFull, .keyboard)
+                }
                 #expect(seen.count > 8)
                 var last: CGFloat = isFull ? .infinity : -.infinity
                 for now in seen {
                     let chat = try #require(now["chat"]), input = try #require(now["input"])
                     #expect(now["page"] == page, "the page stands still")
-                    #expect(!host.isHidden)
                     #expect(isFull ? chat.minX <= last + 0.5 : chat.minX >= last - 0.5, "one way, and no bounce")
                     #expect(abs(chat.maxX - panel.maxX) < 1, "only its left edge moves")
                     #expect(input.minX >= chat.minX, "the input is on the chat")
                     last = chat.minX
                 }
                 #expect(seen.contains { ($0["chat"]?.minX ?? 0) > page.minX + 20 && ($0["chat"]?.minX ?? 0) < panel.minX - 20 })
-                await window.rest()
                 #expect(host.isHidden == isFull)
             }
             #expect(PageHostView.layoutCount == layouts, "the page is never laid out for it")
@@ -277,7 +272,11 @@ extension AppTests {
             try await Task.sleep(for: .milliseconds(70) * shell.motion.slowness)
             let before = try #require(window.stage.framesOnScreen["chat"])
             // While the way back is worked out it still goes on. It never begins again from the panel or from the end.
-            let back = await watch { shell.showPage(from: .pointer) }.compactMap { $0["chat"]?.minX }
+            let back = await watch {
+                window.stage.framesOnScreen["chat"]?.minX
+            } _: {
+                shell.showPage(from: .pointer)
+            }
             let turn = try #require(back.first)
             #expect(
                 turn < before.minX + 1 && turn > window.stage.pages.frameOnScreenOfActive.minX - 1, "it turns around where it is")

@@ -128,11 +128,33 @@ nonisolated struct Film {
     @MainActor static func take(
         of window: NSWindow, seconds: Double = 0.9, _ move: () async throws -> Void
     ) async throws -> Film {
-        let number = window.windowNumber, size = window.frame.size
+        let taken = try await record(window, seconds: seconds, move)
+        let columns = Int(window.frame.width / 8), rows = Int(window.frame.height / 8)
+        // Looked at when all are taken, on all cores: it took longer than the film. Before that each look would cost a picture.
+        let all = await Task.detached {
+            let seen = OSAllocatedUnfairLock(initialState: [Picture?](repeating: nil, count: taken.count))
+            DispatchQueue.concurrentPerform(iterations: taken.count) { index in
+                let (time, image) = taken[index]
+                let picture = squares(of: image, columns, rows).map { Picture(time: time, squares: $0, image: image) }
+                seen.withLock { $0[index] = picture }
+            }
+            return seen.withLock { $0.compactMap(\.self) }
+        }.value
+        let maths = PictureMaths(columns: columns, rows: rows, square: 8)
+        // Not what the app did, see `isWhole`. More than a few of them would be, and then they count.
+        let whole = all.filter { maths.isWhole($0.squares) }
+        return Film(pictures: all.count - whole.count <= 3 ? whole : all, columns: columns, rows: rows)
+    }
+
+    /// The pictures of a movement, from the moment before it to the moment after, by the time since it was asked for.
+    /// - Parameter seconds: At the usual pace, as above.
+    @MainActor static func record(
+        _ window: NSWindow, seconds: Double, _ move: () async throws -> Void
+    ) async throws -> [(time: Double, image: CGImage)] {
+        let number = window.windowNumber
         let seconds = seconds * ((window as? BrowserWindow)?.shell.motion.slowness ?? 1)
         // A test with thirty films in slow motion says nothing for minutes, and what is silent for long counts as hanging.
         alive("film")
-        let columns = Int(size.width / 8), rows = Int(size.height / 8)
         // On a thread of its own, so that it neither waits for the movement nor holds it up.
         // It counts from the moment the movement was really asked for. A Mac that stood still just then would film nothing.
         let start = ContinuousClock.now,
@@ -152,14 +174,7 @@ nonisolated struct Film {
                 try? await Task.sleep(for: .milliseconds(4))
             }
             let began = asked.withLock { $0.map { ($0.from - start) / .seconds(1) } } ?? 0
-            // Looked at when all are taken, on all cores: it took longer than the film. Before that each look would cost a picture.
-            let seen = OSAllocatedUnfairLock(initialState: [Picture?](repeating: nil, count: taken.count))
-            DispatchQueue.concurrentPerform(iterations: taken.count) { index in
-                let (time, image) = taken[index]
-                let picture = squares(of: image, columns, rows).map { Picture(time: time - began, squares: $0, image: image) }
-                seen.withLock { $0[index] = picture }
-            }
-            return seen.withLock { $0.compactMap(\.self) }
+            return taken.map { ($0.time - began, $0.image) }
         }
         try await Task.sleep(for: .milliseconds(120))
         // How it was before. On a busy Mac the first picture takes longer than that, and would show how it ended.
@@ -173,10 +188,7 @@ nonisolated struct Film {
         }
         let to = ContinuousClock.now
         asked.withLock { $0 = (from, to) }
-        let all = await camera.value, maths = PictureMaths(columns: columns, rows: rows, square: 8)
-        // Not what the app did, see `isWhole`. More than a few of them would be, and then they count.
-        let whole = all.filter { maths.isWhole($0.squares) }
-        return Film(pictures: all.count - whole.count <= 3 ? whole : all, columns: columns, rows: rows)
+        return await camera.value
     }
 
     /// One picture of how it is now.

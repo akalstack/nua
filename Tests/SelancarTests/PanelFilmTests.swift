@@ -114,15 +114,14 @@ extension AppTests {
             for opens in [true, false] {
                 CATransaction.flush()
                 let before = try #require(middles())
-                if opens { shell.openList(from: .pointer) } else { shell.closeList(from: .pointer) }
-                var seen: [(logo: CGFloat, input: CGFloat)] = []
-                let start = ContinuousClock.now
-                while start.duration(to: .now) < .milliseconds(240) {
-                    CATransaction.flush()
-                    if let now = middles() { seen.append(now) }
-                    try await Task.sleep(for: .milliseconds(8))
+                func list(_ opens: Bool, _ origin: ActionOrigin) {
+                    if opens { shell.openList(from: origin) } else { shell.closeList(from: origin) }
                 }
-                await window.rest()
+                let seen = await watch(middles) {
+                    list(opens, .pointer)
+                } back: {
+                    list(!opens, .keyboard)
+                }
                 #expect(seen.allSatisfy { abs($0.logo - $0.input) < 1 }, "they go together")
                 let way = seen.map(\.input), end = layout.input(height: shell.inputHeight).midX
                 #expect(way.contains { abs($0 - before.input) > 5 && abs($0 - end) > 5 }, "they are on their way")

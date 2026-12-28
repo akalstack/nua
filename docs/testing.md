@@ -185,6 +185,8 @@ With options `make dev` makes an app of its own in `build/chromium-try`, without
 
 It is a bug, in the test or in the app. Run it alone, then its group. Look for a fixed time, for something left by the test before it, and for a value read before it is there. The usual cure is `until`.
 
+Does it only fail on GitHub? Its Macs are slower and do more at once. `SELANCAR_FILM_SLOWNESS=3 taskpolicy -b make test ONLY="…"` runs a test here on the slow cores, with movements as slow as there. One that looks at a movement needs enough looks, and not a fixed time: `watch` in `MotionRoom.swift` and `Film.record` see to that.
+
 If it cannot be found soon, the test goes into `[quarantine]` in `scripts/testing/map.ini`, with the reason and the date. It still runs and is still reported, but does not fail the run. Such a run is not remembered as passed. **The list is empty, and should stay that way.**
 
 ## What was measured

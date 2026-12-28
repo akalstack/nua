@@ -79,20 +79,8 @@ extension AppTests {
         /// Every picture from the moment before to the moment after, also when the bar is given back.
         private func film(_ move: () -> Void) async throws -> [Look] {
             let bar = try #require(shell.stage as? StageView).layout.addressBar
-            let number = window.windowNumber
-            // On a thread of its own, so that it neither waits for the movement nor holds it up.
-            let camera = Task.detached {
-                var pictures: [CGImage] = []
-                let end = ContinuousClock.now + .milliseconds(1100)
-                while ContinuousClock.now < end {
-                    if let picture = Camera.picture(of: number) { pictures.append(picture) }
-                    try? await Task.sleep(for: .milliseconds(8))
-                }
-                return pictures
-            }
-            try await Task.sleep(for: .milliseconds(100))
-            move()
-            let looks = try await camera.value.map { try look(at: bar, in: $0) }
+            shell.motion.slowness = Film.slowness
+            let looks = try await Film.record(window, seconds: 0.7, move).map { try look(at: bar, in: $0.image) }
             await window.rest()
             return looks
         }
