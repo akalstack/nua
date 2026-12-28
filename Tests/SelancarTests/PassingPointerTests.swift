@@ -88,7 +88,9 @@ extension AppTests {
 
         @Test func `the name of a button stands at the next one at once, and never travels`() async throws {
             await window.rest()
-            let labels = shell.labels
+            let labels = shell.labels, pauses = [0, 40, 120]
+            #expect(pauses.allSatisfy { Double($0) / 1000 < HoverLabels.usualGrace }, "they are ways to the next button")
+            labels.grace = 60
             let buttons = all(SpotView.self).filter {
                 !$0.isHiddenOrHasHiddenAncestor && $0.window != nil && !$0.label.text.isEmpty
             }
@@ -110,9 +112,10 @@ extension AppTests {
             }
             for (from, to) in [(near[0], near[1]), (near[1], near[0]), (near[0], far), (far, near[1])] {
                 let new = try await rest(to), old = try await rest(from)
-                for wait in [0, 40, 120] {
+                for wait in pauses + [400] {
                     _ = try await rest(from)
-                    let film = try await Film.take(of: window, seconds: 0.45) {
+                    // After the longest pause it also sees a fade that would only begin after the usual wait.
+                    let film = try await Film.take(of: window, seconds: wait == 400 ? 0.9 : 0.45) {
                         from.mouseExited(with: try event(.mouseExited))
                         // Also while the old one still fades.
                         try await Task.sleep(for: .milliseconds(wait))

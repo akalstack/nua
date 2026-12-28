@@ -224,7 +224,11 @@ extension AppTests {
             return view as? HostView<AnyView>
         }
 
-        @Test func `whatever lies on something else keeps it dark`() async throws {
+        /// In parts, because each look goes over the whole window, and a slow Mac needs minutes for all of them.
+        enum Lying: CaseIterable { case above, beside, listsOverChat, listsOverNewTab }
+
+        @Test(arguments: Lying.allCases)
+        func `whatever lies on something else keeps it dark`(_ part: Lying) async throws {
             _ = await page("bay")
             await pageAndChat()
             let hosts = all(HostView<AnyView>.self), pointer = RealPointer(in: window)
@@ -243,28 +247,36 @@ extension AppTests {
                     }
                 }
             }
-            await look("a page and a chat")
-            shell.notify(Notice(text: "Something was done.", kind: "test"))
-            await look("a notice")
-            for (name, move) in [
-                ("the command window", Move.commands), ("the address", .address), ("find", .find), ("the site panel", .site),
-                ("the list of tasks", .list), ("the whole chat", .fullChat),
-            ] {
-                move.there(shell, [])
-                await look(name)
-                move.back(shell)
-                await window.rest()
+            func surfaces(_ surfaces: [(String, Move)]) async {
+                for (name, move) in surfaces {
+                    move.there(shell, [])
+                    await look(name)
+                    move.back(shell)
+                    await window.rest()
+                }
             }
-            for kind in [PickerModel.Kind.providers, .permission, .add, .connectors, .skills, .tabs] {
-                shell.togglePicker(kind)
-                await look("\(kind) over a chat")
-                shell.togglePicker(kind)
+            func lists(over what: String) async {
+                for kind in [PickerModel.Kind.providers, .permission, .add, .connectors, .skills, .tabs] {
+                    shell.togglePicker(kind)
+                    await look("\(kind) over \(what)")
+                    shell.togglePicker(kind)
+                }
             }
-            shell.store.openNewTab(from: .keyboard)
-            for kind in [PickerModel.Kind.providers, .permission, .add, .connectors, .skills, .tabs] {
-                shell.togglePicker(kind)
-                await look("\(kind) over a new tab")
-                shell.togglePicker(kind)
+            switch part {
+            case .above:
+                await look("a page and a chat")
+                shell.notify(Notice(text: "Something was done.", kind: "test"))
+                await look("a notice")
+                await surfaces([("the command window", .commands), ("the address", .address)])
+            case .beside:
+                await surfaces([
+                    ("find", .find), ("the site panel", .site), ("the list of tasks", .list), ("the whole chat", .fullChat),
+                ])
+            case .listsOverChat:
+                await lists(over: "a chat")
+            case .listsOverNewTab:
+                shell.store.openNewTab(from: .keyboard)
+                await lists(over: "a new tab")
             }
         }
 

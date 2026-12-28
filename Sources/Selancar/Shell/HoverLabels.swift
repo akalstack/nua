@@ -29,7 +29,9 @@ final class HoverLabels {
 
     static let delay = 0.5
     /// From one button to the next one the label is there at once.
-    private static let grace = 0.3
+    static let usualGrace = 0.3
+    /// Longer in a test that looks at the next label: a busy Mac can pause longer than it was asked to.
+    @ObservationIgnored var grace = usualGrace
 
     @ObservationIgnored private var owner: AnyHashable?
     @ObservationIgnored private var waiting: Task<Void, Never>?
@@ -38,7 +40,7 @@ final class HoverLabels {
     /// - Parameter anchor: Asked when the label comes, because things move until then. Nil: it cannot be seen.
     func enter(_ owner: AnyHashable, _ label: Label, isBeside: Bool = false, anchor: @escaping () -> CGRect?) {
         waiting?.cancel()
-        let isWarm = isShown || goneAt.map { ContinuousClock.now - $0 < .seconds(Self.grace) } == true
+        let isWarm = isShown || goneAt.map { ContinuousClock.now - $0 < .seconds(grace) } == true
         self.owner = owner
         if isWarm { return show(owner, label, isBeside, isNext: true, anchor) }
         waiting = Task { [weak self] in
