@@ -1,6 +1,6 @@
 # Releasing Selancar
 
-Nothing has been released yet. `scripts/release.sh` prepares a release and never uploads one. That last step is always done by a person.
+Nothing has been published yet. `scripts/release.sh` prepares a release and never uploads one. That last step is always done by a person.
 
 ## Practice, without any account
 
@@ -17,7 +17,7 @@ Both work with a signing key that exists only while they run. The result of a dr
 These need the owner.
 
 1. **Apple Developer account.** Create a "Developer ID Application" certificate in it. `security find-identity -v -p codesigning` then shows its name.
-2. **Notarization.** `xcrun notarytool store-credentials selancar` asks for the account and keeps it in the Keychain under that name.
+2. **Notarization.** Either a key of App Store Connect in a file, as below, or `xcrun notarytool store-credentials selancar`, which asks for the account and keeps it in the Keychain under that name. Then `SELANCAR_NOTARY_PROFILE=selancar` takes the place of the three lines with `NOTARY`.
 3. **The key for updates.** Every Selancar only accepts updates signed with it.
    ```sh
    swift scripts/update-key.swift ~/somewhere-safe/selancar-update-key   # prints the public key
@@ -29,22 +29,26 @@ These need the owner.
 ## Every release
 
 ```sh
-export SELANCAR_VERSION=0.2.0
-export SELANCAR_SIGN_IDENTITY="Developer ID Application: Name (TEAM)"
-export SELANCAR_NOTARY_PROFILE=selancar
+export SELANCAR_VERSION=0.1.0
+export SELANCAR_CHROMIUM=arm64                      # with our Chromium
+export SELANCAR_NOTARY_KEY=~/somewhere-safe/AuthKey.p8
+export SELANCAR_NOTARY_KEY_ID=...
+export SELANCAR_NOTARY_ISSUER=...
 export SELANCAR_KEY_FILE=~/somewhere-safe/selancar-update-key
 export SELANCAR_UPDATE_KEY="sWduOOWNJco5g/R8r7LZHvsDkICnP9Rdotwhc7ez8J4="
 export SELANCAR_FEED_URL=https://selancar-downloads.akalstack.com/appcast.xml
 export SELANCAR_DOWNLOADS_URL=https://selancar-downloads.akalstack.com/
-export SELANCAR_SAFE_BROWSING_KEY=...    # from Google, for its list of dangerous sites. Never in the repository
-export SELANCAR_OLD_RELEASES=~/selancar-releases    # the dmg files of the last three versions
-scripts/release.sh
+export SELANCAR_SAFE_BROWSING_KEY="$(cat ~/.ramu-signing/selancar/safe-browsing-key)"    # never in the repository
+export SELANCAR_OLD_RELEASES=~/selancar-releases    # the dmg files of the last three versions, not for the first one
+scripts/with-signature.sh scripts/release.sh        # with the certificate, which is in a keychain only meanwhile
 ```
+
+The commit has to be clean. The app and the dmg go to Apple's notary service and to nobody else. The result lies in `build/release/`.
 
 ### Checklist
 
 - [ ] The app contains **no player of its own for H.264, AAC and HEVC**: `scripts/chromium/codecs.sh` passes for each built Chromium
-- [ ] The newest **Chromium security release** is in it (see below), once Selancar runs on Chromium
+- [ ] The newest **Chromium security release** is in it (see below)
 - [ ] The build did **not** say that it cannot warn of dangerous sites, and Google's test pages at `testsafebrowsing.appspot.com` are stopped
 - [ ] `make build`, `make test-all` and `make try-update` pass on the commit
 - [ ] CHANGELOG names the version and says what changed in plain words
@@ -54,8 +58,26 @@ scripts/release.sh
 - [ ] The dmg opens on **another Mac**, downloaded with a browser, without a warning from macOS
 - [ ] The version before updates to it, with its tabs back. Try it with the real feed at a test address first
 - [ ] A Mac with Apple silicon starts it. Intel may follow, and needs a real Intel Mac to try it on first
-- [ ] Upload the dmg and `.delta` files **first**, and `appcast.xml` last. Otherwise the feed names files that do not exist yet. `wrangler r2 object put selancar-downloads/<name> --file <file> --remote` uploads one, up to 300 MB
-- [ ] Tag the commit, and keep the dmg for the next release
+- [ ] Publish it, see below, and keep the dmg for the next release
+
+### Publish
+
+Only with the owner's yes. The files first and `appcast.xml` last, because the feed must not name a file that does not exist yet. One file can have up to 300 MB.
+
+```sh
+v=0.1.0
+cd build/release
+wrangler r2 object put selancar-downloads/Selancar-$v-arm64.dmg --file Selancar-$v-arm64.dmg --content-type application/x-apple-diskimage --remote
+curl -sI https://selancar-downloads.akalstack.com/Selancar-$v-arm64.dmg | head -1    # has to say 200
+wrangler r2 object put selancar-downloads/appcast.xml --file appcast.xml --content-type application/xml --remote
+cd ../..
+
+git tag -a v$v -m "Selancar $v" <the commit the app was built from>
+git push origin v$v
+gh release create v$v build/release/Selancar-$v-arm64.dmg --prerelease --title "Selancar $v" --notes-file <its part of CHANGELOG.md>
+```
+
+Then put the link into the website and deploy it, see [its README](../website/README.md#the-download).
 
 ### When a release is bad
 
@@ -63,7 +85,7 @@ Put the older `appcast.xml` back, so nobody else gets the bad version. Selancar 
 
 ## Following Chromium's security releases
 
-This starts as soon as Selancar ships with Chromium. Chromium's fixes are public the day they come out, so a browser that is late is an easy target.
+This starts with 0.1.0. Chromium's fixes are public the day they come out, so a browser that is late is an easy target.
 
 - **Watch** the "Stable Channel Update for Desktop" posts on [chromereleases.googleblog.com](https://chromereleases.googleblog.com). A new stable version usually comes every week.
 - **Within 72 hours** for a fix that is already used in attacks. The post says "an exploit exists in the wild". Leave everything else out of that release.
@@ -92,7 +114,7 @@ Measured on 23 December 2026 on an M4 with a build that is not the fully optimiz
 - **The Keychain.** Cookies and passwords are locked with a key named "Selancar Safe Storage". macOS gives it only to apps with our signature, so an app that is signed for this Mac only makes macOS ask. Tests use a pretend keychain. `scripts/check-keychain.sh` looks at the real one, and lets a second program try to get into the part that is only for Selancar.
 - **Room while updating.** Sparkle unpacks the new app beside the old one. For a moment that takes about 1.4 GB.
 - **Memory of older versions.** `generate_appcast` unpacks every older dmg to make small updates. Three older versions, still for both kinds of Mac, needed about 5 GB in the temporary folder.
-- **The list of dangerous sites and files.** The key of `SELANCAR_SAFE_BROWSING_KEY` goes into the app's `Info.plist` and only to Google's service for this list. It can be read out of the app, so limit it at Google to the Safe Browsing API. Without a key nothing is asked, nothing is warned of, and Settings says so. With one, Chromium keeps the list on this Mac and sends the first bytes of a scrambled address only when one looks like an entry. Chromium's other reports, which contain whole addresses, are off in our build: those about downloads, about passwords and of its own model for traps.
+- **The list of dangerous sites and files.** The key of `SELANCAR_SAFE_BROWSING_KEY` goes into the app's `Info.plist` and only to Google's service for this list. It can be read out of the app, so it is limited at Google to `safebrowsing.googleapis.com`. Looked at on 2026-12-28: Chromium asks only that host, for its lists and for single entries (version 5, and version 4 for some), and both answer with this limit. Google's [terms](https://developers.google.com/safe-browsing/terms) allow **only what is not commercial**, so a paid plan needs Web Risk or an agreement first. They also ask that a warning only suspects, names Google and links to its advisory, and that Settings says that the list has gaps. The app does so. Without a key nothing is asked, nothing is warned of, and Settings says so. With one, Chromium keeps the list on this Mac and sends the first bytes of a scrambled address only when one looks like an entry. Chromium's other reports, which contain whole addresses, are off in our build: those about downloads, about passwords and of its own model for traps.
 - **Rights for hardware.** Bluetooth and USB are for signing in with a phone or a security key. macOS asks before the first use of Bluetooth.
 
 ### Widevine, once there is a contract

@@ -1,6 +1,19 @@
 # Waiting for the owner
 
-What only you can do or decide: it needs your account, your hand, your money or your yes. Gone through completely on 2026-12-27. Everything else goes on around it, with a sensible choice made for now. What is settled stands at the end.
+What only you can do or decide: it needs your account, your hand, your money or your yes. Gone through completely on 2026-12-28. Everything else goes on around it, with a sensible choice made for now. What is settled stands at the end.
+
+## Before 0.1.0 is out
+Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
+
+**Only you can do it, and the download waits for it:**
+1. Say yes to publishing: the download, the feed and the website. [releasing.md](releasing.md#publish) has the commands.
+2. Open the finished dmg on another Mac that never had Selancar, downloaded with a browser. macOS should not warn. No second Mac was here to try it on.
+3. Keep a second copy of the key for updates in your password manager.
+4. Use it for a day with your own sites and one real AI: import, sign in, a call with camera and microphone. A program tried all of that with made-up pages only.
+
+**Soon after:** decide who watches Chromium's security releases, and on which machine they are built. The first fixes usually come within a week.
+
+**Everything else below can wait.** It is trying things with your own accounts, matters of taste, or services that let Selancar in only later. What does not work without it is named on the website and in the changelog: Apple Passwords, notifications of closed sites, and some protected video.
 
 ## Try these first
 1. Use Selancar as your main browser for a week and note what annoys you.
@@ -25,9 +38,12 @@ What only you can do or decide: it needs your account, your hand, your money or 
 - [ ] **Look at your profiles in Selancar.** On 2026-12-23 window tests wrote into `~/Library/Application Support/Selancar`, the last time at 21:26, see [the findings](stage-4d-findings.md#tests-reached-the-real-selancar-folder). A profile "Work" or tabs with an address like `127.0.0.1` are from the tests. Tabs and profiles of your own from before may have been replaced there. Nothing in the folder was read, repaired or deleted since. If nothing of yours is in it, move the folder to the Trash while Selancar is closed.
 
 ## Stage 0B
-- [ ] **The Chromium build for Intel. Deferred by the owner on 2026-12-23: Apple silicon first, all of it complete.** It ran for about an hour with version 160.0.8195.45, without an error, and got through 42,000 of 120,000 steps. The begun build (4.4 GB) is kept in `out/x64` and can be deleted at any time. To go on, with nothing else heavy running: `JOBS=4 scripts/chromium/build.sh x64`, then `make build`, `scripts/chromium/bundle.sh x64`, and `ENGINE_ARCH=x86_64 APP=build/chromium-x64/Selancar.app scripts/check-engine.sh intel` for the check under Rosetta. A newer version of Chromium starts it from the beginning
+- [ ] **The Chromium build for Intel. Deferred by the owner on 2026-12-23: Apple silicon first, all of it complete.** It was begun once with 160.0.8195.45 and got through 42,000 of 120,000 steps without an error. That begun build is gone, so it starts from the beginning: `JOBS=4 scripts/chromium/build.sh x64`, then `make build`, `scripts/chromium/bundle.sh x64`, and `ENGINE_ARCH=x86_64 APP=build/chromium-x64/Selancar.app scripts/check-engine.sh intel` for the check under Rosetta
 - [ ] Try the Chromium version by hand for a while, on real sites and with real input methods. So far a program typed and clicked on local test pages, behind a locked screen
-- [ ] A Mac or build machine with at least 32 GB of memory for the official, fully optimized build. This Mac has too little
+- [ ] A Mac or build machine with at least 32 GB of memory, for the last part of optimizing: Chromium as one piece while it is linked. 0.1.0 has everything else of an official build, also the training data for speed. This Mac has too little memory for the rest
+
+## Seen while making the pictures
+- [ ] When a site puts a menu of choices inside its label, the card that asks before sending shows all the choices as the name of the field. The value is right. To be fixed after 0.1.0
 
 ## Stage 4K
 - [ ] Ask a real AI with your plan, and a small local model, to compare two products and to show a list to choose from. Both should come as cards. The checks used a pretend AI
@@ -45,16 +61,13 @@ What only you can do or decide: it needs your account, your hand, your money or 
 - [ ] Print one page. The print window opens, but nothing was sent to a printer
 
 ## Stage 2
-- [ ] Confirm that each AI provider's terms allow using its installed app and login this way. What they say is in [ai-core.md](ai-core.md#what-the-providers-terms-say). Codex and OpenCode look allowed. **Claude Code is unclear**: ask Anthropic before a public release. Meanwhile it is built in and works
 - [ ] The icons of the search engines Ecosia (48 pixels) and Startpage (64) come from their own sites, because neither has a page with files for others. If an owner of an icon objects, `EngineIcon` can show a letter instead
 - [ ] **Try Quick Links with your own work.** Open one ticket, then type the code of another. Look at **Make a Quick Link…** and at Settings > General > Quick Links. One public ticket was tried on 2026-12-24 and worked, no site that needs a sign-in. Not taken over on import: keyword bookmarks of Firefox and site searches of Chrome, because the readers of the import do not see them
 - [ ] **Search once with Brave Search.** On 2026-12-24 it asked an empty profile "Verifying you're not a bot", with one button. The address was right, and the other five showed their results at once. Press the button once and see whether it asks again. If it does so every time, other people will meet it too
 - [ ] **Grok Build:** press Get and Sign In in Settings > AI, and try a real task, a message in the middle of it, and Sign Out. The real SDK was only tried against a pretend service, without a sign-in. Look at a plan that has only Auto too, and whether its picture tool gets only the description. Until then pictures from it are not offered
-- [ ] **Ask a lawyer about the SDK of Grok Build** before a release. Its licence is "All rights reserved", under Cursor's Terms of Service. Selancar is GPL, passes nothing of it on, and fetches it from the maker after a click. Is that fine for both sides?
 - [ ] **Muse:** install Muse Code, sign in (`muse`) and try a real task. It is built in from its documents and was only played with a pretend program. Its row in Settings then says whether the check of its tools passes. Look at how Muse Code says that nobody is signed in
 - [ ] **Antigravity:** press Sign In in Settings > AI, paste the code from Google's page, and try a real task. Look whether a chat finds the login, because Selancar gives the program an empty folder of its own and relies on the login being in the Keychain. Its tools and the start of the sign-in were tried with the real program, a real login was not
-- [ ] **Sign in to Codex from setup or Settings** with a real account, once with Selancar as the default browser and once with another. Only tried with pretend programs. Claude and Muse show their command for Terminal instead: Anthropic's terms do not let other products offer its login, and Meta has to be asked
-- [ ] Ask Meta whether a plan may be used through Selancar. Their login is "for use with Muse Code only", and Selancar uses the unmodified Muse Code.
+- [ ] **Sign in to Codex from setup or Settings** with a real account, once with Selancar as the default browser and once with another. Only tried with pretend programs. Claude and Muse show their command for Terminal instead: Anthropic's terms do not let other products offer its login, and Meta's say that theirs is for Muse Code only
 - [ ] A real task with Codex. The plan's limit is used up until 2027-01-05. It passed with a pretend model
 - [ ] Decide whether our own small agent loop goes too. It is only used for Ollama and for models with at most 24,000 tokens, where OpenCode 2.6.7 fails. The way out for Ollama would be a copy of the model with more room, made on the person's Mac through `/api/create`. The reasons are in [ai-core.md](ai-core.md#added-models-and-keys-without-an-app)
 - [ ] A real task with OpenCode. Its free models were at their limit or did not answer. It passed with a pretend model
@@ -65,12 +78,11 @@ What only you can do or decide: it needs your account, your hand, your money or 
 ## Stage 3
 What was built and tried is in [the findings](stage-3-findings.md), and the steps are in [releasing.md](releasing.md).
 
-- [ ] Sign and notarize with the real certificate, as the first step of a release. The account, the certificate, the key and the script are ready, and signing alone is done every day. Notarizing sends the app to Apple, so it waits for your yes to a release
 - [ ] Keep a second copy of the real key for updates in another safe place, such as a password manager. The key was made on 2026-12-24 and lies on the owner's Mac, outside the repository
-- [ ] Approve the public download. The website is online since 2026-12-24 at https://selancar.akalstack.com, and its download button says that it is not out yet
+- [ ] Approve the public download. The website is online since 2026-12-24 at https://selancar.akalstack.com, and its download button says that it is not out yet. A new one is ready in `website/`
 - [ ] Take the website's pictures again on a Retina screen, with `scripts/site-pictures.sh`. They show the app of 2026-12-27, but this Mac's display is not Retina, so they are a little soft. The ones online are older, until you say yes to publishing the website again
-- [ ] A lawyer for the contributor agreement and the privacy page. Drafts of both are there, marked as drafts. They need akalstack's legal name, a contact and the host
-- [ ] Trademark check for the name
+- [ ] Finish the contributor agreement before code of others is taken in. Its draft needs akalstack's legal name and a contact. Issues and ideas do not wait for it
+- [ ] Register "Selancar" as a trademark, if you want to. Nothing waits for it. What was found about the name stands [below](#settled)
 - [ ] Two or three people who never saw Selancar, for the first day: install, import, browse, update
 - [ ] Decide who watches Chromium's security releases, and a machine that can build them within 72 hours
 
@@ -136,9 +148,7 @@ Checked on the web on 2026-12-23, without legal advice.
 - [ ] **Ask castLabs for the price and the steps of a check for Widevine** (3pl@castlabs.com). Google itself answers that browsers go through such partners. After the check, castLabs' service signs each build. The price is not public: people in forums name about 9,000 to 10,000 dollars, which nobody has confirmed. Helium asked Google in October 2025 and had it in December 2026, Zen is still waiting, so ask early. Nothing is sent, signed or paid without the owner. Sources: [castLabs on custom browsers](https://github.com/castlabs/electron-releases/wiki/EVS#3pl), [Helium's request](https://github.com/imputnet/helium/issues/116)
 - [ ] **Try your own streaming services with protected playback**, such as Netflix. On 2026-12-23 Spotify and Apple TV played in Selancar, after Apple TV had shown an error once whose reason is open. The rest needs your subscription
 - [ ] **Protected playback on Windows, with Stage 6.** Check on a real PC which protection WebView2 offers to other apps, and whether extensions, passkeys and real clicks work in it. Its official pages do not say this clearly
-- [ ] **Patents of H.264, AAC and HEVC before the first public download.** Selancar will use only the Mac's own players (decided on 2026-12-24). Ask the lawyer whether that is enough. Via LA's pages do not say how a browser is treated that uses the players of the system
-- [ ] **A key and terms for Google's list of dangerous sites.** The key belongs to whoever publishes the app. Check whether its free terms fit an app with a paid plan. It goes into `SELANCAR_SAFE_BROWSING_KEY` when building ([releasing](releasing.md#every-release)). Until then the warnings are only tried with made-up sites that Chromium is told to treat as dangerous, and Settings says that this build has no list
-- [ ] **Notifications of sites that are closed** go through Google's push service. It needs a key of whoever publishes the app, as the list of dangerous sites does. While Selancar runs, an open site can show them without it
+- [ ] **Notifications of sites that are closed** go through Google's push service. It needs a key of whoever publishes the app, and the one for dangerous sites is not for this. While Selancar runs, an open site can show them without it
 - [ ] **Try your everyday sites once** and what needs a real thing plugged in. [everyday-sites.md](everyday-sites.md) has the list: Meet, Zoom, WhatsApp, YouTube, Spotify, Netflix, Google Docs, your bank and a shop, and below it passkeys on a phone or a key, USB and Bluetooth devices, a card with Touch ID and a proxy. Among them signing in with Google or Apple in a small window, a payment and a shared document: made-up ones pass, but every service does it a little differently. If something is wrongly stopped, say at which site
 - [ ] **Media keys, full screen video and VoiceOver**, with the screen unlocked: play a song, press the keys of the keyboard and of your headphones, make a film full screen, and listen once to the player and the Solve window
 - [ ] **The makers' test pages for CAPTCHAs.** Selancar was only tried with made-up copies. Open the demo pages of reCAPTCHA, hCaptcha and Turnstile in a task once, and see that **Solve** comes and AI goes on after you did it
@@ -233,6 +243,13 @@ Services that let Selancar in only after you registered it or asked them. Until 
 - [ ] Windows and Linux computers for building and testing
 
 ## Settled
+- [x] **Terms, licences and the name, without a lawyer and without letters to companies.** Decided by the owner on 2026-12-28, after reading the sources. The risks left are small and accepted:
+  - **Claude Code** is in 0.1.0: the unmodified program, signed in outside of Selancar, with an API key as an equal choice, named only in plain words. If Anthropic objects, one line and a new version take it out, see [ai-core.md](ai-core.md#what-the-providers-terms-say)
+  - **Codex and Muse Code** the same way: the unmodified program and the person's own sign-in
+  - **Grok Build** stays fetched from the maker's package after a click, never bundled, copied or changed
+  - **H.264, AAC and HEVC:** only the Mac's own players. Via LA says that makers of products with an encoder or decoder need a licence ([AAC](https://via-la.com/licensing-programs/aac/), [H.264](https://via-la.com/licensing-programs/avc-h-264/)), and does not say how it sees an app that calls those of the system. `scripts/chromium/codecs.sh` proves that ours has none
+  - **The name:** the register of Indonesia has 22 entries with the word, for food, matches, cigarettes, cooking oil and the like, and none seen for software (classes 9 and 42). TMview has one, for rice in Thailand, ended. That was a search for the same word, not for similar ones
+- [x] **A key for Google's list of dangerous sites and files.** It works since 2026-12-28 and is limited to `safebrowsing.googleapis.com`, which is all that Chromium asks for this. **Its terms allow only what is not commercial.** 0.1.0 is free and sells nothing. Before there is a paid plan, change to Google's Web Risk or agree with Google
 - [x] Measure again on a calm Mac. Done on 2026-12-23, see [the findings](stage-4-findings.md#smoothness)
 - [x] A real signature for the app with Chromium. Done on 2026-12-23 with `scripts/with-signature.sh`, see [the findings](stage-4l-findings.md)
 - [x] **Ask Apple to add Selancar to the browsers that may use Apple Passwords.** Sent on 2026-12-23 with the owner's yes: https://github.com/apple/password-manager-resources/issues/2003. It works only after Apple adds it and a later macOS update brings the change

@@ -8,7 +8,9 @@
 # The real one needs these. Nothing of it belongs into the repository:
 #   SELANCAR_VERSION          such as 0.2.0
 #   SELANCAR_SIGN_IDENTITY    "Developer ID Application: Name (TEAM)", as `security find-identity -v -p codesigning` shows
-#   SELANCAR_NOTARY_PROFILE   the name given to `xcrun notarytool store-credentials`
+#   SELANCAR_NOTARY_PROFILE   the name given to `xcrun notarytool store-credentials`, or instead a key of App Store Connect:
+#     SELANCAR_NOTARY_KEY, SELANCAR_NOTARY_KEY_ID and SELANCAR_NOTARY_ISSUER, the file and the two ids that belong to it
+#   SELANCAR_SAFE_BROWSING_KEY  Google's key for its list of dangerous sites
 #   SELANCAR_KEY_FILE         the private key for updates, from scripts/update-key.swift
 #   SELANCAR_UPDATE_KEY       the public key that belongs to it
 #   SELANCAR_FEED_URL         https address of appcast.xml
@@ -41,7 +43,8 @@ case "${1:-}" in
   ;;
 "")
   dry=no
-  for name in VERSION SIGN_IDENTITY NOTARY_PROFILE KEY_FILE UPDATE_KEY FEED_URL DOWNLOADS_URL; do
+  [ -n "${SELANCAR_NOTARY_KEY:-}" ] || : "${SELANCAR_NOTARY_PROFILE:?is missing, and SELANCAR_NOTARY_KEY too. To practice without an account: scripts/release.sh --dry-run}"
+  for name in VERSION SIGN_IDENTITY SAFE_BROWSING_KEY KEY_FILE UPDATE_KEY FEED_URL DOWNLOADS_URL; do
     eval "value=\${SELANCAR_$name:-}"
     [ -n "$value" ] || fail "SELANCAR_$name is missing. To practice without an account: scripts/release.sh --dry-run"
   done
@@ -61,7 +64,14 @@ export SELANCAR_VERSION SELANCAR_BUILD SELANCAR_SIGN_IDENTITY SELANCAR_UPDATE_KE
 
 notarize() {
   if [ "$dry" = yes ]; then echo "skipped: notarizing $(basename "$1") needs the Apple Developer account"; return; fi
-  xcrun notarytool submit "$1" --keychain-profile "$SELANCAR_NOTARY_PROFILE" --wait
+  if [ -n "${SELANCAR_NOTARY_KEY:-}" ]; then
+    set -- "$1" --key "$SELANCAR_NOTARY_KEY" --key-id "$SELANCAR_NOTARY_KEY_ID" --issuer "$SELANCAR_NOTARY_ISSUER"
+  else
+    set -- "$1" --keychain-profile "$SELANCAR_NOTARY_PROFILE"
+  fi
+  # It ends well also when Apple says no, so its word is looked at.
+  xcrun notarytool submit "$@" --wait | tee "$work/notarized"
+  grep -q "status: Accepted" "$work/notarized" || fail "Apple did not notarize $(basename "$1")."
 }
 
 step "Build and sign $SELANCAR_VERSION ($SELANCAR_BUILD)"

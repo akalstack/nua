@@ -4,9 +4,9 @@ The calm browser that works with your own AI. Free, open source. For Mac, by aka
 
 Selancar (se-lan-char), Indonesian for surfing.
 
-Selancar is at an early stage. The native interface, the everyday browser and the chat with a real AI work. It browses real sites with Selancar's own build of Chromium ([findings](docs/stage-0b-findings.md)), or, without that build, with the engine that comes with macOS. The [complete plan](docs/PLAN.md) says what comes when, and the findings of [Stage 0A](docs/stage-0a-findings.md), [Stage 0C](docs/stage-0c-findings.md), [Stage 1](docs/stage-1-findings.md), [Stage 2](docs/stage-2-findings.md) and [Stage 3](docs/stage-3-findings.md) say what works, what was measured and what was not tested.
+**The first version, 0.1.0, is a beta and is being prepared.** There is no download yet; until then you can build it yourself. It browses with Selancar's own build of Chromium, or, without that build, with the engine that comes with macOS. The [changelog](CHANGELOG.md) says what it does and what does not work yet, and the [complete plan](docs/PLAN.md) what comes when. What was measured and what was not tested is in the findings of each stage in [docs](docs).
 
-**Not ready for daily use.** It is young, and much will still change. AI answers with Claude Code, Codex or OpenCode if they are installed, or with a local model or API you add in Settings. Large added models work through [OpenCode](https://github.com/anomalyco/opencode) (MIT license), which Selancar can fetch after you click.
+It is young, and much will still change. AI answers with Claude Code, Codex or OpenCode if they are installed, or with a local model or API you add in Settings. Large added models work through [OpenCode](https://github.com/anomalyco/opencode) (MIT license), which Selancar can fetch after you click.
 
 ## Run it
 
@@ -37,7 +37,7 @@ With a finished build of our Chromium in `CHROMIUM_ROOT`, the app runs on it. Th
 | `make demo` | Serve local test pages |
 | `make clean` | Remove everything that was built |
 
-The app is not signed by a registered developer. Build it on the Mac you run it on, and macOS opens it without questions. It does not look for updates: get the newest code and build again.
+An app you build yourself is not signed by a registered developer. Build it on the Mac you run it on, and macOS opens it without questions. It does not look for updates: get the newest code and build again.
 
 `make bench` records the app's window, so macOS asks to allow Screen Recording for your terminal.
 

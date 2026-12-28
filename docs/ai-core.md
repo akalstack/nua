@@ -293,27 +293,28 @@ Models that run another AI app inside OpenCode (Claude Agent) are left out, sinc
 
 ## What the providers' terms say
 
-Read on 2026-12-23. This is not legal advice, and the owner has to confirm it before a release. It is listed in [DEFERRED.md](DEFERRED.md).
+Read on 2026-12-23 and again on 2026-12-28. This is not legal advice. The owner decided on 2026-12-28 to go by it without a lawyer and without letters, and accepts the small risks that are left.
 
-**Anthropic, Claude Code: unclear, ask first.**
-- [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance.md) says that signing in with a plan is meant for ordinary use of Claude Code and Anthropic's own apps. Other developers may not offer a Claude.ai login in their product or route requests through plan logins for their users.
-- The same page allows running the unmodified Claude Code program where the end user signs in with their own subscription. Using Claude Code inside a product falls under the Commercial Terms, and its name and logo may not be used as own branding.
-- The [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md) page repeats that third parties need approval to offer the login or its limits.
-- Selancar starts the unmodified program, offers no login of its own and never sees one. That is closer to the allowed case, but the text does not clearly cover it.
+**To take a provider out,** put its name into `WITHDRAWN` in `core/src/store.rs` and publish a new version. It is then neither started nor looked for, it is in no list, chats with it say that it is off, and everything else goes on. What the person chose is kept.
+
+**Anthropic, Claude Code: in 0.1.0, within narrow limits.**
+- [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance.md) lets a person sign in to the unmodified program with their own plan. Developers of other products should use API keys, and may not offer the Claude login or route requests through plans for their users. The name and the logo may not be used as own branding.
+- [Using the Agent SDK with a plan](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan) says that use by third-party apps counts against the limits of the plan.
+- So Selancar keeps to this: it starts only the program the person installed, unchanged. It never starts a sign-in, and only names the command for Terminal. It reads, stores and passes on no token. A key from the person is an equal choice. No text says that a plan is included. The name stands in plain words where it says what runs, and Anthropic's logo is nowhere.
 
 **OpenAI, Codex: looks allowed.**
 - The [app server](https://learn.chatgpt.com/docs/app-server.md) is described as the way to build Codex into your own product, including its login and approvals. For automated workflows they recommend an API key.
 - The [terms of use](https://openai.com/policies/terms-of-use/) forbid sharing an account and pulling out data by program. Selancar does neither: the person starts each task.
 
-**OpenCode: allowed.** It is MIT licensed. Each provider that the person connected to it has terms of its own. Its [Claude Agent](https://opencode.ai/docs/claude-agent.md) provider has the same open question as Claude Code.
+**OpenCode: allowed.** It is MIT licensed. Each provider that the person connected to it has terms of its own. Its [Claude Agent](https://opencode.ai/docs/claude-agent.md) provider is left out.
 
 **Google, Antigravity: allowed.** Section 6 of the [terms](https://antigravity.google/terms) permits the unmodified program with another interface over the Agent Client Protocol. It forbids taking its login out, changing it, and using it as a bare model. With a personal account Google may use chats to improve its products unless the person opts out. Settings says so.
 
-**Meta, Muse Code: ask first.** The [login of a plan](https://dev.meta.ai/docs/muse-code/subscriptions) is "for use with Muse Code only". Selancar starts the unmodified Muse Code and never reads its login. Plans begin in Contributor mode, in which Meta may train on the content. Settings says so.
+**Meta, Muse Code: the same narrow way.** The [login of a plan](https://dev.meta.ai/docs/muse-code/subscriptions) is "for use with Muse Code only". Selancar starts the unmodified Muse Code and never reads its login. Plans begin in Contributor mode, in which Meta may train on the content. Settings says so.
 
-**Grok Build: ask before a release.** The [SDK](https://cursor.com/docs/api/sdk/typescript) is made for other products and has a sign-in for them. Its licence says "All rights reserved. Use is subject to Cursor's Terms of Service". So Selancar passes nothing of it on: the person gets it from the maker. Whether that is fine has to be confirmed.
+**Grok Build: as the SDK is meant, a small risk accepted.** The [SDK](https://cursor.com/docs/api/sdk/typescript) is made for calling the agent from other code and has a sign-in for other products. Its licence says "All rights reserved. Use is subject to Cursor's Terms of Service", and nothing there expressly allows or forbids what Selancar does. So Selancar passes nothing of it on: the person gets it from the maker with a click, it is not changed, and they sign in themselves.
 
-**Until it is confirmed:** the app names these programs only to say what is installed, uses no logos of theirs, and never suggests that a plan is part of Selancar. APIs and local models have no such question.
+**For all of them:** the app names these programs only to say what runs, and never suggests that a plan is part of Selancar. A logo is shown only where its maker offers it for that, see [Resources/Providers](../Resources/Providers/README.md). APIs and local models have no such question.
 
 ## Added models and keys without an app
 

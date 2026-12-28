@@ -2420,7 +2420,7 @@ Every Mac app draws its windows and handles clicks on one main thread. That is n
 
 **Chromium**
 - Pages keep running in their own processes, so a slow page cannot freeze the interface.
-- Released versions use Chromium's full optimization (official build, link-time optimization and speed profiles). Test builds skip it, so they are not used to compare speed with Chrome.
+- Released versions use Chromium's full optimization (official build, link-time optimization and speed profiles). 0.1.0 has all of it but link-time optimization, which needs a Mac with at least 32 GB of memory. Quick builds for work skip more, so they are not used to compare speed with Chrome.
 - Chromium background services that Selancar does not use are turned off, except security ones.
 
 **Targets, measured on each release**
@@ -2473,15 +2473,14 @@ Decided on 2026-12-24. Somebody can record encrypted traffic today and open it o
 | Extensions expect Chrome's own window | Some buttons or popups may fail | Keep Chromium's tab and extension systems; test in Stage 0B |
 | Web pages can try to trick the AI | It could take a wrong action | Permission levels, approvals and hostile-page tests before each release |
 | Security updates never end | An old browser is unsafe | Keep patches small; automate updates before the public beta |
-| H.264 and AAC are patented | A fee for each copy: H.264 is listed as free for the first 100,000 copies a year, AAC from 0.98 dollars a copy plus 1,000 or 15,000 dollars once (Via LA, read on 2026-12-24) | The public version leaves out our own players and uses those of the Mac. Until that is built and checked, no public download. A lawyer confirms that this is enough, because Via LA's pages do not say it |
-| Limited disk space here | Both Chromium builds may not fit at once | About 107 GB is free on the external drive, so Stage 0B builds one architecture at a time |
-| This Mac has 16 GB of memory | Full builds take hours and slow the Mac down | Build overnight; consider a separate build machine before the beta |
+| H.264 and AAC are patented | A fee for each copy: H.264 is listed as free for the first 100,000 copies a year, AAC from 0.98 dollars a copy plus 1,000 or 15,000 dollars once (Via LA, read on 2026-12-24) | The public version leaves out our own players and uses those of the Mac, and `scripts/chromium/codecs.sh` has to pass on every release. Via LA's pages do not say how it sees that. The owner accepted this small risk on 2026-12-28 |
+| Limited disk space here | Two Chromium builds do not fit at once | The external drive had 22 GB free on 2026-12-28, with one build on it. Only one is kept |
+| This Mac has 16 GB of memory | Full builds take hours and slow the Mac down | Four steps at a time, and no link-time optimization. A build machine is needed to follow urgent fixes within 72 hours without stopping other work |
 | Intel Macs are being phased out | Fewer users and harder testing | Deferred. Shared code stays free of parts that only work on Apple silicon |
 | Protected video needs Google's approval | Some streaming services will not work | Get Selancar checked by castLabs, a partner of Google, as Helium did. Until then use the protection of the system in a tab with the system's engine, and say clearly which services were really tried |
 
 ## 9. What we need
 
-- **For Stage 0B:** about 107 GB is free on the external drive, so it builds one architecture at a time
 - **Before the beta:** a Mac with Apple silicon that never had Selancar, for a first install. The Apple Developer account is there
 - **From you:** a short recording of the Duet animations you like
 
@@ -2506,7 +2505,7 @@ Decided on 2026-12-24. Somebody can record encrypted traffic today and open it o
 **Rules from day one**
 1. **Contributor agreement:** outside contributors let akalstack also use their code under other licenses. No outside code is accepted before this is ready and checked by a lawyer.
 2. **No copied GPL code:** do not copy code from other GPL or AGPL projects into the app. Permissive licenses such as MIT, BSD and Apache-2.0 are fine, with their notices.
-3. **Protect the name:** check and register the Selancar trademark before the public beta. The code can be copied, but the name cannot.
+3. **Protect the name:** the code can be copied, but the name cannot. It was looked up in the registers on 2026-12-24. Registering it is the owner's choice, and the beta does not wait for it (2026-12-28).
 
 **Check before charging:** Anthropic's and OpenAI's terms for anything that uses a person's own plan, and tax and payment handling.
 
