@@ -41,7 +41,8 @@ final class PretendExtensions: ExtensionEngine {
     func extensionButtons(in window: NSWindow) -> [ExtensionButton] { buttons }
     func pressExtension(_ id: String, in window: NSWindow) {}
     func loadExtension(at folder: URL) async -> String? { nil }
-    func closeExtensionPopup(in window: NSWindow) {}
+    var closedPopups = 0
+    func closeExtensionPopup(in window: NSWindow) { closedPopups += 1 }
 }
 
 extension AppTests {
@@ -102,6 +103,15 @@ extension AppTests {
             #expect(model.places == 1 && model.row(places: 1).shown.isEmpty)
             all.set("b", isKept: true)
             #expect(model.places == 2 && model.row(places: 2).shown.map(\.id) == ["b"])
+        }
+
+        @Test func `a small window without a place closes only after the engine has told about it`() async throws {
+            let model = ExtensionsModel(engine: engine, all: all), window = NSWindow()
+            window.isReleasedWhenClosed = false
+            model.attach(to: window)
+            engine.delegate?.extensionDidOpenPopup("a", view: NSView(), size: CGSize(width: 200, height: 100))
+            #expect(engine.closedPopups == 0)
+            try await until("it is closed") { self.engine.closedPopups == 1 }
         }
 
         @Test func `a card says that an extension which controls pages has rules of its own`() {

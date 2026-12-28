@@ -157,6 +157,11 @@ days.at("2026-12-01T09:00").await;
 
 `RealPointer` in `Tests/SelancarTests` takes the way of the real pointer: AppKit finds out what it is on. Use it for everything that lights up, has a name or changes the shape of the pointer. `Pointer` calls the views by itself and is only for tests about what a view does then. In the app `PointerLook` is the one place that decides what is below the pointer, and `KeyboardRing` when a ring shows. A new button needs nothing of its own for either.
 
+## When a signed app is checked, or timers run late
+
+- **A signed app belongs on the internal disk for its check.** From another disk macOS first asks the person whether it may read there, and behind a locked screen its video encoder waits for that answer without an end. The part `codecs` then hangs.
+- **macOS delays the timers of a program that runs behind a locked screen for hours.** A pause of 20 ms took 120 ms on 2026-12-28, so films played at half their speed and `codecs` said "stands still". `python3 -c "import time; t=time.time(); [time.sleep(.02) for _ in range(50)]; print(time.time()-t)"` should say about 1.2. When it says 5, what measures time has to wait.
+
 ## Look at it
 
 The app can play steps and take a picture of itself. All steps are in `Sources/Selancar/Development/Rehearsal.swift`.

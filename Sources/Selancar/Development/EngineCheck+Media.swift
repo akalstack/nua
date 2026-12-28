@@ -288,6 +288,9 @@ extension EngineCheck {
         window.miniaturize(nil)
         await pause(1.2)
         await back("the Dock")
+        // Its buttons would lie at the end of the sidebar, where the parts after this one click.
+        await center.remove(guest.id)
+        check("the other profile is gone", window.shell === shell && !center.hasSeveralProfiles)
         // And the cross.
         store.select(quiet, from: .keyboard)
         _ = await wait(6) { self.item(film)?.media.isFloating == true && !self.floatingWindows.isEmpty }

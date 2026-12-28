@@ -102,7 +102,10 @@ extension ExtensionsModel: ExtensionEngineDelegate {
 
     func extensionDidOpenPopup(_ id: String, view: NSView, size: CGSize) {
         guard let (content, place) = anchor(id) else {
-            if let window { engine?.closeExtensionPopup(in: window) }
+            // The engine is still telling about this page, and must not lose it before it is done.
+            DispatchQueue.main.async { [weak self] in
+                if let self, popover == nil, let window { engine?.closeExtensionPopup(in: window) }
+            }
             return
         }
         let popover = NSPopover()
