@@ -206,7 +206,10 @@ final class ProfileLook {
     }
 
     /// A theme somebody else made. Its pictures are made anew, and one that is broken is left out.
-    func open(_ data: Data) async throws -> BrowserTheme? {
+    /// - Parameter old: The one it is a newer version of. It keeps its place, and the name the person gave it.
+    func open(_ data: Data, from origin: BrowserTheme.Origin? = nil, inPlaceOf old: BrowserTheme? = nil) async throws
+        -> BrowserTheme?
+    {
         guard let pictures, !isFixed else { return nil }
         let file = try await Task.detached { try ThemeFile(data) }.value
         var new: [String: PlacedPicture] = [:]
@@ -214,9 +217,13 @@ final class ProfileLook {
             new[name] = try? await pictures.add(picture, isFigure: name == file.theme.look.figure?.file).picture
         }
         let theme = BrowserTheme(
-            name: file.theme.name, maker: file.theme.maker, line: file.theme.line, look: file.theme.look.withFiles(new),
-            credits: file.theme.credits)
-        setSaved([theme] + saved)
+            id: old?.id ?? UUID().uuidString, name: old?.name ?? file.theme.name, maker: file.theme.maker, line: file.theme.line,
+            look: file.theme.look.withFiles(new), credits: file.theme.credits, origin: origin)
+        if let old, saved.contains(where: { $0.id == old.id }) {
+            setSaved(saved.map { $0.id == old.id ? theme : $0 })
+        } else {
+            setSaved([theme] + saved)
+        }
         return theme
     }
 

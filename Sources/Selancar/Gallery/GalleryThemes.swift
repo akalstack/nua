@@ -1,4 +1,5 @@
 import AppKit
+import SelancarAI
 import SelancarCore
 import SwiftUI
 import UniformTypeIdentifiers
@@ -24,6 +25,11 @@ struct GalleryThemes: View {
                     ThemeCards(
                         shell: shell, model: model, themes: ThemeScene.allCases.map { $0.theme() }, layout: layout, canMake: true)
                 }
+                if !shell.onlineThemes.isEmpty {
+                    GallerySection(title: say("More themes"), note: say("They are loaded when you use one")) {
+                        ThemeCards(shell: shell, model: model, themes: [], online: shell.onlineThemes, layout: layout)
+                    }
+                }
                 if !look.saved.isEmpty {
                     GallerySection(title: say("Yours")) {
                         ThemeCards(shell: shell, model: model, themes: look.saved, layout: layout)
@@ -39,6 +45,7 @@ struct ThemeCards: View {
     let shell: ShellModel
     let model: GalleryModel
     let themes: [BrowserTheme]
+    var online: [GalleryItem] = []
     let layout: GalleryLayout
     var canMake = false
 
@@ -47,6 +54,7 @@ struct ThemeCards: View {
         LazyVGrid(columns: Array(repeating: column, count: layout.hasOneColumn ? 2 : 3), spacing: 20) {
             if canMake { MakeCard { shell.customize(from: .pointer) } }
             ForEach(themes) { ThemeCard(shell: shell, model: model, theme: $0) }
+            ForEach(online) { OnlineThemeCard(shell: shell, model: model, item: $0) }
         }
     }
 }
@@ -72,7 +80,8 @@ private struct ThemeCard: View {
     var body: some View {
         PictureCard(
             title: theme.name,
-            line: theme.line.isEmpty ? theme.maker.isEmpty ? say("Yours") : say("By \(theme.maker)") : theme.line
+            line: theme.line.isEmpty ? theme.maker.isEmpty ? say("Yours") : say("By \(theme.maker)") : theme.line,
+            maker: theme.line.isEmpty ? nil : theme.maker.isEmpty ? say("Yours") : say("by \(theme.maker)")
         ) {
             model.open(.theme(theme.id), from: theme.id)
         } picture: {
@@ -137,6 +146,27 @@ private struct ThemeActions: View {
     }
 }
 
+/// Who made the pictures. Their licenses ask that they are named.
+struct ThemeCredits: View {
+    let credits: [BrowserTheme.Credit]
+
+    var body: some View {
+        if !credits.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(say("Where the pictures are from")).words(13, .semibold).foregroundStyle(Theme.ink)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(credits, id: \.self) { credit in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(say("“\(credit.title)” by \(credit.maker), \(credit.license)")).words(12).foregroundStyle(Theme.ink)
+                        if let address = credit.address { Text(address).words(12).foregroundStyle(Theme.quiet).lineLimit(1) }
+                    }
+                    .textSelection(.enabled)
+                }
+            }
+        }
+    }
+}
+
 /// A page for one theme: both sides, what it changes, and who made it.
 struct GalleryThemePage: View {
     let shell: ShellModel
@@ -174,20 +204,7 @@ struct GalleryThemePage: View {
                 Fact(say("Corners"), corners), Fact(say("Pictures"), pictures),
             ])
             .padding(.vertical, 6).card()
-            if !theme.credits.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(say("Where the pictures are from")).words(13, .semibold).foregroundStyle(Theme.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(theme.credits, id: \.self) { credit in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(say("“\(credit.title)” by \(credit.maker), \(credit.license)")).words(12).foregroundStyle(
-                                Theme.ink)
-                            if let address = credit.address { Text(address).words(12).foregroundStyle(Theme.quiet).lineLimit(1) }
-                        }
-                        .textSelection(.enabled)
-                    }
-                }
-            }
+            ThemeCredits(credits: theme.credits)
             Text(say("A theme never hides or moves anything, and questions, warnings and the name of the site stay as they are."))
                 .words(12).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
         }

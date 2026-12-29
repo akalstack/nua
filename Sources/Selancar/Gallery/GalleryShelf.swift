@@ -89,7 +89,7 @@ struct GalleryShelf {
             case .skill: entry.skill = skillOf[item.id]
             case .connector(_, .website, _, _, _): break
             case .connector(let address, _, _, _, _): entry.connector = connectorAt[address]
-            case .macro: break
+            case .macro, .theme: break
             }
             used.formUnion([entry.skill?.id, entry.connector?.id].compactMap { $0 })
             return entry
@@ -154,6 +154,7 @@ extension ShellModel {
         let hasAI = ai.isOn(.chat), hasConnectors = hasAI && ai.isOn(.connectors)
         let items = skills.gallery.filter { item in
             if case .connector = item.what { return hasConnectors }
+            if item.isTheme { return false }
             return hasAI || item.worksWithoutAI
         }
         return GalleryShelf(

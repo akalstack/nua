@@ -16,23 +16,31 @@ public struct BrowserTheme: Identifiable, Equatable, Sendable {
         }
     }
 
+    /// The Gallery's one it came from. It is not in a file to give to others.
+    public struct Origin: Equatable, Sendable, Codable {
+        public var id: String, version: Int, hash: String
+        public init(id: String, version: Int, hash: String) { (self.id, self.version, self.hash) = (id, version, hash) }
+    }
+
     public let id: String
     public private(set) var name: String
     public private(set) var maker: String
     public private(set) var line: String
     public private(set) var look: Look
     public private(set) var credits: [Credit] = []
+    public private(set) var origin: Origin?
 
     public static let mostName = 40
 
     public init(
-        id: String = UUID().uuidString, name: String, maker: String = "", line: String = "", look: Look, credits: [Credit] = []
+        id: String = UUID().uuidString, name: String, maker: String = "", line: String = "", look: Look, credits: [Credit] = [],
+        origin: Origin? = nil
     ) {
         self.id = id
         self.name = Self.clean(name, Self.mostName)
         if self.name.isEmpty { self.name = say("My theme") }
         (self.maker, self.line) = (Self.clean(maker, 60), Self.clean(line, 160))
-        (self.look, self.credits) = (look.asTheme, Array(credits.prefix(12)))
+        (self.look, self.credits, self.origin) = (look.asTheme, Array(credits.prefix(12)), origin)
     }
 
     /// One line that cannot be mistaken for something else, such as by letters that change the direction.
@@ -44,7 +52,7 @@ public struct BrowserTheme: Identifiable, Equatable, Sendable {
     }
 
     public func renamed(_ name: String) -> BrowserTheme {
-        BrowserTheme(id: id, name: name, maker: maker, line: line, look: look, credits: credits)
+        BrowserTheme(id: id, name: name, maker: maker, line: line, look: look, credits: credits, origin: origin)
     }
 }
 
@@ -98,7 +106,7 @@ extension Look {
 }
 
 extension BrowserTheme: Codable {
-    private enum Key: String, CodingKey { case id, name, maker, line, look, credits }
+    private enum Key: String, CodingKey { case id, name, maker, line, look, credits, origin }
 
     public init(from decoder: any Decoder) throws {
         let file = try decoder.container(keyedBy: Key.self)
@@ -109,7 +117,7 @@ extension BrowserTheme: Codable {
             line: (try? file.decode(String.self, forKey: .line)) ?? "", look: try file.decode(Look.self, forKey: .look),
             credits: ((try? file.decode([Credit].self, forKey: .credits)) ?? []).map {
                 Credit(title: $0.title, maker: $0.maker, license: $0.license, address: $0.address)
-            })
+            }, origin: try? file.decode(Origin.self, forKey: .origin))
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -120,6 +128,7 @@ extension BrowserTheme: Codable {
         try file.encode(line, forKey: .line)
         try file.encode(look, forKey: .look)
         if !credits.isEmpty { try file.encode(credits, forKey: .credits) }
+        try file.encodeIfPresent(origin, forKey: .origin)
     }
 }
 

@@ -125,8 +125,7 @@ private struct GalleryPages: View {
 
     private var problem: String? {
         guard let skills else { return nil }
-        if skills.draft == nil, skills.review == nil, !model.asksAddress, let problem = skills.problem { return problem }
-        return skills.galleryProblem
+        return skills.draft == nil && skills.review == nil && !model.asksAddress ? skills.problem : nil
     }
 
     @ViewBuilder private func page(_ layout: GalleryLayout) -> some View {
@@ -157,6 +156,8 @@ private struct GalleryPages: View {
             case .theme(let id):
                 if let theme = shell.space.look.theme(id) {
                     GalleryThemePage(shell: shell, model: model, theme: theme, layout: layout).id(id)
+                } else if let item = shell.onlineTheme(id) {
+                    OnlineThemePage(shell: shell, item: item, layout: layout).id(id)
                 } else {
                     gone
                 }

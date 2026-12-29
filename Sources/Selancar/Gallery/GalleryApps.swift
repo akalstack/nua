@@ -90,7 +90,7 @@ struct GalleryApps: View {
 
 /// A package, a theme or a macro that a search found.
 struct GalleryOther: Identifiable {
-    enum What { case package(Package), theme(BrowserTheme), macro }
+    enum What { case package(Package), theme(BrowserTheme), online(GalleryItem), macro }
     let id: String
     let title: String
     let line: String
@@ -116,7 +116,7 @@ struct GalleryOthers: View {
     @ViewBuilder fileprivate func icon(_ other: GalleryOther) -> some View {
         switch other.what {
         case .package(let package): PackageIcon(package: package, size: 40)
-        case .theme: SymbolTile(symbol: "paintpalette")
+        case .theme, .online: SymbolTile(symbol: "paintpalette")
         case .macro: SymbolTile(symbol: "play.square")
         }
     }
@@ -230,6 +230,11 @@ extension ShellModel {
                 GalleryOther(
                     id: "theme " + $0.id, title: $0.name, line: "", kind: say("Theme"), address: .theme($0.id), what: .theme($0))
             }
+        let online = onlineThemes.filter { added(theme: $0) == nil && matches("\($0.title) \(say("Theme"))") }.map {
+            GalleryOther(
+                id: "theme " + $0.id, title: $0.title, line: $0.makerWords, kind: say("Theme"), address: $0.themeAddress,
+                what: .online($0))
+        }
         // The person's own first. A ready one that was added is one of them.
         let own = macrosInGallery.filter { matches("\($0.name) \(say(all: $0.sites)) \(say("Macro"))") }.map {
             GalleryOther(
@@ -241,7 +246,7 @@ extension ShellModel {
                 id: "macro " + $0.rawValue, title: $0.title, line: $0.about, kind: say("Macro"), address: .part(.macros),
                 what: .macro)
         }
-        return packages + themes + own + ready
+        return packages + themes + online + own + ready
     }
 
     /// Opens a prepared page of the public repository. It has the name of the app and nothing else, and the person sends it.

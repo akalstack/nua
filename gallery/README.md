@@ -51,6 +51,22 @@ A file `macros/<id>.json`. The ready macros come with Selancar itself for now (`
 
 `needs_ai` says whether one of its steps asks an AI. With AI off, the Gallery shows only macros without such a step. What is inside `macro` belongs to the part of Selancar that runs macros, and the Gallery hands it over as it is.
 
+## A theme
+
+A folder in `themes/` with three files:
+
+| File | What |
+| --- | --- |
+| `<any name>.selancartheme` | The theme as **Save as a File** in Selancar writes it, at most 60 MB |
+| `preview.jpg` or `preview.png` | A small picture of the window with it, light and dark in one, at most 1 MB and best 1200 × 800 |
+| `theme.json` | `version`, `title`, `description` (one line), `maker` and `license` |
+
+A theme has only colors, pictures and names of fonts. It holds no addresses, and nothing in it runs. **Pictures** are your own work, or their license allows it. Each one is named in the theme with its maker and its license. No brands, no known characters, no real people. The themes that come with Selancar are not here, because they work without a connection.
+
+## For every kind
+
+`needs_app` (`selancar-needs-app` in a skill) names the lowest version of Selancar that can use an entry, such as `0.2`. Older ones do not show it. `maker` is your name. Selancar shows "from the community" beside everything that is not by Selancar itself.
+
 ## The first page
 
 `discover.json` has what Discover shows, chosen by hand and the same for everybody: `start` with three skills, `services` with their sites and connector, `roles` with the services that can fill them, `packages`, `lists`, and `themes`, the names of ready themes that come with Selancar. The icon of a service has its `id` as its name in `Resources/Services`. A package is only a list of skills, services and roles that are set up in one go, for one app or, with `is_work`, for a kind of work. It holds nothing that its parts do not have.

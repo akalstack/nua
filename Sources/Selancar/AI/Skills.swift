@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import SelancarAI
 import SelancarCore
 import SwiftUI
@@ -24,8 +25,6 @@ final class Skills {
     var review: Review?
     /// Why something did not work, said once in the window.
     var problem: String?
-    /// The list was not signed, or could not be reached.
-    private(set) var galleryProblem: String?
     private(set) var isBusy = false
 
     init(shared: AICore) {
@@ -79,15 +78,21 @@ final class Skills {
             ?? sourceFile().appending(path: "../../../../gallery/gallery.json").standardized
     }
 
+    private static let log = Logger(subsystem: "com.akalstack.selancar", category: "gallery")
+    /// Of the app, for what needs a newer one.
+    private static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+
     /// For tests: a list on this Mac, signed with a key that lives as long as the test.
     static var practice: GalleryPlace?
 
-    /// Nil until there is a public place for it. Then nothing is ever fetched.
+    /// Without one nothing is ever fetched.
     static var place: GalleryPlace? {
         if let practice { return practice }
         let info = Bundle.main.infoDictionary ?? [:]
-        let address = LaunchOptions.value(after: "--gallery") ?? info["SelancarGalleryAddress"] as? String ?? ""
-        let key = LaunchOptions.value(after: "--gallery-key") ?? info["SelancarGalleryKey"] as? String ?? ""
+        // An app for trying things asks nobody, unless somebody says whom.
+        func fact(_ name: String) -> String { LaunchOptions.takesAll ? "" : info[name] as? String ?? "" }
+        let address = LaunchOptions.value(after: "--gallery") ?? fact("SelancarGalleryAddress")
+        let key = LaunchOptions.value(after: "--gallery-key") ?? fact("SelancarGalleryKey")
         return address.isEmpty || key.isEmpty ? nil : GalleryPlace(address: address, key: key)
     }
 
@@ -104,12 +109,16 @@ final class Skills {
 
     private func openGallery(_ core: Core) async {
         let list = Self.brought.path(percentEncoded: false)
-        if let opened = try? await core.openGallery(brought: list, place: Self.place) { show(opened) }
-        Preferences.save(gallery.contains(where: \.worksWithoutAI), "galleryWithoutAI")
+        if let opened = try? await core.openGallery(
+            brought: list, place: Self.place, app: Self.version)
+        {
+            show(opened)
+        }
     }
 
     private func show(_ list: Gallery) {
         if gallery != list.items { gallery = list.items }
+        Preferences.save(gallery.contains(where: \.worksWithoutAI), "galleryWithoutAI")
         guard discover != list.discover else { return }
         discover = list.discover
         book = ServiceBook(
@@ -393,13 +402,25 @@ final class Skills {
         guard let core = try? await shared.open(for: visit) else { return }
         await openGallery(core)
         if let place = Self.place {
-            do {
-                show(try await core.refreshGallery(place: place))
-                galleryProblem = nil
-            } catch { galleryProblem = AICenter.words(error) }
+            // One that is not there, not signed or older changes nothing, and the person has nothing to do about it.
+            do { show(try await core.refreshGallery(place: place)) } catch {
+                Self.log.notice("The Gallery's list was not used: \(AICenter.words(error), privacy: .public)")
+            }
         }
         await readUpdates(core)
         await shared.leave(visit)
+    }
+
+    /// A theme of the list or its small picture, also while AI is off.
+    func themeData(_ item: GalleryItem, isPreview: Bool) async -> (data: Data?, problem: String?) {
+        let visit = NSObject()
+        guard let place = Self.place, let core = try? await shared.open(for: visit) else {
+            return (nil, say("There is no address for the Gallery yet."))
+        }
+        defer { Task { await shared.leave(visit) } }
+        do {
+            return (try await core.galleryFile(place: place, item: item.id, version: item.version, isPreview: isPreview), nil)
+        } catch { return (nil, AICenter.words(error)) }
     }
 
     /// The whole text of a skill, and what is new when it is here already. Nothing is added by looking.
@@ -411,7 +432,8 @@ final class Skills {
             item: item, old: added(item))
     }
 
-    static var galleryWorksWithoutAI: Bool { Preferences.load("galleryWithoutAI", false) }
+    /// The list that is online may bring a theme.
+    static var galleryWorksWithoutAI: Bool { place != nil || Preferences.load("galleryWithoutAI", false) }
 }
 
 extension Skill {
@@ -454,13 +476,13 @@ extension SkillText {
 
 extension GalleryItem: @retroactive Identifiable {
     /// With AI off, only these are shown.
-    var worksWithoutAI: Bool { if case .macro(_, let needsAI) = what { !needsAI } else { false } }
+    var worksWithoutAI: Bool { if case .macro(_, let needsAI) = what { !needsAI } else { isTheme } }
 }
 
 extension ShellModel {
     var skills: Skills? { center?.shared.skills }
 
-    /// With AI off, the Gallery is there only while it has something that works without AI.
+    /// With AI off, the list is there only while it has something that works without AI, or can get it.
     var gallerySkills: Skills? {
         guard let skills = profile.shared?.skills else { return nil }
         return ai.isOn(.chat) || Skills.galleryWorksWithoutAI ? skills : nil

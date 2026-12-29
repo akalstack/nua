@@ -1,8 +1,12 @@
-//! The Gallery: a reviewed list of skills, macros and connectors. There is no server behind it, only one file and its
+//! The Gallery: a reviewed list of skills, macros, connectors and themes. There is no server behind it, only one file and its
 //! signature. The app brings one along, so it works without a connection.
 //!
 //! The file holds the whole text of every entry. So what the person reads before adding something is what they get, and
-//! there is never half of a list. `scripts/gallery.py` makes it from the folder `gallery/`.
+//! there is never half of a list. Only a theme and its small picture are files beside it, because of their pictures, and
+//! the list says what they have to be. `scripts/gallery.py` makes it from the folder `gallery/`.
+//!
+//! Old apps read the lists of later years. So a kind, a field or a part that is not known here is left out without a word,
+//! and an entry can say which version of Selancar it needs.
 
 use crate::broker::lock;
 use crate::language::said;
@@ -13,12 +17,16 @@ use crate::store::{private_dir, write_file};
 use crate::tools::{clip, visible};
 use ed25519_dalek::{Signature, VerifyingKey};
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 const LARGEST: usize = 5_000_000;
 const MOST: usize = 5_000;
+/// As large as the app takes a theme from a file.
+const LARGEST_THEME: u64 = 60_000_000;
+const LARGEST_PREVIEW: u64 = 1_000_000;
 
 #[derive(Debug, Clone, Default, PartialEq, uniffi::Record)]
 pub struct Gallery {
@@ -29,8 +37,7 @@ pub struct Gallery {
 }
 
 /// What the first page shows, chosen by hand and the same for everybody.
-#[derive(Debug, Clone, Default, PartialEq, Deserialize, uniffi::Record)]
-#[serde(default)]
+#[derive(Debug, Clone, Default, PartialEq, uniffi::Record)]
 pub struct Discover {
     /// Good to start with.
     pub start: Vec<String>,
@@ -159,6 +166,46 @@ pub enum GalleryThing {
         json: String,
         needs_ai: bool,
     },
+    /// The app checks what is in it again, as with a theme from any file.
+    Theme {
+        file: GalleryFile,
+        /// A small picture of both sides.
+        preview: GalleryFile,
+        license: String,
+        credits: Vec<ThemeCredit>,
+    },
+}
+
+/// A file beside the list. The list is signed, and says what the file has to be.
+#[derive(Debug, Clone, PartialEq, Deserialize, uniffi::Record)]
+pub struct GalleryFile {
+    /// Below the folder of the list.
+    pub path: String,
+    pub size: u64,
+    /// In small hex letters.
+    pub sha256: String,
+}
+
+impl GalleryFile {
+    fn is_right(&self, largest: u64) -> bool {
+        let part = |p: &str| !p.is_empty() && !p.starts_with('.') && p.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b));
+        let hash = self.sha256.len() == 64 && self.sha256.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+        hash && (1..=largest).contains(&self.size) && self.path.len() <= 200 && self.path.split('/').all(part)
+    }
+
+    fn is(&self, data: &[u8]) -> bool {
+        data.len() as u64 == self.size && Sha256::digest(data).iter().map(|b| format!("{b:02x}")).collect::<String>() == self.sha256
+    }
+}
+
+/// Who made a picture of a theme.
+#[derive(Debug, Clone, PartialEq, Deserialize, uniffi::Record)]
+pub struct ThemeCredit {
+    pub title: String,
+    pub maker: String,
+    pub license: String,
+    #[serde(default)]
+    pub address: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, uniffi::Enum)]
@@ -191,6 +238,7 @@ struct Entry {
     title: String,
     description: String,
     maker: String,
+    #[serde(default)]
     category: String,
     #[serde(default)]
     sites: Vec<String>,
@@ -232,21 +280,59 @@ struct Entry {
     steps: Option<serde_json::Value>,
     #[serde(default)]
     needs_ai: bool,
+    /// The lowest version of Selancar that can use it, such as "0.3".
+    #[serde(default)]
+    needs_app: String,
+    #[serde(default)]
+    file: Option<GalleryFile>,
+    #[serde(default)]
+    preview: Option<GalleryFile>,
+    #[serde(default)]
+    credits: Vec<ThemeCredit>,
+}
+
+/// "0.10" is newer than "0.9.1". Nil for what is no version.
+fn version(text: &str) -> Option<Vec<u32>> {
+    // "0.2.0-beta" can do what 0.2.0 can.
+    let mut parts: Vec<u32> = text.split('-').next()?.split('.').map(|p| p.parse().ok()).collect::<Option<_>>()?;
+    while parts.last() == Some(&0) {
+        parts.pop();
+    }
+    Some(parts)
+}
+
+/// Without a version of the app, such as in a test, it is taken for the newest.
+fn is_for(app: &str, needs: &str) -> bool {
+    needs.is_empty() || version(needs).is_some_and(|needs| version(app).is_none_or(|app| app >= needs))
 }
 
 /// An entry this version does not understand is left out, and the others stay.
-fn read(data: &[u8]) -> Result<Gallery, String> {
+fn read(data: &[u8], app: &str) -> Result<Gallery, String> {
     let list: List = serde_json::from_slice(data).map_err(|_| say!("The Gallery's list cannot be read."))?;
     let mut items: Vec<GalleryItem> = vec![];
     for value in list.items.into_iter().take(MOST) {
-        let Some(item) = serde_json::from_value::<Entry>(value).ok().and_then(item) else { continue };
+        let Some(item) = serde_json::from_value::<Entry>(value).ok().filter(|e| is_for(app, &e.needs_app)).and_then(item) else { continue };
         if items.iter().all(|i| i.id != item.id) {
             items.push(item);
         }
     }
-    // One that is not understood leaves the first page empty, and everything can still be found.
-    let discover = serde_json::from_value(list.discover).map(|d| known(d, &items)).unwrap_or_default();
+    let discover = known(first_page(&list.discover), &items);
     Ok(Gallery { number: list.number, items, discover })
+}
+
+/// Each part by itself: one that is not understood is left out, and the others stay.
+fn first_page(page: &serde_json::Value) -> Discover {
+    fn part<T: serde::de::DeserializeOwned>(page: &serde_json::Value, name: &str) -> Vec<T> {
+        page[name].as_array().map(|all| all.iter().filter_map(|one| T::deserialize(one).ok()).collect()).unwrap_or_default()
+    }
+    Discover {
+        start: part(page, "start"),
+        services: part(page, "services"),
+        roles: part(page, "roles"),
+        packages: part(page, "packages"),
+        lists: part(page, "lists"),
+        themes: part(page, "themes"),
+    }
 }
 
 /// Only what is really there. An older app may not know every entry.
@@ -301,7 +387,7 @@ fn item(entry: Entry) -> Option<GalleryItem> {
         roles: entry.roles,
         needs: entry.needs,
         maker: entry.maker,
-        license: entry.license,
+        license: entry.license.clone(),
         files: entry.files,
     };
     let (skill, hidden) = skills::checked(words).ok()?;
@@ -323,6 +409,16 @@ fn item(entry: Entry) -> Option<GalleryItem> {
             }
         }
         "macro" => GalleryThing::Macro { json: entry.steps?.to_string(), needs_ai: entry.needs_ai },
+        "theme" => {
+            let line = |text: &str| clip(&visible(text), 200);
+            let credit = |c: &ThemeCredit| ThemeCredit { title: line(&c.title), maker: line(&c.maker), license: line(&c.license), address: line(&c.address) };
+            GalleryThing::Theme {
+                file: entry.file.filter(|f| f.is_right(LARGEST_THEME))?,
+                preview: entry.preview.filter(|f| f.is_right(LARGEST_PREVIEW))?,
+                license: line(&entry.license),
+                credits: entry.credits.iter().take(12).map(credit).collect(),
+            }
+        }
         _ => return None,
     };
     Some(GalleryItem {
@@ -366,12 +462,14 @@ pub struct GalleryPlace {
 #[derive(Default)]
 pub struct Shelf {
     root: PathBuf,
+    /// The version of the app, for entries that need a newer one.
+    app: Mutex<String>,
     now: Mutex<Gallery>,
 }
 
 impl Shelf {
     pub fn new(root: &Path) -> Self {
-        Self { root: root.to_owned(), now: Mutex::default() }
+        Self { root: root.to_owned(), ..Self::default() }
     }
 
     fn put(&self, gallery: Gallery) -> bool {
@@ -389,12 +487,13 @@ impl Shelf {
 
     /// The list of the app, and the last one that was fetched when that is newer. The second is checked again, because
     /// other programs can write there.
-    pub fn open(&self, brought: &Path, place: Option<&GalleryPlace>) -> Result<Gallery, String> {
-        self.put(read(&fs::read(brought).map_err(|_| say!("The Gallery's list is missing."))?)?);
+    pub fn open(&self, brought: &Path, place: Option<&GalleryPlace>, app: &str) -> Result<Gallery, String> {
+        app.clone_into(&mut lock(&self.app));
+        self.put(read(&fs::read(brought).map_err(|_| say!("The Gallery's list is missing."))?, app)?);
         if let Some(place) = place
             && let (Ok(data), Ok(signature)) = (fs::read(self.root.join("gallery.json")), fs::read(self.root.join("gallery.json.sig")))
             && is_signed(&data, &signature, &place.key)
-            && let Ok(kept) = read(&data)
+            && let Ok(kept) = read(&data, app)
         {
             self.put(kept);
         }
@@ -411,13 +510,55 @@ impl Shelf {
         if !is_signed(&data, &signature, &place.key) {
             return Err(say!("The new list is not signed by Selancar, so it was not used."));
         }
-        if self.put(read(&data)?) {
+        let app = lock(&self.app).clone();
+        if self.put(read(&data, &app)?) {
             // Without them it is fetched again next time.
             let _ = private_dir(&self.root)
                 .and_then(|()| write_file(&self.root.join("gallery.json"), &data))
                 .and_then(|()| write_file(&self.root.join("gallery.json.sig"), &signature));
         }
         Ok(self.gallery())
+    }
+
+    /// A theme of the list, or its small picture, which stays here for the next time. Nil when the list has another
+    /// version by now.
+    pub async fn file(&self, place: &GalleryPlace, item: &str, version: u32, is_preview: bool) -> Result<Vec<u8>, String> {
+        let changed = || say!("The Gallery has changed. Look at it again.");
+        let found = self.gallery().items.into_iter().find(|i| i.id == item && i.version == version).ok_or_else(changed)?;
+        let GalleryThing::Theme { file, preview, .. } = found.what else { return Err(changed()) };
+        let file = if is_preview { preview } else { file };
+        let kept = self.root.join("previews").join(&file.sha256);
+        if is_preview
+            && let Ok(data) = fs::read(&kept)
+            && file.is(&data)
+        {
+            return Ok(data);
+        }
+        let address = url::Url::parse(&place.address).and_then(|list| list.join(&file.path)).map_err(|_| changed())?;
+        let data = skills::import::fetch_large(address.as_str(), file.size as usize).await?;
+        if !file.is(&data) {
+            return Err(say!("This file is not the one of the Gallery, so it was not used."));
+        }
+        if is_preview {
+            let _ = private_dir(&self.root.join("previews")).and_then(|()| write_file(&kept, &data));
+            self.sweep();
+        }
+        Ok(data)
+    }
+
+    /// Small pictures that no entry has any more.
+    fn sweep(&self) {
+        let used: Vec<_> = self
+            .gallery()
+            .items
+            .into_iter()
+            .filter_map(|i| if let GalleryThing::Theme { preview, .. } = i.what { Some(preview.sha256) } else { None })
+            .collect();
+        for old in fs::read_dir(self.root.join("previews")).into_iter().flatten().flatten() {
+            if !used.iter().any(|hash| old.file_name() == hash.as_str()) {
+                let _ = fs::remove_file(old.path());
+            }
+        }
     }
 }
 
@@ -443,7 +584,7 @@ pub mod tests {
         let data = fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../gallery/gallery.json")).unwrap();
         let written: serde_json::Value = serde_json::from_slice(&data).unwrap();
         let ids: Vec<&str> = written["items"].as_array().unwrap().iter().filter_map(|e| e["id"].as_str()).collect();
-        assert_eq!(read(&data).unwrap().items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ids);
+        assert_eq!(read(&data, "").unwrap().items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ids);
     }
 
     #[test]
@@ -452,7 +593,7 @@ pub mod tests {
             let mut entry = json!({"id": "x", "kind": "connector", "version": 1, "title": "X", "description": "d", "maker": "m", "category": "Work",
                 "address": "https://x.example/mcp", "sign_in": "browser"});
             change.as_object().unwrap().iter().for_each(|(k, v)| entry[k] = v.clone());
-            read(&list(1, entry)).unwrap().items.len()
+            read(&list(1, entry), "").unwrap().items.len()
         };
         assert_eq!(entry(json!({})), 2);
         assert_eq!(entry(json!({"kind": "macro", "macro": {"steps": []}})), 2);
@@ -468,7 +609,7 @@ pub mod tests {
         ] {
             assert_eq!(entry(bad.clone()), 1, "{bad}");
         }
-        assert!(read(b"{").is_err());
+        assert!(read(b"{", "").is_err());
     }
 
     /// A list that was changed could otherwise send people to a page that takes their key.
@@ -479,7 +620,7 @@ pub mod tests {
             let entry = json!({"id": "x", "kind": "connector", "version": 1, "title": "X", "description": "d", "maker": "m", "category": "Work",
                 "sites": ["x.example"], "address": "https://x.example/mcp", "sign_in": sign_in,
                 "key": {"word": "token", "next": "Press Make.", "ways": addresses.iter().map(|a| way(a)).collect::<Vec<_>>()}});
-            read(&list(1, entry)).unwrap().items[1].key.as_ref().map(|k| k.ways.iter().map(|w| w.address.clone()).collect::<Vec<_>>())
+            read(&list(1, entry), "").unwrap().items[1].key.as_ref().map(|k| k.ways.iter().map(|w| w.address.clone()).collect::<Vec<_>>())
         };
         let good = "https://settings.x.example/new?read=1";
         assert_eq!(ways("key", &["https://evil.example/x.example", good, "http://x.example/new"]), Some(vec![good.to_owned()]));
@@ -497,7 +638,7 @@ pub mod tests {
         ))
         .unwrap();
         value["discover"] = json!({"services": [{"id": "x", "title": "X", "sites": ["x.example"], "connector": "x"}]});
-        let gallery = read(&serde_json::to_vec(&value).unwrap()).unwrap();
+        let gallery = read(&serde_json::to_vec(&value).unwrap(), "").unwrap();
         assert!(matches!(&gallery.items[1].what, GalleryThing::Connector { sign_in: ConnectorSignIn::Website, note, .. } if note == "Only apps it knows."));
         assert_eq!(gallery.discover.services[0].connector, "");
     }
@@ -515,16 +656,68 @@ pub mod tests {
             "packages": [{"id": "p", "title": "P", "line": "For all.", "services": ["a", "b"], "roles": ["docs", "x"], "skills": ["s", "gone"]}],
             "lists": [{"title": "One", "items": ["gone"]}, {"title": "Two", "note": "n", "items": ["gone", "s"]}],
         });
-        let discover = read(&serde_json::to_vec(&value).unwrap()).unwrap().discover;
+        let discover = read(&serde_json::to_vec(&value).unwrap(), "").unwrap().discover;
         assert_eq!(discover.start, ["s"]);
         assert_eq!((discover.services.len(), discover.services[0].connector.as_str(), discover.services[0].start.as_str()), (1, "", ""));
         assert_eq!((discover.roles.len(), &discover.roles[0].services), (1, &vec!["a".to_owned()]));
         let package = &discover.packages[0];
         assert_eq!((package.services.len(), package.roles.as_slice(), package.skills.as_slice()), (1, &["docs".to_owned()][..], &["s".to_owned()][..]));
         assert_eq!(discover.lists, vec![GalleryList { title: "Two".into(), note: "n".into(), items: vec!["s".into()] }]);
+        // A part of a later version does not take the others along.
+        value["discover"]["lists"][1]["note"] = json!({"text": "n"});
+        value["discover"]["start"] = json!({"morning": ["s"]});
+        value["discover"]["films"] = json!([1]);
+        let later = read(&serde_json::to_vec(&value).unwrap(), "").unwrap().discover;
+        assert_eq!((later.start.len(), later.lists.len(), later.services.len(), later.packages.len()), (0, 0, 1, 1));
         value["discover"] = json!("later");
-        let gallery = read(&serde_json::to_vec(&value).unwrap()).unwrap();
+        let gallery = read(&serde_json::to_vec(&value).unwrap(), "").unwrap();
         assert_eq!((gallery.items.len(), gallery.discover), (1, Discover::default()));
+    }
+
+    fn theme(change: serde_json::Value) -> serde_json::Value {
+        let file = |name: &str, size: u32| json!({"path": format!("themes/tide/{name}"), "size": size, "sha256": "ab".repeat(32)});
+        let mut entry = json!({"id": "tide", "kind": "theme", "version": 1, "title": "Tide", "description": "Slow water", "maker": "Harbor club", "license": "CC0",
+            "file": file("1.selancartheme", 9_000), "preview": file("1.jpg", 900), "credits": [{"title": "Water", "maker": "A", "license": "CC0"}]});
+        change.as_object().unwrap().iter().for_each(|(k, v)| entry[k] = v.clone());
+        entry
+    }
+
+    #[test]
+    fn a_theme_is_one_file_and_one_small_picture() {
+        let count = |change: serde_json::Value| read(&list(1, theme(change)), "").unwrap().items.len();
+        assert_eq!(count(json!({})), 2);
+        for bad in [
+            json!({"file": null}),
+            json!({"file": {"path": "../../a", "size": 9, "sha256": "ab".repeat(32)}}),
+            json!({"file": {"path": "https://evil.example/a", "size": 9, "sha256": "ab".repeat(32)}}),
+            json!({"file": {"path": "/a", "size": 9, "sha256": "ab".repeat(32)}}),
+            json!({"file": {"path": "a", "size": 9, "sha256": "short"}}),
+            json!({"file": {"path": "a", "size": 60_000_001, "sha256": "ab".repeat(32)}}),
+            json!({"preview": {"path": "a", "size": 1_000_001, "sha256": "ab".repeat(32)}}),
+        ] {
+            assert_eq!(count(bad.clone()), 1, "{bad}");
+        }
+    }
+
+    /// The first version has to read what comes years after it.
+    #[test]
+    fn a_list_of_a_later_version_works_here() {
+        let mut value: serde_json::Value = serde_json::from_slice(&list(70, theme(json!({"moves": {"speed": 2}, "maker_since": 2031})))).unwrap();
+        value["format"] = json!(4);
+        value["seasons"] = json!([{"id": "spring"}]);
+        let later = [
+            json!({"id": "film", "kind": "film", "version": 1, "title": "A film", "frames": []}),
+            json!({"id": 7}),
+            json!("only a word"),
+            theme(json!({"id": "new", "needs_app": "0.2"})),
+            theme(json!({"id": "same", "needs_app": "0.1.0"})),
+            theme(json!({"id": "odd", "needs_app": "spring 2031"})),
+        ];
+        value["items"].as_array_mut().unwrap().extend(later);
+        let ids = |app: &str| read(&serde_json::to_vec(&value).unwrap(), app).unwrap().items.into_iter().map(|i| i.id).collect::<Vec<_>>();
+        assert_eq!(ids("0.1.0"), ["s", "tide", "same"]);
+        assert_eq!(ids("0.10.1"), ["s", "tide", "new", "same"]);
+        assert_eq!(ids("0.2.0-beta.1"), ["s", "tide", "new", "same"]);
     }
 
     #[test]
@@ -537,7 +730,7 @@ pub mod tests {
         let keep = |data: &[u8], signature: &[u8]| {
             fs::write(dir.path().join("gallery.json"), data).unwrap();
             fs::write(dir.path().join("gallery.json.sig"), signature).unwrap();
-            Shelf::new(dir.path()).open(&brought, Some(&place)).unwrap().number
+            Shelf::new(dir.path()).open(&brought, Some(&place), "").unwrap().number
         };
         let sign = |data: &[u8]| base64(&key.sign(data).to_bytes());
         let newer = list(6, json!({}));

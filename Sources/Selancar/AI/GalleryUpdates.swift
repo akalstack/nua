@@ -8,6 +8,7 @@ struct GalleryUpdate: Identifiable {
         case skill(SkillUpdate, old: Skill, new: SkillText)
         /// Parts the package did not have when the person set it up.
         case package(Package, [PackagePart])
+        case theme(BrowserTheme, GalleryItem)
     }
 
     let id: String
@@ -75,16 +76,17 @@ extension GalleryUpdate {
         switch (what, other.what) {
         case (.skill(let a, _, _), .skill(let b, _, _)): a == b
         case (.package(_, let a), .package(_, let b)): a == b
+        case (.theme(_, let a), .theme(_, let b)): a == b
         default: false
         }
     }
 }
 
 extension ShellModel {
-    /// Of every kind that can have one: skills with other words, and packages with new parts. An app is looked up at its own
-    /// address, and themes and macros become the person's own, so none of these waits for an update.
+    /// Of every kind that can have one: skills with other words, packages with new parts, and themes that came from the list.
+    /// An app is looked up at its own address, and macros become the person's own, so none of these waits for an update.
     var galleryUpdates: [GalleryUpdate] {
-        guard let skills, ai.isOn(.chat) else { return [] }
+        guard let skills, ai.isOn(.chat) else { return themeUpdates }
         let changed = skills.updates.compactMap { update -> GalleryUpdate? in
             guard let old = skills[update.skill], let item = skills.gallery.first(where: { $0.id == update.item }),
                 case .skill(let new) = item.what
@@ -93,7 +95,9 @@ extension ShellModel {
                 id: update.item, title: item.title, what: .skill(update, old: old, new: new), asks: skills.asks(update),
                 isEdited: update.isEdited)
         }
-        return (changed + packageUpdates).sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        return (changed + packageUpdates + themeUpdates).sorted {
+            $0.title.localizedStandardCompare($1.title) == .orderedAscending
+        }
     }
 
     var packageUpdates: [GalleryUpdate] {
@@ -115,9 +119,11 @@ extension ShellModel {
 
     /// Nil when it worked, or why it did not.
     fileprivate func make(_ update: GalleryUpdate) async -> String? {
+        if case .theme(let old, let item) = update.what { return await load(online: item, inPlaceOf: old) }
         guard let skills else { return say("AI is turned off.") }
         switch update.what {
         case .skill(let skill, _, _): return await skills.make(skill)
+        case .theme: return nil
         case .package(let package, let new):
             let kept = space.packages.shelf
             let had = parts(of: package).filter { kept.isWanted($0, in: package.id) == true }

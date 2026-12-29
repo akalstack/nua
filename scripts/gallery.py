@@ -4,14 +4,17 @@
   scripts/gallery.py                 makes the list again
   scripts/gallery.py --check         only says whether it is up to date. Part of the tests
   scripts/gallery.py --sign <key>    also signs it. Writes gallery.json.sig beside it
+  --out <folder>                     lays what goes online into a folder: the list, its signature and the files of themes
   --folder <folder>                  works on another folder, for practice
 
 What an entry looks like: gallery/README.md. The key is made with
   swift scripts/update-key.swift <new file outside of the repository>
 """
 import argparse
+import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -20,6 +23,8 @@ from pathlib import Path
 
 CATEGORIES = ["Reading", "Writing", "Shopping", "Daily life", "Learning", "Work", "Mail"]
 SIGN_IN = ["none", "browser", "app", "key", "website"]
+LARGEST_THEME, LARGEST_PREVIEW = 60_000_000, 1_000_000
+OURS = "Selancar"
 TEXTS = {".md", ".txt", ".csv", ".json", ".yaml", ".yml"}
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 SITE = re.compile(r"([a-z0-9-]+\.)+[a-z]{2,}")
@@ -88,7 +93,38 @@ def skill(folder):
         "id": folder.name, "kind": "skill", "version": int(more.get("selancar-version", "0")), "title": more.get("selancar-title", ""),
         "description": head.get("description", ""), "maker": more.get("author", ""), "category": more.get("selancar-category", ""),
         "sites": sites, "starter": more.get("selancar-starter") == "yes", "license": head.get("license", ""),
+        **({"needs_app": more["selancar-needs-app"]} if "selancar-needs-app" in more else {}),
         "example": more.get("selancar-example", ""), "text": clean(body, "The text"), "files": files,
+    }
+
+
+def theme(folder):
+    """A theme as Selancar saves it, and a small picture of it. They lie beside the list, which only says what they are."""
+    more = json.loads((folder / "theme.json").read_text(encoding="utf-8"))
+    need(set(more) <= {"version", "title", "description", "maker", "license", "needs_app"}, "theme.json holds something unknown")
+    files = sorted(p for p in folder.iterdir() if p.name != "theme.json" and not p.name.startswith("."))
+    whole = [p for p in files if p.suffix == ".selancartheme"]
+    small = [p for p in files if p.name in ("preview.jpg", "preview.png")]
+    need(len(whole) == 1 and len(small) == 1 and len(files) == 2 and not any(p.is_symlink() for p in files), "a theme is theme.json, one .selancartheme and one preview.jpg or preview.png")
+    data, picture = whole[0].read_bytes(), small[0].read_bytes()
+    need(len(data) <= LARGEST_THEME, "the theme is larger than 60 MB")
+    need(len(picture) <= LARGEST_PREVIEW and picture.startswith((b"\xff\xd8\xff", b"\x89PNG")), "the preview is no JPEG or PNG, or larger than 1 MB")
+    content = json.loads(data)
+    need(set(content) == {"selancarTheme", "theme", "pictures"} and content["selancarTheme"] == 1, "this is no theme that Selancar saved")
+    made = content["theme"]
+    credits = made.get("credits", [])
+    need("://" not in json.dumps({k: v for k, v in made.items() if k != "credits"}), "a theme holds no addresses")
+    need(all(credit.get("maker") and credit.get("license") for credit in credits), "each picture of others names its maker and its license")
+    need(credits or not content["pictures"], "a theme with pictures says where they are from")
+    version = more.get("version", 0)
+
+    def file(path, data):
+        ending = path.suffix
+        return {"path": f"themes/{folder.name}/{version}{ending}", "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+    return {
+        "category": "", **more, "id": folder.name, "kind": "theme", "file": file(whole[0], data), "preview": file(small[0], picture),
+        "credits": [{key: credit[key] for key in ("title", "maker", "license", "address") if credit.get(key)} for credit in credits],
     }
 
 
@@ -98,7 +134,10 @@ def check(entry):
     for key, most in (("title", 40), ("description", 300), ("maker", 60)):
         need(entry.get(key) and "\n" not in entry[key] and len(entry[key]) <= most, f"it needs a {key} on one line, with at most {most} characters")
         clean(entry[key], f"The {key}")
-    need(entry["category"] in CATEGORIES, f"the category is one of: {', '.join(CATEGORIES)}")
+    # The app shows a word beside what is not ours, so nobody else is called almost like that.
+    need(entry["maker"] == OURS or shape(entry["maker"]) not in ("selancar", "akalstack"), f"only what is ours is by {OURS}")
+    need(re.fullmatch(r"(\d+(\.\d+)*)?", entry.get("needs_app", "")), "needs_app is a version, such as 0.2")
+    need(entry["kind"] == "theme" or entry["category"] in CATEGORIES, f"the category is one of: {', '.join(CATEGORIES)}")
     for site in entry.get("sites", []):
         need(SITE.fullmatch(site), f"{site} is not the name of a site")
     for start in entry.get("starts", []):
@@ -120,7 +159,7 @@ def check(entry):
         need(entry["sign_in"] in SIGN_IN, f"sign_in is one of: {', '.join(SIGN_IN)}")
         for key in ("address", "about"):
             need(re.match(r"https://([a-z0-9-]+\.)+[a-z]{2,}(/|$)", entry[key]), f"the {key} has to be a public https address")
-        need(set(entry) <= {"id", "kind", "version", "title", "maker", "category", "description", "address", "sign_in", "about", "sites", "note", "beta", "key"}, "it holds something unknown")
+        need(set(entry) <= {"id", "kind", "version", "title", "maker", "category", "description", "address", "sign_in", "about", "sites", "note", "beta", "key", "needs_app"}, "it holds something unknown")
         need(isinstance(entry.get("beta", False), bool) and len(entry.get("note", "")) <= 200, "beta is true or false, and a note has at most 200 characters")
         clean(entry.get("note", ""), "The note")
         need((entry["sign_in"] == "key") == ("key" in entry), "a connector with a key says how to come by one, and no other does")
@@ -136,6 +175,8 @@ def check(entry):
                 clean(text, "The text about its key")
         host = urllib.parse.urlsplit(entry["address"]).hostname
         need(entry["sign_in"] != "website" or any(host == s or host.endswith("." + s) for s in entry.get("sites", [])), "a website begins on one of its sites")
+    elif entry["kind"] == "theme":
+        need(entry.get("license"), "it needs a license")
     else:
         need(isinstance(entry.get("macro"), dict) and isinstance(entry.get("needs_ai"), bool), "a macro needs its steps and needs_ai")
 
@@ -151,6 +192,8 @@ def collect(root):
         found += [(f"connectors.json: {c.get('id')}", lambda c=c: {"kind": "connector", **c}) for c in json.loads(connectors.read_text())]
     if (root / "macros").is_dir():
         found += [(f"macros/{f.name}", lambda f=f: {"id": f.stem, "kind": "macro", **json.loads(f.read_text())}) for f in sorted((root / "macros").glob("*.json"))]
+    if (root / "themes").is_dir():
+        found += [(f"themes/{f.name}", lambda f=f: theme(f)) for f in sorted((root / "themes").iterdir()) if f.is_dir()]
     entries, wrong, titles = [], [], {}
     for place, make in found:
         try:
@@ -219,10 +262,24 @@ def words(entry):
     return {k: v for k, v in entry.items() if k != "example"}
 
 
+def lay_out(root, entries, folder):
+    """Only what belongs online. A file never changes its name or its content, so an app with an older list still finds it."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for entry in (e for e in entries if e["kind"] == "theme"):
+        lying = {p.suffix: p for p in (root / "themes" / entry["id"]).iterdir()}
+        for file in (entry["file"], entry["preview"]):
+            place = folder / file["path"]
+            place.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(lying[Path(file["path"]).suffix], place)
+    for name in ("gallery.json", "gallery.json.sig"):
+        shutil.copyfile(root / name, folder / name)
+
+
 def main():
     arguments = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     arguments.add_argument("--check", action="store_true")
     arguments.add_argument("--sign", metavar="key")
+    arguments.add_argument("--out", type=Path)
     arguments.add_argument("--folder", type=Path, default=Path(__file__).resolve().parent.parent / "gallery")
     chosen = arguments.parse_args()
     root, out = chosen.folder, chosen.folder / "gallery.json"
@@ -252,6 +309,10 @@ def main():
     elif changed:
         # The one of before would be wrong now.
         out.with_name("gallery.json.sig").unlink(missing_ok=True)
+    if chosen.out:
+        if not (root / "gallery.json.sig").exists():
+            sys.exit("Without a signature no app uses the list. Say --sign <key> too.")
+        lay_out(root, entries, chosen.out)
     print(f"{len(entries)} entries, list {before['number'] + changed}" + (", signed" if chosen.sign else ""))
 
 

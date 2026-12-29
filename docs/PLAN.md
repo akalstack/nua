@@ -1308,6 +1308,13 @@ Decided on 2026-12-24 by the owner, after Claude's package "Engineering". It rep
 - **Checked by Selancar** stands only on what we read ourselves. A file, a folder or a GitHub address can be added too, marked **Not reviewed**. Open stores for skills had hundreds of harmful ones in 2026, so nothing gets in by itself.
 - **Before adding:** the full text, the maker, the sites and what it may do. Updates to an added item show what changed and wait for a yes.
 - **Works offline:** a starter set comes with the app.
+- **The list online** (the owner, 2026-12-29). akalstack and the community can bring new things without a new Selancar. The list lies under `https://selancar-downloads.akalstack.com/gallery/`, signed with a key of its own that never leaves the owner's Mac. It is asked for when somebody opens the Gallery, and at no other time.
+  - One that is missing, damaged, older or signed by somebody else is not used, and nobody sees an error: the list that came with the app stays.
+  - **Made to last.** The first version has to read the lists of later years. A kind, a field or a part that it does not know is left out and the rest stays, and an entry can name the lowest version of Selancar it needs.
+  - **Themes are entries too,** with name, maker, line, version, license and credits. The theme and a small picture of it are files beside the list, which says their size and SHA-256. The picture is loaded when it is seen, the theme when it is used. A theme that is used becomes one of the person's own, so it stays offline and when it is gone from the list. The ready ones stay in the app.
+  - A newer version of a theme waits in **Update All**, keeps the name the person gave it, and is put on when the old one was worn.
+  - **Who made it** stands beside every entry that is offered, with "from the community" when it is not ours.
+- **Its own repository, right after 0.1.0 and only after the owner's yes:** `akalstack/selancar-gallery` gets the folder `gallery/`, the checks on every pull request, and a guide for skills, apps, macros and themes with the rights of pictures: own work or a license that allows it, with credit, and no brands or known characters. A person reads every entry, and signing stays on the owner's Mac.
 - **Share:** save as a file. Sending something to the Gallery is a pull request.
 - **Name:** Gallery. The sidebar menu, the new tab, the command bar and the `/` list open it, always in the tab of Settings, on the Gallery. When that tab is open already, it comes into view, and Back leads to the page of Settings that was there.
 

@@ -155,6 +155,9 @@ struct GalleryRow<Trailing: View>: View {
                             Text(entry.title).words(13, .medium).foregroundStyle(Theme.ink).lineLimit(1)
                             if entry.isBeta { GalleryTag(text: say("Beta")) }
                             if saysKind { GalleryTag(text: entry.kind) }
+                            if let item = entry.item, entry.skill == nil, entry.connector == nil {
+                                Text(item.makerWords).words(11).foregroundStyle(Theme.quiet).lineLimit(1).layoutPriority(-1)
+                            }
                         }
                         Text(line ?? entry.line).words(12)
                             .foregroundStyle(isWarning ? Theme.warning : Theme.quiet).lineLimit(1)
@@ -166,6 +169,7 @@ struct GalleryRow<Trailing: View>: View {
             .buttonStyle(PressStyle(scale: 0.99, radius: 10))
             .help(line ?? entry.line)
             .accessibilityLabel("\(entry.title)\(entry.isBeta ? ", \(say("Beta"))" : ""). \(line ?? entry.line)")
+            .accessibilityValue(entry.item?.makerWords ?? "")
             .accessibilityHint(say("Opens its page"))
             trailing
         }
@@ -242,9 +246,12 @@ struct GalleryDiscover: View {
             }
             let chosen = shelf.discover.themes.compactMap(ThemeScene.init(rawValue:))
             let themes = chosen.isEmpty && !shell.ai.isOn(.chat) ? Array(ThemeScene.allCases.prefix(3)) : chosen
-            if !themes.isEmpty {
+            let online = shell.onlineThemes.filter { shelf.discover.themes.contains($0.id) }
+            if !themes.isEmpty || !online.isEmpty {
                 GallerySection(title: say("Another look"), all: { model.open(.part(.themes)) }) {
-                    ThemeCards(shell: shell, model: model, themes: themes.prefix(3).map { $0.theme() }, layout: layout)
+                    ThemeCards(
+                        shell: shell, model: model, themes: themes.prefix(3).map { $0.theme() }, online: Array(online.prefix(3)),
+                        layout: layout)
                 }
             }
             if !shell.ai.isOn(.chat) {
@@ -278,6 +285,7 @@ struct PictureCard<Picture: View, Trailing: View>: View {
     let line: String
     /// Two lines in every card of a row, so their names stand beside each other.
     var lines = 1
+    var maker: String?
     var hint = say("Opens its page")
     let open: () -> Void
     @ViewBuilder let picture: Picture
@@ -294,11 +302,12 @@ struct PictureCard<Picture: View, Trailing: View>: View {
                     .contentShape(shape)
             }
             .buttonStyle(PressStyle(scale: 0.99, radius: Theme.cardRadius)).pointed { isHovering = $0 }
-            .accessibilityLabel("\(title). \(line)").accessibilityHint(hint)
+            .accessibilityLabel("\(title). \(line)").accessibilityValue(maker ?? "").accessibilityHint(hint)
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).words(13, .semibold).foregroundStyle(Theme.ink).lineLimit(1)
                     Text(line).words(12).foregroundStyle(Theme.quiet).lineLimit(lines, reservesSpace: true)
+                    if let maker { Text(maker).words(11).foregroundStyle(Theme.quiet).lineLimit(1) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
                 trailing
@@ -347,7 +356,7 @@ private struct GalleryCard: View {
 
     var body: some View {
         let place = "start " + entry.id
-        PictureCard(title: entry.title, line: entry.line, lines: 3) {
+        PictureCard(title: entry.title, line: entry.line, lines: 3, maker: entry.item?.makerWords) {
             model.open(entry.address, from: place)
         } picture: {
             SkillPicture(entry: entry, example: entry.item?.example ?? "")
@@ -417,6 +426,7 @@ struct GalleryAdded: View {
             .padding(.top, 40)
         } else {
             GalleryTitle(title: say("Themes"))
+            needsYou([])
             ThemeCards(shell: shell, model: model, themes: saved, layout: layout)
         }
     }
@@ -461,8 +471,8 @@ struct GalleryAdded: View {
     }
 
     @ViewBuilder private func needsYou(_ entries: [(GalleryEntry, GalleryEntry.State)]) -> some View {
-        let packages = shows(.packages) ? shell.packageUpdates : []
-        if !entries.isEmpty || !packages.isEmpty {
+        let packages = shows(.packages) ? shell.packageUpdates : [], themes = shows(.themes) ? shell.themeUpdates : []
+        if !entries.isEmpty || !packages.isEmpty || !themes.isEmpty {
             let updates = shell.galleryUpdates
             GallerySection(
                 title: say("Needs you"),
@@ -481,6 +491,11 @@ struct GalleryAdded: View {
                     ForEach(packages) { update in
                         if case .package(let package, _) = update.what {
                             PackageUpdateRow(package: package) { model.open(.app(package.id)) }
+                        }
+                    }
+                    ForEach(themes) { update in
+                        if case .theme(let theme, let item) = update.what {
+                            ThemeUpdateRow(shell: shell, theme: theme, item: item)
                         }
                     }
                 }

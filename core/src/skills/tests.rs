@@ -125,7 +125,7 @@ fn an_update_says_what_it_asks_for_and_whether_the_words_are_the_persons() {
 fn what_the_gallery_brings_is_the_same_after_a_restart() {
     let dir = tempfile::tempdir().unwrap();
     let shelf = crate::gallery::Shelf::new(dir.path());
-    let list = shelf.open(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../gallery/gallery.json")), None).unwrap();
+    let list = shelf.open(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../gallery/gallery.json")), None, "").unwrap();
     let all = || {
         list.items
             .iter()

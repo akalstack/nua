@@ -125,7 +125,9 @@ What was built and tried is in [the findings](stage-4c-findings.md).
 ## Stage 4D
 What was built and tried is in [the findings](stage-4d-findings.md).
 
-- [ ] A key pair for the Gallery. Make it on your own Mac, keep the private half outside the repository like the key for updates, and put the public half into `SelancarGalleryKey`. `scripts/gallery.py --sign <file>` prints it
+- [x] A key pair for the Gallery, made on 2026-12-29. The private half lies outside the repository beside the key for updates, and is another one. Its public half is in `SelancarGalleryKey`. **Keep a copy in a second safe place**
+- [ ] Put the Gallery's list online together with 0.1.0, see [releasing.md](releasing.md#the-gallerys-list)
+- [ ] Say yes to the public repository `akalstack/selancar-gallery`, right after 0.1.0. What it gets stands in the plan under **Honest and safe**
 - [ ] Read the 24 skills once, as a person who did not write them
 - [ ] Add one or two of the 10 connectors that you really use, and sign in
 - [ ] Choose your own notes folder for a week, and look at what AI finds there
@@ -260,7 +262,7 @@ Services that let Selancar in only after you registered it or asked them. Until 
 - [x] Extensions. Done with [Stage 4L](stage-4l-findings.md)
 - [x] An address and a host for the feed, the downloads and the website. Decided on 2026-12-24: Cloudflare, with `selancar.akalstack.com` for the website and `selancar-downloads.akalstack.com` for the feed and the files. The store for files is there and empty
 - [x] Remove the pretend keychain when the app with Chromium is signed. Done on 2026-12-23. Only tests still use it
-- [x] Where the Gallery's list will be on the internet: `https://selancar-downloads.akalstack.com/gallery/`, decided on 2026-12-24. Nothing is there yet, so `SelancarGalleryAddress` in Info.plist stays empty until the first list is up
+- [x] Where the Gallery's list will be on the internet: `https://selancar-downloads.akalstack.com/gallery/`, decided on 2026-12-24. `SelancarGalleryAddress` has it since 2026-12-29. Nothing is there yet, and the app then uses the list it brings along
 - [x] The same watcher for errors of a page with Chromium. Built with Stage 4S
 - [x] Built with Stage 4S. It waited for Chromium's bridge: muting a page, **Open Link in Work** in the menu of a link, and "Always open this site in" for a clicked link. All three work with WebKit. In the version with Chromium, typed addresses, tabs and links from other apps already follow the rule
 - [x] **Where the list of sites for protected playback is fetched from.** From this repository, which is public since 2026-12-24

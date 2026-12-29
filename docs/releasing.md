@@ -55,6 +55,7 @@ The commit has to be clean. The app and the dmg go to Apple's notary service and
 - [ ] `docs/DEFERRED.md` and "What does not work yet" on the website are still true
 - [ ] `website/privacy.html` still lists every connection the app makes
 - [ ] `scripts/release.sh` ends without an error
+- [ ] The Gallery's list is signed again when `gallery/` changed, and is ready in `build/gallery/`
 - [ ] The dmg opens on **another Mac**, downloaded with a browser, without a warning from macOS
 - [ ] The version before updates to it, with its tabs back. Try it with the real feed at a test address first
 - [ ] A Mac with Apple silicon starts it. Intel may follow, and needs a real Intel Mac to try it on first
@@ -78,6 +79,22 @@ gh release create v$v build/release/Selancar-$v-arm64.dmg --prerelease --title "
 ```
 
 Then put the link into the website and deploy it, see [its README](../website/README.md#the-download).
+
+### The Gallery's list
+
+It goes online with 0.1.0, and later whenever `gallery/` changed. No new Selancar is needed for that. Only with the owner's yes.
+
+```sh
+python3 scripts/gallery.py --sign ~/.ramu-signing/selancar/gallery-key --out build/gallery    # prints the public key: it has to be the one in Info.plist
+cd build/gallery
+for f in $(find themes -type f 2>/dev/null) gallery.json gallery.json.sig; do                  # the list comes after the files it names
+  wrangler r2 object put "selancar-downloads/gallery/$f" --file "$f" --remote
+done
+curl -s https://selancar-downloads.akalstack.com/gallery/gallery.json | cmp - gallery.json     # has to say nothing
+cd ../..
+```
+
+Between the list and its signature an app that asks sees two that do not fit, and stays with what it has. Never upload a list with a lower number, no app would take it. A file of a theme is never changed: a new version has a new name.
 
 ### When a release is bad
 

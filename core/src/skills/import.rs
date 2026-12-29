@@ -196,8 +196,23 @@ impl Default for Hosts {
 
 /// Fetches without a cookie, a login or a word about who asks.
 pub async fn fetch(url: &str, max: usize) -> Result<Vec<u8>> {
+    fetch_within(url, max, TIME).await
+}
+
+/// For a file with pictures, which takes a while on a slow line.
+pub async fn fetch_large(url: &str, max: usize) -> Result<Vec<u8>> {
+    fetch_within(url, max, Duration::from_secs(600)).await
+}
+
+async fn fetch_within(url: &str, max: usize, time: Duration) -> Result<Vec<u8>> {
     let not_there = |_| say!("This address could not be reached.");
-    let client = reqwest::Client::builder().user_agent("Selancar").timeout(TIME).redirect(reqwest::redirect::Policy::none()).build().map_err(not_there)?;
+    let client = reqwest::Client::builder()
+        .user_agent("Selancar")
+        .timeout(time)
+        .connect_timeout(TIME)
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(not_there)?;
     let mut answer = client.get(url).send().await.map_err(not_there)?;
     match answer.status().as_u16() {
         200 => {}

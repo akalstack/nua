@@ -115,14 +115,21 @@ impl Core {
     // The Gallery
 
     /// `brought` is the list that came with the app.
-    pub async fn open_gallery(&self, brought: String, place: Option<GalleryPlace>) -> Result<Gallery> {
-        self.on_disk(move |house| house.common.gallery.open(&PathBuf::from(brought), place.as_ref()).map_err(other)).await
+    /// `app` is the version of Selancar, for entries that need a newer one.
+    pub async fn open_gallery(&self, brought: String, place: Option<GalleryPlace>, app: String) -> Result<Gallery> {
+        self.on_disk(move |house| house.common.gallery.open(&PathBuf::from(brought), place.as_ref(), &app).map_err(other)).await
     }
 
     /// Looks for a newer list. What the person added stays as it is.
     pub async fn refresh_gallery(&self, place: GalleryPlace) -> Result<Gallery> {
         let house = self.house.clone();
         self.on_core(async move { house.common.gallery.fetch(&place).await.map_err(other) }).await
+    }
+
+    /// A theme of the Gallery, or its small picture. It is what the signed list says, or it is not given at all.
+    pub async fn gallery_file(&self, place: GalleryPlace, item: String, version: u32, is_preview: bool) -> Result<Vec<u8>> {
+        let house = self.house.clone();
+        self.on_core(async move { house.common.gallery.file(&place, &item, version, is_preview).await.map_err(other) }).await
     }
 
     /// Adds a skill of the Gallery, or puts its new version in the place of the old one. `version` is the one the person

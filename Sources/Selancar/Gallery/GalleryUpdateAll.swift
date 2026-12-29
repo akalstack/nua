@@ -83,6 +83,9 @@ struct GalleryUpdateAll: View {
     @ViewBuilder private func changes(_ update: GalleryUpdate) -> some View {
         switch update.what {
         case .skill(_, let old, let new): SkillCompare(old: old.skill.words, new: new.words, maxHeight: 160, showsSameText: false)
+        case .theme(_, let item):
+            Text(item.description).words(12).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
+            OnlineThemePicture(shell: shell, item: item).frame(height: 120).clipShape(Rounded(10)).accessibilityHidden(true)
         case .package(_, let parts):
             ForEach(parts, id: \.self) { part in
                 let id =
