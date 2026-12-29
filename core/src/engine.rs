@@ -707,6 +707,10 @@ impl Engine {
             let connector = inner.connector(&id)?;
             let looked = inner.shared.connectors.tools(&connector, true).await;
             let trouble = looked.as_ref().err().cloned();
+            let lacks = match &looked {
+                Ok(tools) => inner.shared.connectors.lacks(&connector, tools).await,
+                Err(_) => None,
+            };
             let changed = inner.shared.change_settings(|s| {
                 let saved = s.connectors.iter_mut().find(|c| c.id == id)?;
                 if let Ok(tools) = looked {
@@ -715,7 +719,7 @@ impl Engine {
                 Some(saved.clone())
             });
             let needs_sign_in = trouble.as_ref().is_some_and(|t| t.needs_sign_in);
-            Ok(ConnectorReport { connector: changed.ok_or_else(gone)?, problem: trouble.map(|t| t.text), needs_sign_in })
+            Ok(ConnectorReport { connector: changed.ok_or_else(gone)?, problem: trouble.map(|t| t.text), needs_sign_in, lacks })
         })
         .await
     }
@@ -846,6 +850,16 @@ impl Engine {
         if let Some((stop, _)) = lock(&self.inner.sign_ins).remove(&id) {
             stop.stop();
         }
+    }
+
+    /// Another key in place of one that ended. The connector and what chats it is in stay.
+    pub async fn set_connector_key(&self, id: String, key: String) -> Result<()> {
+        let inner = self.inner.clone();
+        self.on_core(async move {
+            inner.connector(&id)?;
+            inner.shared.connectors.set_key(&id, &key).await.map_err(|reason| EngineError::CouldNotSave { reason })
+        })
+        .await
     }
 
     /// For services that do not give out a name by themselves. They ask for the address to come back to.

@@ -94,7 +94,8 @@ struct GalleryDetail: View {
                     Button(say("Cancel")) { shell.center?.connectors.cancelSignIn(id) }
                 }
                 // A key or an app is entered below, and its button stands there.
-                if !(state == .new && entry.asksForMore) && state != .needsApp {
+                if !(state == .new && entry.asksForMore) && state != .needsApp && !(state == .needsSignIn && entry.signIn == .key)
+                {
                     GalleryButton(shell: shell, model: model, entry: entry, isLarge: true)
                 }
             }
@@ -392,14 +393,14 @@ private struct ConnectorParts: View {
     let state: GalleryEntry.State
     let facts: [Fact]
     let layout: GalleryLayout
-    @State private var key = ""
     @State private var clientID = ""
     @State private var secret = ""
 
     var body: some View {
         let tools = entry.connector?.tools ?? []
         VStack(alignment: .leading, spacing: 26) {
-            if state == .new, entry.asksForMore { enterKey }
+            if state == .new, entry.signIn == .app { beginApp }
+            if let ask = entry.item.flatMap(KeyAsk.init), state == .new || needsKey { enterKey(ask) }
             if state == .needsApp { enterApp }
             VStack(spacing: 12) {
                 if !entry.note.isEmpty {
@@ -499,28 +500,37 @@ private struct ConnectorParts: View {
         }
     }
 
-    private var enterKey: some View {
-        GalleryBox(title: entry.signIn == .key ? say("Your key") : say("Your app")) {
-            if entry.signIn == .key { field(say("Key"), $key, say("The key you made there"), connect) }
-            HStack(alignment: .firstTextBaseline) {
-                Text(
-                    entry.signIn == .key
-                        ? say("It goes to the Mac’s Keychain. AI does not see it.")
-                        : say("This service only lets apps in that it knows. You enter the one you made there next.")
-                )
-                .words(12).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Button(say("Connect"), action: connect).buttonStyle(.main).disabled(entry.signIn == .key && key.trimmed.isEmpty)
+    /// The old one ended, or it works and something is missing.
+    private var needsKey: Bool { state == .needsSignIn || lacks != nil }
+    private var lacks: String? { entry.connector.flatMap { shell.center?.connectors.lacks[$0.id] } }
+
+    private func enterKey(_ ask: KeyAsk) -> some View {
+        let connectors = shell.center?.connectors, id = entry.connector?.id
+        return GalleryBox(title: ask.title) {
+            KeyEntry(
+                ask: ask, problem: lacks ?? id.flatMap { connectors?.problems[$0] },
+                open: { shell.store.open($0, from: .pointer) }
+            ) { key in
+                if let id { return connectors?.setKey(id, key) ?? () }
+                connect(key)
             }
         }
     }
 
-    private func connect() {
-        guard let item = entry.item, case .connector(let address, _, _, _, _) = item.what,
-            entry.signIn != .key || !key.trimmed.isEmpty
-        else { return }
-        shell.connect(item, at: address, key: key.trimmed)
-        key = ""
+    private var beginApp: some View {
+        GalleryBox(title: say("Your app")) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(say("This service only lets apps in that it knows. You enter the one you made there next."))
+                    .words(12).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Button(say("Connect")) { connect("") }.buttonStyle(.main)
+            }
+        }
+    }
+
+    private func connect(_ key: String) {
+        guard let item = entry.item, case .connector(let address, _, _, _, _) = item.what else { return }
+        shell.connect(item, at: address, key: key)
     }
 
     @ViewBuilder private var enterApp: some View {
@@ -534,6 +544,15 @@ private struct ConnectorParts: View {
                     Text(say("Address to come back to")).words(13).foregroundStyle(Theme.quiet)
                     Text(connectors.returnAddress).font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.ink)
                         .textSelection(.enabled)
+                    Button(say("Copy")) {
+                        if Clipboard.take(connectors.returnAddress) { shell.notify(Notice(text: say("Copied"))) }
+                    }
+                    .accessibilityLabel(say("Copy the address to come back to"))
+                }
+                if let about {
+                    WordLink(title: say("What the service says about connecting")) {
+                        shell.store.open(about, from: .pointer)
+                    }
                 }
                 let signIn = {
                     if !clientID.trimmed.isEmpty { connectors.setApp(id, clientID: clientID.trimmed, secret: secret) }

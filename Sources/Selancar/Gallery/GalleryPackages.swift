@@ -520,7 +520,9 @@ private struct PackageTool<Mark: View>: View {
                 if isSetUp { mark } else { ZStack { mark }.frame(width: 18) }
             }
             if let role, layout.hasOneColumn { choice(role).padding(.leading, 41) }
-            if let id, waits, work == nil, shell.needsKey(id) { keyField(id) }
+            if let id, waits, work == nil, let ask = shell.keyAsk(id) {
+                keyField(ask, id, connector.flatMap { shell.center?.connectors.problems[$0.id] })
+            }
         }
         .padding(.vertical, 8).padding(.horizontal, 10)
         .accessibilityElement(children: .contain)
@@ -540,7 +542,7 @@ private struct PackageTool<Mark: View>: View {
             return connectors.words(for: connector)
         }
         if waits {
-            return shell.needsKey(id) ? say("Needs a key you make there") : say("Sign in to use it without opening its page")
+            return shell.keyAsk(id)?.need ?? say("Sign in to use it without opening its page")
         }
         return isSetUp
             ? say("\(service.name) works on its page")
@@ -567,38 +569,11 @@ private struct PackageTool<Mark: View>: View {
         }
     }
 
-    private func keyField(_ id: String) -> some View {
-        let connect = {
-            guard !key.trimmed.isEmpty else { return }
-            let typed = key.trimmed
-            key = ""
+    @ViewBuilder private func keyField(_ ask: KeyAsk, _ id: String, _ problem: String?) -> some View {
+        KeyEntry(ask: ask, problem: problem, open: { shell.store.open($0, from: .pointer) }) { typed in
             Task { await shell.signIn(id, key: typed, in: package) }
         }
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                PromptField(
-                    say("Key for \(service?.name ?? "")"), text: $key, prompt: say("The key you made there"), isSecret: true,
-                    inset: 10
-                )
-                .textFieldStyle(.plain).autocorrectionDisabled().onSubmit(connect).quietField(height: 32)
-                Button(say("Connect"), action: connect).disabled(key.trimmed.isEmpty)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(say("It goes to the Mac’s Keychain. AI does not see it.")).words(12).foregroundStyle(Theme.quiet)
-                if let about {
-                    WordLink(title: say("Where to make one")) { shell.store.open(about, from: .pointer) }
-                }
-            }
-        }
-        .padding(.leading, 44)
-    }
-
-    private var about: URL? {
-        guard let id = service?.connector,
-            case .connector(_, _, let about, _, _)? = shell.skills?.gallery.first(where: { $0.id == id })?.what,
-            let url = URL(string: about), url.scheme == "https"
-        else { return nil }
-        return url
+        .padding(.leading, layout.hasOneColumn ? 0 : 41)
     }
 }
 

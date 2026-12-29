@@ -17,7 +17,7 @@ struct AISettingsView: View {
         if shell.ai.isOn(.chat) { WritingSettings(look: shell.look) }
         if let center = shell.center {
             if shell.ai.isOn(.chat) { ThemePicturesSetting(center: center) }
-            WhoAnswers(center: center)
+            WhoAnswers(center: center).environment(\.openPage) { shell.store.open($0, from: .pointer) }
             if center.shared.otherApps.isAvailable, !shell.space.isPrivate {
                 OtherAppsSettings(shell: shell, apps: center.shared.otherApps)
             }
@@ -67,6 +67,7 @@ private struct WritingSettings: View {
 
 private struct WhoAnswers: View {
     let center: AICenter
+    @Environment(\.openPage) private var openPage
     @State private var isAdding = false
     @State private var new: [AIProvider] = []
 
@@ -129,7 +130,9 @@ private struct WhoAnswers: View {
         } footer: {
             Text(say("Keys are kept in the Mac's Keychain.")).modifier(SettingsFooter())
         }
-        .sheet(isPresented: $isAdding) { AddModel(center: center) { isAdding = false }.asSheet() }
+        .sheet(isPresented: $isAdding) {
+            AddModel(center: center) { isAdding = false }.environment(\.openPage, openPage).asSheet()
+        }
     }
 
     /// Only where something needs it, or could be removed.
@@ -213,12 +216,9 @@ private struct AddModel: View {
     @State private var problem: String?
     @State private var isBusy = false
     @State private var work: Task<Void, Never>?
+    @Environment(\.openPage) private var openPage
 
-    private static let known = [
-        ("OpenAI", "https://api.openai.com/v1"), ("Anthropic", "https://api.anthropic.com/v1"),
-        ("OpenRouter", "https://openrouter.ai/api/v1"),
-        ("Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai"),
-    ]
+    private var ask: KeyAsk? { KeyAsk(address: address) }
 
     var body: some View {
         SheetForm(title: say("Add a model"), width: 460, height: 500) {
@@ -233,7 +233,7 @@ private struct AddModel: View {
                 }
                 SettingRow(say("Online service")) {
                     Menu {
-                        ForEach(Self.known, id: \.0) { service in
+                        ForEach(KeyAsk.services, id: \.0) { service in
                             Button(service.0) { fill(service.0, service.1, tests: false) }
                         }
                     } label: {
@@ -249,7 +249,14 @@ private struct AddModel: View {
             Section {
                 SettingField(say("Name"), text: $name, prompt: say("My model"))
                 SettingField(say("Address"), text: $address, prompt: "http://127.0.0.1:11434")
-                SettingField(say("Key"), text: $key, prompt: say("Only if it needs one"), isSecret: true)
+                SettingField(
+                    say("Key"), text: $key, prompt: ask?.prompt ?? say("Only if it needs one"), isSecret: true)
+                if let ask {
+                    KeyHelpLines(ask: ask) {
+                        openPage($0)
+                        close()
+                    }
+                }
             } footer: {
                 Text(destination).modifier(SettingsFooter())
             }
@@ -263,7 +270,7 @@ private struct AddModel: View {
                 Button(say("Add"), action: add).buttonStyle(.main).keyboardShortcut(.defaultAction)
             } else {
                 Button(say("Test"), action: test).buttonStyle(.main).keyboardShortcut(.defaultAction).disabled(
-                    address.isEmpty || isBusy)
+                    address.isEmpty || isBusy || ask != nil && key.trimmed.isEmpty)
             }
         }
         .task { local = await center.localApps() }

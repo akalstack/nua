@@ -30,6 +30,8 @@ An entry in `connectors.json` with the public address from the maker's own docum
 
 A service that lets in no app like Selancar yet has `website`: then `address` is its website, the row says **Open**, and nothing is ever connected. **Read the service's own rules first**, link them in `about`, and never go by an address that answers: an open registration address does not say that we may come in. `sites` are its websites, `note` is one sentence a person should know before (at most 200 characters), and `beta` stays until somebody signed in for real and did one task with it.
 
+One with a `key` says in `key` how a person comes by it: `word` is `key` or `token`, whatever the service calls it. `ways` are pages of the service that make one, filled in as far as its own documentation allows, each with a `title`, an `address` and `may`, which says plainly what AI can do with it and when it ends. The first is what most people need, and it asks for no more than our skills use. `next` is what to press there.
+
 ## A macro
 
 A file `macros/<id>.json`. The ready macros come with Selancar itself for now (`ReadyMacros.swift`), so there are none here yet. This is what an entry has, and `macro` is what **Save as a File** in Settings writes:

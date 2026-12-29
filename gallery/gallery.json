@@ -1,5 +1,5 @@
 {
- "number": 8,
+ "number": 9,
  "items": [
   {
    "starts": [
@@ -938,7 +938,7 @@
   {
    "kind": "connector",
    "id": "github",
-   "version": 2,
+   "version": 3,
    "title": "GitHub",
    "maker": "GitHub",
    "category": "Work",
@@ -949,7 +949,28 @@
    "sites": [
     "github.com"
    ],
-   "beta": true
+   "beta": true,
+   "key": {
+    "word": "token",
+    "next": "On GitHub, choose your repositories, then press Generate token.",
+    "ways": [
+     {
+      "title": "Read and comment",
+      "may": "AI can read code, issues and pull requests, and comment, review and edit issues after your yes. It ends after 90 days, and Selancar tells you then.",
+      "address": "https://github.com/settings/personal-access-tokens/new?name=Selancar&description=Selancar+reads+code%2C+issues+and+pull+requests%2C+and+comments+after+your+yes.&expires_in=90&contents=read&issues=write&pull_requests=write&statuses=read"
+     },
+     {
+      "title": "Read only",
+      "may": "AI can read code, issues and pull requests, and change nothing. It ends after 90 days, and Selancar tells you then.",
+      "address": "https://github.com/settings/personal-access-tokens/new?name=Selancar+read+only&description=Selancar+reads+code%2C+issues+and+pull+requests.&expires_in=90&contents=read&issues=read&pull_requests=read&statuses=read"
+     },
+     {
+      "title": "Other people’s repositories too",
+      "may": "Only GitHub’s older kind of token can comment in repositories that are not yours or your organization’s. It reaches everything you reach there, so choose it only for that.",
+      "address": "https://github.com/settings/tokens/new?description=Selancar&scopes=repo"
+     }
+    ]
+   }
   },
   {
    "kind": "connector",

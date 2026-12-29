@@ -20,6 +20,8 @@ struct CardActions {
     /// - Returns: Why nothing was tried.
     var signIn: (SavedLogin, SignInForAI.Scope) async -> String? = { _, _ in nil }
     var setUp: (_ key: String) async -> String? = { _ in nil }
+    /// The page of a service that makes a key.
+    var openPage: (URL) -> Void = { _ in }
     /// Opens a site's test for people over the page in view.
     var solve: () -> Void = {}
     var showTab: () -> Void = {}
@@ -203,7 +205,7 @@ struct RequestCard: View {
         case .connector(let words):
             ConnectorContent(
                 words: words, mark: connectors?.mark(name: words.name, address: words.address) ?? .letter(words.name),
-                actions: actions)
+                ask: connectors?.keyAsk(at: words.address) ?? KeyAsk(service: words.name), actions: actions)
         case .approval:
             if let draft = request.draft { SendDraftView(draft: draft) }
             choices
@@ -581,6 +583,7 @@ private struct SignInContent: View {
 private struct ConnectorContent: View {
     let words: ConnectorWords
     let mark: ServiceMark
+    let ask: KeyAsk
     let actions: CardActions
     @State private var key = ""
     @State private var problem: String?
@@ -598,12 +601,11 @@ private struct ConnectorContent: View {
             if !words.about.isEmpty { CardNote(text: words.isReviewed ? words.about : say("AI says: “\(words.about)”")) }
         }
         if words.needsKey {
-            PromptField(say("Key"), text: $key, prompt: say("Key from the service"), isSecret: true, inset: 10)
-                .textFieldStyle(.plain).words(13).foregroundStyle(Theme.ink).onSubmit(setUp).accessibilityLabel(
-                    say("Key")
-                )
+            PromptField(ask.title, text: $key, prompt: ask.prompt, isSecret: true, inset: 10)
+                .textFieldStyle(.plain).words(13).foregroundStyle(Theme.ink).onSubmit(setUp).accessibilityLabel(ask.title)
                 .padding(.horizontal, 10).frame(height: 32)
                 .background(Rounded(8).fill(Theme.input).strokeBorder(Theme.hairline))
+            if ask.ways.isEmpty { CardNote(text: KeyWords.general) } else { KeyHelpLines(ask: ask, open: actions.openPage) }
         }
         CardNote(
             text: problem

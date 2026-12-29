@@ -20,6 +20,7 @@ struct AIAppRow: View {
     @State private var gaveCode = false
     @FocusState private var isInField: Bool
     @Environment(MotionSettings.self) private var motion
+    @Environment(\.openPage) private var openPage
 
     private var core: AICore { center.shared }
     private var source: AISource? { center.sources.first { $0.provider == provider && $0.connection == nil } }
@@ -225,9 +226,17 @@ struct AIAppRow: View {
     }
 
     private var field: some View {
+        let ask = KeyAsk(provider)
+        return VStack(alignment: .leading, spacing: 8) {
+            keyRow(ask)
+            KeyHelpLines(ask: ask, open: openPage)
+        }
+    }
+
+    private func keyRow(_ ask: KeyAsk) -> some View {
         HStack(spacing: 8) {
             PromptField(
-                say("API key for \(provider.title)"), text: $key, prompt: say("Paste your key"), isSecret: true, inset: 10
+                say("API key for \(provider.title)"), text: $key, prompt: ask.prompt, isSecret: true, inset: 10
             )
             .quietField().focused($isInField).onSubmit(tryKey).onExitCommand(perform: leaveField).disabled(isTrying)
             if isTrying {

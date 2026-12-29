@@ -154,7 +154,12 @@ async fn keys_stay_in_the_key_storage() {
     let world = World::new(ApiStyle::OpenAi).await;
     let server = web(&world, &["--key", "secret-4712"]);
     let wrong = world.engine.add_connector(at(&server.url, &[("Authorization", "Bearer nonsense")])).await.unwrap();
-    assert!(world.engine.look_at_connector(wrong.id).await.unwrap().needs_sign_in);
+    let report = world.engine.look_at_connector(wrong.id.clone()).await.unwrap();
+    // It is a key that is missing, and no page to sign in on.
+    assert!(report.needs_sign_in && report.problem.unwrap().contains("does not accept the key"));
+    assert!(world.engine.set_connector_key(wrong.id.clone(), " ".into()).await.is_err());
+    world.engine.set_connector_key(wrong.id.clone(), "secret-4712".into()).await.unwrap();
+    assert_eq!(world.engine.look_at_connector(wrong.id).await.unwrap().problem, None);
     let connector = look(&world, at(&server.url, &[("Authorization", "Bearer secret-4712")])).await;
     assert_eq!(connector.name, "Tasks 2");
     let settings = std::fs::read_to_string(world.folder.path().join("ai/profiles/first/settings.json")).unwrap();

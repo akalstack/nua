@@ -121,6 +121,7 @@ extension ChatController {
             scopes: { [weak self] in self?.core?.scopes(for: id) ?? [.once] },
             signIn: { [weak self] in await self?.core?.signIn($0, $1, for: id) },
             setUp: { [weak self] in await self?.core?.setUpConnector(key: $0, for: id) },
+            openPage: { [weak shell] in shell?.store.open($0, from: .pointer) },
             solve: { [weak self, weak shell] in if let shell { self?.checks.solve(id, in: shell) } },
             showTab: { [weak shell] in
                 guard let tab = request.tab.flatMap(TabID.init(text:)) else { return }

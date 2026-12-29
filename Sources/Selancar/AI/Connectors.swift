@@ -22,6 +22,8 @@ final class Connectors {
     private(set) var work: [String: Work] = [:]
     private(set) var problems: [String: String] = [:]
     private(set) var needSignIn: Set<String> = []
+    /// They work, and the person's key does not allow all that our skills use.
+    private(set) var lacks: [String: String] = [:]
     /// Services that only let in apps they know. The person can enter what the service gave them.
     private(set) var needApp: Set<String> = []
     /// What they sent as their icon, after it was looked at.
@@ -105,9 +107,10 @@ final class Connectors {
             ).id
             await read(engine)
             await lookNow(id)
-            if needSignIn.contains(id), await signInNow(id, returnsToGallery: true) { await lookNow(id) }
+            if needSignIn.contains(id), !usesKey(id), await signInNow(id, returnsToGallery: true) { await lookNow(id) }
             if isReady(id) {
-                host.notify(Notice(text: say("\(self[id]?.name ?? name) is connected")))
+                let isWhole = say("\(self[id]?.name ?? name) is connected")
+                host.notify(Notice(text: [isWhole, lacks[id]].compactMap(\.self).joined(separator: ". ")))
                 return nil
             }
             // It waits for what the person got from the service.
@@ -159,7 +162,7 @@ final class Connectors {
     /// Where it stopped: it looks, and the person signs in when that is what is missing.
     func goOn(_ id: String) async {
         await lookNow(id)
-        guard needSignIn.contains(id), work[id] == nil, await signInNow(id, returnsToGallery: true) else { return }
+        guard needSignIn.contains(id), !usesKey(id), work[id] == nil, await signInNow(id, returnsToGallery: true) else { return }
         await lookNow(id)
     }
 
@@ -170,7 +173,9 @@ final class Connectors {
         do {
             let engine = try await center.open()
             let report = try await engine.lookAtConnector(id: id)
-            problems[id] = report.needsSignIn ? nil : report.problem
+            // A sign-in has a page of its own. A key is entered here, so why the last one did not work stands beside it.
+            problems[id] = report.needsSignIn && !usesKey(id) ? nil : report.problem
+            lacks[id] = report.lacks
             if report.needsSignIn { needSignIn.insert(id) } else { needSignIn.remove(id) }
             await read(engine)
             if !report.needsSignIn, report.problem == nil { await fetchPicture(id, engine) }
@@ -182,7 +187,7 @@ final class Connectors {
             defer { keep(host, center) }
             guard let engine = try? await center.open() else { return }
             try? await engine.removeConnector(id: id)
-            (problems[id], work[id]) = (nil, nil)
+            (problems[id], work[id], lacks[id]) = (nil, nil, nil)
             needSignIn.remove(id)
             needApp.remove(id)
             pictures[id] = nil
@@ -256,6 +261,7 @@ final class Connectors {
             added = id
             await read(engine)
             var report = try await engine.lookAtConnector(id: id)
+            if report.needsSignIn, usesKey(id) { throw SetUpProblem(words: report.problem ?? say("The sign-in did not work.")) }
             if report.needsSignIn {
                 guard await signInNow(id) else { throw SetUpProblem(words: problems[id] ?? say("The sign-in did not work.")) }
                 report = try await engine.lookAtConnector(id: id)
@@ -285,6 +291,34 @@ final class Connectors {
 
     var returnAddress: String { center.engine?.connectorReturnAddress() ?? "" }
 
+    /// It came with a key of the person, and not with a sign-in on a page.
+    func usesKey(_ id: String) -> Bool {
+        guard let connector = self[id], case .web(_, let hasKey) = connector.place else { return false }
+        return hasKey && !connector.signedIn
+    }
+
+    /// For the card in a chat.
+    func keyAsk(at address: String) -> KeyAsk? {
+        center.shared.skills.gallery.lazy.first {
+            if case .connector(let known, _, _, _, _) = $0.what { known == address } else { false }
+        }.flatMap(KeyAsk.init)
+    }
+
+    /// Another one in place of one that ended, and tried right away.
+    func setKey(_ id: String, _ key: String) {
+        guard work[id] == nil else { return }
+        work[id] = .looking
+        Task { [host, center] in
+            defer { keep(host, center) }
+            do {
+                try await center.open().setConnectorKey(id: id, key: key)
+                work[id] = nil
+                await lookNow(id)
+                if isReady(id) { host.notify(Notice(text: say("\(self[id]?.name ?? "") is connected"))) }
+            } catch { (work[id], problems[id]) = (nil, AICenter.words(error)) }
+        }
+    }
+
     func setApp(_ id: String, clientID: String, secret: String) {
         Task { [host, center] in
             defer { keep(host, center) }
@@ -303,7 +337,7 @@ final class Connectors {
         case .signingIn: return say("Waiting for you to sign in")
         case nil: break
         }
-        if needSignIn.contains(id) { return say("Sign in to use it") }
+        if needSignIn.contains(id), !usesKey(id) { return say("Sign in to use it") }
         if let problem = problems[id] { return problem }
         guard connector.lookedAt != nil else { return say("Not tested yet") }
         return say(connector.tools.count, "1 tool", "\(connector.tools.count) tools")

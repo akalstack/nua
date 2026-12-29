@@ -185,11 +185,10 @@ extension ShellModel {
         }
     }
 
-    func needsKey(_ connector: String) -> Bool {
-        guard case .connector(_, let signIn, _, _, _)? = skills?.gallery.first(where: { $0.id == connector })?.what else {
-            return false
-        }
-        return signIn == .key
+    func needsKey(_ connector: String) -> Bool { keyAsk(connector) != nil }
+
+    func keyAsk(_ connector: String) -> KeyAsk? {
+        skills?.gallery.first { $0.id == connector }.flatMap(KeyAsk.init)
     }
 
     func signIn(_ connector: String, key: String = "", in package: Package) async {
@@ -199,7 +198,7 @@ extension ShellModel {
         else { return }
         space.packages.change { $0.unskip(.connector(connector), in: package.id) }
         if let known = connectors.at(address), key.isEmpty { return await connectors.goOn(known.id) }
-        if let known = connectors.at(address) { connectors.remove(known.id) }
+        if let known = connectors.at(address) { return connectors.setKey(known.id, key) }
         if let problem = await connectors.connect(name: item.title, address: address, key: key) {
             space.packages.change { $0.didNotAdd(.connector(connector), to: package.id) }
             notify(Notice(text: problem))

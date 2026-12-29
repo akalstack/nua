@@ -76,8 +76,16 @@ struct AddConnector: View {
                 }
             }
         } footer: {
-            Text(warning(draft.wrappedValue)).modifier(SettingsFooter())
+            VStack(alignment: .leading, spacing: 4) {
+                Text(warning(draft.wrappedValue))
+                if asksForKey(draft.wrappedValue) { Text(KeyWords.general) }
+            }
+            .modifier(SettingsFooter())
         }
+    }
+
+    private func asksForKey(_ draft: Draft) -> Bool {
+        if case .web = draft.place { true } else { !draft.names.isEmpty }
     }
 
     private func warning(_ draft: Draft) -> String {

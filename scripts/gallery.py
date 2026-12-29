@@ -120,9 +120,20 @@ def check(entry):
         need(entry["sign_in"] in SIGN_IN, f"sign_in is one of: {', '.join(SIGN_IN)}")
         for key in ("address", "about"):
             need(re.match(r"https://([a-z0-9-]+\.)+[a-z]{2,}(/|$)", entry[key]), f"the {key} has to be a public https address")
-        need(set(entry) <= {"id", "kind", "version", "title", "maker", "category", "description", "address", "sign_in", "about", "sites", "note", "beta"}, "it holds something unknown")
+        need(set(entry) <= {"id", "kind", "version", "title", "maker", "category", "description", "address", "sign_in", "about", "sites", "note", "beta", "key"}, "it holds something unknown")
         need(isinstance(entry.get("beta", False), bool) and len(entry.get("note", "")) <= 200, "beta is true or false, and a note has at most 200 characters")
         clean(entry.get("note", ""), "The note")
+        need((entry["sign_in"] == "key") == ("key" in entry), "a connector with a key says how to come by one, and no other does")
+        if "key" in entry:
+            key = entry["key"]
+            need(set(key) == {"word", "next", "ways"} and key["word"] in ("key", "token") and key["ways"], "key has word, which is key or token, next and ways")
+            for way in key["ways"]:
+                need(set(way) == {"title", "may", "address"}, "each way has a title, may and an address")
+                host = urllib.parse.urlsplit(way["address"]).hostname or ""
+                need(way["address"].startswith("https://") and any(host == s or host.endswith("." + s) for s in entry.get("sites", [])), "a key is made on a secure page of the service itself")
+            for text in [key["next"], *(way[part] for way in key["ways"] for part in ("title", "may"))]:
+                need(text and "\n" not in text and len(text) <= 200, "each text about a key is one line with at most 200 characters")
+                clean(text, "The text about its key")
         host = urllib.parse.urlsplit(entry["address"]).hostname
         need(entry["sign_in"] != "website" or any(host == s or host.endswith("." + s) for s in entry.get("sites", [])), "a website begins on one of its sites")
     else:

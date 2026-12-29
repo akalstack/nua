@@ -1012,6 +1012,9 @@ Asked for by the owner on 2026-12-25, after Dia's page "Apps". The same day the 
   - Already there: Notion, Linear, Atlassian, and GitHub with a key.
   - They let a new app register by itself, so they come next once their rules were read: Amplitude, Granola, Miro, monday.com and GitLab.
   - They only let in apps they approved, so Selancar has to ask: Figma, Canva, ClickUp and Dropbox. Selancar never uses the name of another app to get in.
+  - **Where a key is pasted** (the owner, 2026-12-29: "what need to fill there is is token? if token then it should give the right link with the scopes"): the field says what goes in, in the word of the service, and a button opens the page that makes it, filled in as far as the service allows. Below it stands what AI can do with it, when it ends and what to press there. One view does this in the Gallery, in packages and in chats, and the models in Settings show the same help.
+    - GitHub's page asks for reading code, for writing issues and pull requests, and for 90 days. **Read only** is offered beside it, and the older kind of token only for repositories of others, because GitHub lets no other kind write there. The connector offers no notifications, so none asks for them.
+    - A new GitHub token is tried right away with questions that only read, to the same server. What it does not allow is said in plain words. One that ended is replaced in the same place, and the connector and its chats stay.
   - They need Selancar to be registered by hand first: Asana, HubSpot, Slack, Zoom, GitHub without a key, and Google's Gmail, Calendar, Drive and Chat, where reading mail also needs Google's review.
   - Not clear yet: Ashby, Loom, Trello, LinkedIn, Salesforce, Outlook, Teams and SharePoint.
   - Only official addresses, and none that was not looked up in the service's own documentation.

@@ -108,6 +108,35 @@ pub struct GalleryItem {
     /// What a person could write to try it.
     pub example: String,
     pub what: GalleryThing,
+    /// How a person comes by the key of a connector.
+    #[uniffi(default = None)]
+    pub key: Option<KeyHelp>,
+}
+
+/// What a service calls its key, and where a person makes one.
+#[derive(Debug, Clone, PartialEq, Deserialize, uniffi::Record)]
+pub struct KeyHelp {
+    pub word: KeyWord,
+    /// What to press on the page.
+    pub next: String,
+    /// The first is what most people need.
+    pub ways: Vec<KeyWay>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, uniffi::Enum)]
+#[serde(rename_all = "lowercase")]
+pub enum KeyWord {
+    Key,
+    Token,
+}
+
+/// A page of the service that is filled in already.
+#[derive(Debug, Clone, PartialEq, Deserialize, uniffi::Record)]
+pub struct KeyWay {
+    pub title: String,
+    /// What AI can do with it, and when it ends.
+    pub may: String,
+    pub address: String,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
@@ -197,6 +226,8 @@ struct Entry {
     note: String,
     #[serde(default)]
     beta: bool,
+    #[serde(default)]
+    key: Option<KeyHelp>,
     #[serde(default, rename = "macro")]
     steps: Option<serde_json::Value>,
     #[serde(default)]
@@ -277,6 +308,7 @@ fn item(entry: Entry) -> Option<GalleryItem> {
     if hidden || entry.id.is_empty() {
         return None;
     }
+    let key = entry.key.filter(|_| entry.sign_in == Some(ConnectorSignIn::Key)).and_then(|key| key_help(key, &skill.sites));
     let (title, description, maker, sites) = (skill.title.clone(), skill.description.clone(), skill.maker.clone(), skill.sites.clone());
     let what = match entry.kind.as_str() {
         "skill" => GalleryThing::Skill { skill },
@@ -304,7 +336,16 @@ fn item(entry: Entry) -> Option<GalleryItem> {
         starter: entry.starter,
         example: clip(&visible(&said(&entry.example)), 90),
         what,
+        key,
     })
+}
+
+/// Only pages of the service itself. Nobody is sent elsewhere for a key.
+fn key_help(mut key: KeyHelp, sites: &[String]) -> Option<KeyHelp> {
+    key.ways.retain(|way| way.address.starts_with("https://") && site::is_on(&way.address, sites));
+    let shown = key.ways.iter_mut().flat_map(|way| [&mut way.title, &mut way.may]).chain([&mut key.next]);
+    shown.for_each(|text| *text = clip(&visible(&said(text)), 300));
+    (!key.ways.is_empty()).then_some(key)
 }
 
 /// - `key` and `signature` are base64, as for updates.
@@ -428,6 +469,22 @@ pub mod tests {
             assert_eq!(entry(bad.clone()), 1, "{bad}");
         }
         assert!(read(b"{").is_err());
+    }
+
+    /// A list that was changed could otherwise send people to a page that takes their key.
+    #[test]
+    fn a_key_is_made_only_on_pages_of_the_service() {
+        let way = |address: &str| json!({"title": "Read only", "may": "AI can read.", "address": address});
+        let ways = |sign_in: &str, addresses: &[&str]| {
+            let entry = json!({"id": "x", "kind": "connector", "version": 1, "title": "X", "description": "d", "maker": "m", "category": "Work",
+                "sites": ["x.example"], "address": "https://x.example/mcp", "sign_in": sign_in,
+                "key": {"word": "token", "next": "Press Make.", "ways": addresses.iter().map(|a| way(a)).collect::<Vec<_>>()}});
+            read(&list(1, entry)).unwrap().items[1].key.as_ref().map(|k| k.ways.iter().map(|w| w.address.clone()).collect::<Vec<_>>())
+        };
+        let good = "https://settings.x.example/new?read=1";
+        assert_eq!(ways("key", &["https://evil.example/x.example", good, "http://x.example/new"]), Some(vec![good.to_owned()]));
+        assert_eq!(ways("key", &["https://evil.example/"]), None);
+        assert_eq!(ways("browser", &[good]), None);
     }
 
     /// It is there to be opened, and nobody takes its website for a way in.

@@ -8,6 +8,7 @@ use crate::say::say;
 pub mod client;
 pub mod glance;
 mod icons;
+mod key_check;
 pub mod oauth;
 
 use crate::broker::lock;
@@ -102,8 +103,10 @@ pub enum NewPlace {
 pub struct ConnectorReport {
     pub connector: Connector,
     pub problem: Option<String>,
-    /// The person has to sign in first.
+    /// The person has to sign in first, or to enter another key.
     pub needs_sign_in: bool,
+    /// It works, and its key does not allow everything our skills use. In plain words.
+    pub lacks: Option<String>,
 }
 
 /// What belongs into the key storage.
@@ -126,6 +129,11 @@ pub fn key_name(id: &str) -> String {
 pub const PLACE: &str = "the connector ";
 
 impl Connector {
+    /// It came with a key of the person, and not with a sign-in on a page.
+    pub fn uses_key(&self) -> bool {
+        !self.signed_in && matches!(self.place, ConnectorPlace::Web { has_key: true, .. })
+    }
+
     /// How the gate and the cards call it.
     pub fn place_name(&self) -> String {
         format!("{PLACE}{}", self.name)
@@ -472,6 +480,13 @@ impl Hub {
         match fault {
             Fault::SignIn(challenge) => {
                 lock(&self.challenges).insert(connector.id.clone(), challenge);
+                if connector.uses_key() {
+                    let text = say!(
+                        "{connector} does not accept the key. It has ended, or something of it is missing. Enter another one in the Gallery.",
+                        connector = connector.name
+                    );
+                    return Trouble { text, needs_sign_in: true };
+                }
                 Trouble { text: say!("You have to sign in to {connector}. You can do that in Settings.", connector = connector.name), needs_sign_in: true }
             }
             Fault::Lost => Trouble { text: say!("The connection to {connector} ended.", connector = connector.name), needs_sign_in: false },
@@ -545,6 +560,7 @@ impl Hub {
                 Ok(result) => {
                     slot.live = Some(client);
                     self.used(&mut slot, &shared);
+                    let result = result.map(|said| key_check::explained(said, connector));
                     return result.map_err(|f| self.trouble(connector, f));
                 }
             }
@@ -564,6 +580,21 @@ impl Hub {
                 client.end().await;
             }
         });
+    }
+
+    /// Another key for the same service, in place of the one that ended.
+    pub async fn set_key(&self, id: &str, key: &str) -> Result<(), String> {
+        let value = format!("Bearer {}", key.trim());
+        if key.trim().is_empty() || reqwest::header::HeaderValue::from_str(&value).is_err() {
+            return Err(say!("The key has letters in it that cannot be sent."));
+        }
+        let mut secrets = self.secrets(id).await;
+        secrets.headers.insert("authorization".into(), value);
+        if !self.keep(id, &secrets).await {
+            return Err(say!("The key could not be kept safely."));
+        }
+        self.close(Some(id)).await;
+        Ok(())
     }
 
     pub async fn sign_out(&self, id: &str) {

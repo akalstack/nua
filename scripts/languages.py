@@ -229,6 +229,9 @@ def gallery(texts):
         for part in ("title", "description", "example", "question", "line", "note"):
             if one.get(part):
                 texts.add(one[part], f"gallery/: {one.get('id', one['title'])}")
+        key = one.get("key", {})
+        for text in filter(None, [key.get("next"), *(way[part] for way in key.get("ways", []) for part in ("title", "may"))]):
+            texts.add(text, f"gallery/: {one['id']}")
 
 
 def collect():
