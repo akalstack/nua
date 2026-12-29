@@ -249,6 +249,18 @@ struct TabSelectionTests {
         #expect(selection.ids == Set(ids[2...6]))
     }
 
+    @Test mutating func `shift takes a range in Earlier too`() {
+        let start = Date(timeIntervalSince1970: 0), old = "xyz".map { list.open(url: nil, title: String($0), at: start) }
+        // The one in view counts as used when it is left.
+        list.select(ids[0], at: start)
+        for id in ids { list.select(id, at: start + 90_000) }
+        list.sweep(olderThan: 80_000, now: start + 90_000)
+        let outline = list.outline(isEarlierOpen: true)
+        selection.toggle(.unit(old[0]), in: outline, active: nil)
+        selection.extend(to: .unit(old[2]), in: outline, active: nil)
+        #expect(selection.ids == Set(old))
+    }
+
     @Test mutating func `a split view is one item`() {
         list.openSideBySide([ids[4], ids[5]])
         selection.toggle(.unit(ids[4]), in: list.outline(), active: ids[2])

@@ -34,6 +34,10 @@ final class TaskSearch {
     /// A key that is about the rows needs those of the newest text.
     func followNow() { if sought != query { sought = query } }
     var selection: ChatID?
+    /// Several, for something that is done with all of them at once.
+    var chosen = ListSelection<ChatID, ChatID>()
+    /// Whether to delete these is asked now.
+    var asked: [ChatID] = []
     /// The keys are in the list, also while the chats beside it change.
     @ObservationIgnored var isBrowsing = false
     /// The arrow keys chose the row, so it has to be in view. A click never moves the list.
@@ -203,6 +207,7 @@ extension ShellModel {
 
     private func readyList() {
         (taskSearch.query, taskSearch.isOpen) = ("", false)
+        taskSearch.chosen = .init()
         // The task that was open is marked, and the arrow keys begin there.
         taskSearch.selection = hasPanel || view == .chat ? chatID : nil
     }

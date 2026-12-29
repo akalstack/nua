@@ -5,7 +5,7 @@ import SwiftUI
 /// The list of all tasks and past chats, in the place of the panel. Like the chat it is one surface, so it moves the same
 /// way, and between the two only their words change.
 final class TaskListSurface: SurfaceView {
-    private let shell: ShellModel
+    let shell: ShellModel
     private let content: HostView<AnyView>
     let rows = TaskRows()
 
@@ -81,7 +81,6 @@ struct TaskList: View {
     let rows: TaskRows
     @Environment(MotionSettings.self) private var motion
     @State private var held: Held?
-    @State private var deleted: TaskItem?
 
     private struct Held {
         var id: ChatID
@@ -92,7 +91,7 @@ struct TaskList: View {
         var before: [ChatID]
     }
 
-    private var board: TaskBoard { TaskBoard(chats.tasks, order: chats.taskOrder, query: shell.taskSearch.sought) }
+    private var board: TaskBoard { shell.taskBoard }
 
     var body: some View {
         let _ = WorkCount.built("TaskList")
@@ -125,13 +124,22 @@ struct TaskList: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .coordinateSpace(.named("tasks"))
+        .onChange(of: board.items.map(\.id)) { shell.keepChosenTasks() }
+        .onChange(of: shell.isListOpen) { if !shell.isListOpen { search.chosen = .init() } }
         .confirmationDialog(
-            say("Delete this chat?"), isPresented: Binding(get: { deleted != nil }, set: { if !$0 { deleted = nil } }),
-            presenting: deleted
-        ) { item in
-            Button(say("Delete Chat"), role: .destructive) { shell.deleteChat(item.id) }
-        } message: { _ in
-            Text(say("AI still works on it and stops then."))
+            say(search.asked.count, "Delete this chat?", "Delete \(search.asked.count) chats?"),
+            isPresented: Binding(get: { !search.asked.isEmpty }, set: { if !$0 { search.asked = [] } }),
+            presenting: search.asked.isEmpty ? nil : search.asked
+        ) { ids in
+            Button(say(ids.count, "Delete Chat", "Delete \(ids.count) Chats"), role: .destructive) { shell.deleteTasks(ids) }
+        } message: { ids in
+            let running = ids.count { id in chats.tasks.contains { $0.id == id && $0.state.isRunning } }
+            Text(
+                ids.count == 1
+                    ? say("AI still works on it and stops then.")
+                    : say(
+                        running, "AI still works on 1 of them and stops then.",
+                        "AI still works on \(running) of them and stops then."))
         }
     }
 
@@ -160,15 +168,22 @@ struct TaskList: View {
                 if search.byKeys, let id = search.selection { scroll.scrollTo(TaskBoard.Line.ID.task(id)) }
                 search.byKeys = false
             }
+            .onChange(of: search.chosen.cursor) {
+                if let id = search.chosen.cursor, shell.stage?.isPanelFocused == true {
+                    scroll.scrollTo(TaskBoard.Line.ID.task(id))
+                }
+            }
         }
     }
 
     private func row(_ item: TaskItem, in board: TaskBoard) -> some View {
         TaskRow(
             item: item, model: chats.models[item.id], isSelected: shell.taskSearch.selection == item.id,
-            isAimedAt: rows.aimedAt == item.id, moves: shell.moves(item.id, at: .list)
+            isChosen: shell.taskSearch.chosen.ids.contains(item.id), isAimedAt: rows.aimedAt == item.id,
+            moves: shell.moves(item.id, at: .list)
         ) {
-            shell.openChat(item.id, from: .pointer)
+            let event = NSApp.currentEvent
+            shell.pressTask(item.id, event?.type == .leftMouseUp ? event?.modifierFlags ?? [] : [])
         }
         .pointed { isOver in
             if isOver { rows.hovered = item.id } else if rows.hovered == item.id { rows.hovered = nil }
@@ -188,10 +203,42 @@ struct TaskList: View {
         .zIndex(held?.id == item.id ? 1 : 0)
         .gesture(drag(item), including: item.state.isRunning ? .all : .subviews)
         .contextMenu { menu(item, board) }
-        .accessibilityActions { menu(item, board) }
+        .accessibilityActions {
+            menu(item, board)
+            Button(shell.taskSearch.chosen.ids.contains(item.id) ? say("Remove from selection") : say("Add to selection")) {
+                shell.pressTask(item.id, .command)
+            }
+        }
     }
 
     @ViewBuilder private func menu(_ item: TaskItem, _ board: TaskBoard) -> some View {
+        let chosen = shell.chosenTasks
+        if chosen.count > 1, chosen.contains(where: { $0.id == item.id }) {
+            menu(ofAll: chosen)
+        } else {
+            menu(ofOne: item, board)
+        }
+    }
+
+    /// Only what makes sense for all of them together.
+    @ViewBuilder private func menu(ofAll items: [TaskItem]) -> some View {
+        let running = items.filter(\.state.isRunning)
+        let opened = chats.core == nil ? [] : items.compactMap { chats.models[$0.id] }.flatMap(chats.closableTabs(of:))
+        if !running.isEmpty {
+            Button(say(running.count, "Stop 1 Task", "Stop \(running.count) Tasks")) { running.forEach { chats.stop($0.id) } }
+        }
+        if !opened.isEmpty {
+            Button(say(opened.count, "Close the tab AI opened", "Close \(opened.count) tabs AI opened")) {
+                shell.closeOpenedTabs(opened, from: .pointer)
+            }
+        }
+        Divider()
+        Button(
+            running.isEmpty ? say("Delete \(items.count) Chats") : say("Delete \(items.count) Chats…"), role: .destructive
+        ) { shell.askToDelete(items) }
+    }
+
+    @ViewBuilder private func menu(ofOne item: TaskItem, _ board: TaskBoard) -> some View {
         Button(say("Open")) { shell.openChat(item.id, from: .pointer) }
         if shell.view == .page { Button(say("Open in Full")) { shell.openInFull(item.id, from: .pointer) } }
         if item.state.isRunning {
@@ -205,7 +252,7 @@ struct TaskList: View {
         Divider()
         // It comes back with Undo. Only work that would end is asked about.
         Button(item.state.isRunning ? say("Delete Chat…") : say("Delete Chat"), role: .destructive) {
-            if item.state.isRunning { deleted = item } else { shell.deleteChat(item.id) }
+            shell.askToDelete([item])
         }
     }
 
@@ -248,7 +295,7 @@ private struct TaskField: View {
     let chats: ChatController
     @FocusState private var isSearching: Bool
 
-    private var board: TaskBoard { TaskBoard(chats.tasks, order: chats.taskOrder, query: shell.taskSearch.sought) }
+    private var board: TaskBoard { shell.taskBoard }
 
     /// A key before the rows are there means the rows of the newest text.
     private func catchUp() {
@@ -283,7 +330,9 @@ private struct TaskField: View {
                 .onKeyPress(keys: [.downArrow, .upArrow]) { press in
                     catchUp()
                     let step = press.key == .downArrow ? 1 : -1
-                    if press.modifiers.contains(.option), let id = search.selection {
+                    if press.modifiers.contains(.shift) {
+                        shell.extendTasks(by: step)
+                    } else if press.modifiers.contains(.option), let id = search.selection {
                         shell.moveTask(id, by: step)
                     } else {
                         select(step)
@@ -342,6 +391,8 @@ private struct TaskRow: View {
     let item: TaskItem
     let model: ChatModel?
     let isSelected: Bool
+    /// One of several, for something that is done with all of them.
+    let isChosen: Bool
     let isAimedAt: Bool
     /// The arc around its symbol turns.
     let moves: Bool
@@ -368,16 +419,24 @@ private struct TaskRow: View {
             .padding(.horizontal, 10).frame(height: height)
             .background(
                 shape.fill(
-                    isAimedAt ? Theme.accent.opacity(0.14) : isSelected ? Theme.selected : isHovering ? Theme.hover : .clear)
+                    isAimedAt
+                        ? Theme.accent.opacity(0.14) : isSelected || isChosen ? Theme.selected : isHovering ? Theme.hover : .clear
+                )
             )
-            .overlay { if isAimedAt { shape.strokeBorder(Theme.accent.opacity(0.5)) } }
+            .overlay {
+                if isAimedAt {
+                    shape.strokeBorder(Theme.accent.opacity(0.5))
+                } else if isChosen {
+                    shape.strokeBorder(Theme.accent.opacity(Theme.presence(Palette.selectedLine)))
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 1))
         .pointed { isHovering = $0 }
         .accessibilityLabel(item.title)
         .accessibilityValue(item.state.isRunning ? "\(item.state.words). \(step)" : "\(item.state.words), \(age)")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAddTraits(isSelected || isChosen ? .isSelected : [])
     }
 
     @ViewBuilder private var mark: some View {

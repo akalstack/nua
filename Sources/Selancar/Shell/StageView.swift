@@ -1389,6 +1389,8 @@ final class StageView: NSView, ShellStage {
         list?.focus()
     }
 
+    func focusTaskRows() { if !isAway { window?.makeFirstResponder(list) } }
+
     var isPanelFocused: Bool {
         guard let view = window?.firstResponder as? NSView else { return false }
         return view.isDescendant(of: input) || list.map(view.isDescendant(of:)) == true

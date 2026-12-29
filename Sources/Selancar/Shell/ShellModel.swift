@@ -68,6 +68,8 @@ protocol ShellStage: AnyObject {
     func focusTabs()
     /// The list of tasks takes the keyboard.
     func focusTasks()
+    /// Its rows take the arrow keys, for a selection.
+    func focusTaskRows()
     /// The keyboard is in the panel and not in the page.
     var isPanelFocused: Bool { get }
     /// Something is held over the window.
