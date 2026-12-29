@@ -14,6 +14,8 @@ public func startSelancar() {
         Preferences.use(folder)
     }
     AppLanguage.start()
+    // After an update in the background, and beside a person who works on the same Mac. At login macOS says so only later.
+    if LaunchOptions.isMeasured || LaunchOptions.has("--background") || Background.willReturn() { Front.startUnseen() }
     // An app with our Chromium inside runs on it. Without one, or with --webkit, WebKit shows the pages,
     // so the interface can be worked on without a Chromium build.
     if ChromiumEngine.isBundled, !LaunchOptions.has("--webkit") {

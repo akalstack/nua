@@ -91,7 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Background.returns() || LaunchOptions.has("--background")
             || LoginItem.isLogin(NSAppleEventManager.shared().currentAppleEvent)
         NSApp.setActivationPolicy(behind || HandsOff.isOn ? .accessory : .regular)
-        if !behind { NSApp.activate(ignoringOtherApps: true) }
+        if !behind { Front.come() }
         Task {
             await center.start(behind: behind)
             if behind {

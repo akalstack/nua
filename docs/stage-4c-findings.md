@@ -51,7 +51,7 @@ Without a window there is one small object, `Background`, and nothing else: no w
 
 **Choices**
 - **Open at login** uses `SMAppService`. macOS keeps the choice, so Selancar asks macOS each time and never remembers its own answer. It knows a start at login from the event macOS sends with it.
-- **`LSUIElement` is set in Info.plist.** Otherwise a Dock icon would flash at login. With a window, Selancar takes its place in the Dock itself.
+- **`LSUIElement` was set in Info.plist until 2026-12-29.** It kept the Dock icon away at login, and also kept Selancar behind other apps when somebody opened it. Now it is a usual app, and only an unseen start leaves the Dock, see `Front.swift`.
 - **The icon is a template picture**, so macOS colors it for light, dark and tinted menu bars. A small dot means that a routine works, a mark with "!" that one needs an answer. It never moves.
 - **Pause** holds for all profiles and stays after a restart. A click still starts a routine. The page of routines says it too, with **Resume**.
 - **The note and the question about downloads open outside of the answer to macOS.** Inside of it, they held up a logout. This was found by playing the logout to the app.

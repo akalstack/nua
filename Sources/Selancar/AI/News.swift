@@ -111,7 +111,7 @@ enum News {
         }
 
         private func open(_ chat: String?) {
-            NSApp.activate(ignoringOtherApps: true)
+            Front.come()
             if let chat { center?.openRun(chat) }
         }
     }

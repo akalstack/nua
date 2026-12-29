@@ -194,7 +194,7 @@ final class Background {
         icon = nil
         if showsOnScreen { NSApp.setActivationPolicy(.regular) }
         await center.openFromBackground()
-        if showsOnScreen { NSApp.activate(ignoringOtherApps: true) }
+        if showsOnScreen { Front.come() }
         didChange()
     }
 
@@ -254,10 +254,14 @@ final class Background {
     private static let returnKey = "returnsToBackground"
     /// The next start stays without a window, when it comes at once.
     static func returnsSoon(_ now: Date = .now) { Preferences.store.set(now.timeIntervalSinceReferenceDate, forKey: returnKey) }
-    static func returns(_ now: Date = .now) -> Bool {
+    /// The same, for who only wants to know.
+    static func willReturn(_ now: Date = .now) -> Bool {
         let at = Preferences.store.double(forKey: returnKey)
-        Preferences.store.removeObject(forKey: returnKey)
         return at > 0 && abs(now.timeIntervalSinceReferenceDate - at) < 120
+    }
+    static func returns(_ now: Date = .now) -> Bool {
+        defer { Preferences.store.removeObject(forKey: returnKey) }
+        return willReturn(now)
     }
 
     // MARK: Being honest
