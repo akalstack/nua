@@ -34,6 +34,11 @@ extension ShellModel {
             case .installed(let id, let name): tellInstalled(id, name)
             case .failed(let message):
                 notify(Notice(text: message.isEmpty ? say("The extension could not be installed.") : message))
+            case .changedBookmarks(let count, let undo):
+                notify(
+                    Notice(
+                        text: say(count, "An extension changed 1 bookmark", "An extension changed \(count) bookmarks"),
+                        kind: "bookmarks", lasts: 20, action: (say("Undo"), undo)))
             case nil: break
             }
         }

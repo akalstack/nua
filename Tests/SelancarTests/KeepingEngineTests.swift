@@ -6,7 +6,19 @@ import Testing
 @testable import Selancar
 
 /// An engine that keeps the zoom, the list of visits and the sites that stay awake itself, as Chromium does.
-private final class KeepingEngine: BrowserEngine {
+private final class KeepingEngine: BrowserEngine, EngineChoices {
+    var choices: (any EngineChoices)? { self }
+    var told: [String] = []
+    func setSpelling(_ isOn: Bool) {}
+    func setSmallestText(_ size: Int) {}
+    func setSecureFirst(_ first: SecureFirst) {}
+    func setSecureNames(_ names: SecureNames) -> Bool { true }
+    func setBlocksOtherCookies(_ blocks: Bool) { told.append("cookies \(blocks)") }
+    func setSitesWithOtherCookies(_ sites: [String]) { told.append("with cookies \(sites)") }
+    func setAsksNotToSell(_ asks: Bool) { told.append("not to sell \(asks)") }
+    func setEnergySaver(_ saver: EngineEnergySaver) { told.append("energy \(saver)") }
+    func setLinkOpeners(_ openers: [String: String]) { told.append("links \(openers)") }
+
     var pages: [ZoomedPage] = []
     var zooms: [String: Double] = [:]
     var awake: [[String]] = []
@@ -149,6 +161,53 @@ extension AppTests {
             #expect(engine.awake == [[], ["music.example"]])
         }
 
+        @Test func `choices about sites are kept here, and the engine hears them again at each start`() async throws {
+            let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            defer { (PageChoices.blocksOtherCookies, PageChoices.asksNotToSell, PageChoices.energySaver) = (false, false, .low) }
+            let mail = "https://mail.example/new?to=%s"
+            for isFirst in [true, false] {
+                let engine = KeepingEngine()
+                let space = Space(profile: ProfileList().first, isPrivate: false, engine: engine, folder: folder)
+                try await until("the engine to hear about links") { engine.told.contains { $0.hasPrefix("links") } }
+                if isFirst {
+                    #expect(engine.told.contains("cookies false") && engine.told.contains("not to sell false"))
+                    #expect(engine.told.contains("energy low") && engine.told.contains("links [:]"))
+                    (PageChoices.blocksOtherCookies, PageChoices.asksNotToSell, PageChoices.energySaver) = (true, true, .battery)
+                    space.sites.change { _ = $0.allowOtherCookies("https://www.shop.example/cart") }
+                    space.sites.change { $0.openLinks(.mail, with: mail) }
+                }
+                #expect(engine.told.contains("cookies true") && engine.told.contains("with cookies [\"shop.example\"]"))
+                #expect(engine.told.contains("not to sell true") && engine.told.contains("energy battery"))
+                #expect(engine.told.contains("links \(["mailto": mail])"))
+                await space.flush()
+            }
+        }
+
+        @Test func `a site that offers to open email links is asked about once`() async throws {
+            let address = "https://mail.example/new?to=%s"
+            _ = shell.store.open(URL(string: "https://mail.example/")!, from: .keyboard)
+            let page = try #require(engine.pages.first)
+            page.state.url = URL(string: "https://mail.example/")
+            shell.store.pageDidChange(page)
+            for _ in 0..<2 { shell.store.page(page, offersToOpen: "mailto", at: address) }
+            #expect(shell.questions.count == 1 && shell.question?.text.contains("open your email links") == true)
+            shell.answer(try #require(shell.question), false)
+            shell.store.page(page, offersToOpen: "mailto", at: address)
+            #expect(shell.questions.isEmpty && shell.space.sites.rules.linkOpeners.isEmpty, "a no is not asked again")
+            shell.store.page(page, offersToOpen: "webcal", at: address)
+            page.state.url = URL(string: "https://other.example/")
+            shell.store.pageDidChange(page)
+            try await until("the question to go with its page") { shell.question == nil }
+            page.state.url = URL(string: "https://mail.example/")
+            shell.store.pageDidChange(page)
+            try await until("the question") { shell.question != nil }
+            shell.answer(try #require(shell.question), true)
+            #expect(
+                shell.space.sites.rules.linkOpeners == [.calendar: address] && engine.told.last == "links \(["webcal": address])")
+            #expect(shell.space.sites.permissions.isEmpty)
+        }
+
         @Test func `the engine hears where files go, at the start and after a change`() {
             let asks = DownloadCenter.asksWhere
             DownloadCenter.asksWhere = !asks
@@ -166,7 +225,7 @@ extension AppTests {
             await library.deleteHistory(of: "news.example")
             await library.delete([page])
             await library.deleteHistory(since: nil)
-            #expect(engine.deleted == [.pages([page]), .pages([page]), .since(nil)])
+            #expect(engine.deleted == [.site("news.example", [page]), .pages([page]), .since(nil)])
         }
     }
 }

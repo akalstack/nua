@@ -23,7 +23,7 @@ final class SkillMemory {
         change { choices in
             switch deleted {
             case .since(let start): choices.forget(since: start)
-            case .pages(let urls): choices.forget(sites: urls)
+            case .pages(let urls), .site(_, let urls): choices.forget(sites: urls)
             }
         }
     }

@@ -26,6 +26,19 @@ public struct ExtensionRow<Item: Identifiable> {
     }
 }
 
+/// An extension of a profile, by what the person would need to get it again.
+public struct KnownExtension: Codable, Equatable, Sendable {
+    public var id: String
+    public var name: String
+    public var isOn: Bool
+    /// From the Chrome Web Store. Otherwise from a folder on this Mac.
+    public var isFromStore: Bool
+
+    public init(id: String, name: String, isOn: Bool, isFromStore: Bool) {
+        (self.id, self.name, self.isOn, self.isFromStore) = (id, name, isOn, isFromStore)
+    }
+}
+
 /// Which extensions the person keeps in the toolbar.
 public struct KeptExtensions: Codable, Equatable, Sendable {
     public static let most = 3
@@ -33,8 +46,20 @@ public struct KeptExtensions: Codable, Equatable, Sendable {
     private var hidden: Set<String> = []
     /// Nil until it is known whether there were some before.
     private var kept: [String]?
+    /// Everything that is installed, so another engine could offer the same again. Nil in older files. Only the names: what
+    /// an extension keeps stays with the engine.
+    private var installed: [KnownExtension]?
 
     public init() {}
+
+    public var known: [KnownExtension] { installed ?? [] }
+    /// - Returns: Whether something is different now.
+    public mutating func know(_ all: [KnownExtension]) -> Bool {
+        let all = all.sorted { $0.id < $1.id }
+        guard all != installed else { return false }
+        installed = all
+        return true
+    }
 
     public var ids: [String] { kept ?? [] }
     public var isSettled: Bool { kept != nil }

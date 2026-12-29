@@ -38,6 +38,8 @@ void ImportCookies(Profile* profile,
 void DeleteFromHistory(Profile* profile, const char* urls);
 // Every visit since then, in seconds since 1970. 0 for all.
 void DeleteHistorySince(Profile* profile, double since);
+// Every page of a site and of everything below it, also those that only sent on to another one.
+void DeleteHistoryOfSite(Profile* profile, const char* site);
 
 // Sites that Memory Saver leaves alone, separated by commas. In place of all from before.
 void SetAwakeSites(Profile* profile, const char* sites);

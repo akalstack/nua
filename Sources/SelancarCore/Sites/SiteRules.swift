@@ -82,6 +82,27 @@ public struct SiteDevice: Equatable, Sendable, Codable {
     public init(id: String, name: String) { (self.id, self.name) = (id, name) }
 }
 
+/// Links that are no web pages, and that a site can open instead of an app.
+public enum LinkKind: String, CaseIterable, Sendable, Codable, CodingKeyRepresentable, Identifiable {
+    case mail = "mailto"
+    case calendar = "webcal"
+    public var id: Self { self }
+
+    public var title: String {
+        switch self {
+        case .mail: say("Email links")
+        case .calendar: say("Calendar links")
+        }
+    }
+    /// After "wants to".
+    public var phrase: String {
+        switch self {
+        case .mail: say("open your email links")
+        case .calendar: say("open your calendar links")
+        }
+    }
+}
+
 /// What the person decided for single sites: permissions, zoom, and which ones never sleep.
 public struct SiteRules: Equatable, Sendable, Codable {
     /// By the site as the engine names it, such as "https://meet.example".
@@ -100,6 +121,12 @@ public struct SiteRules: Equatable, Sendable, Codable {
     private var isZoomTaken: Bool?
     /// The same for the permissions.
     private var arePermissionsTaken: Bool?
+    /// Which site opens links of a kind, as an address with "%s" for the link. Nil in older files.
+    private var openers: [LinkKind: String]?
+    /// Sites that offered it and got a no. Nil in older files.
+    private var refusedOpeners: [LinkKind: [String]]?
+    /// Sites on which everything embedded keeps its cookies. Nil in older files.
+    private var openSites: [String]?
 
     public init() {}
 
@@ -180,20 +207,61 @@ public struct SiteRules: Equatable, Sendable, Codable {
         return zooms
     }
 
+    // MARK: Links that are no web pages
+
+    public var linkOpeners: [LinkKind: String] { openers ?? [:] }
+
+    /// Whether to ask about it. A site that got a no is not asked about again, and neither is the one that has it already.
+    public func mayOffer(_ kind: LinkKind, _ address: String, by origin: String) -> Bool {
+        linkOpeners[kind] != address && refusedOpeners?[kind]?.contains(origin) != true
+    }
+
+    /// - Parameter address: Nil gives these links back to macOS.
+    public mutating func openLinks(_ kind: LinkKind, with address: String?) {
+        var all = linkOpeners
+        all[kind] = address
+        openers = all.isEmpty ? nil : all
+    }
+
+    public mutating func refuseOpener(_ kind: LinkKind, by origin: String) {
+        var all = refusedOpeners ?? [:]
+        if all[kind]?.contains(origin) != true { all[kind, default: []].append(origin) }
+        refusedOpeners = all
+    }
+
+    // MARK: Cookies of other sites
+
+    /// Where they are kept although they are blocked everywhere else.
+    public var withOtherCookies: [String] { openSites ?? [] }
+
+    /// - Returns: False when the text is not a site.
+    @discardableResult
+    public mutating func allowOtherCookies(_ text: String) -> Bool {
+        guard let site = Self.site(text) else { return false }
+        if !withOtherCookies.contains(site) { openSites = (withOtherCookies + [site]).sorted() }
+        return true
+    }
+    public mutating func blockOtherCookies(_ site: String) { openSites = withOtherCookies.filter { $0 != site } }
+
     // MARK: Sleeping
 
     /// - Returns: False when the text is not a site.
     @discardableResult
     public mutating func keepAwake(_ text: String) -> Bool {
+        guard let site = Self.site(text) else { return false }
+        if !awake.contains(site) { awake = (awake + [site]).sorted() }
+        return true
+    }
+
+    /// "example.com" for what a person types as a site.
+    private static func site(_ text: String) -> String? {
         // Here every name with a dot is a site, also one with a rare ending.
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let typed = text.contains("://") || !text.contains(".") ? text : "https://" + text
         guard case .address(let url)? = AddressInput(typed),
             let host = url.host()?.lowercased()
-        else { return false }
-        let site = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
-        if !awake.contains(site) { awake = (awake + [site]).sorted() }
-        return true
+        else { return nil }
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
 
     public var alwaysRead: [String] { readerSites ?? [] }

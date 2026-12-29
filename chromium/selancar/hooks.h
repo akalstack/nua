@@ -126,6 +126,8 @@ struct Hooks {
   // in a window of this profile, also when there is none yet, and `opened` hears which page it is, or null.
   bool (*open_page)(Profile* profile, const GURL& url,
                     base::OnceCallback<void(content::WebContents*)> opened) = nullptr;
+  // A site offers to open links of a kind, such as "mailto". True: the interface asks the person, and Chromium does not.
+  bool (*offers_links)(content::RenderFrameHost* frame, const std::string& scheme, const GURL& url) = nullptr;
   // Instead of Chromium's dialog for a page that does not answer. `wait` gives it more time.
   bool (*page_hangs)(content::WebContents* contents, base::RepeatingClosure wait) = nullptr;
   // Null for Chromium's own.

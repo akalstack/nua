@@ -118,6 +118,7 @@ final class EnginePair: BrowserEngine {
     var passwords: (any PasswordEngine)? { main.passwords }
     var forms: (any FormEngine)? { main.forms }
     var blocking: (any BlockingEngine)? { main.blocking }
+    var bookmarks: (any BookmarkEngine)? { main.bookmarks }
     func makePage() -> any PageEngine { main.makePage() }
     func sibling(folder: String) -> (any BrowserEngine)? { main.sibling(folder: folder) }
     func privateSibling() -> (any BrowserEngine)? { main.privateSibling() }

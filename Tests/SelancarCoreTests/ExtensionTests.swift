@@ -47,6 +47,9 @@ import Testing
 
     @Test func `a new one is not kept by itself, and there are three places at most`() {
         var kept = KeptExtensions()
+        #expect(kept.known.isEmpty)
+        let all = ["b", "a"].map { KnownExtension(id: $0, name: $0, isOn: true, isFromStore: false) }
+        #expect(kept.know(all) && !kept.know(all.reversed()) && kept.known.map(\.id) == ["a", "b"])
         kept.settle(before: [])
         #expect(kept.ids.isEmpty && kept.isSettled)
         for id in ["a", "b", "c", "d"] { kept.set(id, isKept: true) }

@@ -182,6 +182,7 @@ struct SettingsView: View {
         case .tabs:
             TabSettings(shell: shell)
             SleepSettings(look: shell.look, sites: shell.space.sites, hasClock: shell.space.engine.hasMemorySaver)
+            EnergySettings(engine: shell.space.engine)
             TabUseSettings(shell: shell, center: center)
         case .privacy:
             PrivacySettings(shell: shell, center: center)

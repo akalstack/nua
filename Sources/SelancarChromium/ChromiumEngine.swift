@@ -34,6 +34,9 @@ public final class ChromiumEngine: BrowserEngine {
     public var passwords: (any PasswordEngine)? { self }
     public var forms: (any FormEngine)? { self }
     public var blocking: (any BlockingEngine)? { self }
+    /// Private windows show extensions the ones of their profile.
+    public var bookmarks: (any BookmarkEngine)? { isPrivate ? nil : self }
+    public var bookmarkNews: (Data) -> Void = { _ in }
     public var passwordsChanged: () -> Void = {}
     public var extensionEvent: (ExtensionEvent) -> Void = { _ in }
 
@@ -131,6 +134,7 @@ public final class ChromiumEngine: BrowserEngine {
         whenReady { [bridge, id] in
             switch visits {
             case .pages(let urls): bridge.history_delete(id, urls.map(\.absoluteString).joined(separator: "\n"))
+            case .site(let site, _): bridge.history_delete_site(id, site)
             case .since(let time): bridge.history_delete_since(id, time?.timeIntervalSince1970 ?? 0)
             }
         }
@@ -156,7 +160,7 @@ public final class ChromiumEngine: BrowserEngine {
     public func forgetDownloads(_ downloads: DeletedVisits) {
         whenReady { [bridge, id] in
             switch downloads {
-            case .pages(let urls):
+            case .pages(let urls), .site(_, let urls):
                 bridge.downloads_forget(id, urls.map(\.absoluteString).joined(separator: "\n"), 0)
             case .since(let time): bridge.downloads_forget(id, nil, time?.timeIntervalSince1970 ?? 0)
             }
@@ -495,6 +499,30 @@ extension ChromiumEngine: EngineChoices {
 
     private func choose(_ choice: SelancarChoice, _ value: Int) {
         whenReady { [bridge, id] in bridge.profile_choose(id, choice, Int32(value)) }
+    }
+
+    public func setBlocksOtherCookies(_ blocks: Bool) { choose(SELANCAR_CHOICE_OTHER_SITES, blocks ? 1 : 0) }
+    public func setSitesWithOtherCookies(_ sites: [String]) {
+        whenReady { [bridge, id] in bridge.cookies_allow_sites(id, sites.joined(separator: ",")) }
+    }
+    public func setAsksNotToSell(_ asks: Bool) { choose(SELANCAR_CHOICE_DO_NOT_SELL, asks ? 1 : 0) }
+    public func setEnergySaver(_ saver: EngineEnergySaver) {
+        bridge.energy_saver_set(SelancarEnergySaver(UInt32(saver.rawValue)))
+    }
+    public func setLinkOpeners(_ openers: [String: String]) {
+        guard let json = try? JSONEncoder().encode(openers) else { return }
+        whenReady { [bridge, id] in bridge.link_places_set(id, String(decoding: json, as: UTF8.self)) }
+    }
+}
+
+extension ChromiumEngine: BookmarkEngine {
+    public func bookmarksInEngine() async -> Data? {
+        await ready()
+        return try? await Data(answer { bridge.bookmarks_read(id, $0, $1) }.utf8)
+    }
+
+    public func setBookmarks(_ all: Data) {
+        whenReady { [bridge, id] in bridge.bookmarks_set(id, String(decoding: all, as: UTF8.self)) }
     }
 }
 
@@ -879,6 +907,13 @@ private final class Session {
         }
         client.extension_failed = { context, profile, message in
             Session.from(context).engines[profile]?.extensionEvent(.failed(message.map { String(cString: $0) } ?? ""))
+        }
+        client.bookmarks_changed = { context, profile, json in
+            Session.from(context).engines[profile]?.bookmarkNews(Data(String(cString: json!).utf8))
+        }
+        client.page_offers_links = { context, page, kind, address in
+            let (kind, address) = (String(cString: kind!), String(cString: address!))
+            Session.page(context, page) { $0.delegate?.page($0, offersToOpen: kind, at: address) }
         }
         client.extensions_list_changed = { Session.from($0).engines[$1]?.extensionEvent(.listChanged) }
         return client

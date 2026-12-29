@@ -7,6 +7,7 @@ notes, sketch   a panel for every tab
 single          a panel for the one tab it is pressed in
 driver          controls the page in view with the debugger, and tries everything it must not reach
 groups          puts tabs into a group, and changes it
+marks           reads and changes bookmarks, and reads the history. The part after # of the page says what
 many/00 to 29   nothing but a button
 Each one says in the title of its button what it did last."""
 import json, os, sys
@@ -104,6 +105,33 @@ chrome.action.onClicked.addListener(async () => {
 });
 say('ready');"""
 
+MARKS = SAY + """
+const steps = {
+  list: async () => {},
+  add: async ([bar]) => {
+    const folder = await chrome.bookmarks.create({ parentId: bar.id, index: 0, title: 'Boards' });
+    await chrome.bookmarks.create({ parentId: folder.id, title: 'Longboard', url: 'https://long.example/' });
+  },
+  rename: async all => {
+    const [mark] = await chrome.bookmarks.search({ url: 'https://long.example/' });
+    await chrome.bookmarks.update(mark.id, { title: 'Nine feet' });
+    await chrome.bookmarks.move(mark.id, { parentId: all[0].id, index: 0 });
+  },
+  clear: async all => { for (const node of all.flatMap(root => root.children)) await chrome.bookmarks.removeTree(node.id) },
+};
+const names = nodes => nodes.map(node => node.url ? node.title : [node.title, names(node.children)]);
+chrome.action.onClicked.addListener(async tab => {
+  const step = new URL(tab.url).hash.slice(1);
+  let error = null;
+  const roots = async () => (await chrome.bookmarks.getTree())[0].children;
+  try { await steps[step.split('-')[0]](await roots()) } catch (reason) { error = String(reason) }
+  await new Promise(done => setTimeout(done, 800));
+  const visits = await chrome.history.search({ text: '', startTime: 0, maxResults: 500 });
+  say(JSON.stringify({ step, error, marks: names((await roots()).flatMap(root => root.children)),
+    visits: visits.map(visit => new URL(visit.url).hostname + new URL(visit.url).pathname).sort() }));
+});
+say('ready');"""
+
 ALL = {
     "notes": panel("Notes test"),
     "sketch": panel("Sketch test"),
@@ -116,6 +144,9 @@ ALL = {
         "manifest": {"name": "Groups test", "permissions": ["tabs", "tabGroups"], "host_permissions": ["<all_urls>"]},
         "background.js": GROUPS,
     },
+}
+ALL["marks"] = {
+    "manifest": {"name": "Marks test", "permissions": ["bookmarks", "history", "tabs"]}, "background.js": MARKS,
 }
 for number in range(30):
     ALL["many/%02d" % number] = {"manifest": {"name": "Small %02d" % number}, "background.js": SAY + "say('ready');"}

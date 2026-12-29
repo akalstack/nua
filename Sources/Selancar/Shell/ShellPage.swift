@@ -24,11 +24,14 @@ struct SiteQuestion: Identifiable {
     var isKeptByEngine = true
     /// For the camera and the microphone, when the engine can choose one.
     var devices: QuestionDevices?
+    /// It would open links of this kind, at this address. Then it wants nothing else.
+    var opens: (kind: LinkKind, address: String)?
     /// Nil when nobody answered.
     let answer: (Bool?) -> Void
 
     var name: String { URL(string: site)?.siteName ?? site }
-    var text: String { say("\(name) wants to \(SitePermission.phrase(kinds))") }
+    var phrase: String { opens?.kind.phrase ?? SitePermission.phrase(kinds) }
+    var text: String { say("\(name) wants to \(phrase)") }
 }
 
 /// What can be done with the page in view.
@@ -157,7 +160,30 @@ extension ShellModel {
         guard view == .page else { return nil }
         let panes = store.idsInView
         // The page the person uses comes first.
-        return questions.first { $0.tab == store.activeID } ?? questions.first { panes.contains($0.tab) }
+        let all = questions.filter(isStillThere)
+        return all.first { $0.tab == store.activeID } ?? all.first { panes.contains($0.tab) }
+    }
+
+    /// The page does not wait for the answer about links, so it can be somewhere else by now.
+    private func isStillThere(_ question: SiteQuestion) -> Bool {
+        question.opens == nil || store.models[question.tab]?.page?.url.flatMap(SiteRules.origin) == question.site
+    }
+
+    /// The site would open links of a kind, such as the ones to an email address. Asked once for each site, and never in a
+    /// private window, because the answer would outlive it.
+    func offer(_ kind: LinkKind, _ address: String, of tab: TabID) {
+        guard !space.isPrivate, let site = URL(string: address).flatMap(SiteRules.origin),
+            space.sites.rules.mayOffer(kind, address, by: site)
+        else { return }
+        questions.removeAll { $0.opens != nil && $0.tab == tab && !isStillThere($0) }
+        guard !questions.contains(where: { $0.opens?.kind == kind && $0.site == site }) else { return }
+        let question = SiteQuestion(tab: tab, kinds: [], site: site, opens: (kind, address)) { [space] isAllowed in
+            guard let isAllowed else { return }
+            space.sites.change { if isAllowed { $0.openLinks(kind, with: address) } else { $0.refuseOpener(kind, by: site) } }
+        }
+        makeRoomForAsk(of: tab)
+        withAnimation(motion.morph(.entry)) { questions.append(question) }
+        announce(question.text)
     }
 
     func ask(_ tab: TabID, _ kinds: [SitePermission], _ site: String) async -> Bool? {
@@ -202,7 +228,9 @@ extension ShellModel {
         if isAllowed, let devices = question.devices {
             for (kind, device) in devices.changes { space.sites.choose(device, kind, for: question.site) }
         }
-        space.sites.remember(isAllowed, question.kinds, for: question.site, byEngine: question.isKeptByEngine)
+        if question.opens == nil {
+            space.sites.remember(isAllowed, question.kinds, for: question.site, byEngine: question.isKeptByEngine)
+        }
         withAnimation(motion.morph(.entry)) { _ = questions.remove(at: index) }
         question.answer(isAllowed)
         if isAllowed, question.kinds.contains(.notifications) { siteMayNotify() }

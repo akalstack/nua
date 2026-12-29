@@ -1,6 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
+#include "selancar/bridge/bookmarks.h"
+#include "selancar/bridge/link_places.h"
 #include "selancar/bridge/engine.h"
 
 #include <algorithm>
@@ -437,6 +439,39 @@ const SelancarEngine kTable = {
             DeleteHistorySince(profile, since);
           }
         },
+    .history_delete_site =
+        [](SelancarProfileID id, const char* site) {
+          if (Profile* profile = Engine::Get().ProfileOf(id)) {
+            DeleteHistoryOfSite(profile, site);
+          }
+        },
+    .bookmarks_read =
+        [](SelancarProfileID id, SelancarTextDone done, void* context) {
+          if (Bookmarks* bookmarks = Engine::Get().BookmarksOf(id)) {
+            bookmarks->Read(done, context);
+          } else {
+            done(context, false, "The profile is not ready.");
+          }
+        },
+    .bookmarks_set =
+        [](SelancarProfileID id, const char* json) {
+          if (Bookmarks* bookmarks = Engine::Get().BookmarksOf(id)) {
+            bookmarks->Set(json);
+          }
+        },
+    .link_places_set =
+        [](SelancarProfileID id, const char* json) {
+          if (Profile* profile = Engine::Get().ProfileOf(id)) {
+            SetLinkPlaces(profile, json);
+          }
+        },
+    .cookies_allow_sites =
+        [](SelancarProfileID id, const char* sites) {
+          if (Profile* profile = Engine::Get().ProfileOf(id)) {
+            AllowOtherSites(profile, sites);
+          }
+        },
+    .energy_saver_set = &SetEnergySaver,
     .data_clear =
         [](SelancarProfileID id, double since, const char* site, SelancarTextDone done,
            void* context) {
@@ -819,6 +854,11 @@ Passwords* Engine::PasswordsOf(SelancarProfileID id) {
   return found == homes_.end() ? nullptr : found->second.passwords.get();
 }
 
+Bookmarks* Engine::BookmarksOf(SelancarProfileID id) {
+  auto found = homes_.find(id);
+  return found == homes_.end() ? nullptr : found->second.bookmarks.get();
+}
+
 Passwords* Engine::PasswordsOf(Profile* profile) {
   for (const auto& [id, home] : homes_) {
     if (home.profile && home.profile == profile->GetOriginalProfile()) {
@@ -952,6 +992,7 @@ void Engine::ProfileLoaded(SelancarProfileID id, Profile* profile) {
     found->second.passwords = std::make_unique<Passwords>(id, profile);
     found->second.passwords->SetPlace(found->second.password_place);
     found->second.extensions = std::make_unique<ExtensionCenter>(id, profile);
+    found->second.bookmarks = std::make_unique<Bookmarks>(id, profile);
   }
   client_->profile_ready(client_->context, id, profile != nullptr);
 }

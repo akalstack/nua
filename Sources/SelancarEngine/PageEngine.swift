@@ -266,6 +266,9 @@ public protocol PageEngineDelegate: AnyObject {
     func page(_ page: any PageEngine, sees share: PageShare)
     /// One more page is in `held` of its state.
     func pageDidHold(_ page: any PageEngine)
+    /// Its site would open links of a kind, such as "mailto". Can come again and again.
+    /// - Parameter address: Has "%s" where the link goes in.
+    func page(_ page: any PageEngine, offersToOpen kind: String, at address: String)
 }
 
 extension PageEngineDelegate {
@@ -277,6 +280,7 @@ extension PageEngineDelegate {
     public func page(_ page: any PageEngine, asksToSee question: ShareQuestion) { question.answer(.no) }
     public func page(_ page: any PageEngine, sees share: PageShare) {}
     public func pageDidHold(_ page: any PageEngine) {}
+    public func page(_ page: any PageEngine, offersToOpen kind: String, at address: String) {}
 }
 
 /// A file on its way.
@@ -382,6 +386,8 @@ public protocol BrowserEngine: AnyObject {
     var blocking: (any BlockingEngine)? { get }
     /// Addresses and cards that it fills into forms.
     var forms: (any FormEngine)? { get }
+    /// The copy of the bookmarks that extensions see. Nil when the engine has none, as for a private window.
+    var bookmarks: (any BookmarkEngine)? { get }
 
     /// What works on its pages. Shown where two engines stand beside each other.
     var abilities: Set<EngineAbility> { get }
@@ -472,6 +478,7 @@ extension BrowserEngine {
     public var passwords: (any PasswordEngine)? { nil }
     public var blocking: (any BlockingEngine)? { nil }
     public var forms: (any FormEngine)? { nil }
+    public var bookmarks: (any BookmarkEngine)? { nil }
     public func arrange(_ pages: [any PageEngine], pinnedCount: Int, active: (any PageEngine)?, in window: NSWindow) {}
     public func setGroups(_ groups: [EngineTabGroup], in window: NSWindow) {}
     public func attach(to window: NSWindow) {}
@@ -559,11 +566,43 @@ public protocol EngineChoices: AnyObject {
     func setSecureFirst(_ first: SecureFirst)
     /// - Returns: False when this is no such server, and then nothing changed.
     func setSecureNames(_ names: SecureNames) -> Bool
+    /// What is embedded in a page of another site gets no cookies. It can ask with `PagePermission.embedded`.
+    func setBlocksOtherCookies(_ blocks: Bool)
+    /// Sites on which everything embedded keeps them, such as "example.com". In place of all from before.
+    func setSitesWithOtherCookies(_ sites: [String])
+    /// Tells every site not to sell or share what it knows (Global Privacy Control).
+    func setAsksNotToSell(_ asks: Bool)
+    func setEnergySaver(_ saver: EngineEnergySaver)
+    /// Which site opens links of a kind, such as "mailto": its address with "%s" for the link. A kind that is missing goes to
+    /// macOS.
+    func setLinkOpeners(_ openers: [String: String])
+}
+
+/// When pages are drawn less often, to spare the battery.
+public enum EngineEnergySaver: Int, Sendable {
+    case off
+    /// Under 20 %, or while macOS saves power.
+    case low
+    case battery
+    /// Only for checks.
+    case always
+}
+
+/// The engine's copy of the bookmarks, which its extensions read and change. Lists and news are JSON, as
+/// `selancar_bridge.h` says.
+public protocol BookmarkEngine: AnyObject {
+    /// An extension changed something. The answer is always `setBookmarks`, also when nothing is different then.
+    var bookmarkNews: (Data) -> Void { get set }
+    /// All it has now. Nil when it cannot tell.
+    func bookmarksInEngine() async -> Data?
+    func setBookmarks(_ all: Data)
 }
 
 /// What the person took out of the history.
 public enum DeletedVisits: Equatable, Sendable {
     case pages([URL])
+    /// Such as "example.com", also with "www." before it. The pages are the ones that were known here.
+    case site(String, [URL])
     /// Nil for all of it.
     case since(Date?)
 }

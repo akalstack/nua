@@ -217,9 +217,11 @@ struct PrivacySettings: View {
         .onChange(of: kinds) { isDone = false }
         if let playback = space.playback { PlaybackSettings(playback: playback) { _ = shell.store.open($0, from: .pointer) } }
         BlockingSettings(blocking: space.blocking)
+        TracksSettings(engine: space.engine, sites: space.sites)
         WarningSettings(engine: space.engine)
         NameSettings(engine: space.engine)
         DeviceSettings(engine: space.engine)
+        LinkOpenerSettings(sites: space.sites)
         SitePermissionRows(sites: space.sites)
         // Chromium's own page has what people seldom need. Every value is there only once, so the two never disagree.
         if space.engine.choices != nil {

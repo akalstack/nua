@@ -42,12 +42,40 @@ enum PageChoices {
         }
     }
 
+    /// Not at first: some sites need them to sign in.
+    static var blocksOtherCookies: Bool {
+        get { Preferences.store.bool(forKey: "blocksOtherCookies") }
+        set {
+            Preferences.store.set(newValue, forKey: "blocksOtherCookies")
+            changed()
+        }
+    }
+
+    static var asksNotToSell: Bool {
+        get { Preferences.store.bool(forKey: "asksNotToSell") }
+        set {
+            Preferences.store.set(newValue, forKey: "asksNotToSell")
+            changed()
+        }
+    }
+
+    static var energySaver: EngineEnergySaver {
+        get { (Preferences.store.object(forKey: "energySaver") as? Int).flatMap(EngineEnergySaver.init) ?? .low }
+        set {
+            Preferences.store.set(newValue.rawValue, forKey: "energySaver")
+            changed()
+        }
+    }
+
     static func tell(_ engine: (any BrowserEngine)?) {
         guard let choices = engine?.choices else { return }
         choices.setSpelling(checksSpelling)
         choices.setSmallestText(smallestText)
         choices.setSecureFirst(secureFirst)
         _ = choices.setSecureNames(names.names)
+        choices.setBlocksOtherCookies(blocksOtherCookies)
+        choices.setAsksNotToSell(asksNotToSell)
+        choices.setEnergySaver(energySaver)
     }
 }
 
@@ -98,6 +126,104 @@ struct WarningSettings: View {
                 ) {
                     Text(SafeBrowsing.hasKey ? say("Stopped") : say("Off")).foregroundStyle(Theme.quiet)
                 }
+            }
+        }
+    }
+}
+
+/// What sites learn about the person. Part of Privacy.
+struct TracksSettings: View {
+    let engine: any BrowserEngine
+    let sites: SiteSettings
+    @State private var blocks = PageChoices.blocksOtherCookies
+    @State private var asks = PageChoices.asksNotToSell
+    @State private var site = ""
+    @State private var isWrong = false
+
+    var body: some View {
+        if engine.choices != nil {
+            Section {
+                SwitchRow(
+                    title: say("Block cookies from other sites"),
+                    detail: say(
+                        "Sites inside a page do not know you there. Some sign-ins, comments and payments may stop working"),
+                    isOn: blocks
+                ) {
+                    blocks = $0
+                    PageChoices.blocksOtherCookies = $0
+                }
+                if blocks {
+                    ForEach(sites.rules.withOtherCookies, id: \.self) { site in
+                        SettingRow(site, say("Allowed on this site")) {
+                            Button(say("Remove")) { sites.change { $0.blockOtherCookies(site) } }
+                                .accessibilityLabel(say("Remove \(site)"))
+                        }
+                    }
+                    LabeledContent {
+                        Button(say("Allow")) { add() }.disabled(site.isEmpty).accessibilityLabel(say("Allow on this site"))
+                    } label: {
+                        PromptField(say("Site"), text: $site, prompt: "shop.example.com").accessibilityLabel(say("Site"))
+                            .onSubmit(add).foregroundStyle(isWrong ? Theme.warning : Theme.ink).quietField()
+                    }
+                    .onChange(of: site) { isWrong = false }
+                }
+                SwitchRow(
+                    title: say("Ask sites not to sell my data"),
+                    detail: say(
+                        "Sends the Global Privacy Control signal. In some places sites must follow it, elsewhere many ignore it"),
+                    isOn: asks
+                ) {
+                    asks = $0
+                    PageChoices.asksNotToSell = $0
+                }
+            } footer: {
+                if blocks {
+                    Text(say("On an allowed site, everything inside its pages keeps its cookies.")).modifier(SettingsFooter())
+                }
+            }
+        }
+    }
+
+    private func add() {
+        if sites.change({ $0.allowOtherCookies(site) }) { site = "" } else { isWrong = true }
+    }
+}
+
+/// Which sites open links that are no web pages. Part of Privacy, and only there once one does.
+struct LinkOpenerSettings: View {
+    let sites: SiteSettings
+
+    var body: some View {
+        let all = sites.rules.linkOpeners
+        if !all.isEmpty {
+            Section {
+                ForEach(LinkKind.allCases.filter { all[$0] != nil }) { kind in
+                    SettingRow(kind.title, say("Open with \(URL(string: all[kind] ?? "")?.siteName ?? "")")) {
+                        Button(say("Use the Mac’s App")) { sites.change { $0.openLinks(kind, with: nil) } }
+                            .accessibilityLabel("\(kind.title): \(say("Use the Mac’s App"))")
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Part of Tabs.
+struct EnergySettings: View {
+    let engine: any BrowserEngine
+    @State private var saver = PageChoices.energySaver
+
+    var body: some View {
+        if engine.choices != nil {
+            Section {
+                SettingPicker(say("Energy Saver"), selection: $saver) {
+                    Text(say("Off")).tag(EngineEnergySaver.off)
+                    Text(say("When the battery is low")).tag(EngineEnergySaver.low)
+                    Text(say("Always on battery")).tag(EngineEnergySaver.battery)
+                }
+                .onChange(of: saver) { PageChoices.energySaver = saver }
+            } footer: {
+                Text(say("While it saves, pages move less smoothly and do less in the background.")).modifier(SettingsFooter())
             }
         }
     }

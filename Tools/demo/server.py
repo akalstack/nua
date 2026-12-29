@@ -131,6 +131,20 @@ ADS = """<!doctype html><meta charset=utf-8><title>Ads|waiting</title><h1>Ads</h
 <script src="https://acdn.adnxs.com/ast/ast.js" async
  onload="document.title = 'Ads|came'" onerror="document.title = 'Ads|blocked'"></script>"""
 
+# In here lies a site of another name. It says whether it has cookies of its own there.
+EMBEDDING = """<!doctype html><meta charset=utf-8><title>Embedding</title><script>
+onmessage = message => document.title = 'Embedding|' + message.data</script>
+<iframe src="http://localhost:%d/embedded"></iframe>"""
+EMBEDDED = """<!doctype html><meta charset=utf-8><script>
+document.cookie = 'third=1; SameSite=None; Secure';
+parent.postMessage(document.cookie.includes('third=1') ? 'yes' : 'no', '*')</script>"""
+# What the site hears about selling data: from the request and in a script.
+SIGNAL = """<!doctype html><meta charset=utf-8><title>Signal</title><script>
+document.title = 'Signal|%s|' + navigator.globalPrivacyControl</script>"""
+LETTERS = """<!doctype html><meta charset=utf-8><title>Letters</title><body style="margin:0">
+<a href="mailto:reef@tides.example" style="display:block;height:100vh">Write</a><script>
+navigator.registerProtocolHandler('mailto', location.origin + '/letters/new?to=%s')</script>"""
+
 OPENER = """<!doctype html><meta charset=utf-8><title>Opener</title><body style="height:100vh;margin:0">
 <script>onclick = () => { onclick = null; const w = window.open('/closer'); document.title = w ? 'Opened' : 'Blocked'; setTimeout(() => w?.close(), 1500) }</script>"""
 
@@ -400,6 +414,16 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/cookie":
             has = "seen=1" in (self.headers.get("Cookie") or "")
             self.send(f"<!doctype html><title>Cookie {'yes' if has else 'no'}</title><h1>Cookie</h1>", "seen=1; Max-Age=3600")
+        elif path == "/embedding":
+            self.send(EMBEDDING % self.server.server_address[1])
+        elif path == "/embedded":
+            self.send(EMBEDDED)
+        elif path == "/signal":
+            self.send(SIGNAL % (self.headers.get("Sec-GPC") or "none"))
+        elif path == "/letters":
+            self.send(LETTERS)
+        elif path == "/letters/new":
+            self.send(f"<!doctype html><title>New letter {query}</title>")
         elif path == "/passkey":
             self.send(PASSKEY)
         elif path == "/signed":

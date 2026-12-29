@@ -15,6 +15,10 @@ void KeepToItself(Profile* profile);
 
 void Choose(Profile* profile, SelancarChoice choice, int value);
 
+// See energy_saver_set and cookies_allow_sites in selancar_bridge.h.
+void SetEnergySaver(SelancarEnergySaver level);
+void AllowOtherSites(Profile* profile, const char* sites);
+
 }  // namespace selancar
 
 #endif  // SELANCAR_BRIDGE_PROFILE_TOOLS_H_

@@ -316,6 +316,7 @@ final class ShellModel {
         followPeek()
         followMacros()
         store.askPermission = { [weak self] in await self?.ask($0, $1, $2) }
+        store.offersToOpen = { [weak self] in self?.offer($1, $2, of: $0) }
         store.passwordEvent = { [weak self] in self?.take($1, of: $0) }
         store.hasHeading = { [weak self] in self.map { !$0.isLinkWindow && $0.look.tabs == .vertical } ?? false }
         store.needsPage = { [weak self] id in

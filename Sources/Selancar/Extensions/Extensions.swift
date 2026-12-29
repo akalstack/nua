@@ -18,6 +18,8 @@ final class Extensions {
     enum News {
         case installed(id: String, name: String)
         case failed(String)
+        /// Many bookmarks at once, with the way back.
+        case changedBookmarks(Int, undo: () -> Void)
     }
     @ObservationIgnored private(set) var news: News?
     /// Something to tell the person about. The window in front does.
@@ -41,6 +43,7 @@ final class Extensions {
             isLoaded = true
             found(known)
             choicesChanged()
+            await know()
         }
     }
 
@@ -58,11 +61,27 @@ final class Extensions {
             questionsChanged()
         case .installed(let id, let name): tell(.installed(id: id, name: name))
         case .failed(let message): tell(.failed(message))
-        case .listChanged: if isListShown { Task { await refresh() } }
+        case .listChanged:
+            guard !isLooking else { return }
+            isLooking = true
+            Task {
+                isLooking = false
+                await know()
+            }
         }
     }
+    /// Several changes come together.
+    @ObservationIgnored private var isLooking = false
 
-    private func tell(_ next: News) {
+    /// Writes down which ones there are. What they keep stays with the engine.
+    private func know() async {
+        guard let engine, let found = try? await engine.installedExtensions() else { return }
+        if isListShown { show(found) }
+        let all = found.map { KnownExtension(id: $0.id, name: $0.name, isOn: $0.isOn, isFromStore: $0.isFromStore) }
+        if isLoaded, kept.known != all.sorted(by: { $0.id < $1.id }) { change { _ = $0.know(all) } }
+    }
+
+    func tell(_ next: News) {
         news = next
         hasNews()
     }
@@ -76,6 +95,10 @@ final class Extensions {
 
     func refresh() async {
         guard let engine, let found = try? await engine.installedExtensions() else { return }
+        show(found)
+    }
+
+    private func show(_ found: [InstalledExtension]) {
         list = found.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 

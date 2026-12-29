@@ -1497,12 +1497,27 @@ Looked at again on 2026-12-25 against Dia's setup, and agreed with the owner:
 - Passwords come last, after a separate security review.
 - Needs a server to store the encrypted data, so its cost and limits must be decided first.
 
+### Eleven things from Chromium, for 0.1.0
+
+Asked for by the owner on 2026-12-29. Our own translation, reading view, floating video and page reader for AI stay. Google's AI, Lens, Chrome sign-in and ads stay off.
+
+- [x] **Bookmarks for extensions.** They see and change the person's own. Before the first time a copy is kept in `bookmarks-before-extensions.json`. When an extension changes five or more at once, Selancar says so, with Undo.
+- [x] **Clearing history** clears one page, a site, a time range or everything on both sides.
+- [x] **Email links.** A webmail may ask once to open them, and calendars likewise. Undone in Settings > Privacy. Selancar never becomes the Mac's own mail app by this.
+- [x] **Block cookies from other sites,** off at first, with sites where they stay allowed. A site inside a page can still ask, as before.
+- [x] **Ask sites not to sell my data** (Global Privacy Control), off at first, in requests and for scripts.
+- [x] **Energy Saver:** off, when the battery is low (as it begins), or always on battery. Pages are drawn 30 times a second then.
+- [ ] **Read aloud** with the Mac's voices
+- [ ] **Copy Text** from a picture, read on the Mac
+- [ ] **Live captions,** made on the Mac
+- [ ] **Cast.** Before anybody has it: what it connects to, and whether it needs parts of Google
+- [ ] **Sites as apps** in the Dock. First whether macOS opens them without a warning
+
 ### Later, not in version 1
 - Intel Macs
 - Routines that run while the computer is off
 - Selancar Sync, our own encrypted sync between devices
 - Widevine, Google's protection for video, unless the check by castLabs is done in time. Until then Apple's own is used, see **Ready for everyday sites**
-- Sites as their own apps in the Dock, and playing on a TV
 - A relay that hides the person's address, as a paid service. See **License and paid plan**
 - Phone app that connects to the desktop browser (Stage 5)
 
@@ -1531,6 +1546,13 @@ A shared Rust core sits beside the bridge for AI connections and Selancar's own 
   - Checked that day: none of the 29 patches rebuilds something Chromium has. Most are hooks for our window and cards. Sleeping tabs, passwords, extensions, profiles and permissions use Chromium's own.
   - Selancar keeps its own version only of what the person sees and what Chromium cannot give, such as the tab list, history and bookmarks as shown, and the command bar.
   - **WebKit is only for working on the app without Chromium.** New features for pages are built for Chromium. In WebKit they may be missing, and nobody spends time on them there.
+- **Who keeps which data,** the owner's rule since 2026-12-29. It lets another engine take over one day, and nothing of an engine has to be rebuilt.
+  - **Selancar keeps the main copy** of bookmarks, history, tabs, groups and settings. The engine gets only what it needs. When the two differ, ours wins, except for what the person or an allowed extension just did through the engine: that goes into ours.
+  - **A new setting is saved by Selancar first,** per profile where it fits, then told to the engine, and told again at each start.
+  - **The engine alone keeps** what sites may use, passwords, cards, addresses, passkeys and cookies. There is no second copy of ours.
+  - **Extensions stay with Chromium.** Selancar only writes down their id, name, whether they are on and where they came from, for each profile. Never what they keep, and nothing from private windows.
+  - No switch between engines and no move from one to another is built now.
+  - **What still lives only in Chromium's settings** (looked at on 2026-12-29): the languages sites are asked for, fonts, the usual zoom, certificates, security keys, the general rules for JavaScript, images, pop-ups and sound, graphics, and moving with the keyboard. They are rare, open from **More engine settings**, and stay there.
 - **Main rule:** put new code in our own folders and change as few Chromium files as possible, so updates stay manageable.
 - **Why Rust comes in Stage 2:** until then, Chromium and Swift cover what is needed. Rust does not make pages or animations faster.
 - **Windows and Linux:** they reuse the core, most of the bridge and our Chromium patches, but need a new interface. That is the price of the best motion on Mac.

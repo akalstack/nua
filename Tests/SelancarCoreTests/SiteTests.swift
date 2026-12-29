@@ -68,6 +68,29 @@ struct SiteRulesTests {
         #expect(rules.takeZooms() == ["news.example": 1.5])
     }
 
+    @Test func `links go to one site, and a no is remembered`() throws {
+        var rules = SiteRules()
+        let address = "https://mail.example/new?to=%s"
+        #expect(rules.mayOffer(.mail, address, by: "https://mail.example"))
+        rules.refuseOpener(.mail, by: "https://mail.example")
+        #expect(!rules.mayOffer(.mail, address, by: "https://mail.example"))
+        #expect(rules.mayOffer(.calendar, address, by: "https://mail.example"))
+        rules.openLinks(.mail, with: address)
+        let saved = try JSONDecoder().decode(SiteRules.self, from: JSONEncoder().encode(rules))
+        #expect(saved == rules && saved.linkOpeners == [.mail: address])
+        #expect(!saved.mayOffer(.mail, address, by: "https://other.example"), "it has it already")
+        rules.openLinks(.mail, with: nil)
+        #expect(rules.linkOpeners.isEmpty)
+    }
+
+    @Test func `cookies of others are allowed by site`() {
+        var rules = SiteRules()
+        #expect(rules.allowOtherCookies("https://www.shop.example.com/cart") && !rules.allowOtherCookies("not a site"))
+        #expect(rules.withOtherCookies == ["shop.example.com"])
+        rules.blockOtherCookies("shop.example.com")
+        #expect(rules.withOtherCookies.isEmpty)
+    }
+
     @Test func `a site stays awake with all of its parts`() {
         var rules = SiteRules()
         let answers = [rules.keepAwake("www.Music.example.com"), rules.keepAwake("two words")]

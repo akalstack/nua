@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 // Change it with every change to this file. The engine refuses an interface with another version.
-#define SELANCAR_BRIDGE_VERSION 27
+#define SELANCAR_BRIDGE_VERSION 28
 
 // The same number that extensions see as the tab's id. 0 is no page.
 typedef int32_t SelancarPageID;
@@ -96,7 +96,19 @@ typedef enum SelancarChoice {
   SELANCAR_CHOICE_SMALLEST_TEXT = 1,  // in points, 0 for no limit
   // Before a page without encryption: 0 opens it, 1 asks unless that is usual there, 2 always asks.
   SELANCAR_CHOICE_SECURE_FIRST = 2,
+  // 1: what is embedded in a page of another site gets no cookies and no storage. It can ask for them with "embedded".
+  SELANCAR_CHOICE_OTHER_SITES = 3,
+  // 1 tells every site not to sell or share what it knows (Global Privacy Control), in requests and to scripts.
+  SELANCAR_CHOICE_DO_NOT_SELL = 4,
 } SelancarChoice;
+
+// When pages are drawn less often and their timers come together, to spare the battery.
+typedef enum SelancarEnergySaver {
+  SELANCAR_ENERGY_SAVER_OFF = 0,
+  SELANCAR_ENERGY_SAVER_LOW = 1,      // under 20 %, or while macOS saves power
+  SELANCAR_ENERGY_SAVER_BATTERY = 2,  // whenever the Mac runs on its battery
+  SELANCAR_ENERGY_SAVER_ALWAYS = 3,   // only for checks
+} SelancarEnergySaver;
 
 typedef enum SelancarDownloadState {
   SELANCAR_DOWNLOAD_RUNNING = 0,
@@ -475,6 +487,15 @@ typedef struct SelancarClient {
   void (*fullscreen_changed)(void* context, SelancarWindowID window, bool on);
   // See permissions_list. Several can come at once.
   void (*permissions_changed)(void* context, SelancarProfileID profile);
+  // An extension changed the bookmarks. As JSON, one after the other: [{"kind": "added", "id", "title", "added", "url"
+  // unless it is a folder, "parent", "after"}, {"kind": "moved", "id", "parent", "after"}, {"kind": "changed", "id",
+  // "title", "url"}, {"kind": "removed", "id"}, {"kind": "sorted", "parent", "ids"}, {"kind": "cleared"}]. "parent" is
+  // empty for the top. "after" is the one before it, empty for none, and missing for the end of the list. The interface
+  // answers with bookmarks_set, also when nothing is different then.
+  void (*bookmarks_changed)(void* context, SelancarProfileID profile, const char* json);
+  // The site of this page offers to open links of a kind: "mailto" or "webcal". `url` has "%s" where the link goes in.
+  // Nothing happens until the interface says so with link_places_set. Can come again and again.
+  void (*page_offers_links)(void* context, SelancarPageID page, const char* kind, const char* url);
 
   // A file is on its way, or something about it changed. The first news come once its place is chosen.
   void (*download_changed)(void* context, SelancarProfileID profile, const SelancarDownload* download);
@@ -687,6 +708,20 @@ typedef struct SelancarEngine {
   void (*history_delete)(SelancarProfileID profile, const char* urls);
   // Every visit since then, in seconds since 1970. 0 for all.
   void (*history_delete_since)(SelancarProfileID profile, double since);
+  // All pages of a site such as "example.com", also with "www." before it. "mail.example.com" is another one, and so is
+  // "example.com:8080".
+  void (*history_delete_site)(SelancarProfileID profile, const char* site);
+  // The bookmarks that Chromium has, as [{"id", "title", "added", "url" or "children"}]. Only needed once, before the
+  // first bookmarks_set, for what an extension may have put there.
+  void (*bookmarks_read)(SelancarProfileID profile, SelancarTextDone done, void* context);
+  // All bookmarks of the profile in the same form. Extensions see exactly these.
+  void (*bookmarks_set)(SelancarProfileID profile, const char* json);
+  // Which sites open links that are no web pages: {"mailto": "https://mail.example/new?to=%s"}. A kind that is missing
+  // goes to macOS again.
+  void (*link_places_set)(SelancarProfileID profile, const char* json);
+  // Sites on which everything embedded keeps its cookies, with SELANCAR_CHOICE_OTHER_SITES. Separated by commas.
+  void (*cookies_allow_sites)(SelancarProfileID profile, const char* sites);
+  void (*energy_saver_set)(SelancarEnergySaver level);
   // Deletes what sites keep, and Chromium's own list of visited pages. since: seconds since 1970, or
   // 0 for everything. site: such as "example.com", or NULL for all of them.
   void (*data_clear)(SelancarProfileID profile,

@@ -355,6 +355,8 @@ final class BrowserStore {
     /// Anything that the next start should know.
     @ObservationIgnored var didChange: () -> Void = {}
     /// A site wants something. The window asks the person.
+    /// The site in this tab would open links of a kind, at an address of its own.
+    @ObservationIgnored var offersToOpen: (TabID, LinkKind, String) -> Void = { _, _, _ in }
     @ObservationIgnored var askPermission: (TabID, [SitePermission], String) async -> Bool? = { _, _, _ in nil }
     /// Something about signing in on a page.
     @ObservationIgnored var passwordEvent: (PageModel, PasswordEvent) -> Void = { _, _ in }
@@ -1480,6 +1482,10 @@ extension BrowserStore: PageEngineDelegate {
         guard let id = id(of: page), let origin = SiteRules.origin(site), !kinds.isEmpty else { return nil }
         if let answer = space.sites.answer(origin, kinds) { return answer }
         return await askPermission(id, kinds, origin)
+    }
+
+    func page(_ page: any PageEngine, offersToOpen kind: String, at address: String) {
+        if let id = id(of: page), let kind = LinkKind(rawValue: kind) { offersToOpen(id, kind, address) }
     }
 
     func page(_ page: any PageEngine, didStart download: any PageDownload) {

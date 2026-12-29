@@ -10,6 +10,9 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 - Tabs in the sidebar or on top, with groups, pinned tabs and up to four pages side by side
 - One input for addresses, searches and questions
 - Profiles, private windows, bookmarks, history, downloads and extensions from the Chrome Web Store
+- Extensions can work with your bookmarks, and you can undo it when one changes many
+- Your webmail can open email links, if you say yes
+- Energy Saver, for a longer time on battery
 - Passwords and passkeys, filled in with Touch ID
 - Bookmarks, history, open tabs and, if you choose, passwords and sign-ins come along from other browsers
 - Ads and trackers are blocked, and sites that Google suspects of being dangerous are stopped first
@@ -27,6 +30,7 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 - AI can be turned off completely
 
 **Privacy**
+- Block cookies from other sites, or ask sites not to sell your data. Both are off until you turn them on
 - No tracking, no usage statistics and no automatic crash reports. The [privacy page](https://selancar.akalstack.com/privacy) names every connection
 
 **What does not work yet**

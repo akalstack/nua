@@ -1,0 +1,18 @@
+diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/renderer_preferences_util.cc
+index a26b270c4b..fabe582535 100644
+--- a/chrome/browser/renderer_preferences_util.cc
++++ b/chrome/browser/renderer_preferences_util.cc
+@@ -156,10 +156,9 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
+       pref_service->GetBoolean(prefs::kEnableDoNotTrack);
+   // TODO(crbug.com/40745270): Clean up kGlobalPrivacyControlForce &
+   // kGlobalPrivacyControlDevToolsOverridest.
+-  if (base::FeatureList::IsEnabled(
+-          universal_optout::features::kUniversalOptOut) &&
+-      base::FeatureList::IsEnabled(
+-          universal_optout::features::kUniversalOptOutSettings)) {
++  // Selancar has a switch for this. Its features would also start a service that
++  // notes each day whether the person is in a place where the law asks for it.
++  {
+     prefs->is_global_privacy_control_setting_enabled = pref_service->GetBoolean(
+         universal_optout::prefs::kUniversalOptOutEnabled);
+   }

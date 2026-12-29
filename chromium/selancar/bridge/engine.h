@@ -17,6 +17,7 @@
 #include "base/time/time.h"
 #include "components/tab_groups/tab_group_id.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
+#include "selancar/bridge/bookmarks.h"
 #include "selancar/bridge/blocking.h"
 #include "selancar/bridge/task_clock.h"
 #include "selancar/public/selancar_bridge.h"
@@ -62,6 +63,8 @@ class Engine : public TabStripModelObserver {
 
   // Null for a private one: it has those of its profile, and never saves. Also null while the profile is loaded.
   Passwords* PasswordsOf(SelancarProfileID id);
+  // Null for a private one, which shows those of its profile, and while the profile is loaded.
+  Bookmarks* BookmarksOf(SelancarProfileID id);
   // Also for a private one, with those it fills in.
   Passwords* PasswordsOf(Profile* profile);
   void SetPasswordPlace(SelancarProfileID id, SelancarPasswordPlace place);
@@ -158,6 +161,7 @@ class Engine : public TabStripModelObserver {
     Blocking::Choice blocking;
     std::unique_ptr<Passwords> passwords;
     std::unique_ptr<ExtensionCenter> extensions;
+    std::unique_ptr<Bookmarks> bookmarks;
     std::unique_ptr<SitePermissions> permissions;
   };
   // A window of the interface. Chromium has one for it as long as there are pages in it.

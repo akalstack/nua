@@ -185,6 +185,58 @@ struct BookmarkTests {
         let again = marks.merge(other)
         #expect(again == 0)
     }
+
+    @Test func `the engine gets the same bookmarks back that it was told`() throws {
+        let marks = Bookmarks([a, Bookmark(folder: "Work", [b, Bookmark(folder: "Empty")])])
+        let back = try #require(Bookmarks(fromEngine: marks.forEngine))
+        #expect(back.items.map(\.id) == marks.items.map(\.id) && back.folders.map(\.folder.title) == ["Work", "Empty"])
+        #expect(back.pages.map(\.url) == marks.pages.map(\.url))
+        #expect(Bookmarks(fromEngine: Data("{".utf8)) == nil)
+    }
+
+    private func news(_ json: String) throws -> [BookmarkNews] { try #require(BookmarkNews.all(Data("[\(json)]".utf8))) }
+
+    @Test func `what an extension does has the same place and the same id here`() throws {
+        var marks = Bookmarks([a, b])
+        let folder = Bookmark.ID(), page = Bookmark.ID()
+        let count = marks.apply(
+            try news(
+                #"""
+                {"kind":"added","id":"\#(folder.text)","title":"Work","added":1,"parent":"","after":"\#(a.id.text)"},
+                {"kind":"added","id":"\#(page.text)","title":"C","added":1,"url":"https://c.example/","parent":"\#(folder.text)","after":""},
+                {"kind":"moved","id":"\#(a.id.text)","parent":"\#(folder.text)","after":"\#(page.text)"},
+                {"kind":"changed","id":"\#(b.id.text)","title":"Bee","url":"https://bee.example/"}
+                """#))
+        #expect(count == 3)
+        #expect(marks.items.map(\.title) == ["Work", "Bee"] && marks[folder]?.children.map(\.title) == ["C", "A"])
+        #expect(marks[b.id]?.url == URL(string: "https://bee.example/") && marks.pages.count == 3)
+        marks.apply(try news(#"{"kind":"sorted","parent":"","ids":["\#(b.id.text)","\#(folder.text)"]}"#))
+        #expect(marks.items.map(\.title) == ["Bee", "Work"])
+        #expect(marks.apply(try news(#"{"kind":"removed","id":"\#(folder.text)","count":2}"#)) == 2)
+        #expect(marks.pages.map(\.title) == ["Bee"])
+        #expect(marks.apply(try news(#"{"kind":"cleared"}"#)) == 1 && marks.isEmpty)
+    }
+
+    @Test func `news about what is not here changes nothing`() throws {
+        var marks = Bookmarks([Bookmark(folder: "Work", [a])])
+        let before = marks, folder = marks.items[0].id.text
+        let count = marks.apply(
+            try news(
+                #"""
+                {"kind":"removed","id":"\#(b.id.text)"}, {"kind":"moved","id":"\#(b.id.text)","parent":""},
+                {"kind":"moved","id":"\#(folder)","parent":"\#(folder)"}, {"kind":"added","id":"no id","title":"X","parent":""},
+                {"kind":"added","id":"\#(a.id.text)","title":"A","url":"https://a.example/","parent":""}
+                """#))
+        #expect(marks == before && count == 0)
+    }
+
+    @Test func `with a place that is not known a new one goes to the end`() throws {
+        var marks = Bookmarks([a, b])
+        let id = Bookmark.ID()
+        marks.apply(
+            try news(#"{"kind":"added","id":"\#(id.text)","title":"C","url":"https://c.example/","parent":"","after":"gone"}"#))
+        #expect(marks.items.last?.id == id)
+    }
 }
 
 struct SavedFileTests {

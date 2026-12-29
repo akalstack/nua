@@ -22,6 +22,7 @@
 #include "selancar/bridge/page_menu.h"
 #include "selancar/bridge/passkeys.h"
 #include "selancar/bridge/passwords.h"
+#include "selancar/bridge/link_places.h"
 #include "selancar/bridge/permission_prompt.h"
 #include "selancar/bridge/share.h"
 #include "selancar/bridge/proxy.h"
@@ -39,7 +40,9 @@ namespace {
 constexpr std::string_view kOn =
     "fill-on-account-select,"
     // Pages can offer actions to AI, with or without a sign of Google's trial. Turns the kind in forms on too.
-    "WebMCP";
+    "WebMCP,"
+    // Lets scripts read whether the person asked sites not to sell what they know. The answer is no without the switch.
+    "GlobalPrivacyControlApi";
 // Parts that only work with Google's servers and that Selancar has no place for.
 constexpr std::string_view kOff =
     "AimEnabled,Glic,LensOverlay,MediaRouter,OptimizationHints,OptimizationTargetPrediction,AutofillServerCommunication,"
@@ -96,6 +99,7 @@ int SelancarMain(int argc, const char** argv, const SelancarClient* client) {
                           .holds_window = &selancar::OneClick::HoldsWindow,
                           .comes_forward = &selancar::Engine::ComesForward,
                           .open_page = &selancar::Engine::WantsPage,
+                          .offers_links = &selancar::OffersLinks,
                           .page_hangs = &selancar::Page::Hangs,
                           .dialog_manager = &selancar::Guard::DialogManager,
                           .password_place = &selancar::Passwords::PlaceFor,

@@ -16,6 +16,7 @@ final class Space {
     let look: ProfileLook
     let maker: ThemeMaker
     let sites: SiteSettings
+    @ObservationIgnored private var mirror: BookmarkMirror?
     let sharing = Sharing()
     let search: SearchSettings
     let quickLinks: QuickLinks
@@ -86,6 +87,8 @@ final class Space {
                 links.forget($0)
                 skills.forget($0)
             }
+            mirror = engine.bookmarks.map { BookmarkMirror(library.shelf, $0, folder: folder) }
+            mirror?.changedMany = { [weak extensions = self.extensions] in extensions?.tell(.changedBookmarks($0, undo: $1)) }
             library.didForget = { [links = self.quickLinks] site in links.change { $0.forget(site: site) } }
         }
         let place = { [weak engine] () -> Void in
@@ -206,7 +209,14 @@ final class SiteSettings {
                 if !zooms.isEmpty { file.save(rules) }
             }
             engine.setAwakeSites(rules.awake)
+            engine.choices?.setSitesWithOtherCookies(rules.withOtherCookies)
+            tellOpeners()
         }
+    }
+
+    private func tellOpeners() {
+        engine?.choices?.setLinkOpeners(
+            Dictionary(uniqueKeysWithValues: rules.linkOpeners.map { ($0.key.rawValue, $0.value) }))
     }
 
     /// Which camera, microphone and speaker single sites get. A private window begins without any.
@@ -290,10 +300,14 @@ final class SiteSettings {
     @discardableResult
     func change<Result>(_ body: (inout SiteRules) -> Result) -> Result {
         isChanged = true
-        let awake = rules.awake
+        let before = rules
         let result = body(&rules)
         file.save(rules)
-        if awake != rules.awake { engine?.setAwakeSites(rules.awake) }
+        if before.awake != rules.awake { engine?.setAwakeSites(rules.awake) }
+        if before.withOtherCookies != rules.withOtherCookies {
+            engine?.choices?.setSitesWithOtherCookies(rules.withOtherCookies)
+        }
+        if before.linkOpeners != rules.linkOpeners { tellOpeners() }
         return result
     }
 }

@@ -82,7 +82,8 @@ final class EngineCheck {
         let parts: [(String, () async -> Void)] = [
             ("loading", loading), ("history", history), ("everyday", everyday), ("files", files), ("calls", calls),
             ("video", video), ("pages", specialPages),
-            ("passkeys", passkeys), ("data", siteData),
+            ("passkeys", passkeys), ("data", siteData), ("marks", marksAndVisits), ("tracks", tracks), ("letters", letters),
+            ("energy", energy),
             ("failures", failures),
             ("warnings", warnings), ("proxy", proxy), ("hands", hands), ("offers", offers), ("media", media), ("codecs", codecs),
             ("solve", solve), ("several", several), ("picture", livePicture), ("drafts", drafts), ("shops", shops),
@@ -326,7 +327,7 @@ final class EngineCheck {
 
     /// How many timers and frames the page at /clock gets in a second. It counts for half a second at
     /// a time, which is a rough number, so this is the middle one of nine.
-    private static func rates(of page: PageModel) async -> (timers: Int, frames: Int) {
+    static func rates(of page: PageModel) async -> (timers: Int, frames: Int) {
         var timers: [Int] = [], frames: [Int] = []
         for _ in 0..<9 {
             let says = page.title.components(separatedBy: "|")

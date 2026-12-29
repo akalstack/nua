@@ -1,0 +1,25 @@
+diff --git a/chrome/browser/custom_handlers/chrome_protocol_handler_registry_delegate.cc b/chrome/browser/custom_handlers/chrome_protocol_handler_registry_delegate.cc
+index 8dde29abf7..ba4d6d729f 100644
+--- a/chrome/browser/custom_handlers/chrome_protocol_handler_registry_delegate.cc
++++ b/chrome/browser/custom_handlers/chrome_protocol_handler_registry_delegate.cc
+@@ -46,6 +46,11 @@ bool ChromeProtocolHandlerRegistryDelegate::IsExternalHandlerRegistered(
+ void ChromeProtocolHandlerRegistryDelegate::RegisterWithOSAsDefaultClient(
+     const std::string& protocol,
+     DefaultClientCallback callback) {
++  // Selancar: a yes to a site is no wish to change what other apps open such
++  // links with. No setting of Chromium says so.
++  if constexpr (BUILDFLAG(IS_MAC)) {
++    return;
++  }
+   // The worker pointer is reference counted. While it is running, the
+   // sequence it runs on will hold references it will be automatically freed
+   // once all its tasks have finished.
+@@ -68,7 +73,7 @@ void ChromeProtocolHandlerRegistryDelegate::CheckDefaultClientWithOS(
+ // If true default protocol handlers will be removed if the OS level
+ // registration for a protocol is no longer Chrome.
+ bool ChromeProtocolHandlerRegistryDelegate::ShouldRemoveHandlersNotInOS() {
+-#if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
++#if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_MAC)
+   // We don't do this on Linux as the OS registration there is not reliable,
+   // and Chrome OS doesn't have any notion of OS registration.
+   // TODO(benwells): When Linux support is more reliable remove this

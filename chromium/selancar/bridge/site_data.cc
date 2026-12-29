@@ -27,7 +27,9 @@
 #include "base/no_destructor.h"
 #include "base/scoped_observation.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
+#include "base/strings/string_util.h"
 #include "base/task/bind_post_task.h"
 #include "base/task/cancelable_task_tracker.h"
 #include "base/task/sequenced_task_runner.h"
@@ -38,7 +40,10 @@
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_observer.h"
+#include "components/history/core/browser/history_database.h"
+#include "components/history/core/browser/history_db_task.h"
 #include "components/history/core/browser/history_service.h"
+#include "components/history/core/browser/url_row.h"
 #include "components/keyed_service/core/service_access_type.h"
 #include "components/performance_manager/public/user_tuning/prefs.h"
 #include "components/prefs/pref_service.h"
@@ -459,13 +464,57 @@ void DeleteFromHistory(Profile* profile, const char* urls) {
 }
 
 void DeleteHistorySince(Profile* profile, double since) {
+  // Not only the pages: Chromium also has the list of closed tabs, what was typed for which page, and more of that kind.
+  profile->GetBrowsingDataRemover()->Remove(
+      since > 0 ? base::Time::FromSecondsSinceUnixEpoch(since) : base::Time(), base::Time::Max(),
+      chrome_browsing_data_remover::DATA_TYPE_HISTORY, BrowsingDataRemover::ORIGIN_TYPE_UNPROTECTED_WEB);
+}
+
+namespace {
+
+// Chromium only lists pages that somebody saw. A page that sent on at once is kept too, and has to be looked for.
+// A site as the interface names it in its own history: without "www.", and with an unusual port.
+std::string SiteName(const GURL& url) {
+  const std::string host(base::RemovePrefix(url.host(), "www.").value_or(url.host()));
+  return url.has_port() ? base::StrCat({host, ":", url.port()}) : host;
+}
+
+class PagesOfSite : public history::HistoryDBTask {
+ public:
+  PagesOfSite(base::WeakPtr<history::HistoryService> history, std::string site)
+      : history_(std::move(history)), site_(std::move(site)) {}
+
+  bool RunOnDBThread(history::HistoryBackend*, history::HistoryDatabase* database) override {
+    history::URLDatabase::URLEnumerator all;
+    history::URLRow row;
+    if (database && database->InitURLEnumeratorForEverything(&all)) {
+      while (all.GetNextURL(&row)) {
+        if (SiteName(row.url()) == site_) {
+          pages_.push_back(row.url());
+        }
+      }
+    }
+    return true;
+  }
+  void DoneRunOnMainThread() override {
+    if (history_ && !pages_.empty()) {
+      history_->DeleteURLs(pages_);
+    }
+  }
+
+ private:
+  const base::WeakPtr<history::HistoryService> history_;
+  const std::string site_;
+  std::vector<GURL> pages_;
+};
+
+}  // namespace
+
+void DeleteHistoryOfSite(Profile* profile, const char* site) {
   static base::NoDestructor<base::CancelableTaskTracker> tracker;
-  if (auto* history =
-          HistoryServiceFactory::GetForProfile(profile, ServiceAccessType::EXPLICIT_ACCESS)) {
-    history->ExpireHistoryBetween(
-        /*restrict_urls=*/{}, /*restrict_app_id=*/std::nullopt,
-        since > 0 ? base::Time::FromSecondsSinceUnixEpoch(since) : base::Time(), base::Time::Max(),
-        /*user_initiated=*/true, base::DoNothing(), tracker.get());
+  auto* history = HistoryServiceFactory::GetForProfile(profile, ServiceAccessType::EXPLICIT_ACCESS);
+  if (history && *site) {
+    history->ScheduleDBTask(FROM_HERE, std::make_unique<PagesOfSite>(history->AsWeakPtr(), site), tracker.get());
   }
 }
 

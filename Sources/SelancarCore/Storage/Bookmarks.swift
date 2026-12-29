@@ -5,6 +5,13 @@ public struct Bookmark: Identifiable, Equatable, Sendable, Codable {
     public struct ID: Hashable, Sendable, Codable {
         private let rawValue: UUID
         public init() { rawValue = UUID() }
+
+        /// As an engine writes it. The same bookmark has the same one there.
+        public var text: String { rawValue.uuidString.lowercased() }
+        public init?(text: String) {
+            guard let value = UUID(uuidString: text) else { return nil }
+            rawValue = value
+        }
     }
 
     public let id: ID
@@ -17,16 +24,16 @@ public struct Bookmark: Identifiable, Equatable, Sendable, Codable {
     public var isFolder: Bool { url == nil }
     public var displayTitle: String { title.isEmpty ? (url?.shortAddress ?? say("Folder")) : title }
 
-    public init(_ title: String, url: URL, added: Date = .now) {
-        id = ID()
+    public init(_ title: String, url: URL, added: Date = .now, id: ID = ID()) {
+        self.id = id
         self.title = title
         self.url = url
         self.added = added
         children = []
     }
 
-    public init(folder title: String, _ children: [Bookmark] = [], added: Date = .now) {
-        id = ID()
+    public init(folder title: String, _ children: [Bookmark] = [], added: Date = .now, id: ID = ID()) {
+        self.id = id
         self.title = title
         self.children = children
         self.added = added
@@ -133,6 +140,18 @@ public struct Bookmarks: Equatable, Sendable, Codable {
 
     public mutating func rename(_ id: Bookmark.ID, _ title: String) { update(id) { $0.title = title } }
     public mutating func setURL(_ url: URL, of id: Bookmark.ID) { update(id) { if !$0.isFolder { $0.url = url } } }
+
+    /// Those that are named here take the places they have now in this order. All others stay where they are.
+    public mutating func sort(_ ids: [Bookmark.ID], in folder: Bookmark.ID?) {
+        func sorted(_ items: [Bookmark]) -> [Bookmark] {
+            let known = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            var next = ids.compactMap { known[$0] }.makeIterator()
+            let named = Set(ids)
+            return items.map { named.contains($0.id) ? next.next() ?? $0 : $0 }
+        }
+        guard Set(ids).count == ids.count else { return }
+        if let folder { update(folder) { $0.children = sorted($0.children) } } else { items = sorted(items) }
+    }
 
     private mutating func update(_ id: Bookmark.ID, _ body: (inout Bookmark) -> Void) {
         func changed(_ items: [Bookmark]) -> [Bookmark] {

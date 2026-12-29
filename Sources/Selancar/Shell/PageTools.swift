@@ -252,7 +252,7 @@ private struct QuestionCard: View {
         PageCardSize.height(detail: detail(question), content: question.devices?.height ?? 0)
     }
 
-    private static func detail(_ question: SiteQuestion) -> String { say("wants to \(SitePermission.phrase(question.kinds))") }
+    private static func detail(_ question: SiteQuestion) -> String { say("wants to \(question.phrase)") }
 
     var body: some View {
         PageCard(title: question.name, detail: Self.detail(question), help: question.site, cutsTitle: .head) {

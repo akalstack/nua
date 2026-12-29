@@ -7,25 +7,33 @@ import SwiftUI
 final class BookmarkShelf {
     private(set) var bookmarks = Bookmarks()
     @ObservationIgnored let file: SavedFile<Bookmarks>
+    /// Also when an extension did it, or the file was read.
+    @ObservationIgnored let didChange = Signal()
+    @ObservationIgnored private var reading: Task<Void, Never>?
     /// What was done before the file was read, to do again on what it holds.
     @ObservationIgnored private var early: [(inout Bookmarks) -> Void] = []
     @ObservationIgnored private(set) var isLoaded = false
 
     init(file: URL?) {
         self.file = SavedFile(file)
-        Task {
+        reading = Task {
             var saved = await self.file.load() ?? Bookmarks()
             for change in early { change(&saved) }
             bookmarks = saved
             isLoaded = true
             if !early.isEmpty { self.file.save(saved) }
             early = []
+            didChange()
         }
     }
+
+    /// Returns once `bookmarks` has what the file holds.
+    func loaded() async { await reading?.value }
 
     func change(_ body: @escaping (inout Bookmarks) -> Void) {
         body(&bookmarks)
         if isLoaded { file.save(bookmarks) } else { early.append(body) }
+        didChange()
     }
 }
 
@@ -116,7 +124,7 @@ final class Library {
     }
 
     func deleteHistory(of site: String) async {
-        didDelete(.pages(await history.deleteSite(site)))
+        didDelete(.site(site, await history.deleteSite(site)))
         visits[site] = nil
         didForget(site)
         await reload()

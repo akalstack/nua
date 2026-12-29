@@ -94,7 +94,7 @@ final class QuickLinks {
         change { book in
             switch deleted {
             case .since(let start): book.forget(since: start)
-            case .pages(let urls): book.forget(pages: urls)
+            case .pages(let urls), .site(_, let urls): book.forget(pages: urls)
             }
         }
     }
