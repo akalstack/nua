@@ -827,5 +827,6 @@ final class WindowCenter {
         await profileFile.flush()
         await follower.flush()
         for space in spaces.values { await space.flush() }
+        await aiCore?.replays.files?.flush()
     }
 }

@@ -2525,6 +2525,14 @@ Every Mac app draws its windows and handles clicks on one main thread. That is n
 - Released versions use Chromium's full optimization (official build, link-time optimization and speed profiles). 0.1.0 has all of it but link-time optimization, which needs a Mac with at least 32 GB of memory. Quick builds for work skip more, so they are not used to compare speed with Chrome.
 - Chromium background services that Selancar does not use are turned off, except security ones.
 
+**The disk,** decided on 2026-12-29 after a chat had written 2 GB in five minutes
+- What changes often is collected and written together, about once a second and at the end: chats, the steps of Replay, tabs, settings. The number of writes follows the time, never the number of steps. A crash loses no more than that second.
+- What is on the disk already is not written again. A log is added to, not written anew.
+- A picture of Replay whose step was lost in a crash is removed at the next start.
+- Chromium loads no parts and keeps no numbers for things Selancar does not have.
+- Measured on 2026-12-29, five minutes each, in MB that reached the disk for all processes together: 20 tabs nobody touches 0.2, a video 0.7, a pretend AI with 146 steps and Replay 25, another public page every ten seconds 340, of which 277 are Chromium's cache. The first start on empty data wrote files of 116 before and 36 since Chromium's suggestions, voices, lists for Google's AI and numbers for Google are left out.
+- A test does a task of 36 steps and fails when its files are written more often than about once a second. `make writes` names every process and file, see [testing.md](testing.md).
+
 **Targets, measured on each release**
 
 | What | Target |

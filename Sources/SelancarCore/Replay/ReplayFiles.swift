@@ -61,9 +61,19 @@ public actor ReplayFiles {
 
     public nonisolated let folder: URL
     private let most: Int
+    private let delay: Duration
     private var known: [String: [ReplayStep]] = [:]
+    /// Chats whose steps are newer than their file, by the path of their folder.
+    private var waiting: Set<String> = []
+    private var isScheduled = false
+    /// How often a list was written, for the check that this does not grow with the task.
+    public private(set) var writes = 0
 
-    public init(folder: URL, most: Int = ReplayFiles.most) { (self.folder, self.most) = (folder, most) }
+    /// - Parameter delay: How long steps are collected before they are written together. The whole list is written each time, so
+    ///   one write for each step would grow with the task. A crash loses no more than that.
+    public init(folder: URL, most: Int = ReplayFiles.most, delay: Duration = .seconds(1)) {
+        (self.folder, self.most, self.delay) = (folder, most, delay)
+    }
 
     /// Names come from the core and are never a way out of the folder.
     private func place(_ profile: String, _ chat: String) -> URL? {
@@ -81,10 +91,14 @@ public actor ReplayFiles {
     public func steps(of chat: String, in profile: String) -> [ReplayStep] {
         guard let place = place(profile, chat) else { return [] }
         if let known = known[place.path] { return known }
-        let data = try? Data(contentsOf: place.appending(path: "steps.json"))
-        let steps = data.flatMap { try? JSONDecoder().decode([ReplayStep].self, from: $0) } ?? []
+        let steps = read(place)
         known[place.path] = steps
         return steps
+    }
+
+    private func read(_ place: URL) -> [ReplayStep] {
+        let data = try? Data(contentsOf: place.appending(path: "steps.json"))
+        return data.flatMap { try? JSONDecoder().decode([ReplayStep].self, from: $0) } ?? []
     }
 
     public func picture(_ name: String, of chat: String, in profile: String) -> Data? {
@@ -162,6 +176,7 @@ public actor ReplayFiles {
     public func remove(chat: String, in profile: String) {
         guard let place = place(profile, chat) else { return }
         known[place.path] = nil
+        waiting.remove(place.path)
         try? FileManager.default.removeItem(at: place)
     }
 
@@ -169,12 +184,14 @@ public actor ReplayFiles {
         guard Self.isName(profile) else { return }
         let place = folder.appending(path: profile)
         known = known.filter { !$0.key.hasPrefix(place.path + "/") }
+        waiting = waiting.filter { !$0.hasPrefix(place.path + "/") }
         try? FileManager.default.removeItem(at: place)
     }
 
     /// Every picture of every profile. What the person wrote down goes too.
     public func removeAll() {
         known = [:]
+        waiting = []
         try? FileManager.default.removeItem(at: folder)
     }
 
@@ -195,11 +212,27 @@ public actor ReplayFiles {
         for profile in names(in: folder) {
             for chat in names(in: folder.appending(path: profile)) {
                 let place = folder.appending(path: profile).appending(path: chat)
+                // Every chat is looked at here, so what is read does not stay in memory.
+                let steps = known[place.path] ?? read(place)
+                removeStray(in: place, steps: steps)
                 let left = Set(names(in: place))
                 guard !left.contains(where: { name in Self.kinds.contains { name.hasSuffix("." + $0) } }) else { continue }
-                let steps = steps(of: chat, in: profile)
                 if steps.allSatisfy({ $0.note == nil }) { remove(chat: chat, in: profile) }
             }
+        }
+    }
+
+    /// A crash can leave a picture whose step was not written yet. Nobody would ever see it, or could delete it.
+    private func removeStray(in place: URL, steps: [ReplayStep]) {
+        // A list that cannot be read, such as one of a newer Selancar, says nothing about its pictures. They go by their age.
+        let file = place.appending(path: "steps.json")
+        guard !steps.isEmpty || !FileManager.default.fileExists(atPath: file.path) else { return }
+        let used = Set(steps.flatMap(\.pictures))
+        for name in names(in: place) {
+            let picture = URL(filePath: name)
+            guard Self.kinds.contains(picture.pathExtension), !used.contains(picture.deletingPathExtension().lastPathComponent)
+            else { continue }
+            try? FileManager.default.removeItem(at: place.appending(path: name))
         }
     }
 
@@ -232,6 +265,24 @@ public actor ReplayFiles {
 
     private func save(_ steps: [ReplayStep], in place: URL) {
         known[place.path] = steps
+        waiting.insert(place.path)
+        guard !isScheduled else { return }
+        isScheduled = true
+        Task {
+            try? await Task.sleep(for: delay)
+            flush()
+        }
+    }
+
+    /// Everything kept until now is on the disk when this returns.
+    public func flush() {
+        isScheduled = false
+        for path in waiting { write(known[path] ?? [], in: URL(filePath: path, directoryHint: .isDirectory)) }
+        waiting = []
+    }
+
+    private func write(_ steps: [ReplayStep], in place: URL) {
+        writes += 1
         guard let data = try? JSONEncoder().encode(steps) else { return }
         try? make(place)
         let file = place.appending(path: "steps.json")

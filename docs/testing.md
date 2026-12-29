@@ -185,6 +185,7 @@ With options `make dev` makes an app of its own in `build/chromium-try`, without
 | `make typing` | Every letter in every input, with much made-up data. `ARGS=--busy` adds a page that loads and an AI that writes |
 | `make idle` | What an idle window uses, about six minutes |
 | `make memory` | What 100 sleeping tabs give back |
+| `make writes` | What each process and each file writes to the disk. Uses `build/chromium-arm64/Selancar.app` and the internet. `ARGS="ai --seconds 300"` for one scene and longer |
 
 ## A test that fails now and then
 

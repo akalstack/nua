@@ -1,14 +1,47 @@
 diff --git a/chrome/browser/component_updater/registration.cc b/chrome/browser/component_updater/registration.cc
-index 2e1d3741b7..4eb4b16b21 100644
+index 2e1d3741b7..2f023aee9c 100644
 --- a/chrome/browser/component_updater/registration.cc
 +++ b/chrome/browser/component_updater/registration.cc
-@@ -154,7 +154,8 @@ void RegisterComponentsForUpdate() {
+@@ -128,6 +128,14 @@ void DeleteOldComponents(const base::FilePath& user_data_dir) {
+            FILE_PATH_LITERAL(
+                "PrivacySandboxAttestationsPreloaded"),    // Remove in M159+
+            FILE_PATH_LITERAL("FirstPartySetsPreloaded"),  // Remove in M165+
++           // What Selancar has no use for, see above and
++           // chrome_main_delegate.cc.
++           FILE_PATH_LITERAL("OnDeviceHeadSuggestModel"),
++           FILE_PATH_LITERAL("ActorSafetyLists"),
++           FILE_PATH_LITERAL("WasmTtsEngine"),
++           FILE_PATH_LITERAL("BrowserMetrics"),
++           FILE_PATH_LITERAL("DeferredBrowserMetrics"),
++           FILE_PATH_LITERAL("BrowserMetrics-spare.pma"),
+ #if BUILDFLAG(IS_CHROMEOS)
+            FILE_PATH_LITERAL("AppProvisioning"),
+            // TODO(crbug.com/380780352): Remove these after the stepping stone.
+@@ -154,13 +162,14 @@ void RegisterComponentsForUpdate() {
    RegisterWidevineCdmComponent(cus);
  #endif  // BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
  
 -  RegisterSubresourceFilterComponent(cus);
+-  RegisterOnDeviceHeadSuggestComponent(
+-      cus, g_browser_process->GetApplicationLocale());
 +  // Not Google's list for sites with very bad ads. Selancar gives the filter
 +  // its own rules, see selancar/bridge/blocking.h.
-   RegisterOnDeviceHeadSuggestComponent(
-       cus, g_browser_process->GetApplicationLocale());
++  // Not Google's suggestions for the address bar of Chrome, its lists for
++  // Google's own AI, and its voices for the reading view of Chrome either.
++  // Selancar has none of these, and they are 60 MB in each profile.
    RegisterOptimizationHintsComponent(cus);
+   RegisterTrustTokenKeyCommitmentsComponentIfTrustTokensEnabled(cus);
+   RegisterPrivateVerificationTokensComponentIfEnabled(cus);
+-  RegisterActorSafetyListsComponent(cus, base::OnceClosure());
+   RegisterSSLErrorAssistantComponent(cus);
+ 
+   RegisterIndigoComponent(cus);
+@@ -224,7 +233,7 @@ void RegisterComponentsForUpdate() {
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) ||
+         // BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID)
+ 
+-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+   RegisterWasmTtsEngineComponent(cus, g_browser_process->local_state());
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+ 

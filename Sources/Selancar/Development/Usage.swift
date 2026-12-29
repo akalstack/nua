@@ -5,6 +5,8 @@ struct Usage {
     private let work: Double
     private let wakeups: UInt64
     private let bytes: UInt64
+    /// What it gave to macOS to write to the disk, in bytes.
+    let written: UInt64
 
     static func now() -> Usage {
         var info = rusage_info_v4()
@@ -16,7 +18,8 @@ struct Usage {
         let ticks = Double(info.ri_user_time + info.ri_system_time)
         return Usage(
             work: ticks * Double(base.numer) / Double(base.denom) / 1e9,
-            wakeups: info.ri_pkg_idle_wkups + info.ri_interrupt_wkups, bytes: info.ri_phys_footprint)
+            wakeups: info.ri_pkg_idle_wkups + info.ri_interrupt_wkups, bytes: info.ri_phys_footprint,
+            written: info.ri_logical_writes)
     }
 
     var memory: String { String(format: "%.1f MB", Double(bytes) / 1e6) }

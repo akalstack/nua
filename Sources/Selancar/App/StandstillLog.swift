@@ -101,13 +101,15 @@ final class StandstillLog {
         guard let file else { return }
         let line = "\(Date.now.formatted(.iso8601)) \(event.words)\n"
         queue.async {
-            var text = (try? Data(contentsOf: file)) ?? Data()
-            text.append(Data(line.utf8))
-            if text.count > Self.most {
-                // The older half goes, up to a whole line.
-                text = text.suffix(Self.most / 2)
-                if let end = text.firstIndex(of: 10) { text = text[text.index(after: end)...] }
-            }
+            // Only the line is written. In a bad moment there are many.
+            let place = open(file.path(percentEncoded: false), O_WRONLY | O_APPEND | O_CREAT, 0o600)
+            guard place >= 0 else { return }
+            let handle = FileHandle(fileDescriptor: place, closeOnDealloc: true)
+            try? handle.write(contentsOf: Data(line.utf8))
+            guard let size = try? handle.seekToEnd(), size > Self.most, var text = try? Data(contentsOf: file) else { return }
+            // Too long now: the older half goes, up to a whole line.
+            text = text.suffix(Self.most / 2)
+            if let end = text.firstIndex(of: 10) { text = text[text.index(after: end)...] }
             try? text.write(to: file, options: .atomic)
             try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path(percentEncoded: false))
         }

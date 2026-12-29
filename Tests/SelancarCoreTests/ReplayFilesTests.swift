@@ -14,6 +14,7 @@ struct ReplayFilesTests {
         let files = files()
         await files.keep(
             ReplayStep(id: "s1", mark: CGRect(x: 0.1, y: 0.2, width: 0.3, height: 0.1)), picture, of: "chat", in: "work")
+        await files.flush()
         let again = ReplayFiles(folder: files.folder)
         let step = try #require(await again.steps(of: "chat", in: "work").first)
         #expect(step.mark == CGRect(x: 0.1, y: 0.2, width: 0.3, height: 0.1))
@@ -25,6 +26,7 @@ struct ReplayFilesTests {
     @Test func `nobody else on the Mac can read them`() async throws {
         let files = files()
         await files.keep(ReplayStep(id: "s1"), picture, of: "chat", in: "work")
+        await files.flush()
         let place = files.folder.appending(path: "work/chat")
         for name in try FileManager.default.contentsOfDirectory(atPath: place.path) {
             #expect(
@@ -109,11 +111,54 @@ struct ReplayFilesTests {
         #expect(await files.picture(try #require(steps[0].picture), of: "chat", in: "work") == picture)
     }
 
+    @Test func `many steps are written together, and by themselves`() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "replays-\(UUID().uuidString)")
+        let files = ReplayFiles(folder: folder, delay: .milliseconds(200))
+        let file = folder.appending(path: "work/chat/steps.json")
+        for number in 0..<50 { await files.keep(ReplayStep(id: "s\(number)"), nil, of: "chat", in: "work") }
+        #expect(!FileManager.default.fileExists(atPath: file.path), "they are collected")
+        #expect(await files.steps(of: "chat", in: "work").count == 50, "a Replay that opens has them already")
+        for _ in 0..<100 where !FileManager.default.fileExists(atPath: file.path) { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(await ReplayFiles(folder: folder).steps(of: "chat", in: "work").count == 50)
+        // Deleted before it was written: it does not come back.
+        await files.note("Mine", on: "s1", of: "chat", in: "work")
+        await files.remove(chat: "chat", in: "work")
+        await files.flush()
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
+    @Test func `a picture a crash left without its step goes at the next start`() async throws {
+        let before = files()
+        await before.keep(ReplayStep(id: "s1"), picture, of: "chat", in: "work")
+        await before.keep(ReplayStep(id: "s1"), picture, of: "new", in: "work")
+        await before.flush()
+        // The app ends here, with this one not written yet.
+        await before.keep(ReplayStep(id: "s2"), Data(repeating: 8, count: 500), of: "chat", in: "work")
+        try FileManager.default.removeItem(at: before.folder.appending(path: "work/new/steps.json"))
+        let after = ReplayFiles(folder: before.folder)
+        await after.tidy(now: .now)
+        #expect(await after.size() == 1000)
+        let step = try #require(await after.steps(of: "chat", in: "work").first)
+        #expect(await after.picture(try #require(step.picture), of: "chat", in: "work") == picture)
+        #expect(!FileManager.default.fileExists(atPath: before.folder.appending(path: "work/new").path))
+    }
+
+    @Test func `a list that cannot be read costs no pictures`() async throws {
+        let before = files()
+        await before.keep(ReplayStep(id: "s1"), picture, of: "chat", in: "work")
+        await before.flush()
+        try Data("{".utf8).write(to: before.folder.appending(path: "work/chat/steps.json"))
+        let after = ReplayFiles(folder: before.folder)
+        await after.tidy(now: .now)
+        #expect(await after.size() == 1000)
+    }
+
     @Test func `it says why there is no picture`() async {
         let files = files()
         var step = ReplayStep(id: "s1")
         step.missing = .moving
         await files.keep(step, nil, of: "chat", in: "work")
+        await files.flush()
         #expect(await ReplayFiles(folder: files.folder).steps(of: "chat", in: "work").first?.missing == .moving)
         await files.keep(step, picture, of: "chat", in: "work")
         #expect(await files.steps(of: "chat", in: "work").first?.missing == nil)

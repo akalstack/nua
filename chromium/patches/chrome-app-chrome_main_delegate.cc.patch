@@ -1,0 +1,32 @@
+diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegate.cc
+index ca52815ca2..73561daec0 100644
+--- a/chrome/app/chrome_main_delegate.cc
++++ b/chrome/app/chrome_main_delegate.cc
+@@ -969,14 +969,8 @@ std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
+   base::win::AllowDarkModeForApp(true);
+ #endif
+ 
+-  // Schedule the cleanup of persistent histogram files. These tasks must only
+-  // be scheduled in the main browser after taking the process singleton. They
+-  // cannot be scheduled immediately after InstantiatePersistentHistograms()
+-  // because ThreadPool is not ready at that time yet.
+-  base::FilePath metrics_dir;
+-  if (base::PathService::Get(chrome::DIR_USER_DATA, &metrics_dir)) {
+-    PersistentHistogramsCleanup(metrics_dir);
+-  }
++  // Selancar keeps no persistent histograms, see below. So it makes no file for
++  // those of the next start here either.
+ 
+   // Chrome disallows cookies by default. All code paths that want to use
+   // cookies need to go through one of Chrome's URLRequestContexts which have
+@@ -1853,7 +1847,9 @@ void ChromeMainDelegate::SandboxInitialized(const std::string& process_type) {
+ 
+       InstantiatePersistentHistograms(
+           metrics_dir,
+-          /*persistent_histograms_enabled=*/true,
++          // A file of 4 MB at each start, with numbers for Google that Selancar
++          // never sends.
++          /*persistent_histograms_enabled=*/false,
+           /*storage=*/kPersistentHistogramStorageMappedFile);
+     } else {
+       DUMP_WILL_BE_NOTREACHED();

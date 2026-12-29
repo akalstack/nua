@@ -93,6 +93,38 @@ extension AppTests {
 
         private func replays(in shell: ShellModel) -> [BrowserTab] { shell.store.tabs.tabs.filter { $0.url?.isReplay == true } }
 
+        // MARK: The disk
+
+        /// The chat and the steps are whole files. Written for each step they once came to 2 GB in five minutes.
+        @Test func `a long task writes its files about once a second, however many steps it has`() async throws {
+            let shell = try await start()
+            let turns = 12
+            var will: [PretendAI.Step] = []
+            for turn in 0..<turns {
+                will.append(.call("open_page", ["url": ai.pages.appending(path: "page/\(turn)").absoluteString]))
+                // Never the same step twice, or it would end as one that goes in circles.
+                will += [.call("read_page", [:]), .call("find_in_page", ["text": "wave \(turn)"])]
+            }
+            try await ai.will(will + [.say("That was all.")])
+            shell.input?.includesPage = true
+
+            let before = Usage.now().written, start = ContinuousClock.now
+            shell.ask("Go through all the pages")
+            let chat = try #require(shell.chat)
+            try await until("the end of the task", seconds: 60) { !chat.isRunning && shell.canReplay(chat) }
+            let files = try #require(shell.center?.shared.replays.files), profile = try #require(shell.center?.host.id)
+            let core = try #require(shell.chats?.core?.core(chat.id))
+            await files.flush()
+            let seconds = Double((ContinuousClock.now - start).components.seconds) + 1
+            let steps = await files.steps(of: core, in: profile).count, writes = await files.writes
+            #expect(steps >= turns * 3, "the task has to be a long one")
+            #expect(Double(writes) <= seconds + 2, "\(writes) times for \(steps) steps in \(seconds) s")
+            let kept = await files.size(), written = Double(Usage.now().written - before) / 1e6
+            // Beside the pictures, which are written once each.
+            #expect(written - Double(kept) / 1e6 < 8, "\(written) MB, \(Double(kept) / 1e6) of them pictures, in \(seconds) s")
+            await end()
+        }
+
         // MARK: Its tab
 
         @Test func `Replay is one tab, with the chat beside it`() async throws {

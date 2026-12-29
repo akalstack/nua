@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help core core-check dev build test test-all check lint format bench typing memory idle try-update release demo clean
+.PHONY: help core core-check dev build test test-all check lint format bench typing memory idle writes try-update release demo clean
 
 TESTS := python3 -B scripts/testing/run.py
 
@@ -45,6 +45,9 @@ memory: ## Measure how much memory 100 sleeping tabs give back. Needs build/Sela
 
 idle: ## Measure what the app uses while nobody touches it, for six minutes. Needs build/Selancar.app
 	@$(TESTS) --screen sh scripts/idle.sh 60 $(ARGS)
+
+writes: ## Count what Selancar writes to the disk: first and next start, idle, browsing, a video, a long AI task. About four minutes
+	@$(TESTS) --screen python3 -B scripts/writes.py $(ARGS)
 
 try-update: ## Update a test app from a server on this Mac, also with a wrong signature and a broken download
 	scripts/try-update.sh

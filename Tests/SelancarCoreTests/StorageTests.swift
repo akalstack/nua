@@ -252,6 +252,33 @@ struct SavedFileTests {
         #expect(await SavedFile<[Int]>(url).load() == [49])
     }
 
+    @Test func `what is on the disk already is not written again`() async throws {
+        let url = folder.url.appending(path: "value.json"), value = ["b": 2, "a": 1, "c": 3, "d": 4, "e": 5]
+        func number() throws -> Int? {
+            try FileManager.default.attributesOfItem(atPath: url.path)[.systemFileNumber] as? Int
+        }
+        let file = SavedFile<[String: Int]>(url)
+        file.save(value)
+        await file.flush()
+        // A file that is written is a new one.
+        let first = try number()
+        file.save(value)
+        await file.flush()
+        #expect(try number() == first)
+        let again = SavedFile<[String: Int]>(url)
+        #expect(await again.load() == value)
+        again.save(value)
+        await again.flush()
+        #expect(try number() == first, "also after a restart")
+        file.save(["a": 1])
+        await file.flush()
+        #expect(try number() != first)
+        try FileManager.default.removeItem(at: url)
+        file.save(["a": 1])
+        await file.flush()
+        #expect(await SavedFile<[String: Int]>(url).load() == ["a": 1], "somebody took it away")
+    }
+
     @Test func `a broken file is put aside, and nothing is written without a place`() async throws {
         let url = folder.url.appending(path: "value.json")
         try Data("{".utf8).write(to: url)
