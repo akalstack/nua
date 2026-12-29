@@ -10,7 +10,8 @@ final class DefaultBrowser {
         /// Nil when nobody may ask, as for a script or a test.
         var current: () -> DefaultBrowserOffer.Earlier?
         var isThere: (_ id: String) -> Bool
-        var makeDefault: @MainActor (_ id: String) async -> Void
+        /// Shows the question of macOS once. False when the answer was no.
+        var makeDefault: @MainActor (_ id: String) async -> Bool
         var ownID: String
 
         private static func ofThisMac() -> DefaultBrowserOffer.Earlier? {
@@ -28,14 +29,14 @@ final class DefaultBrowser {
             },
             makeDefault: { id in
                 // A script or a test changes nothing about this Mac.
-                guard !AppFolders.isApart else { return }
+                guard !AppFolders.isApart else { return false }
                 let own = Bundle.main.bundleIdentifier == id ? Bundle.main.bundleURL : nil
-                guard let app = own ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return }
-                for kind in ["http", "https"] {
-                    // One question of macOS is for both.
-                    if ofThisMac()?.id == id { break }
-                    try? await NSWorkspace.shared.setDefaultApplication(at: app, toOpenURLsWithScheme: kind)
+                guard let app = own ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return false }
+                // The answer to this counts for https as well. Asking for that too shows the same question a second time.
+                do { try await NSWorkspace.shared.setDefaultApplication(at: app, toOpenURLsWithScheme: "http") } catch {
+                    return false
                 }
+                return true
             },
             ownID: Bundle.main.bundleIdentifier ?? "com.akalstack.selancar")
     }
@@ -72,12 +73,24 @@ final class DefaultBrowser {
     }
 
     func ask() async {
-        await system.makeDefault(system.ownID)
+        await makeDefault(system.ownID)
         look()
+    }
+
+    /// The question of macOS does not cover the window, so the button can be pressed again below it.
+    @ObservationIgnored private var isAsking = false
+    private func makeDefault(_ id: String) async {
+        guard !isAsking else { return }
+        isAsking = true
+        defer { isAsking = false }
+        guard await system.makeDefault(id) else { return }
+        // macOS takes a moment to say what it has just been told.
+        for _ in 0..<30 where system.current()?.id != id { try? await Task.sleep(for: .milliseconds(100)) }
     }
 
     /// Remembers what was the default, and asks once after seven days.
     func tryForAWeek() async {
+        guard !isAsking else { return }
         let earlier = system.current()
         await ask()
         if isMine, let earlier, earlier.id != system.ownID { offer.begin(after: earlier, at: now()) }
@@ -91,8 +104,8 @@ final class DefaultBrowser {
 
     /// macOS asks before that too. Whatever is answered there, Selancar does not ask again.
     func goBack() async {
-        guard let earlier = offer.earlier else { return }
-        await system.makeDefault(earlier.id)
+        guard let earlier = offer.earlier, !isAsking else { return }
+        await makeDefault(earlier.id)
         close()
     }
 }

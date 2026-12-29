@@ -99,6 +99,19 @@ extension AppTests {
             #expect(engine.kept.count == 1)
         }
 
+        @Test func `two buttons that unlock show one question of macOS`() async {
+            var asked = 0
+            passwords.identify = {
+                asked += 1
+                try? await Task.sleep(for: .milliseconds(50))
+                return true
+            }
+            async let first: Void = passwords.unlock()
+            async let second: Void = passwords.unlock()
+            _ = await (first, second)
+            #expect(asked == 1 && passwords.isUnlocked)
+        }
+
         @Test func `a locked list changes nothing`() async {
             #expect(await !passwords.delete(engine.kept[0]) && engine.kept.count == 2)
             #expect(await !passwords.rename(engine.kept[0], to: "Work") && engine.kept[0].name == "ann")

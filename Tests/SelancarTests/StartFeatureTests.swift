@@ -213,6 +213,8 @@ extension AppTests {
         /// What a Mac would say, without touching this one.
         private final class PretendMac {
             var current = "chrome", installed: Set = ["chrome", "selancar"], says = true, asked: [String] = []
+            /// How long the question stays open, and how long macOS then goes on saying the old one.
+            var answers = Duration.zero, isLate = false
             var now = Date(timeIntervalSinceReferenceDate: 0)
             func system() -> DefaultBrowser.System {
                 DefaultBrowser.System(
@@ -220,7 +222,18 @@ extension AppTests {
                     isThere: { self.installed.contains($0) },
                     makeDefault: {
                         self.asked.append($0)
-                        if self.says { self.current = $0 }
+                        try? await Task.sleep(for: self.answers)
+                        guard self.says else { return false }
+                        let next = $0
+                        if self.isLate {
+                            Task {
+                                try? await Task.sleep(for: .milliseconds(150))
+                                self.current = next
+                            }
+                        } else {
+                            self.current = next
+                        }
+                        return true
                     }, ownID: "selancar")
             }
         }
@@ -239,6 +252,20 @@ extension AppTests {
             #expect(browser.line == .keep(.init(name: "Chrome", id: "chrome")))
             await browser.goBack()
             #expect(mac.current == "chrome" && browser.line == nil && mac.asked == ["selancar", "selancar", "chrome"])
+        }
+
+        /// The owner on 2026-12-29: "single click make default show the dialog twice on macos".
+        @Test func `one click asks once, whatever is pressed below the question and however late macOS is`() async {
+            let mac = PretendMac(), browser = DefaultBrowser(mac.system(), now: { mac.now })
+            (mac.says, mac.answers) = (false, .milliseconds(100))
+            async let first: Void = browser.ask()
+            async let second: Void = browser.ask()
+            async let third: Void = browser.tryForAWeek()
+            _ = await (first, second, third)
+            #expect(mac.asked == ["selancar"] && !browser.isMine)
+            (mac.says, mac.isLate) = (true, true)
+            await browser.ask()
+            #expect(mac.asked == ["selancar", "selancar"] && browser.isMine && browser.line == nil)
         }
 
         @Test func `pins chosen in setup are in the picture at once and in the window at its end`() throws {

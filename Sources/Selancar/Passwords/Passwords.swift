@@ -227,7 +227,18 @@ final class Passwords {
 
     // MARK: Unlocking
 
+    /// The question of macOS that is open now. Whoever asks meanwhile waits for its answer, and it is not shown twice.
+    @ObservationIgnored private var unlocking: Task<Void, Never>?
+
     func unlock() async {
+        if let unlocking { return await unlocking.value }
+        let task = Task { await askToUnlock() }
+        unlocking = task
+        await task.value
+        unlocking = nil
+    }
+
+    private func askToUnlock() async {
         guard !isUnlocked, await identify() else { return }
         isUnlocked = true
         stayUnlocked()
