@@ -39,6 +39,7 @@ struct PageIcons: View {
                 .help("\(name): \(doing)")
                 .accessibilityLabel(say("Page \(index + 1) of \(all.count), \(name), \(doing)"))
                 .accessibilityAddTraits(page.id == current ? .isSelected : [])
+                .modifier(OpensBesideMyPage(shell: shell, tab: page.id))
             }
             if !rest.isEmpty { more(Array(rest), after: shown.count, of: all.count) }
         }
@@ -88,6 +89,50 @@ extension ShellModel {
     func siteOfPage(_ tab: TabID) -> String { profile.model(tab)?.page?.url?.siteName ?? "" }
 }
 
+/// Dragged onto the page, or from its menu, a page of AI opens beside the one of the person.
+private struct OpensBesideMyPage: ViewModifier {
+    let shell: ShellModel
+    let tab: TabID
+    @State private var isHeld = false
+    /// Where a drag began that Escape ended.
+    @State private var cancelled: CGPoint?
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu {
+                Button(say("Show Page")) { shell.showPage(ofTask: tab, from: .pointer) }
+                if shell.canOpenBesideMyPage(tab) {
+                    Button(say("Open Beside My Page")) { shell.openBesideMyPage(tab, from: .pointer) }
+                }
+            }
+            .opacity(isHeld ? 0.4 : 1)
+            .simultaneousGesture(drag)
+    }
+
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 5, coordinateSpace: .global)
+            .onChanged { value in
+                guard cancelled != value.startLocation, isHeld || shell.canOpenBesideMyPage(tab), let stage = shell.stage,
+                    let point = NSApp.currentEvent?.locationInWindow
+                else { return }
+                isHeld = true
+                _ = stage.hold(.tabs([tab]), lead: tab, at: point)
+                shell.cancelHold = {
+                    cancelled = value.startLocation
+                    isHeld = false
+                    shell.cancelHold = nil
+                    stage.letGo(drops: false)
+                }
+            }
+            .onEnded { _ in
+                guard isHeld else { return }
+                isHeld = false
+                shell.cancelHold = nil
+                shell.stage?.letGo(drops: true)
+            }
+    }
+}
+
 /// An icon with its mark in the corner.
 struct PageIcon: View {
     let site: String
@@ -127,18 +172,29 @@ struct PageIconsBelowPicture: View {
 
     var body: some View {
         if let chats = shell.chats, let id = shell.chatWithPages {
+            let current = shell.pictured ?? shell.store.activeID
             ViewThatFits(in: .horizontal) {
-                row(chats, id, most: TaskPages.shown) { showAll(id, isShort: false) }
-                row(chats, id, most: TaskPages.shown) { showAll(id, isShort: true) }
-                row(chats, id, most: 4) { showAll(id, isShort: true) }
+                PagesOfTask(shell: shell, chats: chats, id: id, current: current, most: TaskPages.shown, isShort: false)
+                PagesOfTask(shell: shell, chats: chats, id: id, current: current, most: TaskPages.shown, isShort: true)
+                PagesOfTask(shell: shell, chats: chats, id: id, current: current, most: 4, isShort: true)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
+}
 
-    private func row(_ chats: ChatController, _ id: ChatID, most: Int, @ViewBuilder button: () -> some View) -> some View {
+/// The icons of a task's pages, and the way to all of them at once.
+struct PagesOfTask: View {
+    let shell: ShellModel
+    let chats: ChatController
+    let id: ChatID
+    let current: TabID?
+    let most: Int
+    let isShort: Bool
+
+    var body: some View {
         HStack(spacing: 6) {
-            PageIcons(shell: shell, chats: chats, chat: id, current: shell.pictured ?? shell.store.activeID, most: most) { tab in
+            PageIcons(shell: shell, chats: chats, chat: id, current: current, most: most) { tab in
                 chats.keepPicture(on: tab, of: id)
                 // Without a picture the person looks at one of the pages itself.
                 if shell.pictured != tab, shell.view == .page, shell.allPages == nil, shell.store.activeID != tab,
@@ -147,11 +203,11 @@ struct PageIconsBelowPicture: View {
                     shell.showPage(ofTask: tab, from: .pointer)
                 }
             }
-            button()
+            showAll
         }
     }
 
-    @ViewBuilder private func showAll(_ id: ChatID, isShort: Bool) -> some View {
+    @ViewBuilder private var showAll: some View {
         let isOpen = shell.allPages == id
         let run = { isOpen ? shell.closeAllPages() : shell.showAllPages(of: id, from: .pointer) }
         if isShort {

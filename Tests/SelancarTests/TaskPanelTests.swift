@@ -545,6 +545,33 @@ extension AppTests {
             await finish()
         }
 
+        @Test func `beside a page AI's work is one row that stands still at the top of its chat`() async throws {
+            _ = try await open("page/1")
+            let (chat, _) = try await beginTask()
+            let picture = try #require(stage.picture)
+            try await until("the picture") { picture.isLive && picture.frame == stage.layout.workPicture }
+            let row = try #require(stage.workRow), layout = stage.layout
+            #expect(row.frame == layout.workRow && !row.isHidden && layout.workRow.contains(picture.frame))
+            #expect(shell.topHeight == ShellLayout.workRowHeight && shell.rowChat == chat.id)
+            #expect(shell.bottomHeight == layout.chat().maxY - layout.input(height: shell.inputHeight).minY)
+            // The question is below it and not under it.
+            let reading = shell.reading(of: chat)
+            #expect(reading.room == ShellLayout.workRowHeight)
+
+            // Larger under the pointer, over the chat, and nothing else moves.
+            let input = stage.input.frame
+            picture.rested?(true)
+            #expect(picture.frame == layout.largeWorkPicture && picture.isLive && picture.frame.width > layout.workPicture.width)
+            #expect(row.frame == layout.workRow && stage.input.frame == input && shell.topHeight == ShellLayout.workRowHeight)
+            picture.rested?(false)
+            #expect(picture.frame == layout.workPicture)
+
+            shell.stopAnswer()
+            try await until("the row to go") { row.alphaValue == 0 && picture.isHidden }
+            #expect(shell.topHeight == 0 && reading.room == ShellLayout.workRowHeight, "what is read stays where it is")
+            await finish()
+        }
+
         @Test func `the pages of a task are icons, and beside each other they keep to the place of the page`() async throws {
             window.setContentSize(CGSize(width: 1500, height: 900))
             let mine = try await open("page/1")
@@ -556,9 +583,8 @@ extension AppTests {
             shell.ask("Look around")
             let chat = try #require(shell.chat), picture = try #require(stage.picture)
             try await until("two pages") { chats.taskPages[chat.id]?.count == 2 && picture.isLive }
-            try await until("the icons to be there") { stage.pageIcons != nil }
-            let icons = try #require(stage.pageIcons)
-            try await until("the icons") { !icons.isHidden && icons.frame.minY >= picture.frame.maxY }
+            try await until("the row") { stage.workRow?.isHidden == false && picture.frame == stage.layout.workPicture }
+            #expect(stage.pageIcons?.isHidden != false, "their icons are in the row")
             // A click on an icon brings its page into the picture, and leaves the view alone.
             let other = try #require(chats.taskPages[chat.id]?.map(\.id).first { $0 != picture.tab })
             chats.keepPicture(on: other, of: chat.id)
@@ -583,7 +609,7 @@ extension AppTests {
             #expect(stage.allPages == nil && chats.taskPages[chat.id]?.map(\.id).contains(store.activeID ?? mine) == true)
             shell.showAllPages(of: chat.id, from: .keyboard)
             shell.stopAnswer()
-            try await until("the end") { stage.allPages == nil && icons.isHidden }
+            try await until("the end") { stage.allPages == nil && shell.workRow == nil && picture.isHidden }
             await finish()
         }
 
@@ -616,6 +642,93 @@ extension AppTests {
         }
 
         // MARK: Its tabs
+
+        // MARK: AI's page beside the person's
+
+        /// Both are in view, the person's is the active one, and the task goes on.
+        private func expectBeside(_ own: TabID, _ page: TabID, _ chat: ChatModel, _ place: SourceLocation = #_sourceLocation) {
+            #expect(store.tabs.isGuest(page) && stage.pages.split?.panes == [own, page], sourceLocation: place)
+            #expect(store.activeID == own && chat.isRunning && chats.owners[page] == chat.id, sourceLocation: place)
+            #expect(stage.picture?.isHidden != false, "it is there itself", sourceLocation: place)
+        }
+
+        @Test func `AI's page opens beside the person's by command, and closing it there stops nothing`() async throws {
+            window.setContentSize(CGSize(width: 1600, height: 900))
+            let own = try await open("page/1")
+            #expect(!shell.isAvailable(.openBesideMyPage))
+            let (chat, page) = try await beginTask()
+            let view = try #require(store.models[own]?.page?.engine.view)
+            #expect(shell.isAvailable(.openBesideMyPage))
+            shell.perform(.openBesideMyPage, from: .keyboard)
+            try await until("both pages") { stage.pages.split != nil && stage.picture?.isHidden != false }
+            expectBeside(own, page, chat)
+            #expect(shell.hasPanel && store.models[own]?.page?.engine.view === view, "the person's page is the same one")
+            #expect(!shell.isAvailable(.openBesideMyPage), "once is enough")
+            let bar = try #require(stage.pages.host(of: page)).bar
+            #expect(bar.accessibilityLabel()?.hasPrefix("AI’s page: ") == true)
+
+            shell.closeTabs([page], from: .pointer)
+            #expect(store.tabs.aside.map(\.id) == [page] && store.activeID == own && chat.isRunning)
+            #expect(store.models[page]?.page != nil)
+            await finish()
+        }
+
+        @Test func `the live picture is dragged onto the page, and Escape puts it back`() async throws {
+            window.setContentSize(CGSize(width: 1600, height: 900))
+            let own = try await open("page/1"), (chat, page) = try await beginTask()
+            let picture = try #require(stage.picture)
+            try await until("the picture") { picture.isLive }
+            func event(_ type: NSEvent.EventType, _ point: CGPoint) -> NSEvent {
+                NSEvent.mouseEvent(
+                    with: type, location: inWindow(point), modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+            }
+            let area = stage.layout.page, start = picture.frame.center, end = CGPoint(x: area.maxX - 30, y: area.midY)
+            picture.mouseDown(with: event(.leftMouseDown, start))
+            picture.mouseDragged(with: event(.leftMouseDragged, end))
+            #expect(shell.heldSplit?.panes == [own, page])
+            shell.cancelHold?()
+            picture.mouseUp(with: event(.leftMouseUp, end))
+            #expect(shell.heldSplit == nil && store.activeID == own && !store.tabs.isGuest(page))
+
+            picture.mouseDown(with: event(.leftMouseDown, start))
+            picture.mouseDragged(with: event(.leftMouseDragged, end))
+            picture.mouseDragged(with: event(.leftMouseDragged, end))
+            picture.mouseUp(with: event(.leftMouseUp, end))
+            expectBeside(own, page, chat)
+            await finish()
+        }
+
+        /// Two pages need 486 points beside each other. Below 360 the chat lies over the page.
+        @Test(arguments: [420, 300]) func `where pages and chat have no room together the chat folds away`(
+            room: CGFloat
+        ) async throws {
+            let own = try await open("page/1"), (chat, page) = try await beginTask()
+            window.setContentSize(CGSize(width: stage.bounds.width - stage.layout.page.width + room, height: 800))
+            #expect(shell.hasPanel && stage.layout.isPanelFloating == (room < 360))
+            shell.openBesideMyPage(page, from: .keyboard)
+            #expect(!shell.hasPanel)
+            expectBeside(own, page, chat)
+            shell.pressAssistantButton()
+            #expect(shell.hasPanel, "the button brings it back")
+            // In a window that is too small for both in any case nothing happens but a line that says so.
+            shell.closePanel(from: .keyboard)
+            shell.closeTabs([page], from: .pointer)
+            window.setContentSize(CGSize(width: 500, height: 560))
+            shell.openBesideMyPage(page, from: .keyboard)
+            #expect(!store.tabs.isGuest(page) && shell.notice != nil)
+            await finish()
+        }
+
+        @Test func `AI off keeps AI's page that is seen, and puts away the one behind`() async throws {
+            window.setContentSize(CGSize(width: 1600, height: 900))
+            let own = try await open("page/1"), (_, page) = try await beginTask()
+            shell.openBesideMyPage(page, from: .keyboard)
+            _ = store.open(ai.pages.appending(path: "page/3"), from: .keyboard)
+            shell.ai.set(.none)
+            #expect(store.tabs.aside.map(\.id) == [page] && store.tabs.split(of: own) == nil)
+            await finish()
+        }
 
         @Test func `a page is kept as a tab, and stays in its chat`() async throws {
             _ = try await open("page/1")

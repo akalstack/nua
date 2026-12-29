@@ -473,9 +473,12 @@ struct ShellLayoutTests {
             window: CGSize(width: 1500, height: 900), isSidebarOpen: true, isAssistantOpen: true, assistantWidth: width)
         #expect(layout.assistantPanel.width == width)
         #expect(layout.assistantWidth(draggedTo: layout.assistantPanel.minX) == width)
-        let picture = layout.picture()
-        #expect(layout.assistantPanel.contains(picture) && picture.maxY < layout.input().minY)
-        #expect(abs(picture.width / picture.height - layout.page.width / layout.page.height) < 0.02, "the shape of the page")
+        // Small in its row at the top of the chat, and larger under the pointer.
+        #expect(layout.assistantPanel.contains(layout.workRow) && layout.workRow.contains(layout.workPicture))
+        for picture in [layout.workPicture, layout.largeWorkPicture] {
+            #expect(layout.assistantPanel.contains(picture) && picture.maxY < layout.input().minY)
+            #expect(abs(picture.width / picture.height - layout.page.width / layout.page.height) < 0.05, "the shape of the page")
+        }
     }
 
     @Test(arguments: [760, 1000, 1100, 1280, 1500, 2560] as [CGFloat], [true, false])

@@ -24,6 +24,7 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 **With your own AI**
 - Works with Claude Code, Codex, OpenCode, Muse, Grok Build, Antigravity, a model on your Mac or an API key. Selancar sells no AI
 - Ask about the page you are on, or hand over a task and watch it. You can take over at any time
+- Put AI's page beside yours and watch it work while you go on
 - It asks before it buys, sends or deletes something. How much it may do alone is your choice
 - Sign in for AI: it can sign in for you without ever seeing your password
 - Replay shows every step afterwards

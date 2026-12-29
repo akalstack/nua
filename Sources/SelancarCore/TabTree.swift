@@ -101,6 +101,7 @@ struct TabTree: Equatable, Sendable, Codable {
         /// Without making a list of them first: every search goes through all units.
         func has(_ id: TabID) -> Bool { tabs.contains { $0.id == id } }
         var isVisible: Bool { tabs.contains { !$0.isEarlier } }
+        var isOfTask: Bool { tabs.allSatisfy { $0.task != nil } }
 
         /// Without these tabs, or nil when nothing is left. The other pages fill the space.
         func without(_ gone: Set<TabID>) -> Unit? {
@@ -154,11 +155,49 @@ struct TabTree: Equatable, Sendable, Codable {
         }
     }
 
+    /// A page of a task is in the list only beside a page of the person. Whatever ended that, it goes back to its task.
+    mutating func sendGuestsHome() {
+        guard pinned.contains(where: \.isOfTask) || items.contains(where: { $0.units.contains(where: \.isOfTask) }) else {
+            return
+        }
+        var home: [Unit] = []
+        func stays(_ unit: Unit) -> Unit? {
+            guard unit.isOfTask else { return unit }
+            var unit = unit
+            for index in unit.tabs.indices { unit.tabs[index].isEarlier = false }
+            home.append(unit)
+            return nil
+        }
+        pinned = pinned.compactMap(stays)
+        items = items.compactMap { item in
+            switch item {
+            case .unit(let unit): return stays(unit).map(Item.unit)
+            case .group(var group):
+                group.units = group.units.compactMap(stays)
+                return .group(group)
+            }
+        }
+        aside += home
+    }
+
+    /// What lies in the list is the person's.
+    mutating func keepAllInList() {
+        let tasks = aside
+        aside = []
+        mapUnits { unit in
+            var unit = unit
+            for index in unit.tabs.indices { unit.tabs[index].task = nil }
+            return unit
+        }
+        aside = tasks
+    }
+
     /// Whatever made a tab a pinned one, it remembers its address from then on. Whatever ended that, it forgets it.
     mutating func keepHomes() {
         for unit in pinned.indices {
             for index in pinned[unit].tabs.indices where pinned[unit].tabs[index].home == nil {
-                pinned[unit].tabs[index].home = pinned[unit].tabs[index].url
+                // The page of AI beside a pinned one is no pin.
+                if pinned[unit].tabs[index].task == nil { pinned[unit].tabs[index].home = pinned[unit].tabs[index].url }
             }
         }
         guard items.contains(where: { $0.units.contains(where: Self.knowsHome) }) || aside.contains(where: Self.knowsHome)
@@ -181,7 +220,8 @@ struct TabTree: Equatable, Sendable, Codable {
 
     private static func knowsHome(_ unit: Unit) -> Bool { unit.tabs.contains { $0.home != nil || $0.closed != nil } }
 
-    /// Every tab of the person in the order of the list, with its section and group written on it.
+    /// Every tab in the order of the list, with its section and group written on it: the person's, and pages of tasks they put
+    /// beside one of theirs.
     var flat: [BrowserTab] {
         var result: [BrowserTab] = []
         func add(_ units: [Unit], isPinned: Bool, group: TabGroup.ID?) {
@@ -189,7 +229,6 @@ struct TabTree: Equatable, Sendable, Codable {
                 tab.isPinned = isPinned
                 tab.groupID = group
                 if isPinned { tab.isEarlier = false }
-                tab.task = nil
                 result.append(tab)
             }
         }

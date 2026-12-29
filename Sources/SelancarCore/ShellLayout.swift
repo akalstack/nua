@@ -614,14 +614,29 @@ public struct ShellLayout: Equatable, Sendable {
     /// The page of an extension has the same place as the chat and the list.
     public func extensionPanel(slidesOut: Bool = true) -> CGRect { list(slidesOut: slidesOut) }
 
-    /// The live picture of AI's page, above the input of a task: as wide as the input, in the shape of the page.
-    public func picture(aboveInput height: CGFloat = inputHeight) -> CGRect {
-        let input = input(height: height)
-        let shape = max(0.6, pageRest.width / max(pageRest.height, 1))
-        // The chat keeps most of a low window.
-        let width = min(input.width, assistantPanel.height * 0.36 * shape).rounded()
-        let size = CGSize(width: width, height: (width / shape).rounded())
-        return CGRect(x: input.midX - width / 2, y: input.minY - 10 - size.height, width: size.width, height: size.height)
+    /// How wide a page is for its height.
+    public var pageShape: CGFloat { max(0.6, pageRest.width / max(pageRest.height, 1)) }
+
+    /// What AI does now, in one row under the name of a chat beside a page. The text scrolls below it.
+    public var workRow: CGRect {
+        CGRect(
+            x: assistantPanel.minX + 12, y: assistantPanel.minY + Self.chatHeader, width: max(0, assistantPanel.width - 24),
+            height: Self.workRowHeight)
+    }
+    public static let workRowHeight: CGFloat = 68
+
+    /// The live picture at the left end of that row, in the shape of the page.
+    public var workPicture: CGRect {
+        let row = workRow, room = CGSize(width: min(108, row.width * 0.4), height: row.height - 4)
+        let width = min(room.width, room.height * pageShape).rounded(), height = (width / pageShape).rounded()
+        return CGRect(x: row.minX, y: (row.midY - height / 2).rounded(), width: width, height: height)
+    }
+
+    /// The same while the pointer rests on it: over the chat, from the same corner.
+    public var largeWorkPicture: CGRect {
+        let small = workPicture
+        let width = min(workRow.width, assistantPanel.height * 0.5 * pageShape).rounded()
+        return CGRect(x: small.minX, y: small.minY, width: width, height: (width / pageShape).rounded())
     }
 
     /// The widest line of a chat.
@@ -638,7 +653,7 @@ public struct ShellLayout: Equatable, Sendable {
     /// The live picture in a full chat, at the top right beside the text, in the shape of the page. No text moves for it.
     public var chatPicture: CGRect? {
         guard let widest = chatPictureWidth else { return nil }
-        let shape = max(0.6, pageRest.width / max(pageRest.height, 1))
+        let shape = pageShape
         // Most of a low window stays free.
         let height = min(widest / shape, card.height * 0.5)
         let size = CGSize(width: (height * shape).rounded(), height: height.rounded())

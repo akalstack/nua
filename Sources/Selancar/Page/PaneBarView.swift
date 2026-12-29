@@ -132,7 +132,12 @@ final class PaneBarView: SurfaceView {
     override func mouseDragged(with event: NSEvent) { drag.moved(event) }
     override func mouseUp(with event: NSEvent) { _ = drag.ended(event) }
 
-    override func accessibilityLabel() -> String? { pane.tab.flatMap { shell.name(ofPage: $0) } }
+    override func accessibilityLabel() -> String? {
+        pane.tab.flatMap { tab in
+            let name = shell.name(ofPage: tab)
+            return shell.store.tabs.isGuest(tab) ? say("AI’s page: \(name ?? say("Page"))") : name
+        }
+    }
     override func accessibilityValue() -> Any? { pane.isActive ? say("Active page") : nil }
 
     // MARK: Its menu
@@ -157,8 +162,16 @@ final class PaneBarView: SurfaceView {
         add(shell.pageButtons.filter { !pane.buttons.contains($0) }.map(\.command))
         add([.foldPage, .unfoldPages])
         add([.movePageLeft, .movePageRight, .movePageUp, .movePageDown, .equalPages])
-        menu.add(say("Take Out of Split View")) { [shell] in shell.takeOut(tab, from: .pointer) }
+        let isOfAI = shell.store.tabs.isGuest(tab)
+        if isOfAI {
+            menu.add(say("Keep as Tab")) { [shell] in shell.chats?.keepTabs([tab], from: .pointer) }
+        }
+        menu.add(isOfAI ? say("Back to AI’s Task") : say("Take Out of Split View")) { [shell] in
+            shell.takeOut(tab, from: .pointer)
+        }
         menu.add(BrowserCommand.separatePages.title) { [shell] in shell.perform(.separatePages, from: .pointer) }
+        // For the page of AI that would be the same as going back to its task.
+        if isOfAI { return menu }
         menu.addItem(.separator())
         menu.add(say("Close Page")) { [shell] in shell.closeTabs([tab], from: .pointer) }
         return menu

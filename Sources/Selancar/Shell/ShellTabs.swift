@@ -29,7 +29,16 @@ extension ShellModel {
         if keptTabWidth != nil { withAnimation(motion.morph(.neighbors)) { keptTabWidth = nil } }
     }
 
-    func closeTabs(_ ids: [TabID], from origin: ActionOrigin) {
+    /// - Parameter endsTasks: Also pages of AI that lie beside the person's. Otherwise those only leave the split view, and AI
+    ///   goes on in them.
+    func closeTabs(_ ids: [TabID], from origin: ActionOrigin, endsTasks: Bool = false) {
+        let guests = endsTasks ? [] : ids.filter(store.tabs.isGuest)
+        if !guests.isEmpty {
+            store.arrange(from: origin) { for id in guests { $0.takeOut(id) } }
+            announce(say("AI goes on in the background"))
+        }
+        let ids = ids.filter { !guests.contains($0) }
+        guard !ids.isEmpty else { return }
         let closed = ids.count { store.tabs[$0].map { !$0.isClosed } ?? false }
         store.close(ids, from: origin)
         guard ids.count > 1, closed > 1 else { return }

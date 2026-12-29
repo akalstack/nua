@@ -5,7 +5,8 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
     case showMacros, recordMacro, newMacro
     case nextTab, previousTab, focusTabs, foldTabs, togglePin, backToPin, pinThisPage, removePin, moveTabUp, moveTabDown
     case groupTabs, ungroupTabs, nameGroup, foldGroup, tidyTabs
-    case splitView, separatePages, movePageLeft, movePageRight, movePageUp, movePageDown, widenPage, narrowPage, equalPages
+    case splitView, openBesideMyPage, separatePages, movePageLeft, movePageRight, movePageUp, movePageDown, widenPage, narrowPage,
+        equalPages
     case foldPage, unfoldPages
     case toggleSidebar, switchSidebarSide, widenSidebar, narrowSidebar, toggleTabLayout, toggleTabSize
     case newWindow, newPrivateWindow, closeWindow, toggleFullScreen
@@ -76,6 +77,11 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
             (
                 say("Open Side by Side"), "rectangle.split.2x1", Shortcut("\\", [.option, .command]),
                 say(search: "split view tile")
+            )
+        case .openBesideMyPage:
+            (
+                say("Open AI’s Page Beside My Page"), "rectangle.trailinghalf.inset.filled", nil,
+                say(search: "split view watch task")
             )
         case .separatePages:
             (
@@ -291,6 +297,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
     public var feature: AIFeature? {
         switch self {
         case .toggleAssistant, .showTasks, .widenPanel, .narrowPanel, .toggleFullChat, .newChat, .stopAnswer, .showSkills,
+            .openBesideMyPage,
             .newSkill,
             .skillFromChat:
             .chat
@@ -326,8 +333,8 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
             .moveTabDown, .moveToNewWindow, .sleepTab, .sleepOtherTabs:
             .tabs
         case .groupTabs, .ungroupTabs, .nameGroup, .foldGroup, .tidyTabs: .groups
-        case .splitView, .separatePages, .movePageLeft, .movePageRight, .movePageUp, .movePageDown, .widenPage, .narrowPage,
-            .equalPages, .foldPage, .unfoldPages:
+        case .splitView, .openBesideMyPage, .separatePages, .movePageLeft, .movePageRight, .movePageUp, .movePageDown,
+            .widenPage, .narrowPage, .equalPages, .foldPage, .unfoldPages:
             .split
         case .openAddress, .back, .forward, .reload, .copyAddress, .makeQuickLink, .showMacros, .recordMacro, .newMacro,
             .toggleBookmark, .readerView, .translatePage,

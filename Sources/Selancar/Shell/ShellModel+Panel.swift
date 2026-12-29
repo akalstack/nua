@@ -58,8 +58,8 @@ extension ShellModel {
     /// Settings, extensions and the engine's own pages have nothing for AI.
     var pageIsForAI: Bool { view == .page && BrowserHands.isForAI(store.tabs.active?.url) }
 
-    /// The page in view is one AI opened, not one of the person's.
-    var isShowingTask: Bool { store.tabs.active?.task != nil }
+    /// The page in view is one AI opened, and it does not lie beside one of the person's.
+    var isShowingTask: Bool { store.tabs.active.map { $0.task != nil && !store.tabs.isGuest($0.id) } ?? false }
 
     /// The chat that is read and answered now, in full or in the panel.
     var chatID: ChatID? {

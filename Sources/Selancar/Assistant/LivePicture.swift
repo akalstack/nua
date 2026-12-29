@@ -27,6 +27,8 @@ final class LivePicture: SurfaceView, ShapesPointer {
     private var watch: PointerWatch?
     /// What a click does, where that is not going to the page.
     var chosen: ((TabID, ActionOrigin) -> Void)?
+    /// The pointer rests on it, or left it.
+    var rested: ((Bool) -> Void)?
 
     init(shell: ShellModel) {
         self.shell = shell
@@ -40,7 +42,10 @@ final class LivePicture: SurfaceView, ShapesPointer {
         for view in [lens, still, arrow, edge, sign] { addSubview(view) }
         sign.alphaValue = 0
         isHidden = true
-        watch = PointerWatch(self, rests: true) { [unowned self] in sign.fade(to: $0 ? 1 : 0, over: MotionToken.fade) }
+        watch = PointerWatch(self, rests: true) { [unowned self] in
+            sign.fade(to: $0 ? 1 : 0, over: MotionToken.fade)
+            rested?($0)
+        }
         setAccessibilityElement(true)
         setAccessibilityEnabled(true)
         setAccessibilityRole(.button)
@@ -174,8 +179,51 @@ final class LivePicture: SurfaceView, ShapesPointer {
     override var mouseDownCanMoveWindow: Bool { false }
     var pointerShape: (area: CGRect, cursor: NSCursor)? { (bounds, .pointingHand) }
     override func resetCursorRects() { addPointerShape() }
-    override func mouseDown(with event: NSEvent) {}
+    /// Onto the page it opens beside it.
+    private var press: CGPoint?
+    private var isHeld = false
+    override func mouseDown(with event: NSEvent) { (press, isHeld) = (event.locationInWindow, false) }
+    override func mouseDragged(with event: NSEvent) {
+        guard let press, let tab, chosen == nil, let stage = shell.stage else { return }
+        let point = event.locationInWindow
+        if !isHeld {
+            guard hypot(point.x - press.x, point.y - press.y) > 4, shell.canOpenBesideMyPage(tab) else { return }
+            isHeld = true
+            shell.cancelHold = { [weak self] in
+                self?.press = nil
+                self?.endHold(drops: false)
+            }
+        }
+        _ = stage.hold(.tabs([tab]), lead: tab, at: point)
+    }
+    private func endHold(drops: Bool) {
+        isHeld = false
+        shell.cancelHold = nil
+        shell.stage?.letGo(drops: drops)
+    }
+    override func menu(for event: NSEvent) -> NSMenu? {
+        guard let tab, chosen == nil else { return nil }
+        let menu = NSMenu()
+        menu.add(say("Show Page")) { [weak self] in self?.open(from: .pointer) }
+        if shell.canOpenBesideMyPage(tab) {
+            menu.add(say("Open Beside My Page")) { [shell] in shell.openBesideMyPage(tab, from: .pointer) }
+        }
+        return menu
+    }
+    override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
+        guard let tab, chosen == nil, shell.canOpenBesideMyPage(tab) else { return nil }
+        return [
+            NSAccessibilityCustomAction(name: say("Open Beside My Page")) { [shell] in
+                shell.openBesideMyPage(tab, from: .keyboard)
+                return true
+            }
+        ]
+    }
     override func mouseUp(with event: NSEvent) {
+        if isHeld { return endHold(drops: true) }
+        // Escape ended it, and the hand let go later.
+        guard press != nil else { return }
+        press = nil
         if bounds.contains(convert(event.locationInWindow, from: nil)) { open(from: .pointer) }
     }
 

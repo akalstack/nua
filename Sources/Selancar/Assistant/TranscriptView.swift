@@ -53,6 +53,7 @@ private struct ChatScroll: View {
                     }
                     .frame(maxWidth: TranscriptView.columnWidth, alignment: .leading)
                     .padding(.horizontal, 16)
+                    .padding(.top, reading.room)
                     // The scroll bar comes once there is more than fits. Its room is kept, or every line would wrap anew then.
                     .frame(width: max(0, area.size.width - Reading.barWidth))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -72,6 +73,7 @@ struct ChatEdge: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            Color.clear.frame(height: shell.topHeight)
             LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 10)
             Rectangle()
             LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: Self.fade)

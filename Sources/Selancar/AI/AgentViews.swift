@@ -73,7 +73,7 @@ struct CloseOpenedButton: View {
         if !opened.isEmpty {
             ChoiceButton(
                 title: say(opened.count, "Close the tab AI opened", "Close \(opened.count) tabs AI opened"), isMain: false
-            ) { shell.closeTabs(opened, from: .pointer) }
+            ) { shell.closeTabs(opened, from: .pointer, endsTasks: true) }
         }
     }
 }
@@ -129,7 +129,7 @@ struct ChatMenuButton: View {
             let opened = chats.openedTabs(of: chat.id)
             if !opened.isEmpty {
                 Button(say(opened.count, "Close the Tab AI Opened", "Close \(opened.count) Tabs AI Opened")) {
-                    shell.closeTabs(opened, from: .pointer)
+                    shell.closeTabs(opened, from: .pointer, endsTasks: true)
                 }
             }
             Divider()

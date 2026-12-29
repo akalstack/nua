@@ -81,6 +81,11 @@ extension AppTests {
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = false
+            // Other programs can keep the Neural Engine so busy that it refuses.
+            for (stage, devices) in try request.supportedComputeStageDevices {
+                let processor = devices.first { if case .cpu = $0 { true } else { false } }
+                if let processor { request.setComputeDevice(processor, for: stage) }
+            }
             try VNImageRequestHandler(cgImage: picture).perform([request])
             return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
         }

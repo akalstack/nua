@@ -191,7 +191,8 @@ final class PageHolder {
         case (_, .swap): return nil
         }
         guard let layout else { return nil }
-        guard layout.fits(in: area.size) else {
+        // For a page of AI the chat may give its room away.
+        guard layout.fits(in: area.size) || isOfTask(item) && shell.fitsBeside(layout) else {
             tell(ShellModel.tooNarrow(layout.panes.count))
             return nil
         }
@@ -252,6 +253,7 @@ final class PageHolder {
             return true
         }
         if wasOverList, case .pane(let id) = item {
+            if store.tabs.isGuest(id) { shell.chats?.keepTabs([id], from: .pointer) }
             shell.takeOut(id, from: .pointer)
             return true
         }
@@ -269,7 +271,9 @@ final class PageHolder {
         case (.tabs(let all), .beside(let target, let edge)):
             let ids = all.filter(shell.isPage)
             store.arrange { $0.split(ids, edge, of: target) }
-            shell.showSplit(activating: returnsTo.flatMap { ids.contains($0) ? $0 : nil } ?? ids[0])
+            // A page of AI comes beside the person's, which stays the active one.
+            let lead = ids.allSatisfy(store.tabs.isGuest) ? target : ids[0]
+            shell.showSplit(activating: returnsTo.flatMap { ids.contains($0) && lead != target ? $0 : nil } ?? lead)
         case (.link(let url), .beside(let target, let edge)):
             let id = store.open(url, activate: false, opener: target, from: .pointer)
             store.arrange { $0.split([id], edge, of: target) }

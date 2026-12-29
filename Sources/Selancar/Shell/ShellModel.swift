@@ -415,8 +415,13 @@ final class ShellModel {
     /// The ones that are there. The page in view may be among them, and then it is not in its usual place.
     var pagesTogether: [TabID] = []
 
-    /// What the transcript keeps clear of at its bottom: the input, the messages that wait and the live picture. Set by the stage.
+    /// What the transcript keeps clear of at its bottom: the input and the messages that wait. Set by the stage.
     var bottomHeight: CGFloat = 0
+    /// The same at its top: the row that says what AI does now.
+    var topHeight: CGFloat = 0
+    /// Whose row it is, and how wide the live picture in it is. Both stay as they are while the panel slides away.
+    var rowChat: ChatID?
+    var workPictureWidth: CGFloat = 0
     /// How each chat is read in this window.
     @ObservationIgnored private var readings: [ChatID: Reading] = [:]
     /// Messages on their way into the chat.
@@ -1289,6 +1294,7 @@ final class ShellModel {
         case .ungroupTabs, .nameGroup: chosenGroup != nil
         case .tidyTabs: canTidy
         case .splitView: pagesForSplit.count > 1
+        case .openBesideMyPage: pageForBeside != nil
         case .separatePages: isInSplit
         case .movePageLeft: movedPage(.left) != nil
         case .movePageRight: movedPage(.right) != nil
@@ -1365,6 +1371,7 @@ final class ShellModel {
             store.renamedGroup = chosenGroup
         case .foldGroup: if let id = chosenGroup { toggleFold(id, from: origin) }
         case .splitView: openSideBySide(pagesForSplit, from: origin)
+        case .openBesideMyPage: if let tab = pageForBeside { openBesideMyPage(tab, from: origin) }
         case .separatePages: separate(from: origin)
         case .movePageLeft: movePage(.left, from: origin)
         case .movePageRight: movePage(.right, from: origin)

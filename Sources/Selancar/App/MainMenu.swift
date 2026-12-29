@@ -174,7 +174,9 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
             }
         }
         add(say("Split"), to: main) { menu in
-            for name in [BrowserCommand.splitView, .separatePages] { command(name, in: menu) }
+            command(.splitView, in: menu)
+            if shell.ai.isOn(.chat) { command(.openBesideMyPage, in: menu) }
+            command(.separatePages, in: menu)
             menu.addItem(.separator())
             for name in [BrowserCommand.movePageLeft, .movePageRight, .movePageUp, .movePageDown] { command(name, in: menu) }
             menu.addItem(.separator())

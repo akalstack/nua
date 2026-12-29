@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import SelancarCore
 
 /// Pages side by side: what the lines, the handles and the shortcuts do.
@@ -29,6 +29,7 @@ extension ShellModel {
         } else {
             store.select(id, from: .keyboard)
         }
+        foldChatForGuest(from: origin)
         if isInSplit, split == nil, let count = store.tabs.split(of: id)?.panes.count {
             notify(Notice(text: Self.tooNarrow(count)))
         }
@@ -66,6 +67,62 @@ extension ShellModel {
             }
         }
         if isDone { showSplit(activating: active, from: origin) }
+    }
+
+    // MARK: AI's page beside the person's
+
+    /// The person's page that AI's comes beside: the one in view, or the one they came from.
+    private var pageForGuest: TabID? {
+        guard view == .page else { return nil }
+        let own = isShowingTask ? store.tabs.lastOwn : store.activeID
+        return own.flatMap { isPage($0) ? $0 : nil }
+    }
+
+    func canOpenBesideMyPage(_ tab: TabID) -> Bool {
+        store.tabs[tab]?.task != nil && !store.tabs.isGuest(tab) && isPage(tab) && pageForGuest != nil
+    }
+
+    /// The page the command is about: the one AI is on now in the chat that is read, or in the task that worked last.
+    var pageForBeside: TabID? {
+        guard let chats, view == .page else { return nil }
+        let shown = [pictured, isShowingTask ? store.activeID : nil, chatID.flatMap { chats.page(ofTask: $0) }]
+        return shown.compactMap { $0 }.first(where: canOpenBesideMyPage)
+            ?? chats.tasks.lazy.compactMap { chats.page(ofTask: $0.id) }.first(where: canOpenBesideMyPage)
+    }
+
+    /// Only the person does this, never AI. The page stays one of its task, and the person's page stays the active one.
+    func openBesideMyPage(_ tab: TabID, from origin: ActionOrigin) {
+        guard canOpenBesideMyPage(tab), let own = pageForGuest, let last = lastPage(of: [own]) else { return }
+        guard let layout = store.tabs.splitting([tab], .right, of: last) else { return notify(Notice(text: Self.tooMany)) }
+        guard fitsBeside(layout) else { return notify(Notice(text: Self.tooNarrow(layout.panes.count))) }
+        store.arrange(from: origin) { $0.split([tab], .right, of: last) }
+        showSplit(activating: own, from: origin)
+        announce(say("AI’s page is beside yours"))
+    }
+
+    /// Also when the chat has to give its room away for it.
+    func fitsBeside(_ layout: SplitLayout) -> Bool {
+        guard let stage else { return true }
+        return layout.fits(in: stage.pageArea.size) || areaWithoutPanel.map { layout.fits(in: $0) } == true
+    }
+
+    private var areaWithoutPanel: CGSize? {
+        guard hasPanel, let window = (stage as? NSView)?.bounds.size else { return nil }
+        var layout = layout(in: window)
+        (layout.isAssistantOpen, layout.isListOpen, layout.hasCards) = (false, false, true)
+        return layout.page.size
+    }
+
+    /// Pages never get narrower than they may be: where they and the chat have no room together, the chat folds away. The AI
+    /// button brings it back.
+    private func foldChatForGuest(from origin: ActionOrigin) {
+        guard isInSplit, let window = (stage as? NSView)?.bounds.size, let area = areaWithoutPanel,
+            let pages = store.tabs.split(of: store.activeID), pages.panes.contains(where: store.tabs.isGuest),
+            pages.fits(in: area),
+            // Where the chat lies over the pages it would hide the one of AI.
+            split == nil || layout(in: window).isPanelFloating
+        else { return }
+        closePanel(from: origin)
     }
 
     func separate(from origin: ActionOrigin) {

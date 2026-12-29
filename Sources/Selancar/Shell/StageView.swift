@@ -79,6 +79,9 @@ final class StageView: NSView, ShellStage {
     private(set) var list: TaskListSurface?
     private(set) var picture: LivePicture?
     private(set) var pageIcons: HostView<AnyView>?
+    private(set) var workRow: HostView<AnyView>?
+    /// The pointer rests on the small picture in that row.
+    private var isPictureLarge = false
     private(set) var panelEdge: SurfaceEdge?
     /// Under a panel that lies over the page.
     private let panelShadow = PanelShadow(fill: Theme.surface, border: Theme.sheetEdge, radius: Theme.sheetRadius)
@@ -399,6 +402,7 @@ final class StageView: NSView, ShellStage {
             _ = shell.isListOpen
             _ = shell.pictured
             _ = shell.chatWithPages
+            _ = shell.workRow
             _ = shell.inputHeight
             _ = ChatStatus.height(shell.shownChat)
         } onChange: { [weak self] in
@@ -420,19 +424,16 @@ final class StageView: NSView, ShellStage {
         observeTasks()
     }
 
-    /// Above the input of a task, at the top right of a full chat, or beside the row of the list that the pointer rests on.
+    /// In the row at the top of a chat beside a page, at the top right of a full chat, or beside the row of the list that the pointer rests on.
     private func arrangePicture(from old: ShellLayout, grows: Bool = false, with spring: LayerSpring?) {
         guard let picture else { return }
         let hasPages = shell.chatWithPages != nil && layout.view != .start
         defer { chat?.arrangeReach(layout, with: old == layout ? nil : spring) }
         let status = ChatStatus.height(shell.shownChat)
-        // Messages that wait stand between the input and the picture.
-        let above = layout.picture(aboveInput: shell.inputHeight).offsetBy(
-            dx: 0, dy: -status - (hasPages ? PageIcons.height + 6 : 0))
-        var frame = layout.chatPicture ?? above
+        var frame = layout.chatPicture ?? (isPictureLarge ? layout.largeWorkPicture : layout.workPicture)
         if shell.isListOpen, layout.view != .chat || shell.taskUnderPointer != nil {
             let row = shell.hoveredTask.flatMap { list?.rows.frames[$0] }
-            let height = (300 / above.width * above.height).rounded()
+            let height = (300 / layout.pageShape).rounded()
             let middle = layout.assistantPanel.minY + (row?.midY ?? 0)
             frame = CGRect(
                 x: layout.assistantPanel.minX - 312,
@@ -440,17 +441,13 @@ final class StageView: NSView, ShellStage {
         }
         let wanted = shell.pictured
         if layout.view != .start, !shell.isListOpen {
-            let top =
-                wanted != nil && layout.view == .page
-                ? above.minY - 6
-                : layout.input(height: shell.inputHeight).minY - status
-                    - (hasPages && layout.view == .page ? PageIcons.height + 12 : 0)
-            let room = layout.chat().maxY - top
+            let room = layout.chat().maxY - layout.input(height: shell.inputHeight).minY + status
             if layout.hasPanel || layout.view == .chat, shell.bottomHeight != room { shell.bottomHeight = room }
         }
         // It comes when the edge has arrived.
         guard !edgeIsMoving else { return }
-        arrangePageIcons(below: layout.chatPicture, status: status, isShown: hasPages, from: old, with: spring)
+        arrangePageIcons(below: layout.chatPicture, isShown: hasPages && layout.view == .chat, from: old, with: spring)
+        arrangeWorkRow(from: old, with: spring)
         guard let wanted else {
             guard !picture.isHidden else { return }
             guard let spring, motion.effects != .reduced, old.hasPanel, !layout.hasPanel else {
@@ -464,11 +461,20 @@ final class StageView: NSView, ShellStage {
         }
         // Between a full chat and the panel it has another place, and does not cross the text on its way there.
         let isNew = picture.isHidden || picture.tab != wanted || old.view != layout.view
+        let before = picture.frame
         if isNew { picture.stopMoving() }
         picture.show(wanted, at: layout.pageRest)
         picture.isHidden = false
         picture.alphaValue = 1
-        guard isNew else { return picture.move(to: frame, with: spring) }
+        guard isNew else {
+            // Larger and smaller under the pointer. The page in it keeps its size, so nothing is laid out for it.
+            if old == layout, before.size != frame.size, before.origin == frame.origin, let spring {
+                picture.stopMoving()
+                picture.frame = frame
+                return picture.grow(from: before, radius: LivePicture.radius, with: spring)
+            }
+            return picture.move(to: frame, with: spring)
+        }
         if let spring, grows, motion.effects != .reduced {
             // The page that was in view becomes the picture of it.
             picture.frame = frame
@@ -482,11 +488,46 @@ final class StageView: NSView, ShellStage {
         }
     }
 
-    /// The icons of all pages of the task, below the live picture. In the panel they stay also where there is none.
-    private func arrangePageIcons(
-        below chatPicture: CGRect?, status: CGFloat, isShown: Bool, from old: ShellLayout, with spring: LayerSpring?
-    ) {
-        guard isShown else {
+    /// What AI does now, under the name of the chat beside a page. It fades in and out in its place.
+    private func arrangeWorkRow(from old: ShellLayout, with spring: LayerSpring?) {
+        let chat = layout.view == .page ? shell.workRow : nil
+        let room = chat == nil ? 0 : ShellLayout.workRowHeight
+        // Closed, the panel takes the row with it as it is.
+        if layout.view != .page || layout.isAssistantOpen, shell.topHeight != room { shell.topHeight = room }
+        guard let chat else {
+            isPictureLarge = false
+            guard let workRow, !workRow.isHidden, workRow.alphaValue > 0 else { return }
+            if spring != nil, motion.effects != .reduced, layout.view == .page, old.hasPanel, !layout.hasPanel {
+                return workRow.move(
+                    to: workRow.frame.offsetBy(dx: layout.chat().minX - layout.assistantPanel.minX, dy: 0), with: spring)
+            }
+            return workRow.fade(to: 0, over: spring == nil ? nil : MotionToken.fade)
+        }
+        let width = shell.pictured == nil ? 0 : layout.workPicture.width
+        if shell.workPictureWidth != width { shell.workPictureWidth = width }
+        if shell.rowChat != chat.id { shell.rowChat = chat.id }
+        let view = workRow ?? HostView.of(WorkRow(shell: shell), motion, shell.space.look)
+        if workRow == nil {
+            workRow = view
+            // Below the picture, which lies on its left end.
+            place(view, on: .input)
+        }
+        let isNew = view.isHidden || view.alphaValue == 0 || old.view != layout.view || !old.isAssistantOpen
+        view.isHidden = false
+        view.alphaValue = 1
+        guard isNew else { return view.move(to: layout.workRow, with: spring) }
+        view.frame = layout.workRow
+        if let spring, !old.hasPanel, old.view == .page, motion.effects != .reduced {
+            view.frame = layout.workRow.offsetBy(dx: old.chat().minX - layout.assistantPanel.minX, dy: 0)
+            view.move(to: layout.workRow, with: spring)
+        } else if spring != nil {
+            view.fadeIn(over: MotionToken.fade)
+        }
+    }
+
+    /// The icons of all pages of the task, below the live picture of a full chat.
+    private func arrangePageIcons(below chatPicture: CGRect?, isShown: Bool, from old: ShellLayout, with spring: LayerSpring?) {
+        guard isShown, let chatPicture else {
             pageIcons?.isHidden = true
             return
         }
@@ -496,15 +537,18 @@ final class StageView: NSView, ShellStage {
             pageIcons = view
             place(view, on: .picture)
         }
-        let input = layout.input(height: shell.inputHeight)
-        let frame =
-            chatPicture.map { CGRect(x: $0.minX, y: $0.maxY + 6, width: $0.width, height: PageIcons.height) }
-            ?? CGRect(
-                x: input.minX, y: input.minY - status - 10 - PageIcons.height, width: input.width, height: PageIcons.height)
+        let frame = CGRect(x: chatPicture.minX, y: chatPicture.maxY + 6, width: chatPicture.width, height: PageIcons.height)
         view.isHidden = false
         guard isNew else { return view.move(to: frame, with: spring) }
         view.frame = frame
         if spring != nil { view.fadeIn(over: MotionToken.fade) }
+    }
+
+    /// Over the chat, without moving anything.
+    private func enlargePicture(_ isLarge: Bool) {
+        guard isLarge != isPictureLarge, !isLarge || shell.workRow != nil else { return }
+        isPictureLarge = isLarge
+        arrangePicture(from: layout, with: motion.layerSpring(.entry))
     }
 
     private func leave(_ picture: LivePicture) {
@@ -778,7 +822,7 @@ final class StageView: NSView, ShellStage {
             chat?.cross(layout, from: old, with: edge, motion: motion)
             toolbar.dissolve(over: edge.duration, .middle)
             if layout.tabs == .horizontal { tabPlace.dissolve(over: edge.duration, .middle) }
-            for view in [picture, pageIcons] as [NSView?] { view?.fade(to: 0, over: edge.duration / 3) }
+            for view in [picture, pageIcons, workRow] as [NSView?] { view?.fade(to: 0, over: edge.duration / 3) }
         } else {
             chat?.arrange(layout, from: fromExtension ? layout : old, with: panelSpring, fades: fades, motion: motion)
             if toExtension { chat?.isHidden = true }
@@ -811,6 +855,7 @@ final class StageView: NSView, ShellStage {
                 edgeIsMoving = false
                 arrange(nil)
                 pageIcons?.fadeIn(over: MotionToken.fade)
+                workRow?.fadeIn(over: MotionToken.fade)
                 if layout.view == .chat { chat?.showActions() }
             }
             return
@@ -888,7 +933,7 @@ final class StageView: NSView, ShellStage {
     /// The picture of the page went when the edge set off. It comes anew, by a fade.
     private func endEdge() {
         edgeIsMoving = false
-        for view in [picture, pageIcons] as [NSView?] {
+        for view in [picture, pageIcons, workRow] as [NSView?] {
             guard let view, view.alphaValue == 0 else { continue }
             view.isHidden = true
             view.alphaValue = 1
@@ -926,7 +971,7 @@ final class StageView: NSView, ShellStage {
     private func holdPanels(from old: ShellLayout) -> Bool {
         guard old.view == .page, layout.view == .page, layout.page.width > old.page.width, pages.isFitting else { return false }
         var views: [NSView?] = [oldSheet]
-        if old.hasPanel, !layout.hasPanel { views += [chat, list, sidePanel, input, picture, pageIcons, panelShadow] }
+        if old.hasPanel, !layout.hasPanel { views += [chat, list, sidePanel, input, picture, pageIcons, workRow, panelShadow] }
         if old.isSidebarOpen, !layout.isSidebarOpen {
             views += [sidebar, sidebarGround, profileGlow, figure, tabs, profiles, player, sidebarButton]
         }
@@ -970,6 +1015,7 @@ final class StageView: NSView, ShellStage {
         chat?.isHidden = layout.view == .start || (layout.view == .page && (!layout.isAssistantOpen || layout.isListOpen))
         list?.isHidden = !layout.isListOpen
         if let picture, shell.pictured == nil, !picture.isHidden, !layout.hasPanel, layout.view != .chat { picture.hide() }
+        if layout.view != .page || !layout.isAssistantOpen { workRow?.isHidden = true }
         panelShadow.isHidden = !layout.isPanelFloating
         input.isHidden = layout.view == .page && !layout.isAssistantOpen
         if holder.item == nil, !isFollowingHand { pages.rest() }
@@ -1262,6 +1308,7 @@ final class StageView: NSView, ShellStage {
             place(list, on: .panel)
             let picture = LivePicture(shell: shell)
             self.picture = picture
+            picture.rested = { [weak self] in self?.enlargePicture($0) }
             place(picture, on: .picture)
             panelEdge?.removeFromSuperview()
             let edge = SurfaceEdge(of: .panel, shell: shell)
@@ -1284,6 +1331,8 @@ final class StageView: NSView, ShellStage {
             picture?.hide()
             pageIcons?.removeFromSuperview()
             pageIcons = nil
+            workRow?.removeFromSuperview()
+            workRow = nil
             for view in [list, picture, panelEdge] as [NSView?] { view?.removeFromSuperview() }
             (list, picture, panelEdge) = (nil, nil, nil)
             panelShadow.isHidden = true
@@ -1424,7 +1473,8 @@ final class StageView: NSView, ShellStage {
 
     /// Where a message can be seen.
     private var messageArea: CGRect {
-        let area = layout.chat(), header = layout.view == .page ? ShellLayout.chatHeader : ShellLayout.fullChatHeader
+        let area = layout.chat()
+        let header = layout.view == .page ? ShellLayout.chatHeader + shell.topHeight : ShellLayout.fullChatHeader
         return CGRect(x: area.minX, y: area.minY + header, width: area.width, height: area.height - header - 10)
     }
 

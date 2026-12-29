@@ -857,7 +857,7 @@ After the person goes back to the full chat or to another tab, nothing comes in 
 - **When AI needs an answer** or is done, the AI button says **Needs you** or shows the quiet dot, with a Mac notification if Selancar is not in front. The view does not jump.
 - **Several tasks** can run at once, each with its own tabs. One is watched at a time.
 - **Several pages in one task,** approved by the owner on 2026-12-24. AI may work on up to four pages of a task at once, fewer when the Mac is low on memory. The pace for each site stays. With one page everything looks as described above.
-  - **One live picture, the others as small icons below it,** each the icon of its site with a mark for working, done or needs you. Beyond six, a number.
+  - **One live picture, the others as small icons with it,** each the icon of its site with a mark for working, done or needs you. Beyond six, a number.
   - **Which page the picture shows:** one that needs an answer, then one where AI clicks or types, then one it reads. It stays at least 3 seconds on a page, except when one needs an answer. A click on an icon keeps that page there, until another click or until AI is done with it.
   - **Show all** turns the main area into a calm grid of up to four pages, with the chat beside it. A click lets one grow into the real page. Escape leads back.
   - **Watching does not chase AI.** The view stays on the chosen page, and the same icons, now beside "Watching AI", switch to another.
@@ -891,7 +891,15 @@ Chosen by the owner on 2026-12-23. One place for all of AI's work, on the right,
   - Search is a small button at the top, and the field opens when it is needed.
   - On the first day, without any chat, there is only this row and the input.
 - **The list:** needs an answer first, then working, then done and other past chats, with search. It is the chat history too, so there is only one list. An order made by dragging stays for running tasks.
-- **Open a task:** its chat takes the panel, with the live picture of the page AI is using above the input. The person's own page stays open beside it.
+- **Open a task:** its chat takes the panel, with the live picture of the page AI is using at its top. The person's own page stays open beside it.
+- **Beside a page AI's work is one slim row at the top of the panel** (the owner, 2026-12-29), below the name of the chat. It stands still while the text scrolls below it. At its left is the small live picture, and beside it the current step in words and the site. With several pages their icons and "2 of 3 pages done" stand below that.
+  - Resting the pointer on the picture shows it larger over the chat. Nothing else moves. A click opens the page.
+  - The row fades out when AI is done, and what is read stays where it is.
+- **AI's page beside the person's** (the owner, 2026-12-29): the person drags the live picture or one of the icons onto their page, or chooses **Open Beside My Page** with a right click or in the command bar. AI never splits the window by itself.
+  - It is the usual split view, up to four pages. The person's page stays the active one, with its place and what was typed.
+  - The page still belongs to the task: AI's arrow stands in its bar in place of the six dots, and the thin blue line is around it while AI works. A click or typing in it pauses AI there.
+  - Closing it there, taking it out, or closing the person's page beside it only ends the split view. AI goes on in the background. **Keep as Tab** makes it the person's.
+  - Where the pages and the chat have no room together, the chat folds away, and the AI button brings it back. No page gets narrower than split view allows.
 - **The name of a chat stands once,** changed on 2026-12-24: in a full chat it is in the address bar, at the left as "Chat / name", and a click there still opens the address. Beside a page it is at the top of the panel. What can be done with the chat is behind the three points at the top right.
 - **In a full chat the live picture is at the top right,** below the buttons, in the free space beside the text (the owner, 2026-12-24). It is about 280 points wide, smaller in a narrower window, and stays there while the text scrolls.
   - It never covers or moves the text. Where less than about 180 points are free, **Watch** takes its place.
@@ -937,7 +945,7 @@ The website's icon always stays, so tabs are easy to recognise. It is 16 points 
 | AI is done with it | None. It is a normal tab again |
 
 - **In the tab list:** only the person's own tabs carry these marks, when AI uses them. Tabs opened by AI are listed in their task.
-- **Live picture:** the corner of the task's chat shows the page AI is using, with its pointer and the current step. Resting the pointer on the task in the list shows the same picture. It takes no keyboard focus, never wakes a sleeping tab, and does no work while hidden. Keyboard and VoiceOver users get the current step as text.
+- **Live picture:** the top of the task's chat shows the page AI is using, with its pointer and the current step. Resting the pointer on the task in the list shows the same picture. It takes no keyboard focus, never wakes a sleeping tab, and does no work while hidden. Keyboard and VoiceOver users get the current step as text.
 - **Muted:** tabs opened by AI start without sound, with the usual muted mark. The sound comes on when the person turns it on, or takes over the tab. Tabs the person opened keep their sound when AI uses them.
 - **In the page:** while AI controls the page in view, a thin blue line surrounds it, next to the "Watching AI" text. Both are drawn by Selancar outside the page, so a website cannot fake or hide them.
 - **The person's own tab** gets the same mark while AI uses it, so it is always clear which tabs AI is touching.
@@ -1620,7 +1628,7 @@ This is the main thing that should make Selancar feel special.
 | A task starts, ends or needs an answer | The AI button changes in place. The number and **Needs you** slide out beside its symbol, and nothing else moves |
 | Open a task | Beside a page the list slides aside for its chat, and back again. Beside a full chat the list stands still and the chat is there at once. The live picture is there at once |
 | Open the page from the live picture | Beside a page, the picture grows into the page while the panel stands still. From a full chat only the edge moves, see **Between page and full chat** |
-| The live picture shows another page | A short fade in its place. The icons below do not move, only their marks change |
+| The live picture shows another page | A short fade in its place. The icons beside it do not move, only their marks change |
 | Show all | The live picture grows into its place in the grid and the others fade in, finished. The same way back |
 | Peek | The panel grows from the link, and shrinks back to it when closed. **Open as Tab** lets it grow into the page while its tab appears in the list |
 | Small window to tab | It glides into the main window, and the new tab lights up briefly |

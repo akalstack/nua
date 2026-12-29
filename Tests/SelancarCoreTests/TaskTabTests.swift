@@ -63,13 +63,92 @@ struct TaskTabTests {
         list.setPinned(true, pages[1])
         list.group([own[1], pages[2]])
         #expect(titles == "wvabx" && asideTitles == "yz")
-        list.split([own[0]], .left, of: pages[3])
-        #expect(asideTitles == "z" && list.split(of: own[0])?.panes == [own[0], pages[3]])
         #expect(list.tabs.allSatisfy { $0.task == nil })
         // Two pages of one task side by side stay with it.
         let more = work("u")
         list.openSideBySide([pages[4], more[0]])
-        #expect(asideTitles == "zu")
+        #expect(asideTitles == "yzu")
+    }
+
+    // MARK: AI's page beside the person's
+
+    /// The person's "b" with "x" of a task at its right.
+    private mutating func beside() -> (own: [TabID], page: TabID) {
+        let own = open("abc"), page = work("x")[0]
+        list.select(own[1])
+        list.split([page], .right, of: own[1])
+        return (own, page)
+    }
+
+    @Test mutating func `AI's page beside the person's still belongs to its task`() {
+        let (own, page) = beside()
+        #expect(list.split(of: own[1])?.panes == [own[1], page] && list.activeID == own[1])
+        #expect(list.isGuest(page) && list[page]?.task == "one" && list[own[1]]?.task == nil)
+        #expect(list.tabs(ofTask: "one") == [page] && titles == "abxc")
+        list.move([own[1]], to: TabSlot(.list, 0))
+        #expect(titles == "bxac" && list.isGuest(page), "it goes along with the page it lies beside")
+    }
+
+    @Test mutating func `the person's page comes to AI's, and AI's page is a guest there too`() {
+        let own = open("ab"), page = work("x")[0]
+        list.split([own[0]], .left, of: page)
+        #expect(list.split(of: page)?.panes == [own[0], page] && list.isGuest(page) && titles == "axb")
+    }
+
+    @Test(arguments: ["take out", "separate", "close the person's", "sweep"])
+    mutating func `whatever ends the split view, AI's page goes back to its task`(_ way: String) {
+        let (own, page) = beside()
+        switch way {
+        case "take out":
+            list.select(page)
+            list.takeOut(page)
+            #expect(list.activeID == own[1], "the person's page stays in view")
+        case "separate":
+            list.select(page)
+            list.separate(page)
+            #expect(list.activeID == own[1])
+        case "close the person's":
+            list.close(own[1])
+            #expect(list.activeID != page && titles == "ac")
+            list.reopen()
+            #expect(titles == "abc")
+        default:
+            list.select(own[0])
+            list.sweep(olderThan: 60, now: .now + 3600)
+            #expect(list[own[1]]?.isEarlier == true && list[page]?.isEarlier == false)
+        }
+        #expect(asideTitles == "x" && !list.isGuest(page) && list[page]?.task == "one" && titles == "abc")
+    }
+
+    @Test mutating func `a guest the person keeps is theirs, and stays where it is`() {
+        let (own, page) = beside()
+        list.keep([page])
+        #expect(list.split(of: own[1])?.panes == [own[1], page] && list[page]?.task == nil && !list.isGuest(page))
+    }
+
+    @Test mutating func `a guest beside a pinned page is no pin, and Clear leaves it to its task`() {
+        let own = open("ab"), page = work("x")[0]
+        list.update(own[0], url: URL(string: "https://a.test"), title: "a")
+        list.setPinned(true, own[0])
+        list.split([page], .right, of: own[0])
+        #expect(list[page]?.home == nil)
+        list.close([own[0]], keepsPins: true)
+        #expect(asideTitles == "x" && list[page]?.isClosed == false)
+        list.split([page], .right, of: own[1])
+        let other = open("c")
+        #expect(list.activeID == other[0] && list.clearable() == [own[1]])
+    }
+
+    @Test mutating func `a restart keeps AI's page beside the person's`() throws {
+        let (own, page) = beside()
+        let data = try JSONEncoder().encode(list)
+        let back = try JSONDecoder().decode(TabList.self, from: data)
+        #expect(back.isGuest(page) && back.split(of: own[1])?.panes == [own[1], page])
+        // A file from before: what lay in the list was the person's.
+        var json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        json["guestsStay"] = nil
+        let old = try JSONDecoder().decode(TabList.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(old[page]?.task == nil && old.tabs.count == 4 && old.aside.isEmpty)
     }
 
     @Test mutating func `undoing a drag gives back the order, also when a task opened something meanwhile`() {

@@ -168,6 +168,9 @@ private struct TaskTabRow: View {
 
     @ViewBuilder private var menu: some View {
         Button(say("Show Page")) { shell.showPage(ofTask: id, from: .pointer) }
+        if shell.canOpenBesideMyPage(id) {
+            Button(say("Open Beside My Page")) { shell.openBesideMyPage(id, from: .pointer) }
+        }
         Button(say("Keep as Tab")) { keepTab() }
         Button(isMuted ? say("Turn On Sound") : say("Mute")) { setMuted(!isMuted) }
         Divider()
@@ -185,7 +188,7 @@ private struct TaskTabRow: View {
         shell.announce(say("Kept as a tab"))
     }
 
-    private func close() { shell.profile.shell(of: id)?.closeTabs([id], from: .pointer) }
+    private func close() { shell.profile.shell(of: id)?.closeTabs([id], from: .pointer, endsTasks: true) }
 
     /// Onto the list of tabs it becomes one of the person's, and over the page it opens beside it.
     private var drag: some Gesture {

@@ -57,6 +57,7 @@ final class ChatSurface: SurfaceView {
             guard !isHidden, let chat = shell.shownChat else { return false }
             let reading = shell.reading(of: chat)
             reading.moved = { [weak self] in self?.moved($0) }
+            reading.cover(top: shell.topHeight)
             reading.bottom = shell.bottomHeight + ChatEdge.fade + ReachButtons.room(chat)
             return reading.settle()
         }

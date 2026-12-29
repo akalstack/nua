@@ -19,7 +19,7 @@ final class PaneGripView: SurfaceView, ShapesPointer {
         self.shell = shell
         self.pane = pane
         self.showMenu = showMenu
-        face = .of(PaneDots(pane: pane), shell.motion, shell.space.look, isCalm: true, tint: tint)
+        face = .of(PaneDots(shell: shell, pane: pane), shell.motion, shell.space.look, isCalm: true, tint: tint)
         drag = PaneDrag(shell: shell, pane: pane)
         super.init()
         addSubview(face)
@@ -39,7 +39,9 @@ final class PaneGripView: SurfaceView, ShapesPointer {
         pane.isGripLit = isOver
         let owner = ObjectIdentifier(self)
         guard isOver else { return shell.labels.leave(owner) }
-        let label = HoverLabels.Label(text: say("Drag to move the page"), detail: say("Click for more"))
+        let isOfAI = pane.tab.map(shell.store.tabs.isGuest) == true
+        let label = HoverLabels.Label(
+            text: isOfAI ? say("AI’s page. Drag to move it") : say("Drag to move the page"), detail: say("Click for more"))
         shell.labels.enter(owner, label) { [weak self] in
             guard let self, let stage = shell.stage as? NSView else { return nil }
             return stage.convert(bounds, from: self)
@@ -79,12 +81,28 @@ final class PaneGripView: SurfaceView, ShapesPointer {
     override func accessibilityChildren() -> [Any]? { [] }
 }
 
+/// Six dots to take the page by. On the page of AI its arrow stands there, so one sees which of the pages is AI's.
 private struct PaneDots: View {
+    let shell: ShellModel
     let pane: PaneModel
     private static let dot: CGFloat = 2.5, step: CGFloat = 5
 
     var body: some View {
         let _ = WorkCount.built("PaneDots")
+        Group {
+            if pane.tab.map(shell.store.tabs.isGuest) == true {
+                SoftArrowShape().fill(Theme.accent).frame(width: 13, height: 13)
+            } else {
+                dots.foregroundStyle(pane.isGripLit ? Theme.ink : Theme.symbol)
+            }
+        }
+        .opacity(pane.isActive || pane.isGripLit ? 1 : Theme.presence(0.7))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Rounded(5).fill(pane.isGripLit ? Theme.hover : .clear).padding(.vertical, 3))
+        .accessibilityHidden(true)
+    }
+
+    private var dots: some View {
         VStack(spacing: Self.step - Self.dot) {
             ForEach(0..<3, id: \.self) { _ in
                 HStack(spacing: Self.step - Self.dot) {
@@ -92,10 +110,5 @@ private struct PaneDots: View {
                 }
             }
         }
-        .foregroundStyle(pane.isGripLit ? Theme.ink : Theme.symbol)
-        .opacity(pane.isActive || pane.isGripLit ? 1 : Theme.presence(0.7))
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Rounded(5).fill(pane.isGripLit ? Theme.hover : .clear).padding(.vertical, 3))
-        .accessibilityHidden(true)
     }
 }

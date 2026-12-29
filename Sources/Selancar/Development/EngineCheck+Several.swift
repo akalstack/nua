@@ -59,22 +59,18 @@ extension EngineCheck {
         check("the page in view is still the person's", store.activeID == mine && page.title == "Board shapes")
         await flagged(hands, chat)
         check("and stays so after a page with a warning", store.activeID == mine && page.title == "Board shapes")
-        if let icons = stage.pageIcons, let picture = stage.picture {
+        if let row = stage.workRow, let picture = stage.picture {
             check(
-                "the icons are below the live picture",
-                !icons.isHidden && picture.isLive && picture.frame.maxY <= icons.frame.minY
-                    && icons.frame.maxY <= stage.layout.input(height: shell.inputHeight).minY,
-                "\(picture.frame), \(icons.frame)")
+                "the row with the live picture is at the top of the chat",
+                !row.isHidden && picture.isLive && row.frame.contains(picture.frame) && row.frame == stage.layout.workRow,
+                "\(picture.frame), \(row.frame)")
         } else {
-            check(
-                "the icons are below the live picture", false,
-                "open \(shell.isAssistantOpen), list \(shell.isListOpen), \(shell.chatWithPages != nil), icons \(stage.pageIcons != nil), picture \(stage.picture != nil)"
-            )
+            check("the row with the live picture is at the top of the chat", false, "row \(stage.workRow != nil)")
         }
 
         shell.closePanel(from: .pointer)
         await pause(0.8)
-        check("without the panel nothing of them is left", stage.pageIcons?.isHidden != false && stage.picture?.isLive != true)
+        check("without the panel nothing of them is left", stage.workRow?.isHidden != false && stage.picture?.isLive != true)
         shell.showPagePanel(from: .pointer)
         await pause(0.8)
         shell.showFullChat(from: .pointer)
@@ -197,7 +193,7 @@ extension EngineCheck {
         await pause(0.3)
         start = CACurrentMediaTime()
         chats.stop(id)
-        let isOver = await wait(3) { chats.taskPages[id] == nil && stage.allPages == nil && stage.pageIcons?.isHidden != false }
+        let isOver = await wait(3) { chats.taskPages[id] == nil && stage.allPages == nil && shell.workRow == nil }
         check(
             "Stop ends all of it within a second", isOver && CACurrentMediaTime() - start < 1,
             String(format: "%.2f s", CACurrentMediaTime() - start))

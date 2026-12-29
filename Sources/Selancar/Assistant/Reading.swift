@@ -24,6 +24,11 @@ final class Reading {
     @ObservationIgnored private var geometries: [Int: TurnGeometry] = [:]
     /// Covered at the bottom.
     @ObservationIgnored var bottom: CGFloat = 0
+    /// Covered at the top, by the row that says what AI does now.
+    @ObservationIgnored private var top: CGFloat = 0
+    /// Above the first line, so that nothing begins under that row. It stays when the row goes, because what is read does
+    /// not move for it, and ends with the next question.
+    private(set) var room: CGFloat = 0
     /// Has a turn built that is out of view.
     @ObservationIgnored var bringIn: (Int) -> Void = { _ in }
     /// Something moved, and what flies there follows.
@@ -52,7 +57,7 @@ final class Reading {
         var below: CGFloat
     }
 
-    enum Wish { case newest, request }
+    enum Wish { case newest, request, question }
 
     init(chat: ChatModel, motion: MotionSettings) {
         self.chat = chat
@@ -91,6 +96,16 @@ final class Reading {
         center.addObserver(self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: clip)
         center.addObserver(self, selector: #selector(began), name: NSScrollView.willStartLiveScrollNotification, object: scroll)
         center.addObserver(self, selector: #selector(ended), name: NSScrollView.didEndLiveScrollNotification, object: scroll)
+    }
+
+    /// What lies over the first lines of the view changed. The lines of an answer stay where they are. Only a question that
+    /// nobody has said anything to yet slips out from under it, once.
+    func cover(top next: CGFloat) {
+        guard next != top else { return }
+        top = next
+        guard next > 0 else { return }
+        if room < next { room = next }
+        if chat.lead != nil, chat.turns.last?.answer == nil, !isScrolledBack, !isPlacing { wish = .question }
     }
 
     // MARK: What the person wants
@@ -159,7 +174,7 @@ final class Reading {
             anchor = held
         } else {
             isHeld = false
-            find(at: offset + TurnLayout.lead)
+            find(at: offset + top + TurnLayout.lead)
         }
     }
 
@@ -204,6 +219,7 @@ final class Reading {
                 return true
             }
             seenLead = lead
+            if room != self.top { room = self.top }
             isHeld = false
             follows = false
             isScrolledBack = false
@@ -212,7 +228,11 @@ final class Reading {
             let isAnswer = chat.turns.last?.id != lead
             // After an answer in a card there may be enough room below already.
             let free = offset + viewport - bottom - (top + row.y + row.height)
-            if !isAnswer || free < (viewport - bottom) * 0.5 { glide(to: top + state.leadOffset) } else { keepInPlace() }
+            if !isAnswer || free < (viewport - bottom) * 0.5 {
+                glide(to: top + state.leadOffset - self.top)
+            } else {
+                keepInPlace()
+            }
         } else {
             keepInPlace()
             grant()
@@ -253,7 +273,7 @@ final class Reading {
             let state = geometry(of: newest).now
             guard state.size.height > 0 else { return }
             let end = top + state.end + (chat.isRunning ? 0 : Self.waysHeight) + bottom - viewport
-            set(chat.lead == nil ? end : max(end, top + state.leadOffset))
+            set(chat.lead == nil ? end : max(end, top + state.leadOffset - self.top))
         }
         seenLead = chat.lead
         seenRequest = openRequest
@@ -308,7 +328,10 @@ final class Reading {
             wish = nil
             guard let request, let row = geometry(of: newest).row(request) else { return }
             let low = top + row.y + row.height + 12 + bottom - viewport
-            if low > offset || top + row.y < offset { glide(to: min(low, top + row.y - TurnLayout.lead)) }
+            if low > offset || top + row.y < offset + self.top { glide(to: min(low, top + row.y - TurnLayout.lead - self.top)) }
+        case .question:
+            wish = nil
+            glide(to: top + state.leadOffset - self.top)
         case .newest where !follows:
             wish = nil
             glide(to: max(0, end + Self.waysHeight + bottom - viewport))

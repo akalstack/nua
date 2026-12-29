@@ -402,14 +402,14 @@ final class ChatController {
     /// After a start, or when AI is on again, tabs of tasks find their chats. Those whose chat is gone are in one entry of the
     /// list of tasks, and never among the tabs of the person.
     func takeTabs(in shell: ShellModel) {
-        guard core?.hasLoaded != false, !shell.store.tabs.aside.isEmpty else { return }
-        let lost = shell.store.tabs.aside.filter { tab in
+        guard core?.hasLoaded != false, !shell.store.tabs.ofTasks.isEmpty else { return }
+        let lost = shell.store.tabs.ofTasks.filter { tab in
             // Those of a macro in a routine belong to no chat.
             tab.task.map { !RoutineMacros.isRun($0) && $0 != ChatID.fromAI.rawValue && chat(ofTask: $0) == nil } ?? true
         }
         if !lost.isEmpty { shell.store.arrange { $0.give(lost.map(\.id), to: ChatID.fromAI.rawValue) } }
         followLost()
-        for tab in shell.store.tabs.aside {
+        for tab in shell.store.tabs.ofTasks {
             if let id = tab.task.flatMap(chat(ofTask:)), owners[tab.id] == nil { book.attach(tab.id, to: id) }
         }
         takeOverOwners()
@@ -437,10 +437,13 @@ final class ChatController {
     /// waits for is theirs from now on.
     /// - Returns: The ones that wait, and what to call their groups in case the person wants them in the list.
     func putAway(in shell: ShellModel) -> (tabs: [TabID], names: [String: String]) {
-        let store = shell.store, all = store.tabs.aside.filter { $0.task.map { !RoutineMacros.isRun($0) } ?? true }
-        let used = all.filter { $0.id == store.tabs.activeID || shell.isUsedByPerson($0.id) }.map(\.id)
+        let store = shell.store, all = store.tabs.ofTasks.filter { $0.task.map { !RoutineMacros.isRun($0) } ?? true }
+        let inView = store.tabs.split(of: store.tabs.activeID)?.panes ?? []
+        let used = all.filter { $0.id == store.tabs.activeID || inView.contains($0.id) || shell.isUsedByPerson($0.id) }.map(\.id)
         if !used.isEmpty { store.arrange { $0.keep(used) } }
         let waiting = all.filter { !used.contains($0.id) }
+        let guests = waiting.map(\.id).filter(store.tabs.isGuest)
+        if !guests.isEmpty { store.arrange { for id in guests { $0.takeOut(id) } } }
         let tasks = Set(waiting.compactMap(\.task))
         let names = tasks.map { task in (task, chat(ofTask: task).map(shortName) ?? say("From AI")) }
         return (waiting.map(\.id), Dictionary(uniqueKeysWithValues: names))
