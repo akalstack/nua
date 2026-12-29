@@ -114,6 +114,18 @@ extension AppTests {
 
         // MARK: Words in a picture
 
+        @Test func `a part of macOS that never answers is not waited for`() async {
+            let start = ContinuousClock.now
+            let nothing = await PictureText.withLimit(.milliseconds(50)) {
+                await withCheckedContinuation { (waiting: CheckedContinuation<Void, Never>) in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 5) { waiting.resume() }
+                }
+                return "too late"
+            }
+            #expect(nothing == nil && ContinuousClock.now - start < .seconds(4))
+            #expect(await PictureText.withLimit(.seconds(60)) { "at once" } == "at once")
+        }
+
         @Test func `the words of a picture are copied`() async throws {
             let (shell, _) = testWindow()
             let board = NSPasteboard(name: .init("words of a picture"))

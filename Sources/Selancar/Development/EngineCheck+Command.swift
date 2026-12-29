@@ -78,6 +78,9 @@ extension EngineCheck {
         let stopped = await run("text", address("page/1"), "--local", "--wait-for", ".never", stopAfter: 2)
         check("Control-C ends it", stopped.end == 130, "\(stopped.end)")
 
+        await lists(access.link, address)
+        await serve(access.link)
+
         // With the sign-ins of the person.
         await show("cookie")
         await show("cookie")
@@ -138,6 +141,66 @@ extension EngineCheck {
         let left = Set(leftFolders).subtracting(before)
         check("no profile stays behind", left.isEmpty, left.joined(separator: " "))
         check("it never came to the front", NSWorkspace.shared.frontmostApplication?.processIdentifier == front)
+    }
+
+    private func lists(_ script: URL, _ address: (String) -> String) async {
+        let file = FileManager.default.temporaryDirectory.appending(path: "selancar-list-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let lines = [address("page/1"), address("private/1"), address("page/2"), "file:///etc/passwd"]
+        try? Data(lines.joined(separator: "\n").utf8).write(to: file)
+        let start = CACurrentMediaTime()
+        let said = await Self.selancar(script, ["text", "--list", file.path, "--local", "--pause", "1.5"], from: AppFolders.root)
+        let found = said.out.split(separator: "\n").compactMap {
+            try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any]
+        }
+        check("a list gives one line for each page", found.count == 3, "\(said.end) \(said.notes)\(said.out)")
+        check(
+            "and leaves alone what robots.txt asks for",
+            found.first { ($0["url"] as? String)?.hasSuffix("private/1") == true }?["end"] as? Int32
+                == WebCommand.End.notAllowed.rawValue && said.end == WebCommand.End.notAllowed.rawValue, said.notes)
+        check("one site gets its pauses", CACurrentMediaTime() - start > 3)
+    }
+
+    private func serve(_ script: URL) async {
+        let program = Process(), out = Pipe()
+        program.executableURL = script
+        program.arguments = ["serve"]
+        (program.standardOutput, program.standardError) = (out, FileHandle.nullDevice)
+        guard (try? program.run()) != nil else { return check("serve starts", false) }
+        let reader = out.fileHandleForReading
+        let line = await Task.detached { String(decoding: reader.availableData, as: UTF8.self) }.value
+        guard let url = URL(string: line.trimmingCharacters(in: .whitespacesAndNewlines)), url.scheme == "ws" else {
+            program.terminate()
+            return check("serve says its address", false, line)
+        }
+
+        // A web page that even knows the secret.
+        await show("page/1")
+        let script = """
+            document.title = 'tries';
+            const socket = new WebSocket('\(url.absoluteString)');
+            socket.onopen = () => document.title = 'IN'; socket.onerror = () => document.title = 'out'; return '';
+            """
+        _ = try? await (page.engine as? any PageActions)?.run(script, [:])
+        check("a web page does not get in, not even with the secret", await wait { self.page.title == "out" }, page.title)
+
+        let task = URLSession(configuration: .ephemeral).webSocketTask(with: url)
+        task.resume()
+        func ask(_ id: Int, _ method: String, _ more: String = "{}") async -> String {
+            try? await task.send(.string(#"{"id":\#(id),"method":"\#(method)","params":\#(more)}"#))
+            while let answer = try? await task.receive() {
+                if case .string(let words) = answer, words.contains("\"id\":\(id)") { return words }
+            }
+            return ""
+        }
+        check("a program does", await ask(1, "Browser.getVersion").contains("Chrome"))
+        let new = await ask(2, "Target.createTarget", #"{"url":"\#(pages.appending(path: "page/2").absoluteString)"}"#)
+        check("and gets pages", new.contains("targetId"), new)
+        task.cancel(with: .normalClosure, reason: nil)
+        program.interrupt()
+        let isGone = await wait(8) { !program.isRunning }
+        check("Control-C ends it with its browsers", isGone && program.terminationStatus == 130)
+        if !isGone { program.terminate() }
     }
 
     /// Lets a command in that somebody starts beside this check in a real terminal: `--parts door`, by name only.

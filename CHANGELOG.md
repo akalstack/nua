@@ -22,7 +22,7 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 - A Gallery with skills, apps, macros and themes that can grow without a new version of Selancar
 - AirPlay sends a video or a song from a page to your TV or speaker, when the site gives it an address. YouTube and protected videos do not work that way
 - Install a site as an app, with its own window and icon in the Dock and the sign-ins you have in Selancar
-- A command for the terminal, `selancar`, that takes a page as Markdown, text, picture or PDF, or only the values you name, without opening a window
+- A command for the terminal, `selancar`, that takes a page as Markdown, text, picture or PDF, or only the values you name, without opening a window. It takes lists of addresses, and Playwright and Puppeteer can use it
 - Themes that change the whole window, from the quiet Deep Sea to the strong Carbon, Night Drive, Orbit and Summit. You can also make one from a photo or a few words
 - In English and Indonesian
 

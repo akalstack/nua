@@ -148,8 +148,10 @@ final class PageTaker: PageEngineDelegate, PageGuardian {
         if await isHome(url) { throw Self.isHome }
     }
 
-    private func isHome(_ url: URL) async -> Bool {
-        guard !command.mayBeLocal, let host = url.host() else { return false }
+    private func isHome(_ url: URL) async -> Bool { command.mayBeLocal ? false : await Self.isAtHome(url) }
+
+    static func isAtHome(_ url: URL) async -> Bool {
+        guard let host = url.host() else { return false }
         if LocalAddress.isLocal(host: host) { return true }
         return await Self.addresses(of: host).contains(where: LocalAddress.isLocal)
     }

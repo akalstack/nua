@@ -43,7 +43,7 @@ An app you build yourself is not signed by a registered developer. Build it on t
 
 ## In the terminal
 
-`selancar markdown example.com` takes a page as Markdown without opening a window. There is also text, HTML, links, a picture, a PDF, and values by CSS selectors. Install it in Settings > General. [More](docs/command.md)
+`selancar markdown example.com` takes a page as Markdown without opening a window. There is also text, HTML, links, a picture, a PDF, values by CSS selectors, and a browser for Playwright and Puppeteer. Install it in Settings > General. [More](docs/command.md)
 
 ## Shortcuts
 

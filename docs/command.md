@@ -32,6 +32,44 @@ Each name has a CSS selector. `@` takes an attribute instead of the words. With 
 
 In a chat, AI has the same as the tool `take_rows`: the list becomes a table with **Save as CSV**, and AI does not write it out.
 
+## Many pages
+
+```sh
+selancar markdown --list addresses.txt -o pages       # one file for each page
+selancar text --list addresses.txt > pages.jsonl      # or one JSON object in a line
+```
+
+One address in each line, and `-` instead of a file takes them from the program before. Up to four sites are loaded at once, but only one page of a site at a time, with a pause of a second between them (`--pause`), or longer when the site asks for it.
+
+It leaves alone what a site's `robots.txt` asks programs to leave alone, for `Selancar` or for everybody, and says so with 8. `--no-robots` turns that off, for sites where you may. When a site has trouble giving out that file, its pages are left alone too. The command ends with the number of the first page that did not go well.
+
+## Playwright and Puppeteer
+
+```sh
+selancar serve                 # prints ws://127.0.0.1:<port>/<secret>
+selancar serve --port 9000
+```
+
+```js
+import { chromium } from 'playwright-core'
+const browser = await chromium.connectOverCDP(address)
+
+import puppeteer from 'puppeteer-core'
+const browser = await puppeteer.connect({ browserWSEndpoint: address })
+```
+
+- **Each connection gets a browser of its own,** unseen and with an empty profile, and both are gone when it ends. Up to six at once. It never touches your Selancar or your profile, and there is no option for that.
+- **Whoever has the address controls that browser,** and through it can also read files of your Mac with `file:` addresses, as every program of yours can. It works only on this Mac, only while the command runs, and the secret is new each time. A website cannot connect, also not with the secret: a connection that names a website or another host is refused.
+- Chromium itself opens no port. It speaks through a pipe to `selancar serve`, which checks everybody.
+
+Tried on 2026-12-30 with Playwright 1.66.1 and Puppeteer 26.3.0: pages, contexts, clicks, typing, menus, frames, popups, dialogs, downloads, uploads, permissions, location, changed answers, cookies, pictures, PDF, video, HAR and traces work.
+
+**What does not work**
+- `chromium.connect`, which needs Playwright's own server, and `launch` with Selancar as `executablePath`. Use `connectOverCDP`.
+- An `http://` address instead of `ws://`. The question for `/json/version` is refused like every other one.
+- Protected video (Widevine), and what a site refuses to a browser that says it is controlled. The browser calls itself HeadlessChrome and `navigator.webdriver` is true. That stays so.
+- Playwright's test runner starts its own browsers. Connect to this one in a fixture.
+
 ## How it ends
 
 | Number | Meaning |

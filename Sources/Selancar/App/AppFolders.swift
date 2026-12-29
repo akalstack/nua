@@ -8,10 +8,10 @@ enum AppFolders {
         path: "\(LaunchOptions.isCommand ? commandName : "selancar-scratch-")\(ProcessInfo.processInfo.processIdentifier)",
         directoryHint: .isDirectory)
 
-    private static let commandName = "selancar-command-"
+    private nonisolated static let commandName = "selancar-command-"
 
     /// What a command left that was ended by force. The number in the name is its process.
-    static func removeOldCommands() {
+    nonisolated static func removeOldCommands() {
         let folder = FileManager.default.temporaryDirectory
         for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasPrefix(commandName) {
             guard let process = Int32(name.dropFirst(commandName.count)), kill(process, 0) != 0, errno == ESRCH else { continue }

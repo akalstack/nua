@@ -411,6 +411,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(languages.page(path[11:]))
         elif path == "/typing":
             self.send(TYPING)
+        elif path == "/robots.txt":
+            self.send("User-agent: *\nDisallow: /private")
         elif path == "/cookie":
             has = "seen=1" in (self.headers.get("Cookie") or "")
             self.send(f"<!doctype html><title>Cookie {'yes' if has else 'no'}</title><h1>Cookie</h1>", "seen=1; Max-Age=3600")

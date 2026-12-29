@@ -1652,6 +1652,7 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 - Reading and Markdown use the script of `read_page`, so what is hidden, what is private and what the main text is gets decided once.
 - `--my-profile` goes through a socket in Selancar's own folder. It is there only while the command is installed, and only for this user. Selancar answers only its own program, and finds out from macOS which program stands behind the shells. That one gets the question, once.
 - Programs that Selancar's own AI starts do not get in this way: AI has tools with their own questions.
+- `selancar serve` listens on 127.0.0.1 and starts one more unseen process for each connection, with `--remote-debugging-pipe` and `--headless`. So Chromium never opens a port, no two programs see each other, and nothing of one is left for the next. The app people use drops every such option it is started with.
 - `take_rows` is the same for AI. Its first use says which lists a page has, because AI never sees HTML. **Left out: a step for macros.** Macros name things by their words and never by CSS, and **Copy** already takes one value. A list would need a form of its own.
 - Everything that was left out was read by eye. A headline and two dates were missing at first and stay now, except one date at the WHO that stands loose among links to other languages. The line about what was left out covers that.
 

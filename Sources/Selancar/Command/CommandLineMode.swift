@@ -6,7 +6,7 @@ import SelancarCore
 /// beside a Selancar that is open and knows nothing of it.
 enum CommandLineMode {
     /// What the engine and macOS say goes nowhere. Only our words reach the terminal.
-    private struct Terminal {
+    struct Terminal {
         let out = dup(STDOUT_FILENO), errors = dup(STDERR_FILENO)
         let isSeen = isatty(STDOUT_FILENO) == 1
 
@@ -26,6 +26,7 @@ enum CommandLineMode {
     static func run() -> Never {
         let given = Array(CommandLine.arguments.dropFirst(2)), terminal = Terminal()
         signal(SIGPIPE, SIG_IGN)
+        if given == [CommandServer.childMark] { serveOne() }
         switch WebCommand.read(given) {
         case .help:
             try? terminal.write(Data(help.utf8))
@@ -38,8 +39,14 @@ enum CommandLineMode {
             terminal.tell(why)
             terminal.tell(say("selancar --help shows how it is used."))
             leave(.misused)
+        case .serve(let port):
+            guard ChromiumEngine.isBundled else {
+                terminal.tell(say("This Selancar has no engine for this."))
+                leave(.failed)
+            }
+            CommandServer.run(port: port, terminal)
         case .take(let command):
-            if command.output == nil, terminal.isSeen, command.kind == .screenshot || command.kind == .pdf {
+            if command.output == nil, command.list == nil, terminal.isSeen, command.kind == .screenshot || command.kind == .pdf {
                 terminal.tell(say("Say where it should go, such as -o page.\(command.kind == .pdf ? "pdf" : "png")."))
                 leave(.misused)
             }
@@ -54,38 +61,95 @@ enum CommandLineMode {
         exit(code)
     }
 
+    /// The engine without anything that somebody could see, in a folder of its own.
+    private static func startEngine(_ arguments: [String] = [], ready: @escaping (ChromiumEngine) -> Void) {
+        AppFolders.removeOldCommands()
+        Front.startUnseen()
+        let folder = AppFolders.root.appending(path: "Chromium", directoryHint: .isDirectory)
+        takeLists(to: folder)
+        var interrupts: [any DispatchSourceSignal] = []
+        _ = ChromiumEngine.run(
+            folder: folder, profile: "Default", isTest: true, arguments: ["Selancar", "--disable-component-update"] + arguments,
+            isWhole: { false }
+        ) { engine in
+            NSApp.setActivationPolicy(.prohibited)
+            interrupts = onInterrupt { number in
+                AppFolders.removeScratch()
+                _exit(128 + number)
+            }
+            ready(engine)
+        }
+        withExtendedLifetime(interrupts) {}
+    }
+
+    static func onInterrupt(_ end: @escaping (Int32) -> Void) -> [any DispatchSourceSignal] {
+        [SIGINT, SIGTERM, SIGHUP].map { number in
+            signal(number, SIG_IGN)
+            let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
+            source.setEventHandler { MainActor.assumeIsolated { end(number) } }
+            source.resume()
+            return source
+        }
+    }
+
     private static func take(_ command: WebCommand, _ terminal: Terminal) -> Never {
         guard ChromiumEngine.isBundled else {
             terminal.tell(say("This Selancar has no engine for this."))
             leave(.failed)
         }
-        AppFolders.removeOldCommands()
-        Front.startUnseen()
-        takeLists(to: AppFolders.root.appending(path: "Chromium", directoryHint: .isDirectory))
-        var code = WebCommand.End.failed.rawValue, interrupts: [any DispatchSourceSignal] = []
-        let folder = AppFolders.root.appending(path: "Chromium", directoryHint: .isDirectory)
-        _ = ChromiumEngine.run(
-            folder: folder, profile: "Default", isTest: true, arguments: ["Selancar", "--disable-component-update"],
-            isWhole: { false }
-        ) { engine in
-            NSApp.setActivationPolicy(.prohibited)
-            for number in [SIGINT, SIGTERM, SIGHUP] {
-                signal(number, SIG_IGN)
-                let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
-                source.setEventHandler {
-                    AppFolders.removeScratch()
-                    _exit(128 + number)
-                }
-                source.resume()
-                interrupts.append(source)
-            }
+        let list = command.list.map { listed($0, command, terminal) }
+        var code = WebCommand.End.failed.rawValue
+        startEngine { engine in
             Task {
-                code = await finish(command, terminal, PageTaker(command, on: engine)).rawValue
+                if let list {
+                    code = await ListTaker(command, list, on: engine, terminal).take().rawValue
+                } else {
+                    code = await finish(command, terminal, PageTaker(command, on: engine)).rawValue
+                }
                 engine.quit()
             }
         }
-        withExtendedLifetime(interrupts) {}
         leave(code)
+    }
+
+    /// The addresses of a list, or an end when it cannot be used.
+    private static func listed(_ file: String, _ command: WebCommand, _ terminal: Terminal) -> [URL] {
+        guard let data = file == "-" ? try? FileHandle.standardInput.readToEnd() : try? Data(contentsOf: URL(filePath: file))
+        else {
+            terminal.tell(say("“\(file)” could not be read."))
+            leave(.misused)
+        }
+        let (urls, wrong) = WebCommand.addresses(String(decoding: data, as: UTF8.self))
+        for line in wrong {
+            terminal.tell(say("“\(line)” is no address of a website. It begins with https:// or http://."))
+        }
+        guard !urls.isEmpty else {
+            terminal.tell(say("There is no address in the list."))
+            leave(.misused)
+        }
+        if let folder = command.output {
+            do { try FileManager.default.createDirectory(at: URL(filePath: folder), withIntermediateDirectories: true) } catch {
+                terminal.tell(error.localizedDescription)
+                leave(.misused)
+            }
+        } else if command.kind == .screenshot || command.kind == .pdf {
+            terminal.tell(say("Pictures and PDFs of a list need a folder, such as -o pages."))
+            leave(.misused)
+        }
+        return urls
+    }
+
+    /// One unseen browser for one program, which speaks to it through the pipe it was started with. See `CommandServer`.
+    private static func serveOne() -> Never {
+        let parent = DispatchSource.makeProcessSource(identifier: getppid(), eventMask: .exit, queue: .main)
+        parent.setEventHandler {
+            AppFolders.removeScratch()
+            _exit(0)
+        }
+        parent.resume()
+        startEngine(["--remote-debugging-pipe", "--headless"]) { _ in }
+        withExtendedLifetime(parent) {}
+        leave(.done)
     }
 
     /// Google's lists of dangerous sites need minutes to arrive, which no command has. Those that Selancar has already are used.
@@ -156,6 +220,8 @@ enum CommandLineMode {
               selancar extract <address> --spec '{"title": "h1"}'
                                               values by CSS selectors, see below
 
+              selancar serve                  a browser for Playwright and Puppeteer, until Control-C
+
             Options:
               -o, --output <file>     write into a file instead of the terminal
               --json                  as JSON, for markdown, text, html, links
@@ -166,6 +232,10 @@ enum CommandLineMode {
               --full-page             the whole length of the page, for screenshot
               --size <W>x<H>          of the page, 1280x800 if you say nothing
               --local                 allow addresses of this Mac and your home network
+              --list <file>           many addresses, one in each line. With -o into a folder, or else one JSON object in a line
+              --pause <seconds>       between two pages of one site in a list, 1 if you say nothing
+              --no-robots             also what the robots.txt of a site asks programs to leave alone
+              --port <number>         for serve, any free one if you say nothing
               --my-profile            with your own sign-ins. Selancar has to be open and asks you first
 
             extract takes one value for each name, or a list with "rows":
