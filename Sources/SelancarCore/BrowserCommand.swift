@@ -414,6 +414,7 @@ public enum ToolbarButton: String, CaseIterable, Sendable, Identifiable {
 /// A place in Settings that the command bar can open.
 public enum SettingsPlace: String, CaseIterable, Sendable {
     case search, quickLinks, macros, translation, tabUse, defaultBrowser, tabs, sidebar, earlier, glance, siteApps, sleep,
+        terminal,
         privacy,
         permissions,
         passwords,
@@ -436,6 +437,7 @@ public enum SettingsPlace: String, CaseIterable, Sendable {
         case .earlier: say("Earlier Tabs")
         case .glance: say("At a Glance")
         case .siteApps: say("Sites as Apps")
+        case .terminal: say("Selancar in the Terminal")
         case .sleep: say("Memory Saving")
         case .tabUse: say("Tabs by Memory and Power")
         case .defaultBrowser: say("Default Browser")
@@ -473,6 +475,7 @@ public enum SettingsPlace: String, CaseIterable, Sendable {
         case .earlier: say(search: "unused days tidy")
         case .glance: say(search: "calendar events next meeting join")
         case .siteApps: say(search: "pwa web app dock icon install remove")
+        case .terminal: say(search: "command line shell script markdown screenshot pdf")
         case .tabUse: say(search: "task manager slow battery energy ram cpu greedy")
         case .defaultBrowser: say(search: "make standard links other apps")
         case .sleep: say(search: "sleeping tabs ram awake unload")

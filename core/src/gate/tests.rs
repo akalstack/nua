@@ -84,7 +84,12 @@ fn auto_is_the_default() {
 fn read_only_reads_shared_tabs_and_nothing_else() {
     let g = gate(Mode::ReadOnly);
     let page = Facts { tab: Some(tab("https://shop.com")), ..Default::default() };
-    for read in [A::ReadPage { tab: "t".into() }, A::TakePicture { tab: "t".into() }, A::FindInPage { tab: "t".into(), text: "x".into() }] {
+    for read in [
+        A::ReadPage { tab: "t".into() },
+        A::TakePicture { tab: "t".into() },
+        A::FindInPage { tab: "t".into(), text: "x".into() },
+        A::TakeRows { tab: "t".into(), title: String::new(), rows: "li".into(), columns: vec![] },
+    ] {
         assert_eq!(verdict(&g, &read, &page), Verdict::Allow);
     }
     let facts = on("https://shop.com", button("Next"));

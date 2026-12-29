@@ -1,0 +1,9 @@
+#!/bin/sh
+# Selancar in a terminal: `selancar --help`. A link to this file is all that Settings puts into the person's folder.
+me="$0"
+while [ -L "$me" ]; do
+  to="$(readlink "$me")"
+  case "$to" in /*) me="$to" ;; *) me="$(dirname "$me")/$to" ;; esac
+done
+app="$(cd "$(dirname "$me")/../.." && pwd -P)" # Contents
+exec "$app/MacOS/Selancar" --command "$@"

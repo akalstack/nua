@@ -1640,6 +1640,13 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 - The whole page comes when the main text is not clear: search results, lists, shops and everything with a buy button, forms with more than two fields, apps, a page with little text, and every page where AI pressed or filled in something. Also when less than a twentieth would be left out.
 - Never left out: the title, dates, warnings, dialogs, cookie questions, fields to sign in, and what lies over the page.
 - Measured on 28 public pages on 2026-12-29 with `make test ONLY=engine/readsizes`. It saves less than hoped. News, health and government pages: BBC 26%, WHO 20%, GOV.UK 28%, Mozilla 19%, the Rust blog 10%, Python's documentation 9%. MDN, Wikipedia, GitHub and long essays: 0 to 5%, because the text itself is long. Eleven pages stayed whole as they should: front pages, search results, a shop, a map, a form, a recipe, a standard and a book. Five sites showed a test, a consent page or an error instead of the page.
+
+**The command `selancar`** ([docs/command.md](command.md))
+- The same program as the app, started with `--command`. It has no window, no Dock icon, and an empty profile in a temporary folder of its own. It works beside an open Selancar.
+- Reading and Markdown use the script of `read_page`, so what is hidden, what is private and what the main text is gets decided once.
+- `--my-profile` goes through a socket in Selancar's own folder. It is there only while the command is installed, and only for this user. Selancar answers only its own program, and finds out from macOS which program stands behind the shells. That one gets the question, once.
+- Programs that Selancar's own AI starts do not get in this way: AI has tools with their own questions.
+- `take_rows` is the same for AI. Its first use says which lists a page has, because AI never sees HTML. **Left out: a step for macros.** Macros name things by their words and never by CSS, and **Copy** already takes one value. A list would need a form of its own.
 - Everything that was left out was read by eye. A headline and two dates were missing at first and stay now, except one date at the WHO that stands loose among links to other languages. The line about what was left out covers that.
 
 ### Later, not in version 1

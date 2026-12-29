@@ -200,6 +200,9 @@ def answer(path, query, host):
         text = "".join(f"<p>Paragraph {i}: a lamp for the harbour, made of brass, with a cord of three metres.</p>" for i in range(20))
         return f"""<!doctype html><html lang="en"><title>Lamp</title><header><nav><a href="/page/1">Lamps</a></nav></header>
             <main><h1>Harbour lamp</h1>{text}</main><aside><p>$49.00, sold as it is</p><button>Add to cart</button></aside>"""
+    if path == "/hands/lamps":
+        items = "".join(f'<li class="lamp card"><h3><a href="/page/{i}" title="Lamp {i} of brass">Lamp {i}</a></h3><p class=price>${i * 10}.00</p></li>' for i in range(1, 41))
+        return f"<!doctype html><title>Lamps</title><nav><ul><li>One<li>Two<li>Three</ul></nav><main><h1>All lamps</h1><ul id=shelf>{items}</ul></main>"
     if path == "/hands/hidden":
         return HIDDEN
     if path == "/hands/wall":

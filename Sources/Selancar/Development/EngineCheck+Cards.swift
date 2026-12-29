@@ -20,6 +20,21 @@ extension EngineCheck {
         guard shell.chats?.core != nil, LaunchOptions.value(after: "--ai-api") != nil else { return skip("cards", "no --ai-api") }
         shell.ai.set(.all)
         window.setContentSize(NSSize(width: 1300, height: 850))
+        shell.ask("Show me all lamps")
+        var table: Table? { chat?.entries.compactMap { if case .table(let table) = $0.content { table.core } else { nil } }.last }
+        _ = await wait(25) { table != nil && self.chat?.isRunning == false }
+        check(
+            "a long list comes off the page as a table", table?.rows.count == 40 && table?.columns == ["Name", "Price", "Page"],
+            "\(table?.rows.count ?? 0) rows")
+        check(
+            "each value knows its page",
+            table?.rows.last?.cells.map(\.text).prefix(2) == ["Lamp 40", "$400.00"]
+                && table?.rows.last?.cells.first?.source?.hasSuffix("/hands/lamps") == true)
+        await show("hands/lamps")
+        let lists = try? await (page.engine as? any PageActions)?.run(PageScript.lists, [:])
+        check(
+            "an AI hears which lists a page has",
+            lists?.hasPrefix("40 × li.lamp.card") == true && lists?.contains(".price = $20.00") == true, lists ?? "none")
         // The name under which the pretend AI knows it.
         store.open(URL(string: "http://closed.example:\(pages.port ?? 80)/page/1")!, from: .keyboard)
         _ = await wait { self.page.title == "Board shapes" && !self.page.isLoading }

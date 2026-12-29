@@ -181,6 +181,13 @@ SCENES = [
         macro("Sales report", {}, True), {"text": "The list is open.", "slow": 0.02}]),
     ("send the sales", [
         {"call": "open_page", "args": {"url": PAGES + "/macros/report"}}, macro("Send it", {}), {"text": "That was it.", "slow": 0.02}]),
+    # A long list, taken off the page and not written out by the AI.
+    ("all lamps", [
+        {"call": "open_page", "args": {"url": PAGES + "/hands/lamps"}},
+        {"call": "use_tool", "args": {"tool": "take_rows", "arguments": {}}},
+        {"call": "use_tool", "args": {"tool": "take_rows", "arguments": {"title": "Lamps", "rows": "li.lamp.card", "columns": [
+            {"name": "Name", "selector": "h3 a"}, {"name": "Price", "selector": ".price"}, {"name": "Page", "selector": "h3 a@href"}]}}},
+        {"text": "Forty lamps.", "slow": 0.02}]),
     # Ready cards. The second one offers a site by its name, which gives that site nothing.
     ("card of this page", [
         {"call": "read_page", "args": {}},

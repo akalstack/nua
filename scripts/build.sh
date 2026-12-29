@@ -47,6 +47,8 @@ cp "$binary" "$app/Contents/MacOS/Selancar"
 cp Resources/Info.plist "$app/Contents/Info.plist"
 # The program that other AI apps on this Mac start to work in Selancar.
 cp core/SelancarAI/SelancarAIFFI.xcframework/selancar-mcp "$app/Contents/Helpers/"
+# The command for a terminal. In a folder of its own, because "selancar" and "Selancar" are the same name on most disks.
+cp -R Resources/Command "$app/Contents/Resources/"
 # The icon, straight from the logo files. Assets.car is for macOS 26 and later, the .icns for older.
 cp design/logo/final/Assets.car design/logo/final/Selancar.icns "$app/Contents/Resources/"
 # The same as a picture, for the icon in other colors while the app runs.

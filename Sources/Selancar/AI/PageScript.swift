@@ -7,6 +7,14 @@ enum PageScript {
     static func call(_ body: String) -> String { library + "\nconst $ = globalThis.selancarPage;\n" + body }
 
     static let read = call("return JSON.stringify($.read());")
+    /// The page as Markdown or as plain text, for a person or a program that has no use for numbers.
+    static let write = call("return JSON.stringify($.write(isMarkdown, isWhole));")
+    static let html = call("return $.html();")
+    static let links = call("return JSON.stringify($.links());")
+    static let pull = call("return JSON.stringify($.pull(JSON.parse(spec)));")
+    static let lists = call("return $.lists();")
+    static let hideBars = call("$.hideBars(); return '';")
+    static let has = call("return $.has(selector) ? 'yes' : '';")
     static let facts = call("return JSON.stringify($.factsOf(JSON.parse(ids)));")
     static let press = call("return await $.act(JSON.parse(ids), JSON.parse(expected), async ([e]) => $.press(e));")
     static let type = call(
@@ -296,6 +304,7 @@ enum PageScript {
           const inline = new Set(['inline', 'inline-block', 'contents', 'inline-flex', 'ruby']);
 
           \#(mainTools)
+          \#(writingTools)
 
           const read = () => {
             remember();
@@ -307,22 +316,9 @@ enum PageScript {
               if (text) { size += text.length; parts.push({ text }); }
               if (size > 400000 || count > 3000) isFull = true;
             };
-            const main = mainOf(), above = new Set();
-            for (let up = main; up; up = up.parentElement || up.getRootNode().host) above.add(up);
-            // 'above' holds the main text and what lies around it.
-            let place = main ? 'above' : 'main';
-            const say = around => { flush(); parts.push({ around }); };
-            const walk = node => {
-              if (isFull) return;
-              if (!main || place === 'main' || node.nodeType !== 1 || skipped.has(node.tagName)) return look(node);
-              const before = place, isAround = place.startsWith('around');
-              place = node === main ? 'main' : above.has(node) ? 'above' : isShown(node) && isKept(node) ? 'main' : isAround ? place : 'around ' + kindAround(node);
-              const isNew = isAround !== place.startsWith('around');
-              if (isNew) say(isAround ? '' : place.slice(7));
-              look(node);
-              place = before;
-              if (isNew) say(isAround ? before.slice(7) : '');
-            };
+            const main = mainOf();
+            const placed = placing(main, around => { flush(); parts.push({ around }); });
+            const walk = node => { if (!isFull) placed(node, look); };
             const look = node => {
               if (node.nodeType === 3) { words += node.data; return; }
               if (node.nodeType !== 1 || skipped.has(node.tagName)) return;
@@ -802,7 +798,7 @@ enum PageScript {
             locate, appears, stopWaiting, handled, hideOne, spoken, targetAt, targetOf, recorded, stopRecording, focused, markTarget,
             ready, aim, pressed, begin, landed, beforeReturn, returnByScript, entry, chosen, isSwitched, path, around,
             checks,
-            read, factsOf: report, act, press, type, pressReturn, choose, upload, element, reveal, find, scroll, settle, cover, uncover, privateParts,
+            write, html, links, has, pull, lists, hideBars, read, factsOf: report, act, press, type, pressReturn, choose, upload, element, reveal, find, scroll, settle, cover, uncover, privateParts,
             turn, takeBack, know, told, typePrivately, problems, signInPart, signIn, clearSignIn,
             selection, replaceSelection, revealText, clickText
           };

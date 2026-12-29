@@ -416,8 +416,10 @@ impl Gate {
 
     /// Remembers what an action that worked let the AI see.
     pub fn learned(&mut self, action: &BrowserAction, outcome: &Outcome) {
-        let shows_page =
-            !outcome.page.is_empty() || !outcome.offers.is_empty() || outcome.picture.is_some() || matches!(action, BrowserAction::FindInPage { .. });
+        let shows_page = !outcome.page.is_empty()
+            || !outcome.offers.is_empty()
+            || outcome.picture.is_some()
+            || matches!(action, BrowserAction::FindInPage { .. } | BrowserAction::TakeRows { .. });
         if shows_page {
             self.memory.read_a_page = true;
             if let Some(tab) = outcome.tab.as_ref().filter(|t| t.signed_in || t.private)
@@ -602,7 +604,13 @@ pub fn needs(action: &BrowserAction, facts: &Facts, gate: &Gate) -> Check {
     use BrowserAction as A;
     let mut needs = Vec::new();
     let level = match action {
-        A::ReadPage { .. } | A::TakePicture { .. } | A::FindInPage { .. } | A::Scroll { .. } | A::PageProblems { .. } | A::FindOffers { .. } => Level::Read,
+        A::ReadPage { .. }
+        | A::TakePicture { .. }
+        | A::FindInPage { .. }
+        | A::TakeRows { .. }
+        | A::Scroll { .. }
+        | A::PageProblems { .. }
+        | A::FindOffers { .. } => Level::Read,
         A::HandOver { .. } | A::TakeBack { .. } => Level::Read,
         A::FindTabs { .. }
         | A::FindHistory { .. }
@@ -639,7 +647,13 @@ pub fn needs(action: &BrowserAction, facts: &Facts, gate: &Gate) -> Check {
     };
 
     match action {
-        A::ReadPage { .. } | A::TakePicture { .. } | A::FindInPage { .. } | A::Scroll { .. } | A::PageProblems { .. } | A::FindOffers { .. } => {}
+        A::ReadPage { .. }
+        | A::TakePicture { .. }
+        | A::FindInPage { .. }
+        | A::TakeRows { .. }
+        | A::Scroll { .. }
+        | A::PageProblems { .. }
+        | A::FindOffers { .. } => {}
         // The person works in the page then, and no AI.
         A::HandOver { .. } | A::TakeBack { .. } | A::TellWhenDone => {}
 

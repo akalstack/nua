@@ -523,7 +523,8 @@ final class BrowserHands {
         var facts: Facts
         var target: URL?
         switch action {
-        case .readPage(let tab), .takePicture(let tab), .findInPage(let tab, _), .scroll(let tab, .up), .scroll(let tab, .down),
+        case .readPage(let tab), .takePicture(let tab), .findInPage(let tab, _), .takeRows(let tab, _, _, _),
+            .scroll(let tab, .up), .scroll(let tab, .down),
             .scroll(let tab, .top), .scroll(let tab, .bottom):
             return try await self.facts(tab)
         case .scroll(let tab, .element(let element)): return try await self.facts(tab, elements: [element])
@@ -666,6 +667,7 @@ final class BrowserHands {
         case .runMacro(let tab, let macro, _, let blanks, let goesOn):
             return try await runMacro(macro, blanks, goesOn: goesOn, in: id(tab), expected, chat)
         case .takePicture(let tab): return try await takePicture(id(tab), expected, chat)
+        case .takeRows(let tab, _, let rows, let columns): return try await takeRows(rows, columns, id(tab), expected, chat)
         case .findInPage(let tab, let text): return try await find(text, id(tab), expected, chat)
         case .scroll(let tab, let to): return try await scroll(id(tab), to, expected, chat)
         case .openAddress(let tab, _), .search(let tab, _):
@@ -758,7 +760,8 @@ final class BrowserHands {
     /// The page a step is about, and whether AI does more there than reading.
     private static func page(of action: BrowserAction) -> (tab: TabID, doing: TaskPage.Doing)? {
         switch action {
-        case .readPage(let tab), .takePicture(let tab), .findInPage(let tab, _), .pageProblems(let tab), .findOffers(let tab),
+        case .readPage(let tab), .takePicture(let tab), .findInPage(let tab, _), .takeRows(let tab, _, _, _),
+            .pageProblems(let tab), .findOffers(let tab),
             .openAddress(.some(let tab), _), .search(.some(let tab), _), .goBack(let tab), .scroll(let tab, _):
             TabID(text: tab).map { ($0, .reading) }
         case .click(let tab, _), .typeText(let tab, _, _, _), .fillIn(let tab, _), .choose(let tab, _, _),
@@ -887,6 +890,30 @@ final class BrowserHands {
         var outcome = try await outcome(tab, watch)
         try compare(expected, outcome.tab?.url ?? "")
         outcome.picture = data
+        return outcome
+    }
+
+    /// A list by CSS selectors, as `selancar extract` takes it. Without `rows` it says which lists there are.
+    private func takeRows(_ rows: String, _ columns: [RowColumn], _ tab: TabID, _ expected: Facts, _ chat: String) async throws
+        -> Outcome
+    {
+        let (page, watch) = try await enter(tab, chat)
+        await settle(page)
+        try await expectNoCheck(page)
+        var said: String?, taken: [[String]] = []
+        if rows.isEmpty {
+            said = try? await page.run(PageScript.lists, [:])
+        } else {
+            struct Pulled: Decodable { let rows: [[String]] }
+            let spec = PullSpec(rows: rows, columns: columns.map { .init(name: $0.name, written: $0.selector) })
+            do {
+                taken = PageReader.decode(Pulled.self, try await page.run(PageScript.pull, ["spec": spec.json]))?.rows ?? []
+            } catch let error as PageScriptError { said = "This is no CSS selector: " + error.message }
+        }
+        var outcome = try await outcome(tab, watch)
+        try compare(expected, outcome.tab?.url ?? "")
+        if said?.isEmpty == false { outcome.note = said }
+        outcome.rows = taken
         return outcome
     }
 

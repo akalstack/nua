@@ -40,6 +40,8 @@ final class WindowCenter {
         return core
     }
     var otherApps: OtherApps? { aiCore?.otherApps }
+    /// The command in a terminal.
+    @ObservationIgnored let terminal = TerminalAccess()
     @ObservationIgnored let outsideWindow = OutsideWindow()
     /// The window used last. Menus, Settings and the library are about it.
     private(set) var front: ShellModel?
@@ -125,6 +127,7 @@ final class WindowCenter {
         }
         follower.start()
         updates.start()
+        terminal.begin(self)
     }
 
     private func openSession() async {
@@ -809,6 +812,7 @@ final class WindowCenter {
     func prepareToQuit() async {
         if !windows.isEmpty { keepSession() }
         isQuitting = true
+        terminal.close()
         for open in windows { await open.shell.store.rememberAllStates() }
         await endAI()
         // Without a window, what was open is saved already.

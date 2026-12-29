@@ -3,13 +3,14 @@
 use super::wish::{Undo, own_step};
 use super::*;
 use crate::a2ui::Maker;
+use crate::actions::RowColumn;
 use crate::cards::{CardKind, ResultCard};
 use crate::chat::OfferedPage;
 use crate::notebook::Notebook;
 use crate::routines::RoutinePlan;
 use crate::routines::time::When;
 use crate::say::{say, step};
-use crate::table::{Table, safe_csv, table_as_csv, table_as_markdown};
+use crate::table::{MOST_ROWS, Table, safe_csv, table_as_csv, table_as_markdown};
 use crate::tools::clip;
 
 const CHATS_SHOWN: usize = 6;
@@ -275,6 +276,41 @@ impl ChatState {
                 };
                 Reply {
                     text: format!("The person sees the table with {size}, and can copy it or save it as CSV. Do not write it out again.{missing}"),
+                    ..Default::default()
+                }
+            }
+        }
+    }
+
+    /// A list that Selancar took off a page. The AI only sees the beginning, so it can tell whether it chose well.
+    pub(super) fn took_rows(self: &Arc<Self>, title: &str, rows: &str, columns: &[RowColumn], outcome: &Outcome, tab: &TabFacts) -> Reply {
+        let note = outcome.note.as_deref().map(|n| tools::untrusted("the page", &tools::clip(&tools::visible_lines(n), 6_000)));
+        if rows.is_empty() {
+            return Reply { text: note.unwrap_or_else(|| "This page has no list.".into()), ..Default::default() };
+        }
+        if outcome.rows.is_empty() {
+            let why = note.unwrap_or_else(|| "Nothing on the page fits \"rows\". Use take_rows with only the tab to see its lists.".into());
+            return Reply::mistake(why);
+        }
+        let names: Vec<_> = columns.iter().map(|c| Value::from(c.name.as_str())).collect();
+        let all: Vec<_> = outcome.rows.iter().take(MOST_ROWS).map(|r| serde_json::json!({"values": r, "source": tab.url})).collect();
+        let title = if title.is_empty() { &tab.title } else { title };
+        match Table::read(title, &names, &all, |_| true) {
+            Err(why) => Reply::mistake(why),
+            Ok((table, _)) => {
+                self.add_part(MessagePart::Table { table });
+                self.save();
+                let left = match outcome.rows.len() {
+                    n if n > MOST_ROWS => format!(" The page has {n} of them, and a table holds {MOST_ROWS}."),
+                    _ => String::new(),
+                };
+                let first: Vec<_> = outcome.rows.iter().take(3).map(|r| serde_json::json!(r).to_string()).collect();
+                let first = tools::untrusted("the page", &tools::clip(&tools::visible_lines(&first.join("\n")), 1_500));
+                Reply {
+                    text: format!(
+                        "The person sees the table with {} rows, and can copy it or save it as CSV. Do not write it out again.{left} It begins with:\n{first}",
+                        all.len()
+                    ),
                     ..Default::default()
                 }
             }

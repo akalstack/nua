@@ -5,7 +5,19 @@ import SelancarCore
 enum AppFolders {
     /// Tests and measurements have one of their own, and it is gone when they end.
     private static let scratch = FileManager.default.temporaryDirectory.appending(
-        path: "selancar-scratch-\(ProcessInfo.processInfo.processIdentifier)", directoryHint: .isDirectory)
+        path: "\(LaunchOptions.isCommand ? commandName : "selancar-scratch-")\(ProcessInfo.processInfo.processIdentifier)",
+        directoryHint: .isDirectory)
+
+    private static let commandName = "selancar-command-"
+
+    /// What a command left that was ended by force. The number in the name is its process.
+    static func removeOldCommands() {
+        let folder = FileManager.default.temporaryDirectory
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasPrefix(commandName) {
+            guard let process = Int32(name.dropFirst(commandName.count)), kill(process, 0) != 0, errno == ESRCH else { continue }
+            try? FileManager.default.removeItem(at: folder.appending(path: name))
+        }
+    }
 
     /// Only `startSelancar` says so. Everything else that has this code in it, such as a test, never gets near what the person
     /// has, no matter what it does first.
@@ -23,6 +35,14 @@ enum AppFolders {
     static var root: URL {
         if let folder = LaunchOptions.dataFolder { return folder }
         return usesScratch ? scratch : .applicationSupportDirectory.appending(path: name, directoryHint: .isDirectory)
+    }
+
+    /// Where the Selancar that is open has its data, for a command that asks it something. Nothing in there is read.
+    static var ofOpenSelancar: URL {
+        if LaunchOptions.takesAll, let other = ProcessInfo.processInfo.environment["SELANCAR_OPEN_DATA"] {
+            return URL(filePath: other)
+        }
+        return .applicationSupportDirectory.appending(path: name, directoryHint: .isDirectory)
     }
 
     static func profile(_ id: Profile.ID) -> URL {

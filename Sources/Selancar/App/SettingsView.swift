@@ -20,7 +20,8 @@ enum SettingsPage: String, CaseIterable, Identifiable {
             case .extensions: .extensions
             case .profiles: .profiles
             case .appearance, .toolbar, .motion: .appearance
-            case .search, .quickLinks, .translation, .start, .downloads, .importing, .updates, .language, .defaultBrowser:
+            case .search, .quickLinks, .translation, .start, .downloads, .importing, .updates, .language, .defaultBrowser,
+                .terminal:
                 .general
             case .shortcuts: .shortcuts
             case .macros: .gallery
@@ -268,6 +269,7 @@ private struct GeneralSettings: View {
         EverydaySettings(shell: shell, center: center)
         PageSettings(engine: shell.space.engine)
         TranslationSettings(sites: shell.space.sites)
+        if !shell.space.isPrivate { TerminalSettings(access: center.terminal, profiles: center.profiles) }
         UpdateSettings(updates: center.updates)
         Section { SettingRow(say("Setup")) { Button(say("Show Setup Again")) { shell.openSetup() } } }
     }

@@ -774,7 +774,10 @@ impl ChatState {
                         }
                         return reply;
                     };
-                    let looks = matches!(action, BrowserAction::ReadPage { .. } | BrowserAction::TakePicture { .. } | BrowserAction::FindInPage { .. });
+                    let looks = matches!(
+                        action,
+                        BrowserAction::ReadPage { .. } | BrowserAction::TakePicture { .. } | BrowserAction::FindInPage { .. } | BrowserAction::TakeRows { .. }
+                    );
                     let mut reply = if looks { Reply::default() } else { self.describe(&action, &outcome, part) };
                     self.finish(step.take(), Ok((outcome, Reply::default())));
                     if let Err(no) = self.person_check(&tab, &maker).await {
@@ -1093,7 +1096,7 @@ impl ChatState {
         tools::untrusted("tab titles", &lines.join("\n"))
     }
 
-    fn describe(&self, action: &BrowserAction, outcome: &Outcome, part: Part) -> Reply {
+    fn describe(self: &Arc<Self>, action: &BrowserAction, outcome: &Outcome, part: Part) -> Reply {
         match action {
             BrowserAction::ReadDownload { name } => {
                 let lines: Vec<&str> = outcome.page.iter().filter_map(|p| if let PagePart::Text { text } = p { Some(text.as_str()) } else { None }).collect();
@@ -1144,6 +1147,9 @@ impl ChatState {
                 text.push_str(&format!(" It gave back:\n{}", tools::untrusted("the page", &said)));
             }
             return Reply { text, ..Default::default() };
+        }
+        if let (BrowserAction::TakeRows { title, rows, columns, .. }, Some(tab)) = (action, &outcome.tab) {
+            return self.took_rows(title, rows, columns, outcome, tab);
         }
         let mut text = Vec::new();
         if let Some(note) = &outcome.note {
@@ -1310,6 +1316,9 @@ fn new_step(action: &BrowserAction, facts: &Facts) -> Step {
     let (kind, words) = match action {
         A::ReadPage { .. } => (StepKind::Read, step!("Reading {page}", "Read {page}", "Could not read {page}", page = page())),
         A::TakePicture { .. } => (StepKind::Look, step!("Looking at {page}", "Looked at {page}", "Could not look at {page}", page = page())),
+        A::TakeRows { .. } => {
+            (StepKind::Read, step!("Taking a list from {page}", "Took a list from {page}", "Could not take a list from {page}", page = page()))
+        }
         A::FindInPage { text, .. } => {
             let text = tools::clip(text, 40);
             let without = step!("Looking for “{text}”", "Looked for “{text}”", "Could not look for “{text}”", text);

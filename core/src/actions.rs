@@ -44,6 +44,13 @@ pub enum BrowserAction {
         tab: String,
         text: String,
     },
+    /// Takes a list off the page by CSS selectors. Without `rows` it says which lists the page has.
+    TakeRows {
+        tab: String,
+        title: String,
+        rows: String,
+        columns: Vec<RowColumn>,
+    },
     Scroll {
         tab: String,
         to: ScrollTo,
@@ -443,6 +450,13 @@ pub struct Found {
     pub detail: String,
 }
 
+/// `selector` is looked for inside of a row and can end with an attribute, as in "a@href". Empty for the whole row.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct RowColumn {
+    pub name: String,
+    pub selector: String,
+}
+
 /// What an action did.
 #[derive(Debug, Clone, PartialEq, Default, uniffi::Record)]
 pub struct Outcome {
@@ -466,6 +480,9 @@ pub struct Outcome {
     /// PNG or JPEG. The app covers password and card fields before taking it.
     #[uniffi(default)]
     pub picture: Option<Vec<u8>>,
+    /// The rows that were taken off the page, one value for each column.
+    #[uniffi(default)]
+    pub rows: Vec<Vec<String>>,
     /// Values before and after, for the activity list.
     #[uniffi(default)]
     pub before: Option<String>,

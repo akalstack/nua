@@ -73,7 +73,14 @@ def swift_literals(source):
                 i = j + 1
                 continue
             text, i = text + source[i], i + 1
-        return i + len(end), pieces + [text], long
+        pieces.append(text)
+        if long:
+            # As Swift does it: without the first line break, the last one, and the spaces before the closing quotes.
+            edge = "\n" + text.rpartition("\n")[2]
+            pieces[-1] = pieces[-1].removesuffix(edge)
+            pieces = [piece.replace(edge, "\n") if isinstance(piece, str) else piece for piece in pieces]
+            pieces[0] = pieces[0].removeprefix("\n")
+        return i + len(end), pieces, long
 
     while i < n:
         if source.startswith("//", i):

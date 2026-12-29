@@ -94,7 +94,8 @@ extension BrowserHands {
             (shot.tab, shot.element, isBefore) = (TabID(text: tab), element, submit)
         case .fillIn(let tab, let fields): (shot.tab, shot.element) = (TabID(text: tab), fields.first?.element)
         case .choose(let tab, let element, _): (shot.tab, shot.element) = (TabID(text: tab), element)
-        case .readPage(let tab), .takePicture(let tab), .findInPage(let tab, _), .scroll(let tab, _), .goBack(let tab),
+        case .readPage(let tab), .takePicture(let tab), .findInPage(let tab, _), .takeRows(let tab, _, _, _), .scroll(let tab, _),
+            .goBack(let tab),
             .useOffer(let tab, _, _, _), .runMacro(let tab, _, _, _, _):
             shot.tab = TabID(text: tab)
         case .openAddress, .search: break

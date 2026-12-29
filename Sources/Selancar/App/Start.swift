@@ -14,6 +14,7 @@ public func startSelancar() {
         Preferences.use(folder)
     }
     AppLanguage.start()
+    if LaunchOptions.isCommand { CommandLineMode.run() }
     // Not for the ones we try things with. Those are started by a script, and take options.
     if !LaunchOptions.takesAll, !LaunchOptions.usesScratch, !LaunchOptions.has("--background"), !LaunchOptions.isForSiteApp,
         !Background.willReturn()

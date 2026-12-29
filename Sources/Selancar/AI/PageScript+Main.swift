@@ -75,6 +75,25 @@ extension PageScript {
             !!e.querySelector('button, [role=button]') && textOf(e).length > 40;
         };
 
+        /// Says where the main text begins and ends while a page is walked through.
+        /// - `say`: Gets the kind of what lies around, or nothing when the main text comes again.
+        const placing = (main, say) => {
+          const above = new Set();
+          for (let up = main; up; up = up.parentElement || up.getRootNode().host) above.add(up);
+          // 'above' holds the main text and what lies around it.
+          let place = main ? 'above' : 'main';
+          return (node, look) => {
+            if (!main || place === 'main' || node.nodeType !== 1 || skipped.has(node.tagName)) return look(node);
+            const before = place, isAround = place.startsWith('around');
+            place = node === main ? 'main' : above.has(node) ? 'above' : isShown(node) && isKept(node) ? 'main' : isAround ? place : 'around ' + kindAround(node);
+            const isNew = isAround !== place.startsWith('around');
+            if (isNew) say(isAround ? '' : place.slice(7));
+            look(node);
+            place = before;
+            if (isNew) say(isAround ? before.slice(7) : '');
+          };
+        };
+
         const kindAround = e =>
           isLandmark(e, ['NAV'], ['navigation']) ? 'menu' : isLandmark(e, ['HEADER'], ['banner']) ? 'header'
             : isLandmark(e, ['FOOTER'], ['contentinfo']) ? 'footer' : isLandmark(e, ['ASIDE'], ['complementary']) ? 'side' : 'other';

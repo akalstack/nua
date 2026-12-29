@@ -65,7 +65,7 @@ pub const GROUPS: [(&str, &str); 5] = [
     ("make", "reminders, routines, skills, set up a connector"),
     (
         "results",
-        "show_card for a product, a comparison, choices, a place or a trip, make_card for any other card, tables with sources, save a file, read a download, tell the person when it is done",
+        "show_card for a product, a comparison, choices, a place or a trip, make_card for any other card, tables with sources, take_rows for a whole list off a page, save a file, read a download, tell the person when it is done",
     ),
     ("memory", "remember things about the person, past chats, the person's notes"),
     (
@@ -80,7 +80,7 @@ fn group_of(tool: &str) -> Option<&'static str> {
             "browser"
         }
         "make_routine" | "remind" | "save_skill" | "change_skill" | "set_up_connector" => "make",
-        "show_card" | "make_card" | "collect" | "save_result" | "read_download" | "tell_when_done" => "results",
+        "show_card" | "make_card" | "collect" | "take_rows" | "save_result" | "read_download" | "tell_when_done" => "results",
         "remember" | "find_chats" | "find_notes" | "read_note" | "save_note" => "memory",
         "private_entry" | "sign_in" | "send_forms" | "page_problems" | "page_actions" | "use_page_action" | "run_macro" => "page",
         _ => return None,
@@ -392,6 +392,16 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
             ),
         ),
         (
+            (false, false, false),
+            "take_rows",
+            "Takes a long list off a page into a table for the person, without copying it by hand. Use it once with only the tab: it says which lists the page has. Then again with rows and columns.",
+            object(
+                json!({"tab": tab, "title": text("A short title."), "rows": text("A CSS selector that fits each row."),
+                "columns": {"type": "array", "items": object(json!({"name": text("Its heading."), "selector": text("A CSS selector inside of the row, such as h3 a, or a@href for an address.")}), &["name", "selector"])}}),
+                &[],
+            ),
+        ),
+        (
             (false, true, false),
             "save_result",
             "Saves a file into Downloads. Without text it saves the last table of this chat.",
@@ -624,8 +634,8 @@ pub fn lane(name: &str, args: &Value, numbers: &Numbers) -> Lane {
         };
     }
     let (on_page, may_open) = match name {
-        "read_page" | "take_picture" | "find_in_page" | "scroll" | "go_back" | "click" | "type_text" | "fill_in" | "choose_option" | "upload_file"
-        | "page_problems" | "page_actions" | "use_page_action" | "run_macro" => (true, false),
+        "read_page" | "take_picture" | "find_in_page" | "take_rows" | "scroll" | "go_back" | "click" | "type_text" | "fill_in" | "choose_option"
+        | "upload_file" | "page_problems" | "page_actions" | "use_page_action" | "run_macro" => (true, false),
         "open_page" | "web_search" => (true, true),
         _ => (false, false),
     };
@@ -949,6 +959,16 @@ pub fn parse(name: &str, args: &Value, numbers: &Numbers) -> Result<Request, Str
         }
         "take_picture" => BrowserAction::TakePicture { tab: numbers.tab(args)? },
         "find_in_page" => BrowserAction::FindInPage { tab: numbers.tab(args)?, text: string(args, "text")? },
+        "take_rows" => {
+            let columns = args.get("columns").and_then(Value::as_array).cloned().unwrap_or_default();
+            let column = |c: &Value| Ok(RowColumn { name: clip(&visible(&string(c, "name")?), 80), selector: string(c, "selector")? });
+            let columns = columns.iter().map(column).collect::<Result<Vec<_>, String>>()?;
+            let rows = optional("rows").unwrap_or_default();
+            if !rows.is_empty() && !(1..=15).contains(&columns.len()) {
+                return Err("\"rows\" needs 1 to 15 \"columns\", each with a name and a selector.".into());
+            }
+            BrowserAction::TakeRows { tab: numbers.tab(args)?, title: optional("title").unwrap_or_default(), rows, columns }
+        }
         "scroll" => {
             let tab = numbers.tab(args)?;
             let to = match string(args, "to")?.as_str() {
@@ -1437,6 +1457,17 @@ mod tests {
         let facts = ElementFacts { id: 1, role: ElementRole::TextField, label: "Password".into(), input_type: "password".into(), ..Default::default() };
         let text = render_page(&tab(), &[PagePart::Element { facts, value: "hunter2".into() }], Part::FIRST, 1000, &mut Numbers::default());
         assert!(!text.contains("hunter2"));
+    }
+
+    #[test]
+    fn a_list_needs_columns_only_once_its_rows_are_named() {
+        let mut numbers = Numbers::default();
+        numbers.tab_number("t");
+        numbers.current = Some("t".into());
+        assert!(matches!(parse("take_rows", &json!({}), &numbers), Ok(Request::Do { action: BrowserAction::TakeRows { rows, .. }, .. }) if rows.is_empty()));
+        assert!(parse("take_rows", &json!({"rows": "li"}), &numbers).is_err());
+        let named = json!({"rows": "li", "columns": [{"name": "Name", "selector": "h3 a"}]});
+        assert!(parse("take_rows", &named, &numbers).is_ok());
     }
 
     #[test]

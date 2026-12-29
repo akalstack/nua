@@ -30,6 +30,9 @@ enum LaunchOptions {
         UserDefaults.standard.setVolatileDomain([:], forName: UserDefaults.argumentDomain)
     }
 
+    /// Typed as `selancar` in a terminal. It never has anything of the person around it, whatever else it was given.
+    static let isCommand = CommandLine.arguments.dropFirst().first == "--command"
+
     static func has(_ name: String) -> Bool { arguments.contains(name) }
 
     static func value(after name: String) -> String? {
@@ -50,7 +53,7 @@ enum LaunchOptions {
 
     /// These runs begin with default choices and leave the person's own alone.
     static var usesScratch: Bool {
-        dataFolder == nil && !AppFolders.isTestBuild && (isMeasuring || has("--scratch") || wasStartedByAScript)
+        isCommand || dataFolder == nil && !AppFolders.isTestBuild && (isMeasuring || has("--scratch") || wasStartedByAScript)
     }
 
     /// Nobody asked for an empty folder, but it was not a person who started the app. The window says so.
@@ -70,7 +73,7 @@ enum LaunchOptions {
 
     /// Keeps everything in this folder instead of the usual place, also for the next run: for trying what a restart brings
     /// back.
-    static let dataFolder = value(after: "--data").map { URL(filePath: $0, directoryHint: .isDirectory) }
+    static let dataFolder = isCommand ? nil : value(after: "--data").map { URL(filePath: $0, directoryHint: .isDirectory) }
 
     /// A folder with made-up browsers, such as Tools/demo/browsers.py makes. The real ones are not looked at then.
     /// Never beside the person's own data, or another program could start Selancar with somebody else's sign-ins.
