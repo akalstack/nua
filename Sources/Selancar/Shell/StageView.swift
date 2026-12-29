@@ -617,15 +617,17 @@ final class StageView: NSView, ShellStage {
         let spring = Set([old.view, layout.view]) == [.page, .chat] ? nil : spring
         let leavesPage = edge != nil && layout.view == .chat
         edgeIsMoving = edge != nil
-        // A page beside the sidebar and the panel has its new place and size at once. Only those two are on their way. A new
-        // tab and a full chat make room with them, as one piece: their middle goes where it belongs and never jumps.
+        // A page and a new tab beside the sidebar and the panel have their new place and size at once. Only those two are on
+        // their way. A full chat makes room with them, as one piece: its middle goes where it belongs and never jumps.
         let isOtherSize =
             old.view == layout.view
             && (old.card != layout.card || old.page != layout.page || old.tabs != layout.tabs || old.split != layout.split)
         let isSameWindow = old.window == layout.window && old.tabs == layout.tabs && !isOtherTab
         let makesRoom =
-            isOtherSize && isSameWindow && layout.view != .page && old.isEditorBeside == layout.isEditorBeside
+            isOtherSize && isSameWindow && layout.view == .chat && old.isEditorBeside == layout.isEditorBeside
         let beside = isOtherSize && !makesRoom ? nil : spring
+        // The bare sheet of a new tab ends where the panel is on its way, so there is no gap between the two.
+        let ground = isSameWindow && old.view == .start && layout.view == .start ? spring : beside
         // Something that only fades in would show the bare ground where the page was.
         let fades =
             motion.effects == .reduced && layout != old && layout.window == old.window && !isOtherTab && !isOtherSize
@@ -734,13 +736,13 @@ final class StageView: NSView, ShellStage {
             button.move(to: frame, with: beside, shift: CGPoint(x: button.frame.width - frame.width, y: 0))
         }
 
-        sheet.move(to: layout.sheet, with: beside)
+        sheet.move(to: layout.sheet, with: ground)
         sheet.toolbarBottom = layout.toolbarBottom
         sheet.border = layout.tabs == .vertical ? Theme.sheetEdge : nil
         rim.isHidden = layout.tabs == .vertical
-        rim.move(to: layout.sheet, with: beside)
-        sheetGround.move(to: layout.sheet, with: beside)
-        sheetGround.keepGround(with: beside)
+        rim.move(to: layout.sheet, with: ground)
+        sheetGround.move(to: layout.sheet, with: ground)
+        sheetGround.keepGround(with: ground)
         tint.move(
             to: CGRect(
                 x: layout.sheet.minX, y: layout.sheet.minY, width: layout.sheet.width,
@@ -789,7 +791,7 @@ final class StageView: NSView, ShellStage {
         if let edge { input.dissolveButtons(over: edge.duration, .middle) }
         glow.isReduced = motion.effects == .reduced
         if isOtherTab, spring == nil { glow.jump() }
-        backdrop.arrange(layout, stays: staysNew, with: beside)
+        backdrop.arrange(layout, stays: staysNew, with: ground)
         pages.alphaValue = staysNew ? 0 : 1
         customizing.arrange(layout, with: beside)
         glow.isPlain = isGlowOff
@@ -1203,9 +1205,8 @@ final class StageView: NSView, ShellStage {
 
     private func arrangeStart(from old: ShellLayout, with spring: LayerSpring?) {
         let isShown = layout.view == .start
-        // It is laid out anew around its middle.
-        let shift = isShown && old.view == .start ? (old.card.width - layout.card.width) / 2 : 0
-        start.move(to: layout.card, with: spring, shift: CGPoint(x: shift, y: 0))
+        // Its tiles and the input stand where they belong at once. Under the pointer nothing slides away.
+        start.move(to: layout.card, with: isShown ? nil : spring)
         if isShown { start.isHidden = false }
         start.fade(to: isShown ? 1 : 0, over: spring == nil ? nil : isShown ? 0.24 : 0.12)
         if isShown, shell.store.cameNew(), window?.isVisible == true { arriveNew() }

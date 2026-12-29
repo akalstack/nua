@@ -102,30 +102,45 @@ extension AppTests {
             }
         }
 
-        /// The logo and the input go together, one way, from where they were.
-        @Test func `a new tab makes room for the list without a jump`() async throws {
+        /// The owner on 2026-12-29: "clicking tasks still make an animation of the button like it go to right then left". What
+        /// stands on a new tab is where it was or where it belongs, and nowhere between or beside. Only the panel slides.
+        @Test(arguments: ["the sidebar", "a hidden sidebar", "tabs on top"], [CGFloat(1280), 820])
+        func `nothing on a new tab slides when the list or the sidebar comes or goes`(_ sides: String, _ width: CGFloat)
+            async throws
+        {
+            shell.look.set(sides == "tabs on top" ? .horizontal : .vertical)
+            window.setContentSize(CGSize(width: width, height: 800))
             _ = store.openNewTab(from: .keyboard)
+            if sides == "a hidden sidebar", !shell.look.hidesSidebar { shell.toggleSidebar(from: .keyboard) }
             await window.rest()
-            let stage = window.stage, logo = try #require(all(LogoLayerView.self).first)
-            func middles() -> (logo: CGFloat, input: CGFloat)? {
-                guard let whole = stage.layer?.presentation(), let layer = logo.layer?.presentation() else { return nil }
-                return (whole.convert(layer.bounds, from: layer).midX, stage.input.frameOnScreen.midX)
+            try await until("the tiles") { all(FeaturePictureView.self).count == shell.startShortcuts.count }
+            let stage = window.stage
+            func places() -> [CGFloat]? {
+                guard let whole = stage.layer?.presentation() else { return nil }
+                let tiles = all(FeaturePictureView.self).filter { !$0.isHiddenOrHasHiddenAncestor }
+                let layers = (tiles as [NSView] + all(LogoLayerView.self)).compactMap { $0.layer?.presentation() }
+                return layers.map { whole.convert($0.bounds, from: $0).midX.rounded() } + [
+                    stage.input.frameOnScreen.midX.rounded()
+                ]
             }
-            for opens in [true, false] {
+            let tasks: [(String, (ActionOrigin) -> Void)] = [
+                ("Tasks opens", { [shell] in $0 == .pointer ? shell.open(.tasks) : shell.openList(from: $0) }),
+                ("Tasks closes", { [shell] in shell.closeList(from: $0) }),
+                ("the shortcut", { [shell] in shell.openList(from: $0) }),
+                ("the button", { [shell] _ in shell.toggleAssistant(from: .pointer) }),
+                ("the sidebar", { [shell] in shell.toggleSidebar(from: $0) }),
+            ]
+            for (name, move) in tasks {
                 CATransaction.flush()
-                let before = try #require(middles())
-                func list(_ opens: Bool, _ origin: ActionOrigin) {
-                    if opens { shell.openList(from: origin) } else { shell.closeList(from: origin) }
-                }
-                let seen = await watch(middles) {
-                    list(opens, .pointer)
-                } back: {
-                    list(!opens, .keyboard)
-                }
-                #expect(seen.allSatisfy { abs($0.logo - $0.input) < 1 }, "they go together")
-                let way = seen.map(\.input), end = layout.input(height: shell.inputHeight).midX
-                #expect(way.contains { abs($0 - before.input) > 5 && abs($0 - end) > 5 }, "they are on their way")
-                #expect(way == (opens ? way.sorted(by: >) : way.sorted()), "one way, and no bounce")
+                let before = try #require(places())
+                let seen = await watch(places) { move(name == "the shortcut" ? .keyboard : .pointer) }
+                CATransaction.flush()
+                let after = try #require(places())
+                #expect(seen.count > 2)
+                let wrong = seen.filter { $0 != before && $0 != after }
+                #expect(wrong.isEmpty, "\(name) with \(sides): from \(before) to \(after)")
+                let firstNew = seen.firstIndex(of: after) ?? 0
+                #expect(seen[firstNew...].allSatisfy { $0 == after }, "\(name): never back")
             }
         }
     }
