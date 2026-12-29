@@ -214,7 +214,10 @@ Several tabs side by side in one window, such as a document beside a video, or s
 - **In the tab list:** the pages sit together as one item with their icons, the active one stronger than the others, and can be saved, pinned or put in a group like any tab.
 - **Leave it:** drag a page out, or close it, and the others glide to fill the space. **Separate** turns them back into normal tabs.
 - **Remembered:** the layout returns after a restart. A split sleeps only when none of its pages is in view.
-- **With AI:** it can put pages side by side when asked, and pages in view can be shared with the chat in one step.
+- **With AI:** it puts pages side by side only when the person asked for it in that task, in every mode, also with Full access (2026-12-29). The core looks for the wish in the person's own words, so the words of a page cannot cause it. In all other cases nothing moves, and the answer gets one button instead.
+  - **Open Side by Side** offers two pages that belong together, such as two products, or a text and its source. It shows the names the browser has, not words of AI. There is at most one in an answer, only below the newest one, never while the person types, when both are side by side already, or when the window has no room.
+  - A click shows both at once in their new size, with the chat beside them when there is room, and opens a page again that was closed. **Undo** puts everything back. AI's pages stay with their task, and count as in view.
+- Pages in view can be shared with the chat in one step.
 
 ### Peek, small windows, translation and video
 Decided on 2026-12-23. Everyday help that works without AI and stays out of the way until it is used.
@@ -968,7 +971,11 @@ The website's icon always stays, so tabs are easy to recognise. It is 16 points 
 - **In the page:** while AI controls the page in view, a thin blue line surrounds it, next to the "Watching AI" text. Both are drawn by Selancar outside the page, so a website cannot fake or hide them.
 - **The person's own tab** gets the same mark while AI uses it, so it is always clear which tabs AI is touching.
 - **Reading only:** tabs shared with a chat are listed in the chat, not marked in the sidebar.
-- **After a task:** the chat offers **Close 6 tabs AI opened**, with Undo. Tabs the person opened, used or pinned are not included, and nothing closes by itself.
+- **After a task:** the chat offers **Close 6 tabs AI opened**, with Undo. Tabs the person opened, used or pinned are not included.
+- **They close by themselves a day after the task was last used** (the owner, 2026-12-29; before, nothing closed by itself). A message, a step of AI and a look at one of its pages all count as use. Settings > Tabs has **Close tabs AI opened**: after 12 hours, 1, 3 or 7 days, or never. A few minutes after the task their pages sleep.
+  - **Never closed:** what the person kept, pinned or has in view, also as one of several side by side. A task that works, waits for an answer or is paused. Pages with unsent words, sound, camera, microphone or a file on its way, and those a macro, an extension or a question uses. **Clear** uses the same check. They stay with their task, and are looked at again an hour later.
+  - **The chat stays complete:** its line says **Closed 6 tabs AI opened**, with **Reopen**. The list still has their names, and a click opens one again in the same task. There is no notice. What was closed is in `closedpages.json` of the profile, at most 50 for each chat, and goes with the chat.
+  - After some days with Selancar closed it happens at the start, without loading the pages. The run of a routine still closes its tabs when it is over, and its chat lists them too. A private window keeps its own rules, and a tab that was put back into its task counts from then.
 - **Accessible:** each mark differs in shape as well as color, has a tooltip and a VoiceOver label, and stands still with Reduce Motion.
 
 ### Turning AI off

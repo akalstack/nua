@@ -131,6 +131,8 @@ final class LookSettings {
     private(set) var shortcuts: ShortcutMap
     /// Hours until an unused tab goes to Earlier. 0 is never.
     private(set) var earlierHours: Int
+    /// Hours until the tabs of a task that nobody uses close. 0 is never.
+    private(set) var taskTabHours: Int
     private(set) var suggestsGroups: Bool
     /// A video goes on in a small window when its tab is left.
     private(set) var floatsVideos: Bool
@@ -186,6 +188,7 @@ final class LookSettings {
         toolbar = store.stringArray(forKey: "toolbar").map { Set($0.compactMap(ToolbarButton.init)) } ?? ToolbarButton.defaults
         shortcuts = ShortcutMap(saved: store.dictionary(forKey: "shortcuts") as? [String: String] ?? [:])
         // Before there were 12 hours, it was saved in days.
+        taskTabHours = store.object(forKey: "taskTabHours") as? Int ?? 24
         earlierHours = store.object(forKey: "earlierHours") as? Int ?? (store.object(forKey: "earlierDays") as? Int ?? 3) * 24
         tidiesItself = store.bool(forKey: "tidiesItself")
         suggestsGroups = store.object(forKey: "suggestsGroups") as? Bool ?? true
@@ -300,6 +303,12 @@ final class LookSettings {
     func setEarlierHours(_ hours: Int) {
         earlierHours = hours
         Preferences.store.set(hours, forKey: "earlierHours")
+        didChangeEarlier()
+    }
+
+    func setTaskTabHours(_ hours: Int) {
+        taskTabHours = hours
+        Preferences.store.set(hours, forKey: "taskTabHours")
         didChangeEarlier()
     }
 

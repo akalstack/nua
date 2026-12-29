@@ -493,15 +493,20 @@ final class ShellModel {
     /// Unused tabs go to Earlier at the start, once an hour, and when the choice in Settings changes.
     private func tidyUp() {
         store.suggests = look.suggestsGroups
-        Task { await store.sweep(hours: look.earlierHours) }
+        Task { await tidyTabs() }
         tidying?.cancel()
         tidying = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(3600), tolerance: .seconds(300))
                 guard !Task.isCancelled, let self else { return }
-                await store.sweep(hours: look.earlierHours)
+                await tidyTabs()
             }
         }
+    }
+
+    private func tidyTabs() async {
+        await store.sweep(hours: look.earlierHours)
+        await chats?.closeUnused(hours: look.taskTabHours)
     }
     @ObservationIgnored private var tidying: Task<Void, Never>?
     @ObservationIgnored private var sleeping: Task<Void, Never>?
@@ -517,6 +522,7 @@ final class ShellModel {
                 try? await Task.sleep(for: .seconds(isSaving ? 300 : 60), tolerance: .seconds(isSaving ? 120 : 20))
                 guard !Task.isCancelled, let self else { return }
                 await store.sleepUnused(look.memorySaving)
+                await chats?.sleepUnused(in: store, look.memorySaving)
                 tidyNewTabs()
                 await center?.memory.tidyIfDue()
                 if let id = store.tabs.activeID { store.rememberState(of: id) }

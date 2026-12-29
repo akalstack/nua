@@ -797,6 +797,57 @@ fn kind_in(text: &str) -> Option<Important> {
     KINDS.iter().find(|(kind, words)| found(*kind, words)).map(|(kind, _)| *kind)
 }
 
+/// Pages next to each other. In a language that is missing here AI offers a button for it, which is one click more.
+const SPLIT: &[&str] = &[
+    "side by side",
+    "next to each other",
+    "split view",
+    "split screen",
+    "splitscreen",
+    "split the screen",
+    "split the view",
+    "split the window",
+    "split the tabs",
+    "split the pages",
+    "split these tabs",
+    "split these pages",
+    "split them",
+    "berdampingan",
+    "bersebelahan",
+    "sebelahan",
+    "bersandingan",
+    "layar terpisah",
+    "tampilan terpisah",
+    "bagi layar",
+    "split layar",
+    "split tab",
+    "split tabs",
+    "nebeneinander",
+    "geteilte ansicht",
+    "côte à côte",
+    "lado a lado",
+    "pantalla dividida",
+    "tela dividida",
+    "fianco a fianco",
+    "affiancate",
+    "naast elkaar",
+    "рядом друг с другом",
+    "並べて",
+    "并排",
+    "並排",
+    "나란히",
+];
+const NOT: &[&str] = &[
+    "not", "don't", "don’t", "dont", "never", "without", "no", "stop", "jangan", "tidak", "tanpa", "nggak", "gak", "ga", "enggak", "nicht", "ohne", "keine",
+    "pas", "sans", "sin", "não", "sem", "non", "senza", "niet", "zonder", "не", "ない", "不要", "别", "別",
+];
+
+/// Whether the person wants pages side by side. Nil when they say nothing about it.
+pub fn wants_split(text: &str) -> Option<bool> {
+    let sentences = text.split(['.', '!', '?', '\n', ',', ';', '。', '！', '？', '，', '、']);
+    sentences.map(|s| normalize(&s.replace('’', "'"))).filter(|s| has_any(s, SPLIT)).map(|s| !has_any(&s, NOT)).next_back()
+}
+
 /// Words that buy something, inside of words that do something else. "Pesan" is "to order", and also "a message". They
 /// all stay something to ask about: only the question is another one.
 const NOT_BUYING: &[&str] = &[
@@ -1356,6 +1407,21 @@ mod tests {
 
     fn link(label: &str, href: &str) -> ElementFacts {
         ElementFacts { role: ElementRole::Link, label: label.into(), href: Some(href.into()), ..Default::default() }
+    }
+
+    #[test]
+    fn only_a_wish_for_pages_side_by_side_is_one() {
+        for wish in
+            ["Open them side by side", "Buka berdampingan ya", "Compare both, then use split view.", "両方を並べて", "Don't buy it, put both side by side"]
+        {
+            assert_eq!(wants_split(wish), Some(true), "{wish}");
+        }
+        for no in ["Don’t show them side by side", "jangan berdampingan", "Compare them without split view"] {
+            assert_eq!(wants_split(no), Some(false), "{no}");
+        }
+        for other in ["Compare the two phones", "Split the bill by four", "bandingkan harganya"] {
+            assert_eq!(wants_split(other), None, "{other}");
+        }
     }
 
     #[test]

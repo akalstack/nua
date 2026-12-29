@@ -35,6 +35,8 @@ public struct ChatEntry: Equatable, Sendable, Identifiable {
         case composed(ComposedCard)
         /// What became of several forms that one yes sent.
         case forms([FormLine])
+        /// Two pages that a button puts side by side.
+        case beside(PagePair)
     }
 
     /// A way on, below something that ended early.

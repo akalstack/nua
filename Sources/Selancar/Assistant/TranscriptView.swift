@@ -183,7 +183,7 @@ private struct WaysOn: View {
             }
             Spacer(minLength: 0)
             // At the end, where the text does not run below it.
-            if isNewest, isOver, let page = chats.closedPage(of: chat.id) {
+            if isNewest, isOver, chats.closedPages(of: chat.id).isEmpty, let page = chats.closedPage(of: chat.id) {
                 ChoiceButton(title: say("Open page again"), isMain: false) { shell.reopenPage(of: chat.id, from: .pointer) }
                     .help(say("Open \(page.siteName) again")).transition(.opacity)
             }
@@ -317,6 +317,8 @@ private struct EntryView: View, Equatable {
         case .change(let change):
             ChangeRow(change: change) { chats.core?.undo(change.step, in: chat.id) }
         case .notice(let text): Text(text).words(12).foregroundStyle(Theme.quiet)
+        case .beside(let pair):
+            if isNewest { BesideOffer(shell: shell, chats: chats, chat: chat, pair: pair) }
         case .usedNote(let path):
             Button {
                 chats.core?.openNote(path)

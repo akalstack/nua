@@ -76,12 +76,17 @@ pub struct Openings {
     spent: HashMap<String, u32>,
     fronts: BTreeSet<String>,
     opened: BTreeSet<String>,
+    /// The person asked for pages side by side.
+    wants_split: bool,
 }
 
 impl Openings {
     /// What the person wrote, with the addresses in it.
     pub fn person_wrote(&mut self, text: &str) {
         self.person_words.extend(words_in(text));
+        if let Some(wants) = words::wants_split(text) {
+            self.wants_split = wants;
+        }
         for word in text.split_whitespace() {
             let word = word.trim_matches(|c: char| "()<>[]{}\"'“”‘’,;".contains(c));
             if word.contains("://") || word.contains('/') {
@@ -93,6 +98,10 @@ impl Openings {
                 }
             }
         }
+    }
+
+    pub fn wants_split(&self) -> bool {
+        self.wants_split
     }
 
     pub fn searches(&mut self, address: Option<&str>, query: &str, knows_private: bool) {

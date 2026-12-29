@@ -509,14 +509,17 @@ public struct TabList: Equatable, Sendable {
     public func tabs(ofTask task: String) -> [TabID] { all.filter { $0.task == task }.map(\.id) }
 
     /// Tabs that lie in the list belong to a task from now on. A split view goes along as a whole.
-    public mutating func setAside(_ ids: [TabID], for task: String) {
+    /// From now on it is that task they grow old with.
+    public mutating func setAside(_ ids: [TabID], for task: String, at now: Date = .now) {
         let moving = Set(ids)
         var units: [TabTree.Unit] = []
         var next = tree
         next.mapUnits { unit in
             guard !moving.isDisjoint(with: unit.ids) else { return unit }
             var unit = unit
-            for index in unit.tabs.indices { (unit.tabs[index].task, unit.tabs[index].isEarlier) = (task, false) }
+            for index in unit.tabs.indices {
+                (unit.tabs[index].task, unit.tabs[index].isEarlier, unit.tabs[index].lastUsed) = (task, false, now)
+            }
             units.append(unit)
             return nil
         }
@@ -745,6 +748,7 @@ public struct TabList: Equatable, Sendable {
         let alone = unit.tabs.map { TabTree.Unit($0) }
         func apart(_ units: [TabTree.Unit]) -> [TabTree.Unit] { units.flatMap { $0 == unit ? alone : [$0] } }
         tree.pinned = apart(tree.pinned)
+        tree.aside = apart(tree.aside)
         tree.items = tree.items.flatMap { item -> [TabTree.Item] in
             switch item {
             case .unit(let other): return other == unit ? alone.map(TabTree.Item.unit) : [item]
@@ -763,6 +767,7 @@ public struct TabList: Equatable, Sendable {
         defer { leaveGuest(of: unit) }
         func apart(_ units: [TabTree.Unit]) -> [TabTree.Unit] { units.flatMap { $0 == unit ? [rest, TabTree.Unit(tab)] : [$0] } }
         tree.pinned = apart(tree.pinned)
+        tree.aside = apart(tree.aside)
         tree.items = tree.items.flatMap { item -> [TabTree.Item] in
             switch item {
             case .unit(let other): return other == unit ? [.unit(rest), .unit(TabTree.Unit(tab))] : [item]

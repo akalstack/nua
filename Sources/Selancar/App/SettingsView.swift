@@ -424,6 +424,14 @@ private struct TabSettings: View {
                     Text(LookSettings.after(hours: hours)).tag(hours)
                 }
             }
+            if shell.ai.isOn(.chat) {
+                SettingPicker(
+                    say("Close tabs AI opened"),
+                    selection: Binding(get: { look.taskTabHours }, set: { look.setTaskTabHours($0) })
+                ) {
+                    ForEach(TaskTabAge.choices, id: \.self) { Text(LookSettings.after(hours: $0)).tag($0) }
+                }
+            }
             SwitchRow(
                 title: say("Float videos when their tab is left"),
                 detail: say("A video that plays with sound goes on in a small window, and back into its page when you return"),

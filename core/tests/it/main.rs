@@ -20,6 +20,7 @@ mod routines;
 mod server;
 mod several_forms;
 mod several_pages;
+mod side_by_side;
 mod skills;
 mod tasks;
 mod tool_server;

@@ -31,6 +31,8 @@ final class Space {
     /// What its pinned sites say at a glance. A test puts one with made-up calendars here.
     @ObservationIgnored var glances: Glances
     let extensions: Extensions
+    /// What AI had open in its tasks.
+    let closedPages: ClosedPageList
     @ObservationIgnored let archive: PageArchive
     /// Nil when there is only one engine.
     let playback: Playback?
@@ -75,6 +77,7 @@ final class Space {
             blocking ?? Blocking(engine: engine.blocking, file: folder?.appending(path: "blocking.json"), isPrivate: isPrivate)
         glances = Glances(file: folder?.appending(path: "glance.json"), isPrivate: isPrivate)
         maker.proxy = { [proxy = self.proxy] in proxy.engineProxy }
+        closedPages = ClosedPageList(file: folder?.appending(path: "closedpages.json"))
         archive = PageArchive(folder: folder?.appending(path: "Pages", directoryHint: .isDirectory))
         sites.tellPermissions(engine, isPrivate: isPrivate)
         sites.tellDevices(engine)
@@ -139,6 +142,7 @@ final class Space {
     func flush() async {
         await library.shelf.file.flush()
         await sites.file.flush()
+        await closedPages.flush()
         await search.flush()
         await quickLinks.flush()
         await macros.library.flush()

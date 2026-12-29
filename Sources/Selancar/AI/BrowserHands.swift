@@ -301,7 +301,10 @@ final class BrowserHands {
         for shell in host.shells {
             let store = shell.store
             let done = work.opened.filter { store.tabs[$0]?.task != nil && !isShown($0, in: store) }
-            if !done.isEmpty { store.close(done, from: .pointer, remembers: false) }
+            if !done.isEmpty {
+                chats?.rememberClosed(done, in: store)
+                store.close(done, from: .pointer, remembers: false)
+            }
         }
         rememberTabs()
         host.tidyBehind()

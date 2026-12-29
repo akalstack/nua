@@ -405,11 +405,16 @@ extension ShellModel {
         if let url = chats?.closedPage(of: task) { reopen(url, of: task, from: origin) }
     }
 
-    private func reopen(_ url: URL, of task: ChatID, from origin: ActionOrigin) {
-        guard let chats else { return }
+    func reopen(_ url: URL, of task: ChatID, from origin: ActionOrigin) {
+        if let tab = openBehind(url, of: task, from: origin) { showPage(ofTask: tab, from: origin) }
+    }
+
+    @discardableResult
+    func openBehind(_ url: URL, of task: ChatID, from origin: ActionOrigin) -> TabID? {
+        guard let chats else { return nil }
         let tab = store.open(url, activate: false, task: chats.task(of: task), from: origin)
         chats.attach(tab, to: task)
-        showPage(ofTask: tab, from: origin)
+        return tab
     }
 
     var canShowFullChat: Bool { chat != nil && view == .page && (panel != .page || isShowingTask || !isInSplit) }

@@ -4,6 +4,7 @@ use super::wish::{Undo, own_step};
 use super::*;
 use crate::a2ui::Maker;
 use crate::cards::{CardKind, ResultCard};
+use crate::chat::OfferedPage;
 use crate::notebook::Notebook;
 use crate::routines::RoutinePlan;
 use crate::routines::time::When;
@@ -180,6 +181,39 @@ impl ChatState {
         self.add_part(MessagePart::Card { card });
         self.save();
         Reply { text: format!("The person sees the card. Do not write it out again.{next}{missing}"), ..Default::default() }
+    }
+
+    /// A button for two pages, with the names the browser has for them.
+    /// - `instead`: AI wanted to do it by itself.
+    pub(super) async fn offer_side_by_side(self: &Arc<Self>, left: &str, right: &str, instead: bool) -> Reply {
+        let is_there = {
+            let id = self.message_id();
+            let record = lock(&self.record);
+            let message = record.messages.iter().rfind(|m| m.id == id).or(record.messages.last());
+            message.is_some_and(|m| m.parts.iter().any(|p| matches!(p, MessagePart::Beside { .. })))
+        };
+        if is_there {
+            return Reply::error("There is such a button in this answer already. One is enough.");
+        }
+        let all = BrowserAction::FindTabs { query: String::new() };
+        let tabs = match self.browser_call(self.shared.browser.perform(self.id.clone(), None, all, Facts::default())).await {
+            Ok(outcome) => outcome.tabs,
+            Err(e) => return Reply::error(e.to_string()),
+        };
+        let page = |id: &str| {
+            let tab = tabs.iter().find(|t| t.id == id && lock(&self.gate).can_see(t))?;
+            Some(OfferedPage { tab: tab.id.clone(), url: tab.url.clone(), title: tools::clip(&tools::visible(&tab.title), 200) })
+        };
+        let (Some(left), Some(right)) = (page(left), page(right)) else {
+            return Reply::error("One of these tabs is closed.");
+        };
+        self.add_part(MessagePart::Beside { left, right });
+        self.save();
+        let why = if instead { "The person did not ask for pages side by side, so nothing moved. " } else { "" };
+        Reply {
+            text: format!("{why}Below your answer is a button that opens both side by side. It has their names, so do not describe it."),
+            ..Default::default()
+        }
     }
 
     /// Puts cards into the chat, or changes those that stand there. Returns their words, and what did not fit.

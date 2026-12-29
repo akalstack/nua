@@ -588,6 +588,7 @@ final class ChatController {
     /// What is needed to bring back a chat that was deleted.
     struct Deleted {
         fileprivate var chat: Chat
+        fileprivate var task: String
         fileprivate var owners: Set<TabID>
         fileprivate var left: Left?
         fileprivate var isOfRoutine: Bool
@@ -602,7 +603,8 @@ final class ChatController {
         stop(id)
         for shell in host.visible { if let input = shell.taskInputs[id] { keepUnsent(input, of: id) } }
         let deleted = Deleted(
-            chat: chat, owners: book.tabs(of: id), left: unsent[id], isOfRoutine: isOfRoutine(id), outside: outside[id],
+            chat: chat, task: task(of: id), owners: book.tabs(of: id), left: unsent[id], isOfRoutine: isOfRoutine(id),
+            outside: outside[id],
             core: core?.hide(id))
         forget(id)
         return deleted
@@ -620,7 +622,10 @@ final class ChatController {
         takeOverOwners()
     }
 
-    func finish(_ deleted: Deleted) { if let known = deleted.core { core?.finish(known) } }
+    func finish(_ deleted: Deleted) {
+        forgetClosed(ofTask: deleted.task)
+        if let known = deleted.core { core?.finish(known) }
+    }
 
     /// Nothing here knows it any more.
     func forget(_ id: ChatID) {

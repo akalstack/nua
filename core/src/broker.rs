@@ -595,6 +595,11 @@ impl ChatState {
             Ok(Request::ChangeSkill { skill, change }) => return self.change_skill(&skill, change).await,
             Ok(Request::MoreTools { group }) => return self.more_tools(&group),
             Ok(Request::AskPerson { question, options, many }) => return self.ask_person(&question, &options, many).await,
+            Ok(Request::OfferSideBySide { left, right }) => return self.offer_side_by_side(&left, &right, false).await,
+            // On its own idea AI only offers it, in every mode.
+            Ok(Request::Do { action: BrowserAction::SplitTabs { left, right }, .. }) if !lock(&self.gate).wants_split() => {
+                return self.offer_side_by_side(&left, &right, true).await;
+            }
             Ok(Request::SendForms(forms)) => return self.send_forms(forms).await,
             Ok(Request::YourTurn { tab, task }) => return self.your_turn(tab, &task).await,
             Ok(Request::SignIn { tab }) => return self.sign_in(tab).await,
@@ -1526,7 +1531,7 @@ mod tests {
         chat.deleted.store(false, Ordering::SeqCst);
         let file = chat.shared.store.folder().join("chats/check/chat.json");
         let written = || std::fs::read_to_string(&file).unwrap_or_default();
-        let (mut kept, mut times) = (String::new(), 0);
+        let (mut kept, mut times, began) = (String::new(), 0, Instant::now());
         for step in 0..100 {
             lock(&chat.record).title = format!("step {step}");
             chat.save();
@@ -1535,7 +1540,9 @@ mod tests {
                 (kept, times) = (written(), times + 1);
             }
         }
-        assert!((1..=2).contains(&times), "written {times} times");
+        // The rule is about once a second. A busy Mac takes longer for the steps, and may write once more for it.
+        let most = 2 + began.elapsed().as_secs() / SAVE_REST.as_secs();
+        assert!((1..=most).contains(&times), "written {times} times in {:?}", began.elapsed());
         assert!(kept.contains("step "), "the first is there at once");
         for _ in 0..100 {
             if written().contains("step 99") {

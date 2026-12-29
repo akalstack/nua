@@ -51,6 +51,12 @@ struct SettingsCatalog {
                 get: { days(look.earlierHours) },
                 set: { value in look.setEarlierHours(LookSettings.earlierChoices.first { days($0) == value } ?? 0) }),
             Item(
+                key: "ai-tabs-days", title: say("Days until tabs AI opened close"),
+                words: say(search: "task unused old tidy never"),
+                place: .earlier, values: TaskTabAge.choices.map(days),
+                get: { days(look.taskTabHours) },
+                set: { value in look.setTaskTabHours(TaskTabAge.choices.first { days($0) == value } ?? 0) }),
+            Item(
                 key: "sidebar-side", title: say("Side of the sidebar"), words: say("left right"), place: .sidebar,
                 values: SidebarSide.allCases.map(\.rawValue), get: { look.side.rawValue },
                 set: { SidebarSide(rawValue: $0).map(look.set) }),

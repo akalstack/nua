@@ -34,20 +34,34 @@ struct TaskTabs: View {
 
     var body: some View {
         let _ = WorkCount.built("TaskTabs")
-        let tabs = chats.openedTabs(of: chat.id)
-        if !tabs.isEmpty {
+        let tabs = chats.openedTabs(of: chat.id), closed = chats.closedPages(of: chat.id)
+        if !tabs.isEmpty || !closed.isEmpty {
             let isOpen = chat.folds.isOpen(Self.fold)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    line(tabs, isOpen: isOpen).fixedSize().layoutPriority(1)
+                    line(tabs, closed, isOpen: isOpen).fixedSize().layoutPriority(1)
+                    if !closed.isEmpty {
+                        Button {
+                            shell.reopenClosedPages(of: chat.id, from: .pointer)
+                        } label: {
+                            Text(say("Reopen")).words(12, .medium).foregroundStyle(Theme.accent)
+                                .padding(.horizontal, 8).frame(height: 26).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle(scale: 0.97))
+                        .accessibilityLabel(
+                            say(closed.count, "Reopen the tab AI opened", "Reopen \(closed.count) tabs AI opened"))
+                    }
                     Spacer(minLength: 0)
                     if shell.view == .page, let page = shell.ownPage { WayBack(shell: shell, page: page) }
                 }
                 if isOpen {
                     FadingScroll {
-                        VStack(spacing: 1) { ForEach(tabs, id: \.self) { TaskTabRow(shell: shell, chats: chats, id: $0) } }
+                        VStack(spacing: 1) {
+                            ForEach(tabs, id: \.self) { TaskTabRow(shell: shell, chats: chats, id: $0) }
+                            ForEach(closed) { ClosedTabRow(shell: shell, chat: chat.id, page: $0) }
+                        }
                     }
-                    .frame(height: min(CGFloat(tabs.count), 5.5) * (Self.rowHeight + 1))
+                    .frame(height: min(CGFloat(tabs.count + closed.count), 5.5) * (Self.rowHeight + 1))
                     .transition(.opacity)
                 }
             }
@@ -57,7 +71,13 @@ struct TaskTabs: View {
         }
     }
 
-    private func line(_ tabs: [TabID], isOpen: Bool) -> some View {
+    private func words(_ tabs: Int, closed: Int) -> String {
+        if tabs == 0 { return say(closed, "Closed the tab AI opened", "Closed \(closed) tabs AI opened") }
+        let open = say(tabs, "1 tab", "\(tabs) tabs")
+        return closed == 0 ? open : say("\(open), \(closed) closed")
+    }
+
+    private func line(_ tabs: [TabID], _ closed: [ClosedPages.Page], isOpen: Bool) -> some View {
         Button {
             chat.folds.toggle(Self.fold)
         } label: {
@@ -67,7 +87,7 @@ struct TaskTabs: View {
                         SiteIcon(site: shell.profile.tab(id)?.url?.siteName ?? "", size: 15, store: shell.store)
                     }
                 }
-                Text(say(tabs.count, "1 tab", "\(tabs.count) tabs")).words(12, .medium)
+                Text(words(tabs.count, closed: closed.count)).words(12, .medium)
                     .foregroundStyle(Theme.quiet)
                 Sign("chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.symbol)
                     .rotationEffect(.degrees(isOpen ? 90 : 0))
@@ -78,7 +98,11 @@ struct TaskTabs: View {
         }
         .buttonStyle(PressStyle(scale: 0.98))
         .pointed { isHovering = $0 }
-        .accessibilityLabel(say(tabs.count, "1 tab of this task", "\(tabs.count) tabs of this task"))
+        .accessibilityLabel(
+            closed.isEmpty
+                ? say(tabs.count, "1 tab of this task", "\(tabs.count) tabs of this task")
+                : words(tabs.count, closed: closed.count)
+        )
         .accessibilityValue(isOpen ? say("Open") : say("Closed"))
     }
 }
@@ -107,6 +131,40 @@ struct WayBack: View {
         }
         .buttonStyle(PressStyle(scale: 0.97))
         .help(say("The task goes on beside it"))
+    }
+}
+
+/// A tab that is closed. A click opens its page again, in the same task.
+private struct ClosedTabRow: View {
+    let shell: ShellModel
+    let chat: ChatID
+    let page: ClosedPages.Page
+    @State private var isHovering = false
+
+    /// Written by the page, so without signs that turn text around.
+    private var name: String { AddressTitle.shown(page.displayTitle, beside: page.url.siteName) ?? page.url.siteName }
+
+    var body: some View {
+        Button {
+            shell.reopen(page, of: chat, from: .pointer)
+        } label: {
+            HStack(spacing: 8) {
+                SiteIcon(site: page.url.siteName, size: 16, store: shell.store).opacity(0.6)
+                Text(name).words(13).foregroundStyle(Theme.quiet).lineLimit(1).layoutPriority(1)
+                if name != page.url.siteName {
+                    Text(page.url.siteName).words(12).foregroundStyle(Theme.quiet).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8).frame(height: 32)
+            .background(Rounded(8).fill(isHovering ? Theme.hover : .clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle(scale: 1))
+        .pointed { isHovering = $0 }
+        .help(page.url.absoluteString)
+        .accessibilityLabel(say("\(name), closed"))
+        .accessibilityHint(say("Opens the page again"))
     }
 }
 

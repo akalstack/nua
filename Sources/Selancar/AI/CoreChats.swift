@@ -126,6 +126,8 @@ final class CoreChats {
             controller.takeTabs(in: shell)
             returnUnsent(in: shell)
         }
+        await controller.forgetClosedOfGoneChats()
+        if let look = host.visible.first?.look { await controller.closeUnused(hours: look.taskTabHours) }
     }
     private(set) var hasLoaded = false
     /// Chats with news from before that.

@@ -56,7 +56,7 @@ extension ShellModel {
     // MARK: Clear
 
     /// Somebody still needs it: it plays, records or loads a file, AI works on it, or words for AI wait in it.
-    private func isNeeded(_ id: TabID) -> Bool {
+    func isNeeded(_ id: TabID) -> Bool {
         isUsedByPerson(id) || store.needsPage(id) || chats?.marks[id] != nil
     }
 

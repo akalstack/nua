@@ -371,6 +371,11 @@ impl Gate {
         self.openings.person_wrote(text);
     }
 
+    /// Only their own words count, never those of a page, and in no mode anything else.
+    pub fn wants_split(&self) -> bool {
+        self.openings.wants_split()
+    }
+
     fn knows_private(&self) -> bool {
         self.memory.private_sources.iter().any(|from| !self.memory.only_results.contains(from))
     }

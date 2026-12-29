@@ -73,7 +73,7 @@ struct CloseOpenedButton: View {
         if !opened.isEmpty {
             ChoiceButton(
                 title: say(opened.count, "Close the tab AI opened", "Close \(opened.count) tabs AI opened"), isMain: false
-            ) { shell.closeTabs(opened, from: .pointer, endsTasks: true) }
+            ) { shell.closeOpenedTabs(opened, from: .pointer) }
         }
     }
 }

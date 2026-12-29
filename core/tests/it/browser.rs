@@ -387,6 +387,7 @@ impl Browser for Pretend {
             A::InstallExtension { id } => state.log.push(format!("install {id}")),
             A::SaveQuickLink { link } => state.log.push(format!("quick link {}", link.name)),
             A::SaveBookmark { url, .. } => state.log.push(format!("bookmark {url}")),
+            A::SplitTabs { left, right } => state.log.push(format!("split {left} {right}")),
             A::CloseTabs { tabs } => state.tabs.retain(|t| !tabs.contains(&t.id)),
             _ => {}
         }

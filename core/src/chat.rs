@@ -95,6 +95,19 @@ pub enum MessagePart {
         id: String,
         forms: Vec<SentForm>,
     },
+    /// Two pages that belong together. A button puts them side by side, and nothing moves before.
+    Beside {
+        left: OfferedPage,
+        right: OfferedPage,
+    },
+}
+
+/// A page as the browser names it. AI only says which one.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, uniffi::Record)]
+pub struct OfferedPage {
+    pub tab: String,
+    pub url: String,
+    pub title: String,
 }
 
 /// One of several forms on one card, by its tab.

@@ -115,9 +115,9 @@ extension ShellModel {
 
     /// Pages never get narrower than they may be: where they and the chat have no room together, the chat folds away. The AI
     /// button brings it back.
-    private func foldChatForGuest(from origin: ActionOrigin) {
+    func foldChatForGuest(from origin: ActionOrigin) {
         guard isInSplit, let window = (stage as? NSView)?.bounds.size, let area = areaWithoutPanel,
-            let pages = store.tabs.split(of: store.activeID), pages.panes.contains(where: store.tabs.isGuest),
+            let pages = store.tabs.split(of: store.activeID), pages.panes.contains(where: { store.tabs[$0]?.task != nil }),
             pages.fits(in: area),
             // Where the chat lies over the pages it would hide the one of AI.
             split == nil || layout(in: window).isPanelFloating

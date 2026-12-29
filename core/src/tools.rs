@@ -60,7 +60,7 @@ pub struct Tool {
 pub const GROUPS: [(&str, &str); 5] = [
     (
         "browser",
-        "group, close, pin, move and split tabs, bookmarks, Quick Links, Selancar's settings, a theme for how the browser looks, remove things, extensions",
+        "group, close, pin, move and split tabs, offer_side_by_side for two pages that belong together, bookmarks, Quick Links, Selancar's settings, a theme for how the browser looks, remove things, extensions",
     ),
     ("make", "reminders, routines, skills, set up a connector"),
     (
@@ -76,7 +76,9 @@ pub const GROUPS: [(&str, &str); 5] = [
 
 fn group_of(tool: &str) -> Option<&'static str> {
     Some(match tool {
-        "organize_tabs" | "save_bookmark" | "save_quick_link" | "change_setting" | "make_theme" | "remove" | "install_extension" => "browser",
+        "organize_tabs" | "offer_side_by_side" | "save_bookmark" | "save_quick_link" | "change_setting" | "make_theme" | "remove" | "install_extension" => {
+            "browser"
+        }
         "make_routine" | "remind" | "save_skill" | "change_skill" | "set_up_connector" => "make",
         "show_card" | "make_card" | "collect" | "save_result" | "read_download" | "tell_when_done" => "results",
         "remember" | "find_chats" | "find_notes" | "read_note" | "save_note" => "memory",
@@ -241,12 +243,18 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
         (
             (false, true, false),
             "organize_tabs",
-            "Closes, groups, pins, unpins, moves or splits tabs. The person can undo it.",
+            "Closes, groups, pins, unpins, moves or splits tabs. Split only when the person asked for it. The person can undo it.",
             object(
                 json!({"do": {"type": "string", "enum": ["close", "group", "pin", "unpin", "move", "split"]}, "tabs": {"type": "array", "items": {"type": "integer"}},
                 "name": text("The group's name."), "position": {"type": "integer", "description": "New place, from 1."}}),
                 &["do", "tabs"],
             ),
+        ),
+        (
+            (false, false, false),
+            "offer_side_by_side",
+            "Puts a button below your answer that opens two pages side by side. For two that belong together, such as two products or a text and its source. Nothing moves until the person clicks. Once per answer.",
+            object(json!({"tabs": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}}), &["tabs"]),
         ),
         (
             (false, true, false),
@@ -608,6 +616,10 @@ pub enum Request {
     MakeRoutine(Box<RoutinePlan>),
     /// The tab and the button of each.
     SendForms(Vec<(String, u64)>),
+    OfferSideBySide {
+        left: String,
+        right: String,
+    },
     UseSkill {
         skill: String,
         file: Option<String>,
@@ -958,6 +970,13 @@ pub fn parse(name: &str, args: &Value, numbers: &Numbers) -> Result<Request, Str
             "settings" => BrowserAction::Show { target: string(args, "setting").map(|key| ShowTarget::Setting { key }).unwrap_or(ShowTarget::Settings) },
             _ => return Err("\"what\" must be tab, history, bookmarks, downloads or settings.".into()),
         },
+        "offer_side_by_side" => {
+            let tabs = list("tabs")?.iter().map(|n| numbers.tab(&json!({"tab": n}))).collect::<Result<Vec<_>, String>>()?;
+            return match <[String; 2]>::try_from(tabs) {
+                Ok([left, right]) if left != right => Ok(Request::OfferSideBySide { left, right }),
+                _ => Err("\"tabs\" needs two different tabs.".into()),
+            };
+        }
         "organize_tabs" => {
             let tabs = list("tabs")?.iter().map(|n| numbers.tab(&json!({"tab": n}))).collect::<Result<Vec<_>, String>>()?;
             if tabs.is_empty() {
@@ -1207,6 +1226,7 @@ mod tests {
             "private_entry",
             "sign_in",
             "send_forms",
+            "offer_side_by_side",
             "page_problems",
             "set_up_connector",
             "remind",

@@ -399,12 +399,17 @@ nonisolated struct Transcript: Sendable {
                 }
                 let isOver = message.ending != nil || !isWorking
                 result.append(ChatEntry(id: id(name), content: .forms(forms.map { $0.line(isOver: isOver) })))
+            // At the end, where the answer was read.
+            case .beside: break
             case .notice(let notice):
                 close(true)
                 result.append(ChatEntry(id: id(name), content: .notice(Self.words(notice))))
             }
         }
         close(!isOpen)
+        if message.ending != nil || !isWorking, let pair = message.parts.compactMap({ $0.pair }).last {
+            result.append(ChatEntry(id: id(message.id + " beside"), content: .beside(pair)))
+        }
         if let ending = message.ending, let entry = Self.entry(ending) {
             let offers = isLast ? entry.offers : []
             result.append(ChatEntry(id: id(message.id + " end"), content: entry.content, offers: offers))
@@ -794,5 +799,19 @@ extension ResultTable {
         Table(
             id: id, title: title, columns: columns,
             rows: rows.map { TableRow(cells: $0.map { TableCell(text: $0.text, source: $0.source?.absoluteString) }) })
+    }
+}
+
+nonisolated extension MessagePart {
+    fileprivate var pair: PagePair? {
+        guard case .beside(let left, let right) = self, let left = left.shown, let right = right.shown else { return nil }
+        return PagePair(left, right)
+    }
+}
+
+nonisolated extension OfferedPage {
+    fileprivate var shown: ClosedPages.Page? {
+        guard let id = TabID(text: tab), let url = URL(string: url) else { return nil }
+        return ClosedPages.Page(id: id, url: url, title: title)
     }
 }
