@@ -114,10 +114,11 @@ extension AppTests {
             try await until("the end of the task", seconds: 60) { !chat.isRunning && shell.canReplay(chat) }
             let files = try #require(shell.center?.shared.replays.files), profile = try #require(shell.center?.host.id)
             let core = try #require(shell.chats?.core?.core(chat.id))
+            // A picture can come a moment after its step, and the task does not wait for the last one.
+            try await until("the last step") { await files.steps(of: core, in: profile).count >= turns * 3 }
             await files.flush()
             let seconds = Double((ContinuousClock.now - start).components.seconds) + 1
             let steps = await files.steps(of: core, in: profile).count, writes = await files.writes
-            #expect(steps >= turns * 3, "the task has to be a long one")
             #expect(Double(writes) <= seconds + 2, "\(writes) times for \(steps) steps in \(seconds) s")
             let kept = await files.size(), written = Double(Usage.now().written - before) / 1e6
             // Beside the pictures, which are written once each.

@@ -5,16 +5,15 @@ import VisionKit
 
 /// The words in a picture, read by macOS on this Mac.
 enum PictureText {
-    /// Live Text is a part of macOS that is ready at once. It runs on the part of the Mac made for such work, and when that is
-    /// in trouble it can wait for ever. So it gets a limit, and the other way takes the usual processor.
+    /// Live Text is the best macOS has, but it needs files that macOS prepares and also throws away, always again when the
+    /// disk is nearly full. Without them it waits for ever or says that there are no words. So it gets a limit, and when it
+    /// finds nothing, the simple recognition looks too: it needs no such files, but knows only a few languages.
     /// - Returns: Nil when macOS could not look at it.
     static func read(_ picture: CGImage) async -> String? {
-        // After macOS cleaned up what it had prepared for this, the first ones to ask get an error while it does that again.
-        for _ in 0..<2 {
-            if ImageAnalyzer.isSupported, let text = await withLimit(.seconds(12), { await readLive(picture) }) { return text }
-            if let text = await readSlowly(picture) { return text }
-        }
-        return nil
+        let live = ImageAnalyzer.isSupported ? await withLimit(.seconds(12), { await readLive(picture) }) : nil
+        if let live, !live.isEmpty { return live }
+        if let simple = await readSimply(picture), !simple.isEmpty { return simple }
+        return live
     }
 
     private static func readLive(_ picture: CGImage) async -> String? {
@@ -38,14 +37,9 @@ enum PictureText {
         return nil
     }
 
-    @concurrent private static func readSlowly(_ picture: CGImage) async -> String? {
+    @concurrent static func readSimply(_ picture: CGImage) async -> String? {
         let look = VNRecognizeTextRequest()
-        look.recognitionLevel = .accurate
-        look.usesLanguageCorrection = true
-        look.automaticallyDetectsLanguage = true
-        for (stage, devices) in (try? look.supportedComputeStageDevices) ?? [:] {
-            look.setComputeDevice(devices.first { if case .cpu = $0 { true } else { false } }, for: stage)
-        }
+        look.recognitionLevel = .fast
         guard (try? VNImageRequestHandler(cgImage: picture).perform([look])) != nil else { return nil }
         return (look.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
     }

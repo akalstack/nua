@@ -141,9 +141,12 @@ extension AppTests {
                 return image.cgImage(forProposedRect: nil, context: nil, hints: nil)
             }
             await shell.copyText(from: { picture("Boats leave\nat seven") }, to: board)
-            // Live Text may join lines that belong together, and the older way keeps them apart.
+            // Live Text may join lines that belong together, and the simple way keeps them apart.
             let words = board.string(forType: .string)
             #expect(words?.split(whereSeparator: \.isWhitespace).joined(separator: " ") == "Boats leave at seven")
+            // Live Text says that there are no words while macOS prepares its files again. Then this one has them.
+            let boats = try #require(picture("Boats leave"))
+            #expect(await PictureText.readSimply(boats)?.trimmed == "Boats leave")
             await shell.copyText(from: { picture("") }, to: board)
             #expect(shell.notice?.text == say("No text was found in this picture"))
             #expect(board.string(forType: .string) == words, "what was copied before stays")
