@@ -419,9 +419,7 @@ private struct PageOverlay: View {
             }
             if let page, page.choosesPicture, page.trouble == nil { PicturePart(shell: shell, page: page) }
             AIItem(.browsing, "pointer", shell.ai) {
-                if let id = pane.tab, let presence = shell.chats?.presences[id] {
-                    AgentPointer(presence: presence)
-                }
+                if let id = pane.tab { AgentPointerOver(shell: shell, tab: id) }
                 if let id = pane.tab, let mark = shell.chats?.marks[id], mark == .working || mark == .paused {
                     AgentFrame(mark: mark).transition(.opacity)
                 }
@@ -429,37 +427,5 @@ private struct PageOverlay: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .allowsHitTesting(page?.trouble != nil || page?.suggestions != nil || page?.choosesPicture == true)
-    }
-}
-
-/// Shows what AI is about to do: the pointer glides there and the target lights up before the click.
-private struct AgentPointer: View {
-    let presence: AgentPresence
-    @Environment(MotionSettings.self) private var motion
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color.clear
-            if let target = presence.target {
-                Rounded(6)
-                    .fill(Theme.accent.opacity(0.16))
-                    .strokeBorder(Theme.accent, lineWidth: 2)
-                    .frame(width: target.width + 12, height: target.height + 8)
-                    .offset(x: target.minX - 6, y: target.minY - 4)
-                    .transition(.opacity)
-            }
-            if let pointer = presence.pointer {
-                Sign("cursorarrow")
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
-                    .shadow(color: Theme.shadow.opacity(0.35), radius: 3, y: 1)
-                    .scaleEffect(presence.isPressing ? 0.8 : 1, anchor: .topLeading)
-                    .animation(motion.move(presence.isPressing ? .pressDown : .pressUp), value: presence.isPressing)
-                    .offset(x: pointer.x - 2, y: pointer.y - 2)
-                    .transition(.opacity)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(say("AI is working on this page"))
     }
 }

@@ -42,8 +42,6 @@ struct MotionToken {
     /// Setup opens into the window, and its steps follow each other.
     static let opening = MotionToken(response: 0.62, damping: 0.95)
     static let setupStep = MotionToken(response: 0.40, damping: 0.92)
-    /// The pretend pointer glides to its next target.
-    static let agentPointer = MotionToken(response: 0.55, damping: 0.86)
     /// A message on its way into the chat, and the question that glides near the top. About a third of a second.
     static let message = MotionToken(response: 0.30, damping: 1)
     static let messageFromKeyboard = MotionToken(response: 0.22, damping: 1)

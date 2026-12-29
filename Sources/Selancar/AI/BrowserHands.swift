@@ -399,6 +399,12 @@ final class BrowserHands {
         return pages.contains(tab) && shell.view == .page && shell.isWindowVisible
     }
 
+    /// Shown small, beside the chat or with the other pages of the task.
+    func isInPicture(_ tab: TabID) -> Bool {
+        guard let shell = host.shell(of: tab), shell.isWindowVisible else { return false }
+        return shell.pagesTogether.contains(tab) || (shell.stage as? StageView)?.picture?.showsPage(tab) == true
+    }
+
     // MARK: Facts
 
     func page(_ tab: TabID) throws -> any PageActions & PageEngine {
@@ -488,7 +494,27 @@ final class BrowserHands {
         return .PageChanged
     }
 
+    /// What the step that may be asked about would use. When AI asks first, its arrow goes there.
+    private(set) var asksAbout: [TabID: UInt64] = [:]
+
+    func pointAtQuestion(in tab: TabID, of chat: String) async {
+        guard let element = asksAbout[tab], isInView(tab) || isInPicture(tab), let page = try? page(tab),
+            let box = await reveal(element, in: tab, page, isCalm: true)
+        else { return }
+        await chats?.aim(at: box, in: tab, of: chat, .asks, waits: false)
+    }
+
+    private static func element(of action: BrowserAction) -> UInt64? {
+        switch action {
+        case .click(_, let element), .typeText(_, let element, _, _), .choose(_, let element, _), .upload(_, let element, _, _):
+            element
+        case .fillIn(_, let fields): fields.first?.element
+        default: nil
+        }
+    }
+
     func facts(_ chat: String, _ action: BrowserAction) async throws -> Facts {
+        if let tab = Self.page(of: action)?.tab { asksAbout[tab] = Self.element(of: action) }
         // Before the question, so what the person should know stands above it.
         if Self.page(of: action)?.doing == .acting { chats?.willAct(chat) }
         var facts: Facts
@@ -645,30 +671,30 @@ final class BrowserHands {
         case .goBack(let tab): return try await goBack(id(tab), expected, chat)
         case .click(let tab, let element):
             let id = try id(tab)
-            try await aim(at: element, in: id, chat, presses: true)
+            try await aim(at: element, in: id, chat, .clicking)
             return try await act(.press, PageScript.press, elements: [element], in: id, expected, chat)
         case .typeText(let tab, let element, let text, let submit):
             let id = try id(tab)
-            try await aim(at: element, in: id, chat)
+            try await aim(at: element, in: id, chat, .typing)
             return try await act(
                 .type([text], submits: submit), PageScript.type, elements: [element],
                 ["texts": PageReader.list([text]), "submits": submit], in: id, expected,
                 chat)
         case .fillIn(let tab, let fields):
             let id = try id(tab)
-            if let first = fields.first { try await aim(at: first.element, in: id, chat) }
+            if let first = fields.first { try await aim(at: first.element, in: id, chat, .typing) }
             return try await act(
                 .type(fields.map(\.text), submits: false), PageScript.type, elements: fields.map(\.element),
                 ["texts": PageReader.list(fields.map(\.text)), "submits": false], in: id, expected, chat)
         case .choose(let tab, let element, let option):
             let id = try id(tab)
-            try await aim(at: element, in: id, chat)
+            try await aim(at: element, in: id, chat, .choosing)
             return try await act(
                 .choose(option), PageScript.choose, elements: [element], ["option": option], in: id, expected, chat)
         case .upload(let tab, let element, let path, let name):
             let id = try id(tab)
             let file = try await Self.file(at: path)
-            try await aim(at: element, in: id, chat)
+            try await aim(at: element, in: id, chat, .adding)
             return try await act(
                 nil, PageScript.upload, elements: [element], ["name": name, "mime": file.mime, "data": file.data], in: id,
                 expected,
@@ -1039,12 +1065,12 @@ final class BrowserHands {
     // MARK: Pressing and typing
 
     /// Shows where AI acts, but only to someone who looks.
-    private func aim(at element: UInt64, in tab: TabID, _ chat: String, presses: Bool = false) async throws {
+    private func aim(at element: UInt64, in tab: TabID, _ chat: String, _ deed: PointerDeed) async throws {
         let (page, _) = try await enter(tab, chat)
-        guard isInView(tab) else { return }
-        let isCalm = host.motion.effects == .reduced
-        guard let box = await reveal(element, in: tab, page, isCalm: isCalm) else { return }
-        await chats?.aim(at: box, in: tab, of: chat, presses: presses)
+        let isLarge = isInView(tab)
+        guard isLarge || isInPicture(tab) else { return }
+        guard let box = await reveal(element, in: tab, page, isCalm: !isLarge || host.motion.effects == .reduced) else { return }
+        await chats?.aim(at: box, in: tab, of: chat, deed, waits: isLarge)
         try check(chat, tab)
     }
 
@@ -1079,10 +1105,18 @@ final class BrowserHands {
             if sends, !found.blocks { waitsFor[tab] = first }
             throw BrowserError.PersonCheck(maker: found.maker)
         }
+        var hasPressed = false
         let answer =
             if let step, let input = page as? any PageInput {
-                try await PageHand.doByHand(step, elements, values, on: spot, input, watch) { try check(chat, tab) }
+                try await PageHand.doByHand(step, elements, values, on: spot, input, watch) { [weak self] in
+                    hasPressed = true
+                    self?.chats?.didPress(at: CGPoint(x: $0.x * page.zoom, y: $0.y * page.zoom), in: tab)
+                } check: {
+                    try check(chat, tab)
+                }
             } else { try await run(script, values, on: spot, watch) }
+        // It has no place for a hand, so the page was told by itself.
+        if case .press? = step, !hasPressed, answer == "done" { chats?.didPress(at: nil, in: tab) }
         switch answer {
         case "changed": throw BrowserError.PageChanged
         case "disabled":
@@ -1090,7 +1124,7 @@ final class BrowserHands {
         case "no option": throw BrowserError.NotFound(what: "that option")
         default: break
         }
-        chats?.didPress(in: tab)
+        chats?.didAct(in: tab)
         // What a page does because of it begins a moment later.
         try await Task.sleep(for: .milliseconds(130))
         try await waitUntilLoaded(tab, watch)

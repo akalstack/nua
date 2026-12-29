@@ -203,7 +203,7 @@ struct WindowPicture: View {
                     .offset(y: 49).transition(.opacity)
                 }
                 if ai.isOn(.browsing) {
-                    Sign("cursorarrow").font(.system(size: 34, weight: .semibold)).foregroundStyle(Theme.accent)
+                    SoftArrowPicture(scale: 1.4)
                         .offset(x: width * 0.74, y: 124).transition(.opacity)
                 }
             }

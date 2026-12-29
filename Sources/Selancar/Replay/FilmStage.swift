@@ -59,8 +59,12 @@ final class FilmStage {
         page.masksToBounds = true
         page.cornerCurve = .continuous
         ring.borderWidth = 2.5
-        glow.borderWidth = 2
-        glow.cornerRadius = 6
+        glow.borderWidth = 1
+        glow.cornerRadius = 9
+        glow.cornerCurve = .continuous
+        glow.shadowOffset = .zero
+        glow.shadowRadius = 7
+        glow.shadowOpacity = 0.35
         for sheet in sheets {
             sheet.contentsGravity = .resize
             sheet.minificationFilter = .trilinear
@@ -140,9 +144,11 @@ final class FilmStage {
         let step = reel.film.steps[moment.step]
         glow.isHidden = moment.glow <= 0 || step.mark == nil
         if let mark = step.mark, moment.glow > 0 {
-            glow.frame = place(mark).insetBy(dx: -4, dy: -3)
+            glow.frame = place(mark).insetBy(dx: -4, dy: -4)
             glow.opacity = Float(moment.glow)
-            glow.borderColor = colors.accent
+            glow.borderColor = colors.accent.copy(alpha: 0.35)
+            glow.shadowColor = colors.accent
+            glow.shadowPath = CGPath(roundedRect: glow.bounds, cornerWidth: 9, cornerHeight: 9, transform: nil)
             glow.backgroundColor = colors.accent.copy(alpha: 0.14)
         }
         light.isHidden = moment.light == nil
@@ -169,7 +175,8 @@ final class FilmStage {
             let drawn = CGSize(width: drawing.size.width * press, height: drawing.size.height * press)
             pointer.contents = drawing.image
             pointer.frame = CGRect(
-                x: at.x - Self.tip * press, y: at.y - drawn.height + Self.tip * press, width: drawn.width, height: drawn.height)
+                x: at.x - Self.tip.x * press, y: at.y - drawn.height + Self.tip.y * press, width: drawn.width,
+                height: drawn.height)
         }
         words.isHidden = moment.dots == 0 || step.mark == nil
         if moment.dots > 0, let mark = step.mark, let drawing = dots(moment.dots) {
@@ -259,17 +266,15 @@ final class FilmStage {
     }
 
     /// From the corner of the drawing to the tip of the arrow.
-    private static let tip = 4.0
+    private static let tip = CGPoint(x: SoftArrowDrawing.room + SoftArrow.tip.x, y: SoftArrowDrawing.room + SoftArrow.tip.y)
 
     private var pointerDrawing: Drawing? {
-        guard let arrow = symbol("cursorarrow", 22, .semibold, colors.accent) else { return nil }
-        let size = CGSize(width: arrow.size.width + Self.tip * 2, height: arrow.size.height + Self.tip * 2)
-        return drawing("pointer", size) { area in
-            let shadow = NSShadow()
-            shadow.shadowColor = NSColor(cgColor: colors.shadow)?.withAlphaComponent(0.4)
-            (shadow.shadowBlurRadius, shadow.shadowOffset) = (3, NSSize(width: 0, height: -1))
-            shadow.set()
-            arrow.draw(in: area.insetBy(dx: Self.tip, dy: Self.tip))
+        let size = SoftArrowDrawing.size(1)
+        return drawing("pointer", size) { _ in
+            guard let context = NSGraphicsContext.current?.cgContext else { return }
+            context.translateBy(x: 0, y: size.height)
+            context.scaleBy(x: 1, y: -1)
+            SoftArrowDrawing.draw(in: context, SoftArrow.colors(for: Shade(colors.accent) ?? .black), 1)
         }
     }
 

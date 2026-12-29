@@ -20,7 +20,8 @@ extension EngineCheck {
         }
 
         /// - Returns: "done", or why not.
-        func step(_ step: BrowserHands.Step, _ labels: [String]) async -> String {
+        func step(_ step: BrowserHands.Step, _ labels: [String], presses: @escaping (CGPoint) -> Void = { _ in }) async -> String
+        {
             guard let said = await read() else { return "cannot be read" }
             var found: [ElementFacts] = []
             for label in labels {
@@ -40,7 +41,8 @@ extension EngineCheck {
                     "expected": try await PageReader.expected(facts, in: spot.place == nil ? nil : found.first?.frameUrl),
                     "option": "",
                 ]
-                return try await PageHand.doByHand(step, found.map(\.id), values, on: spot, input, watch) {} ?? "nothing"
+                return try await PageHand.doByHand(step, found.map(\.id), values, on: spot, input, watch, presses: presses) {}
+                    ?? "nothing"
             } catch { return "\(error)" }
         }
     }
@@ -71,6 +73,8 @@ extension EngineCheck {
         check(
             "a press finds its button on a larger page", await wait(2) { title(desk, has: "pressed") },
             "\(pressed), \(page.engine.zoom), \(desk.page.state.title)")
+        await tip(desk, "Press me", "on a larger page")
+        await tip(desk, "Far below", "on a larger page that was scrolled")
         page.engine.zoom = 1
 
         await show("hands/hidden")
@@ -84,9 +88,47 @@ extension EngineCheck {
 
         await show("hands/frames")
         await pause(1)
+        await tip(desk, "Pay in frame", "in a frame of another site")
         await frames(desk)
         await tests(desk)
         withExtendedLifetime(desk.watch) { desk.page.guardian = nil }
+    }
+
+    /// Where the arrow of AI points when it clicks is where the page feels the click. Both are places on the screen, because a
+    /// frame counts from its own corner.
+    private func tip(_ desk: Desk, _ label: String, _ place: String) async {
+        guard let input = desk.page as? any PageInput else { return }
+        let listen = """
+            addEventListener('pointerdown', e => { globalThis.felt = [e.screenX, e.screenY]; }, true);
+            return JSON.stringify([innerWidth]);
+            """
+        let width = PageReader.decode([Double].self, try? await desk.page.run(listen, [:]))?.first ?? 0
+        let frames = await input.frames()
+        for frame in frames { _ = try? await input.run(listen, [:], in: frame.id) }
+        var point: CGPoint?
+        let said = await desk.step(.press, [label]) { point = $0 }
+        var felt: [Double]?
+        for frame in frames where felt == nil {
+            felt = PageReader.decode(
+                [Double].self, try? await input.run("return JSON.stringify(globalThis.felt || []);", [:], in: frame.id))
+            if felt?.count != 2 { felt = nil }
+        }
+        if felt == nil {
+            felt = PageReader.decode(
+                [Double].self, try? await desk.page.run("return JSON.stringify(globalThis.felt || []);", [:]))
+        }
+        let view = desk.page.view, zoom = desk.page.zoom
+        guard let point, let felt, felt.count == 2, let window = view.window, let screen = NSScreen.screens.first else {
+            return check(
+                "the tip of AI's arrow is where the click lands " + place, false,
+                "\(said), \(String(describing: point)), \(felt ?? [])")
+        }
+        let inView = CGPoint(x: point.x * zoom, y: view.isFlipped ? point.y * zoom : view.bounds.height - point.y * zoom)
+        let onScreen = window.convertPoint(toScreen: view.convert(inView, to: nil))
+        let shown = CGPoint(x: onScreen.x, y: screen.frame.height - onScreen.y)
+        check(
+            "the tip of AI's arrow is where the click lands " + place, abs(shown.x - felt[0]) < 2 && abs(shown.y - felt[1]) < 2,
+            "\(shown), \(felt), \(zoom), \(width)")
     }
 
     private func title(_ desk: Desk, has word: String) -> Bool { desk.page.state.title.contains(word) }

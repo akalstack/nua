@@ -252,8 +252,7 @@ public struct Film: Equatable, Sendable {
 
         // The pointer, what it presses and what is typed.
         if let to = scene.to {
-            let way = Self.eased(done(scene.glide))
-            moment.pointer = CGPoint(x: scene.from.x + (to.x - scene.from.x) * way, y: scene.from.y + (to.y - scene.from.y) * way)
+            moment.pointer = SoftArrow.point(from: scene.from, to: to, SoftArrow.paced(done(scene.glide)))
             let press = done(scene.press)
             if scene.press != nil {
                 if press > 0, press < 1 { moment.ring = press }

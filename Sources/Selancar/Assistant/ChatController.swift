@@ -209,7 +209,11 @@ final class Folds {
 final class AgentPresence {
     var pointer: CGPoint?
     var target: CGRect?
-    var isPressing = false
+    var deed: PointerDeed?
+    /// How often it clicked.
+    var clicks = 0
+    /// What it points at is on this one, and on no other.
+    var document: URL?
     /// The chat whose AI shows it.
     @ObservationIgnored var chat: ChatID?
 }
@@ -222,6 +226,8 @@ final class ChatController {
     private(set) var owners: [TabID: ChatID] = [:]
     private(set) var recentIDs: [ChatID] = []
     private(set) var presences: [TabID: AgentPresence] = [:]
+    /// The question that the arrow of a chat went to last, so it goes there once.
+    @ObservationIgnored var askedAt: [ChatID: String] = [:]
 
     /// What AI does with each tab.
     private(set) var marks: [TabID: AgentMark] = [:]
@@ -862,17 +868,17 @@ private final class TabTools: AssistantTools {
         try check()
         let presence = controller.presence(of: tab)
         glide(to: CGPoint(x: box.midX, y: box.midY))
+        presence.deed = .clicking
         try await Task.sleep(for: .milliseconds(450))
-        withAnimation(motion.fade) { presence.target = box }
+        presence.target = box
         try await Task.sleep(for: .milliseconds(550))
-        presence.isPressing = true
+        presence.clicks += 1
         try await Task.sleep(for: .milliseconds(140))
-        presence.isPressing = false
         try check()
         guard (try? await actions.run(PageScript.clickText, ["text": text])) == "yes" else {
             throw AssistantToolError.notFound(text)
         }
-        withAnimation(motion.fade) { presence.target = nil }
+        presence.target = nil
         try await Task.sleep(for: .milliseconds(250))
         try await waitUntilLoaded()
         await keepPicture()
@@ -880,7 +886,7 @@ private final class TabTools: AssistantTools {
 
     private func glide(to point: CGPoint) {
         let presence = controller.presence(of: tab)
-        withAnimation(presence.pointer == nil ? motion.fade : motion.move(.agentPointer)) { presence.pointer = point }
+        (presence.document, presence.pointer) = (host.model(tab)?.page?.document, point)
     }
 
     private func waitUntilLoaded() async throws {

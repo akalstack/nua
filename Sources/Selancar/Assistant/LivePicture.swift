@@ -15,6 +15,9 @@ final class LivePicture: SurfaceView, ShapesPointer {
     private let lens = SurfaceView(fill: Theme.surface, radius: LivePicture.radius, clips: true)
     private let still = NSView()
     private let sign: HostView<AnyView>
+    /// AI's arrow. It is not made smaller with the page, or nobody would see it.
+    private let arrow: HostView<AnyView>
+    private var arrowIsFor: (tab: TabID, scale: Double)?
     private(set) var tab: TabID?
     private var pageView: NSView?
     private var taking: Task<Void, Never>?
@@ -28,12 +31,13 @@ final class LivePicture: SurfaceView, ShapesPointer {
     init(shell: ShellModel) {
         self.shell = shell
         sign = .of(ExpandSign(), shell.motion, shell.space.look)
+        arrow = .of(EmptyView(), shell.motion, shell.space.look)
         super.init(fill: Theme.surface, radius: Self.radius)
         still.wantsLayer = true
         still.layer?.contentsGravity = .resizeAspectFill
         still.layer?.masksToBounds = true
         still.layer?.cornerRadius = Self.radius
-        for view in [lens, still, edge, sign] { addSubview(view) }
+        for view in [lens, still, arrow, edge, sign] { addSubview(view) }
         sign.alphaValue = 0
         isHidden = true
         watch = PointerWatch(self, rests: true) { [unowned self] in sign.fade(to: $0 ? 1 : 0, over: MotionToken.fade) }
@@ -124,15 +128,25 @@ final class LivePicture: SurfaceView, ShapesPointer {
     }
 
     private func fit() {
-        for view in [lens, still, edge] { view.fill(bounds) }
+        for view in [lens, still, arrow, edge] { view.fill(bounds) }
         sign.fill(CGRect(x: bounds.width - 36, y: 8, width: 28, height: 28))
         guard pageSize.width > 0 else { return }
         let scale = bounds.width / pageSize.width
+        showArrow(scale)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         lens.layer?.sublayerTransform = CATransform3DMakeScale(scale, scale, 1)
         CATransaction.commit()
     }
+
+    private func showArrow(_ scale: Double) {
+        guard let tab, arrowIsFor?.tab != tab || arrowIsFor?.scale != scale else { return }
+        arrowIsFor = (tab, scale)
+        arrow.rootView = AnyView(
+            AgentPointerOver(shell: shell, tab: tab, scale: scale).stageEnvironment(shell.motion, shell.space.look))
+    }
+
+    func showsPage(_ tab: TabID) -> Bool { self.tab == tab && !isHidden }
 
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)

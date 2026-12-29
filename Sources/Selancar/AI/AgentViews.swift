@@ -15,8 +15,7 @@ struct AgentMarkView: View {
                 switch mark {
                 // The pointer AI has on the page, small and still.
                 case .working, .paused:
-                    Sign("cursorarrow").font(.system(size: size, weight: .bold)).foregroundStyle(Theme.accent)
-                        .padding(size * 0.04).opacity(mark == .paused ? 0.6 : 1)
+                    SoftArrowShape().fill(mark == .paused ? Theme.quiet : Theme.accent).padding(size * 0.02)
                 case .needsAnswer: Circle().fill(Theme.accent).padding(size * 0.14)
                 }
             }

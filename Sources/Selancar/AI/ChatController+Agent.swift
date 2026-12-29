@@ -111,6 +111,10 @@ extension ChatController {
                 next[page.id] = page.doing == .paused ? .paused : .working
             }
         }
+        if let question, let asks, askedAt[id] != question.id {
+            askedAt[id] = question.id
+            Task { [weak self] in await self?.hands?.pointAtQuestion(in: asks, of: chat) }
+        }
         if question != nil {
             // The tab may have another chat by now.
             let place = asks.flatMap { work?.touched.contains($0) == true ? $0 : nil } ?? current
@@ -183,37 +187,44 @@ extension ChatController {
         shell.chatID.flatMap { models[$0] }?.setNews(false)
     }
 
-    func aim(at box: CGRect, in tab: TabID, of chat: String, presses: Bool) async {
+    /// The arrow goes there, and what it means lights up when it has arrived.
+    /// - Parameter waits: Nobody sees it at its real size, so AI does not wait for it.
+    func aim(at box: CGRect, in tab: TabID, of chat: String, _ deed: PointerDeed, waits: Bool = true) async {
         // Finding the place took a moment, and the task may be over by now.
         guard isWorking(chat) else { return }
-        let presence = presence(of: tab), motion = host.motion
-        presence.chat = core?.app(chat)
-        withAnimation(presence.pointer == nil ? motion.fade : motion.move(.agentPointer)) {
-            presence.pointer = CGPoint(x: box.midX, y: box.midY)
-        }
-        try? await Task.sleep(for: .milliseconds(motion.effects == .reduced ? 60 : 260))
-        withAnimation(motion.fade) { presence.target = box }
-        guard presses else { return }
-        try? await Task.sleep(for: .milliseconds(180))
-        presence.isPressing = true
-        try? await Task.sleep(for: .milliseconds(90))
-        presence.isPressing = false
+        let presence = presence(of: tab)
+        point(presence, CGPoint(x: box.midX, y: box.midY), in: tab, of: chat)
+        (presence.deed, presence.target) = (deed, waits ? nil : box)
+        guard waits else { return }
+        let isStill = host.motion.effects == .reduced
+        try? await Task.sleep(for: .milliseconds(isStill ? 60 : 260))
+        presence.target = box
+        if !isStill { try? await Task.sleep(for: .milliseconds(180)) }
     }
 
-    /// What was found lights up, and the pointer rests beside it.
+    /// What was found lights up on the page, and the arrow rests beside it.
     func point(at box: CGRect, in tab: TabID, of chat: String) {
         guard isWorking(chat) else { return }
         let presence = presence(of: tab)
-        presence.chat = core?.app(chat)
-        withAnimation(presence.pointer == nil ? host.motion.fade : host.motion.move(.agentPointer)) {
-            presence.pointer = CGPoint(x: box.minX + min(box.width, 220) + 14, y: box.midY)
-            presence.target = nil
-        }
+        point(presence, CGPoint(x: box.minX + min(box.width, 220) + 14, y: box.midY), in: tab, of: chat)
+        (presence.deed, presence.target) = (.reading, nil)
     }
 
-    func didPress(in tab: TabID) {
-        guard let presence = presences[tab], presence.target != nil else { return }
-        withAnimation(host.motion.fade) { presence.target = nil }
+    /// It really clicks, and there. That is not always the middle of what it means, where something may lie over it.
+    /// - Parameter point: Nil when it has no place for a hand.
+    func didPress(at point: CGPoint?, in tab: TabID) {
+        guard let presence = presences[tab], presence.pointer != nil else { return }
+        if let point { presence.pointer = point }
+        presence.clicks += 1
+    }
+
+    /// The step is done.
+    func didAct(in tab: TabID) { if presences[tab]?.target != nil { presences[tab]?.target = nil } }
+
+    private func point(_ presence: AgentPresence, _ point: CGPoint, in tab: TabID, of chat: String) {
+        presence.chat = core?.app(chat)
+        presence.document = host.model(tab)?.page?.document
+        presence.pointer = point
     }
 
     // MARK: News

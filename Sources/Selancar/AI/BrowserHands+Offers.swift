@@ -65,7 +65,7 @@ extension BrowserHands {
         }
         // The page asks the person something, and the action goes on once they answered.
         if watch.isAsking { clock.cancel() }
-        chats?.didPress(in: tab)
+        chats?.didAct(in: tab)
         try await Task.sleep(for: .milliseconds(130))
         try await waitUntilLoaded(tab, watch)
         if !watch.isAsking { await settle(page) }

@@ -84,16 +84,20 @@ enum PageHand {
     /// Does a step like a hand would.
     /// - Returns: What the script of the same step says: "done", "changed", "disabled", "no option", or "asks" when the
     ///   page waits for the person.
+    /// - Parameter presses: Hears of each press right before it, with its point on the page.
     static func doByHand(
         _ step: Step, _ elements: [UInt64], _ values: [String: any Sendable], on spot: Spot, _ input: any PageInput,
-        _ watch: any PageAsking, check: () throws -> Void
+        _ watch: any PageAsking, presses: @escaping (CGPoint) -> Void = { _ in }, check: () throws -> Void
     ) async throws -> String? {
         let ready = try await run(PageScript.ready, values, on: spot, watch)
         guard ready == "ready" else { return ready }
         switch step {
         case .press:
-            return try await press(elements[0], values, on: spot, input, watch, check: check) { try await input.press(at: $0) }
-        case .choose(let option): return try await choose(option, elements[0], values, on: spot, input, watch, check: check)
+            return try await press(elements[0], values, on: spot, input, watch, presses, check: check) {
+                try await input.press(at: $0)
+            }
+        case .choose(let option):
+            return try await choose(option, elements[0], values, on: spot, input, watch, presses, check: check)
         case .type(let texts, let submits):
             for (element, text) in zip(elements, texts) {
                 try check()
@@ -108,7 +112,7 @@ enum PageHand {
 
     private static func press(
         _ element: UInt64, _ values: [String: any Sendable], on spot: Spot, _ input: any PageInput, _ watch: any PageAsking,
-        check: () throws -> Void, how: @escaping (CGPoint) async throws -> Void
+        _ presses: (CGPoint) -> Void, check: () throws -> Void, how: @escaping (CGPoint) async throws -> Void
     ) async throws -> String? {
         guard let aim = PageReader.decode(Aim.self, try await run(PageScript.aim, ["id": Int(element)], on: spot, watch)) else {
             return "changed"
@@ -145,6 +149,7 @@ enum PageHand {
             _ = try? await spot.run(PageScript.pressed, ["id": Int(element)])
             throw error
         }
+        presses(place)
         if let ended = try await waiting(for: { try await how(place) }, on: spot, watch) { return ended }
         // Nothing arrived: something else took it, or the page moved on in that moment.
         do {
@@ -202,7 +207,7 @@ enum PageHand {
 
     private static func choose(
         _ option: String, _ element: UInt64, _ values: [String: any Sendable], on spot: Spot, _ input: any PageInput,
-        _ watch: any PageAsking, check: () throws -> Void
+        _ watch: any PageAsking, _ presses: (CGPoint) -> Void, check: () throws -> Void
     ) async throws -> String? {
         let id: [String: any Sendable] = ["id": Int(element), "option": option]
         guard let entry = PageReader.decode(Aim.self, try await run(PageScript.entry, id, on: spot, watch)) else {
@@ -211,7 +216,7 @@ enum PageHand {
         switch entry.state {
         case "ready":
             let words = entry.words ?? "", number = entry.number ?? 0
-            let answer = try await press(element, values, on: spot, input, watch, check: check) {
+            let answer = try await press(element, values, on: spot, input, watch, presses, check: check) {
                 try await input.choose(words, number: number, at: $0)
             }
             guard answer == "done" else { return answer }
@@ -222,7 +227,9 @@ enum PageHand {
         }
         switch try await run(PageScript.isSwitched, id, on: spot, watch) {
         case "ready":
-            return try await press(element, values, on: spot, input, watch, check: check) { try await input.press(at: $0) }
+            return try await press(element, values, on: spot, input, watch, presses, check: check) {
+                try await input.press(at: $0)
+            }
         case "no option": return try await run(PageScript.choose, values, on: spot, watch)
         case let other: return other
         }
