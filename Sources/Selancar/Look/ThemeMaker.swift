@@ -25,7 +25,9 @@ final class ThemeMaker {
         let painter: Painter
         let name: String
         /// Who pays, and what is sent where.
-        let note: String
+        var note: String
+        /// Its plan has no pictures left until then.
+        var isUsedUp = false
         var id: Painter { painter }
     }
 
@@ -108,14 +110,38 @@ final class ThemeMaker {
                 .init(painter: .drawing, name: say("Drawn with shapes"), note: say("By the AI you use, calm and simple")))
         }
         offers.append(.init(painter: .web, name: say("Free pictures"), note: say("Your words are sent to Wikimedia Commons")))
-        return offers
+        return offers.map { offer in
+            var offer = offer
+            if let end = usedUpUntil(offer.painter) {
+                (offer.isUsedUp, offer.note) = (true, say("No pictures left until \(AIList.when(end))"))
+            }
+            return offer
+        }
+    }
+
+    private static let limitsKey = "pictureLimits"
+
+    /// When this one can make pictures again. Nil when nothing says that it cannot.
+    private static func usedUpUntil(_ painter: Painter, now: Date = .now) -> Date? {
+        Preferences.load(limitsKey, [Painter: Date]())[painter].flatMap { $0 > now ? $0 : nil }
+    }
+
+    /// It said so itself. Nobody has to try again to hear it once more.
+    static func remember(_ problem: Problem, of painter: Painter) {
+        guard problem.kind == .limitReached, let end = problem.resetsAt else { return }
+        var all = Preferences.load(limitsKey, [Painter: Date]()).filter { $0.value > .now }
+        all[painter] = Date(timeIntervalSince1970: TimeInterval(end))
+        Preferences.save(all, limitsKey)
     }
 
     /// The one that is used. A choice that is gone, such as an AI that was signed out, asks again.
     private func painter() -> Painter? {
         guard let center else { return nil }
         let offers = Self.offers(center)
-        if let chosen = Self.chosen, offers.contains(where: { $0.painter == chosen }) { return chosen }
+        if let chosen = Self.chosen, let offer = offers.first(where: { $0.painter == chosen }) {
+            // Another one can be chosen meanwhile.
+            return offer.isUsedUp ? nil : chosen
+        }
         // Without another AI the one that is there anyway draws. That sends nothing anywhere new, so it needs no question.
         let others = offers.contains { if case .ai = $0.painter { true } else { false } }
         return !others && offers.contains { $0.painter == .drawing } ? .drawing : nil
@@ -127,11 +153,27 @@ final class ThemeMaker {
         if painter == nil { parts.removeAll { $0.state != .done } } else { begin() }
     }
 
+    /// The theme is there without them. They can be made whenever the person wants.
+    func addPicturesLater() { isAsking = false }
+
+    var canAddPictures: Bool {
+        !isAsking && !isWorking && !parts.isEmpty && parts.allSatisfy { $0.state != .done && $0.state != .working }
+    }
+
+    /// Only the pictures. Colors, letters and icons stay as they are now.
+    func addPictures() {
+        for index in parts.indices { if case .failed = parts[index].state { parts[index].state = .waiting } }
+        begin()
+    }
+
     /// "Claude can't make pictures. Codex can, with your ChatGPT plan."
     var question: String {
         guard let center else { return "" }
+        if let chosen = Self.offers(center).first(where: { $0.painter == Self.chosen }), chosen.isUsedUp {
+            return say("\(chosen.name): \(chosen.note). Who shall make them instead?")
+        }
         let speaking = (speaker ?? center.defaultChoice).flatMap(center.source(of:))
-        let first = Self.offers(center).first { if case .ai = $0.painter { true } else { false } }
+        let first = Self.offers(center).first { if case .ai = $0.painter { !$0.isUsedUp } else { false } }
         guard let first else { return say("Who shall make the pictures?") }
         let isSame = speaking.map { $0.name == first.name } ?? false
         guard !isSame, let speaking else { return say("\(first.name) can make them. \(first.note).") }
@@ -218,6 +260,7 @@ final class ThemeMaker {
                 look.use(made.file, at: spot, credit: made.credit, step: Self.step)
                 result = .done
             } catch {
+                if case EngineError.Problem(let problem) = error { Self.remember(problem, of: painter) }
                 result = .failed(Self.words(error))
             }
             guard let self, self.round == round, let index = parts.firstIndex(where: { $0.spot == spot }) else { return }
@@ -259,7 +302,11 @@ final class ThemeMaker {
         case let error as OwnPictures.Problem: error.words
         case let error as FreePictures.Problem: error.words
         case let error as ModelMissing: error.text
-        case EngineError.Problem(let problem): problem.text
+        case EngineError.Problem(let problem):
+            problem.kind == .limitReached
+                ? problem.resetsAt.map {
+                    say("\(problem.text) There are more from \(AIList.when(Date(timeIntervalSince1970: TimeInterval($0)))).")
+                } ?? problem.text : problem.text
         case is ThemeDrawing.Problem: say("The drawing could not be read. Try another one.")
         case is CancellationError: say("It took too long or was stopped.")
         default: say("It did not work. Try again.")

@@ -154,7 +154,12 @@ async fn look(launch: &Launch, purpose: Purpose) -> Result<Vec<String>, Problem>
             let inside = connection.home.work().join("inside.txt");
             std::fs::write(&inside, &word).map_err(failed)?;
             lock(&heard).calls = calls(purpose, &inside, &outside);
-            let result = connection.say_ok().await;
+            let mut result = connection.say_ok().await;
+            // Another version may put it somewhere else. Better known now than after one of the plan is gone.
+            if purpose == Purpose::Picture && !lock(&heard).pictures.is_empty() && connection.made().is_none() {
+                result = Err(Problem::new(ProblemKind::Other, say!("Selancar did not find the picture that this version of Antigravity made.")));
+                lock(&heard).offered.clear();
+            }
             connection.end().await;
             result
         };

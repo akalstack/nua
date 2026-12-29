@@ -123,6 +123,16 @@ fn thread(folder: &Path, model: &str, servers: &[String]) -> Value {
     })
 }
 
+fn used_up(resets_at: Option<u64>) -> Problem {
+    Problem { resets_at, ..pictures::reason(AiKind::Codex, "quota") }
+}
+
+/// It names only a used up plan by itself. Anything else is in what the model says afterwards.
+fn or_reason(picture: Result<Vec<u8>, Problem>, said: &str) -> Result<Vec<u8>, Problem> {
+    let is_over = said.trim().trim_end_matches('.').eq_ignore_ascii_case("done") || said.trim().is_empty();
+    picture.map_err(|p| if p == pictures::none() && !is_over { pictures::reason(AiKind::Codex, said) } else { p })
+}
+
 /// Starts it, asks for one picture and ends it.
 async fn run(launch: &Launch, way: &Way, extra: &[String], provider: Option<&str>, wish: &str) -> Result<Vec<u8>, Problem> {
     let arguments: Vec<String> = way.arguments.iter().chain(extra).cloned().collect();
@@ -145,6 +155,7 @@ async fn ask(codex: &mut Connection, launch: &Launch, way: &Way, provider: Optio
     let turn = json!({"threadId": id, "input": [{"type": "text", "text": wish}], "effort": "low", "environments": []});
     codex.request("turn/start", turn).await?;
     let mut picture = Err(pictures::none());
+    let mut said = String::new();
     loop {
         let message = codex.read().await?;
         let Some(method) = message["method"].as_str() else { continue };
@@ -159,6 +170,9 @@ async fn ask(codex: &mut Connection, launch: &Launch, way: &Way, provider: Optio
                 if !HARMLESS_ITEMS.contains(&kind) || item["inputImages"].as_array().is_some_and(|i| !i.is_empty()) {
                     return Err(unsafe_tool(kind));
                 }
+                if kind == "agentMessage" && method == "item/completed" {
+                    said = item["text"].as_str().unwrap_or_default().to_owned();
+                }
                 if kind == "imageGeneration" && method == "item/completed" {
                     if let Some(path) = item["savedPath"].as_str() {
                         remove_copy(Path::new(path), &id);
@@ -167,18 +181,29 @@ async fn ask(codex: &mut Connection, launch: &Launch, way: &Way, provider: Optio
                         picture = match item.pointer("/failure/type") {
                             Some(kind) if kind == "usageLimitExceeded" => {
                                 let resets_at = item.pointer("/failure/resetsAt").and_then(Value::as_u64);
-                                Err(Problem { kind: ProblemKind::LimitReached, text: say!("Your plan allows no more pictures for now."), resets_at })
+                                Err(used_up(resets_at))
                             }
-                            _ => pictures::decoded(item["result"].as_str().unwrap_or_default()),
+                            Some(kind) => Err(pictures::reason(
+                                AiKind::Codex,
+                                &format!(
+                                    "{} {}",
+                                    kind.as_str().unwrap_or_default(),
+                                    item.pointer("/failure/message").and_then(Value::as_str).unwrap_or_default()
+                                ),
+                            )),
+                            None => pictures::decoded(item["result"].as_str().unwrap_or_default()),
                         };
                     }
                 }
             }
             "turn/completed" => {
+                let picture = or_reason(picture, &said);
                 if let Some("failed") = params.pointer("/turn/status").and_then(Value::as_str)
                     && picture.is_err()
                 {
-                    return Err(super::codex::problem(&params["turn"]["error"], codex).await);
+                    let problem = super::codex::problem(&params["turn"]["error"], codex).await;
+                    // Its own words offer another plan, and leave out what this is about.
+                    return Err(if problem.kind == ProblemKind::LimitReached { used_up(problem.resets_at) } else { problem });
                 }
                 return picture;
             }
@@ -363,6 +388,18 @@ mod tests {
         assert_eq!(name, "pasir-luna");
         assert_eq!((list["models"].as_array().unwrap().len(), &list["models"][0]["shell_type"]), (1, &json!("disabled")));
         assert!(emptied(&json!({"models": []})).is_none());
+    }
+
+    #[test]
+    fn without_a_picture_the_reason_is_what_the_model_said() {
+        let kind = |said: &str| or_reason(Err(pictures::none()), said).unwrap_err();
+        assert_eq!(kind("done"), pictures::none());
+        assert_eq!(kind("The request was blocked by the content policy.").kind, ProblemKind::BadAnswer);
+        assert!(kind("The request was blocked by the content policy.").text.contains("other words"));
+        assert_eq!(kind("Network connection lost").kind, ProblemKind::NotReachable);
+        let limit = Problem { kind: ProblemKind::LimitReached, text: "x".into(), resets_at: Some(5) };
+        assert_eq!(or_reason(Err(limit.clone()), "network"), Err(limit));
+        assert_eq!(or_reason(Ok(vec![1]), "blocked"), Ok(vec![1]));
     }
 
     #[test]

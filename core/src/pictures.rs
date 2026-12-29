@@ -4,11 +4,11 @@
 //! proof, that the AI may use its picture tool and nothing beside it, and only a finished picture comes out.
 
 use crate::api::Endpoint;
-use crate::apps::{Launch, acp, codex_pictures};
+use crate::apps::{Launch, acp, codex_pictures, pipe};
 use crate::chat::*;
 use crate::say::say;
 use crate::store::{ApiModel, ApiStyle};
-use crate::tools;
+use crate::{now, tools};
 use serde_json::{Value, json};
 use std::path::Path;
 use std::time::Duration;
@@ -66,7 +66,84 @@ pub fn check(data: Vec<u8>) -> Result<Vec<u8>, Problem> {
 }
 
 pub fn none() -> Problem {
-    Problem::new(ProblemKind::BadAnswer, say!("No picture came back. Try other words."))
+    Problem::new(ProblemKind::BadAnswer, say!("No picture came back."))
+}
+
+/// Why an app made none, from what its picture tool said. Other words only help when the words were the reason, and a
+/// second try uses the plan again, so each reason has its own sentence.
+pub fn reason(kind: AiKind, said: &str) -> Problem {
+    let name = crate::apps::display_name(kind);
+    let small = said.to_lowercase();
+    let has = |words: &[&str]| words.iter().any(|w| small.contains(w));
+    if has(&[
+        "resourceexhausted",
+        "resource_exhausted",
+        "exhausted your capacity",
+        "quota",
+        "rate limit",
+        "usage limit",
+        "usagelimitexceeded",
+        "usagelimitreached",
+        "quotaexceeded",
+        "ratelimitexceeded",
+        "http 429",
+    ]) {
+        let resets_at = resets_in(&small).map(|seconds| now() + seconds);
+        return Problem { kind: ProblemKind::LimitReached, text: say!("Your {name} plan allows no more pictures for now.", name), resets_at };
+    }
+    if has(&[
+        "safety",
+        "content policy",
+        "content_policy",
+        "contentpolicy",
+        "policy violation",
+        "policyviolation",
+        "cyberpolicy",
+        "biopolicy",
+        "prohibited",
+        "moderation",
+        "was blocked",
+        "blocked by",
+    ]) {
+        return Problem::new(ProblemKind::BadAnswer, say!("{name} refused this description. Try other words.", name));
+    }
+    if has(&["unauthenticated", "unauthorized", "not signed in", "not logged in", "authentication required", "http 401"]) {
+        return pipe::not_signed_in(kind);
+    }
+    if has(&["update required", "please update", "please upgrade", "unsupported client", "no longer supported", "client version"]) {
+        return Problem::new(ProblemKind::Other, say!("This version of {name} is too old to make pictures. Update it and try again.", name));
+    }
+    if has(&["unavailable", "network", "connection", "dns", "timed out", "timeout", "offline", "unreachable", "overloaded", "http 503", "http 502"]) {
+        return Problem::new(ProblemKind::NotReachable, say!("{name} could not be reached. Check the connection.", name));
+    }
+    let said = tools::clip(&tools::visible(said), 200);
+    if said.trim().is_empty() { none() } else { Problem::new(ProblemKind::BadAnswer, say!("{name} made no picture: {said}", name, said)) }
+}
+
+/// "reset after 135h7m8s", in seconds.
+fn resets_in(said: &str) -> Option<u64> {
+    let time = said.split_once("reset after ")?.1;
+    let (mut all, mut number, mut is_any) = (0_u64, String::new(), false);
+    for letter in time.chars().take(24) {
+        let unit = match letter {
+            '0'..='9' => {
+                number.push(letter);
+                continue;
+            }
+            // Parts of a second do not count.
+            '.' => break,
+            'd' => 86_400,
+            'h' => 3_600,
+            'm' => 60,
+            's' => 1,
+            _ => break,
+        };
+        all += number.parse::<u64>().ok()?.checked_mul(unit)?;
+        number.clear();
+        is_any = true;
+    }
+    // Nobody waits for a year: that was something else.
+    (is_any && all <= 366 * 86_400).then_some(all)
 }
 
 pub fn decoded(text: &str) -> Result<Vec<u8>, Problem> {
@@ -131,6 +208,36 @@ mod tests {
         }
         for name in ["gpt-6-luna", "qwen3-vl", "grok-4", "llava", "influx"] {
             assert!(!makes_pictures(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn each_reason_has_its_own_words() {
+        use ProblemKind::*;
+        let used_up = "ResourceExhausted, HTTP 429: You have exhausted your capacity on this model. Your quota will reset after 135h7m8s.";
+        let found = reason(AiKind::Antigravity, used_up);
+        assert_eq!(found.kind, LimitReached);
+        let left = found.resets_at.unwrap() - now();
+        assert!((486_420..=486_428).contains(&left), "{left}");
+        for (said, kind, words) in [
+            ("You have hit your usage limit", LimitReached, "for now"),
+            ("The prompt was blocked by a safety filter", BadAnswer, "Try other words"),
+            ("Unauthenticated: token expired", NotSignedIn, "sign"),
+            ("Unavailable: dns lookup failed", NotReachable, "connection"),
+            ("Unsupported client version, please update", Other, "too old"),
+            ("The kiln is cold", BadAnswer, "The kiln is cold"),
+            ("", BadAnswer, "No picture came back."),
+        ] {
+            for app in [AiKind::Antigravity, AiKind::Codex] {
+                let found = reason(app, said);
+                assert_eq!(found.kind, kind, "{said}");
+                assert!(found.text.contains(words), "{}", found.text);
+                assert_eq!(found.text.contains("other words"), said.contains("safety"), "{}", found.text);
+                assert_eq!(found.resets_at, None);
+            }
+        }
+        for odd in ["reset after a while", "reset after 99999999999999999999h", "reset after 9999d", "quota"] {
+            assert_eq!(resets_in(odd), None, "{odd}");
         }
     }
 

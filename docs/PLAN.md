@@ -1720,6 +1720,7 @@ Decided on 2026-12-23. A theme always has a light and a dark side that belong to
 - **Where:** the look step in setup, **Customize** on the new tab, Settings, the command bar, or by asking AI, which can be undone.
 - **Changing it** is a short fade of the whole window at once. Nothing is laid out again.
 - Text keeps 4.5:1 in every theme, and Increase Contrast, Reduce Transparency and Differentiate Without Color work in all of them. A private window has one dark look of its own.
+- **When a plan has no pictures left,** the theme is made without them and Selancar says until when, if the AI said it. That AI waits in the list with the time beside it, another one can be chosen, and **Add Pictures** makes them later. Selancar never tries again by itself.
 
 **Later:** themes from the Chrome Web Store, and different themes for light and dark.
 

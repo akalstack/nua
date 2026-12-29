@@ -65,6 +65,32 @@ extension AppTests {
             await shell.profile.end()
         }
 
+        @Test func `one whose plan is used up says until when, and another can be chosen`() async throws {
+            let painter = ThemeMaker.Painter.web, end = Date.now.addingTimeInterval(3600)
+            ThemeMaker.remember(Problem(kind: .limitReached, text: "x", resetsAt: UInt64(end.timeIntervalSince1970)), of: painter)
+            let offer = try #require(ThemeMaker.offers(center).first { $0.painter == painter })
+            #expect(offer.isUsedUp && offer.note.contains(AIList.when(end)))
+            #expect(ThemeMaker.offers(center).filter(\.isUsedUp).count == 1)
+            ThemeMaker.chosen = painter
+            maker.take(wish("new_tab"), with: center)
+            #expect(maker.isAsking && maker.question.contains(offer.note), "nothing was tried")
+            #expect(look.look.colors == .own(Blend(Shade(0x336699))))
+            // The theme is there, and only its picture follows.
+            maker.addPicturesLater()
+            #expect(!maker.isAsking && maker.canAddPictures)
+            look.anotherColor()
+            let colors = look.look.colors
+            ThemeMaker.chosen = .drawing
+            try await ai.will(.say(drawing))
+            maker.addPictures()
+            try await until("the picture") { maker.parts.map(\.state) == [.done] }
+            #expect(look.look.newTab.picture != nil && look.look.colors == colors && !maker.canAddPictures)
+            // When the time has passed it is one like the others.
+            ThemeMaker.remember(Problem(kind: .limitReached, text: "x", resetsAt: 1000), of: painter)
+            #expect(ThemeMaker.offers(center).allSatisfy { !$0.isUsedUp })
+            await shell.profile.end()
+        }
+
         @Test func `after Undo a late picture changes nothing`() async throws {
             let before = look.look
             maker.take(wish("new_tab"), with: center)

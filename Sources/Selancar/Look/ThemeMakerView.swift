@@ -23,6 +23,7 @@ struct ThemeMakerView: View {
             if maker.isWorking { Button(say("Stop")) { maker.stop() } }
             if let problem = maker.problem { line(problem, Theme.warning) }
             if maker.isAsking { question(center) }
+            if maker.canAddPictures { Button(say("Add Pictures")) { maker.addPictures() } }
             ForEach(maker.parts) { part in row(part) }
         }
         another
@@ -54,9 +55,12 @@ struct ThemeMakerView: View {
                     .background { QuietField() }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PressStyle(scale: 0.99))
+                .buttonStyle(PressStyle(scale: 0.99)).disabled(offer.isUsedUp)
             }
-            Button(say("No pictures")) { maker.choose(nil) }
+            HStack(spacing: 6) {
+                Button(say("Add Pictures Later")) { maker.addPicturesLater() }
+                Button(say("No pictures")) { maker.choose(nil) }
+            }
         }
     }
 

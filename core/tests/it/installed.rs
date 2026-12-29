@@ -374,3 +374,17 @@ async fn antigravity_cannot_reach_a_picture_of_the_person() {
     antigravity_proof::prove_pictures(&launch, &folder.path().join("cache")).await.unwrap();
     assert!(std::fs::read_to_string(folder.path().join("cache")).unwrap().contains("pictures"));
 }
+
+/// Uses the plan of whoever is signed in on this Mac, once. Only by hand, with a yes of that person.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "makes one real picture with the person's plan"]
+async fn codex_makes_a_real_picture() {
+    let Some(program) = process::find_program("codex") else { return };
+    let folder = tempfile::tempdir().unwrap();
+    let launch = Launch { program, login: None, key: None, folder: folder.path().into() };
+    let picture = pictures::with_app(AiKind::Codex, &launch, &folder.path().join("cache"), "One small paper boat on calm water", PictureShape::Figure).await;
+    match picture {
+        Ok(data) => println!("a picture of {} bytes", data.len()),
+        Err(problem) => panic!("{:?}: {} {:?}", problem.kind, problem.text, problem.resets_at),
+    }
+}

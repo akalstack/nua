@@ -322,14 +322,27 @@ impl Connection {
         let prompt = json!({"sessionId": self.session, "prompt": [{"type": "text", "text": wish}]});
         let asked = self.pipe.post("session/prompt", prompt).await?;
         let mut calls: HashSet<String> = HashSet::new();
+        // What a step that did not work said about it.
+        let mut failure: Option<String> = None;
         loop {
             let message = self.pipe.read().await?;
             let Some(method) = message["method"].as_str() else {
                 if message["id"] != asked {
                     continue;
                 }
+                if let Some(picture) = self.made() {
+                    return pictures::check(picture);
+                }
+                if let Some(said) = failure {
+                    return Err(pictures::reason(KIND, &said));
+                }
+                if let Some(said) = message.pointer("/error/message").and_then(Value::as_str)
+                    && message.pointer("/error/code").and_then(Value::as_i64) != Some(-32_000)
+                {
+                    return Err(pictures::reason(KIND, said));
+                }
                 answer(KIND, &message)?;
-                return made(&self.home.path().join("antigravity-cli/brain"), 3).map_or_else(|| Err(pictures::none()), pictures::check);
+                return Err(pictures::none());
             };
             let params = &message["params"];
             let call = if message.get("id").is_some() { &params["toolCall"] } else { &params["update"] };
@@ -347,9 +360,37 @@ impl Connection {
                     return Err(unsafe_tool(KIND, tool_of(call)));
                 }
                 calls.insert(id);
+                if let Some(said) = why_failed(call) {
+                    failure = Some(said);
+                }
             }
         }
     }
+}
+
+impl Connection {
+    /// The picture it made, from the folder where the program puts them.
+    pub(super) fn made(&self) -> Option<Vec<u8>> {
+        made(&self.home.path().join("antigravity-cli/brain"), 3)
+    }
+}
+
+/// All words of a step that did not work, wherever this version puts them.
+fn why_failed(call: &Value) -> Option<String> {
+    fn words(value: &Value, into: &mut Vec<String>) {
+        match value {
+            Value::String(text) => into.push(text.clone()),
+            Value::Array(all) => all.iter().for_each(|v| words(v, into)),
+            Value::Object(all) => all.iter().filter(|(k, _)| *k != "type").for_each(|(_, v)| words(v, into)),
+            _ => {}
+        }
+    }
+    (call["status"] == "failed").then(|| {
+        let mut said = vec![];
+        words(&call["content"], &mut said);
+        words(&call["rawOutput"], &mut said);
+        said.join(" ")
+    })
 }
 
 /// The newest picture in the folder where the program puts them.
@@ -585,6 +626,18 @@ pub async fn sign_in(launch: &Launch, show: impl Fn(String), code: tokio::sync::
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_picture_tool_that_failed_says_why() {
+        let text = |t: &str| json!([{"type": "content", "content": {"type": "text", "text": t}}]);
+        let used_up = "ResourceExhausted, HTTP 429: You have exhausted your capacity on this model. Your quota will reset after 135h7m8s.";
+        let why = |call: Value| why_failed(&call).map(|said| pictures::reason(KIND, &said).kind);
+        assert_eq!(why(json!({"status": "failed", "content": text(used_up)})), Some(ProblemKind::LimitReached));
+        assert_eq!(why(json!({"status": "failed", "rawOutput": {"error": {"message": "blocked by safety"}}})), Some(ProblemKind::BadAnswer));
+        assert_eq!(why(json!({"status": "failed", "content": text("Unavailable: no network")})), Some(ProblemKind::NotReachable));
+        assert_eq!(why(json!({"status": "failed"})), Some(ProblemKind::BadAnswer));
+        assert_eq!(why(json!({"status": "completed", "content": text(used_up)})), None);
+    }
 
     fn list() -> Vec<WireModel> {
         let model = |id: &str, name: &str| json!({"modelId": id, "name": name});
