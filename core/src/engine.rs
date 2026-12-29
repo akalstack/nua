@@ -982,7 +982,7 @@ fn share(state: &ChatState, tabs: &[TabFacts]) {
 fn comes_with(state: &ChatState, text: &str, attachments: &[Attachment], tabs: &[TabFacts]) {
     {
         let mut gate = lock(&state.gate);
-        gate.memory.person_sites.extend(site::sites_in(text));
+        gate.person_wrote(text);
         if !attachments.is_empty() {
             gate.has_attachment();
         }

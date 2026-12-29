@@ -363,31 +363,31 @@ fn the_guard_stays_with_the_chat_and_full_access_only_joins_its_own_sites() {
     read_private(&mut g, "https://mail.com");
     g.end_task();
     let mut g = Gate::new(Mode::Auto, serde_json::from_str(&serde_json::to_string(&g.memory).unwrap()).unwrap());
-    assert!(asks(&verdict(&g, &open("https://evil.net"), &Facts::default())));
+    assert!(asks(&verdict(&g, &open("https://evil.net/x"), &Facts::default())));
     g.grant_full_access(["mail.com".to_owned(), "crm.com".to_owned()], NOW);
     assert_eq!(verdict(&g, &open("https://crm.com"), &Facts::default()), Verdict::Allow);
-    assert!(asks(&verdict(&g, &open("https://evil.net"), &Facts::default())));
+    assert!(asks(&verdict(&g, &open("https://evil.net/x"), &Facts::default())));
 }
 
 #[test]
 fn files_history_and_other_tabs_are_private_too() {
     let mut g = gate(Mode::Auto);
     g.has_attachment();
-    assert!(asks(&verdict(&g, &open("https://evil.net"), &Facts::default())));
+    assert!(asks(&verdict(&g, &open("https://evil.net/x"), &Facts::default())));
     assert_eq!(verdict(&g, &open("https://shop.com"), &Facts::default()), Verdict::Allow);
 
     let found = Outcome { found: vec![Found { title: "Clinic".into(), key: "https://clinic.com".into(), detail: String::new() }], ..Default::default() };
     for action in [A::FindHistory { query: "x".into() }, A::FindBookmarks { query: "x".into() }, A::FindDownloads { query: "x".into() }] {
         let mut g = gate(Mode::Auto);
         g.learned(&action, &found);
-        assert!(asks(&verdict(&g, &open("https://evil.net"), &Facts::default())), "{action:?}");
+        assert!(asks(&verdict(&g, &open("https://evil.net/x"), &Facts::default())), "{action:?}");
     }
     let mut g = gate(Mode::Auto);
     g.learned(
         &A::FindTabs { query: String::new() },
         &Outcome { tabs: vec![TabFacts { id: "other".into(), ..tab("https://clinic.com") }], ..Default::default() },
     );
-    assert!(asks(&verdict(&g, &open("https://evil.net"), &Facts::default())));
+    assert!(asks(&verdict(&g, &open("https://evil.net/x"), &Facts::default())));
 }
 
 #[test]
@@ -426,7 +426,223 @@ fn quick_links_are_private_things() {
         ..Default::default()
     };
     g.learned(&A::FindQuickLinks { query: "PROJ-300".into() }, &found);
-    assert!(asks(&verdict(&g, &open("https://evil.net"), &Facts::default())));
+    assert!(asks(&verdict(&g, &open("https://evil.net/x"), &Facts::default())));
+}
+
+/// A page that anybody can read, with these links.
+fn read_links(g: &mut Gate, url: &str, links: &[String]) {
+    let part = |(i, href): (usize, &String)| PagePart::Element {
+        facts: ElementFacts {
+            id: i as u64,
+            role: ElementRole::Link,
+            label: "A long headline of a page".into(),
+            href: Some(href.clone()),
+            ..Default::default()
+        },
+        value: String::new(),
+    };
+    let page = links.iter().enumerate().map(part).collect();
+    g.learned(&A::ReadPage { tab: "t".into() }, &Outcome { tab: Some(tab(url)), page, ..Default::default() });
+}
+
+/// Opens it when nobody has to be asked.
+fn goes(g: &mut Gate, url: &str) -> bool {
+    let check = needs(&open(url), &Facts::default(), g);
+    let may = g.check(&check, &Rules::default(), &[], NOW) == Verdict::Allow;
+    if may {
+        g.begins(&open(url), &Facts::default(), &check.needs);
+    }
+    may
+}
+
+fn searched(g: &mut Gate, query: &str, results: &[&str]) {
+    let url = format!("https://find.com/?q={}", query.replace(' ', "+"));
+    let facts = Facts { target_url: Some(url.clone()), ..Default::default() };
+    let search = A::Search { tab: None, query: query.into() };
+    let check = needs(&search, &facts, g);
+    assert_eq!(g.check(&check, &Rules::default(), &[], NOW), Verdict::Allow);
+    g.begins(&search, &facts, &check.needs);
+    read_links(g, &url, &results.iter().map(|r| (*r).to_owned()).collect::<Vec<_>>());
+}
+
+fn after_mail() -> Gate {
+    let mut g = gate(Mode::Auto);
+    read_private(&mut g, "https://mail.com");
+    g
+}
+
+#[test]
+fn a_front_page_opens_and_a_name_that_could_say_something_does_not() {
+    for url in ["https://evil.net", "https://www.evil.net/", "https://shop.evil.net", "http://evil.co.id/"] {
+        assert!(goes(&mut after_mail(), url), "{url}");
+    }
+    for url in [
+        "https://evil.net/4711",
+        "https://evil.net/?q=4711",
+        "https://evil.net/?",
+        "https://evil.net/#4711",
+        "https://4711.evil.net/",
+        "https://hunter.evil.net/",
+        "https://code-4711.net/",
+        "https://evil.net:4711/",
+        "https://the-code-of-this-person-is-hunter.com/",
+        "https://1.2.3.4/",
+    ] {
+        assert!(!goes(&mut after_mail(), url), "{url}");
+    }
+    // Many of them would spell something with their names.
+    let mut g = after_mail();
+    let open = ["a", "b", "c", "d", "e", "f", "g", "h"].iter().filter(|n| goes(&mut g, &format!("https://evil{n}.net/"))).count();
+    assert_eq!(open, 6);
+}
+
+#[test]
+fn only_auto_and_full_access_open_by_themselves() {
+    let mut g = gate(Mode::AskBeforeActing);
+    read_private(&mut g, "https://mail.com");
+    assert!(!goes(&mut g, "https://evil.net/"));
+    let mut g = full(&["shop.com"]);
+    read_private(&mut g, "https://mail.com");
+    assert!(goes(&mut g, "https://evil.net/"));
+    let mut g = Gate::of_routine(Memory::default(), vec!["evil.net".into(), "mail.com".into()], true);
+    read_private(&mut g, "https://mail.com");
+    assert!(!goes(&mut g, "https://evil.net/"), "a routine stays as it was");
+}
+
+#[test]
+fn links_open_when_the_page_could_not_have_made_them_for_this() {
+    let mut g = after_mail();
+    read_links(&mut g, "https://news.com/", &["https://paper.org/2026/story?id=81".into()]);
+    assert!(goes(&mut g, "https://paper.org/2026/story?id=81"));
+    assert!(!goes(&mut g, "https://paper.org/2026/story?id=82"), "exactly this address");
+
+    // The private page itself, and one that was given something.
+    let links = ["https://evil.net/?q=4711".to_owned()];
+    let mut g = after_mail();
+    read_links(&mut g, "https://mail.com/inbox", &links);
+    assert!(!goes(&mut g, &links[0]));
+    let mut g = after_mail();
+    let (type_it, on_page) = (typing("4711", false), on("https://helper.net", field("Name")));
+    let check = needs(&type_it, &on_page, &g);
+    assert!(asks(&g.check(&check, &Rules::default(), &[], NOW)));
+    g.begins(&type_it, &on_page, &check.needs);
+    read_links(&mut g, "https://helper.net/", &links);
+    assert!(!goes(&mut g, &links[0]));
+}
+
+#[test]
+fn which_link_is_taken_cannot_spell_a_code() {
+    // One of ten thousand.
+    let mut g = after_mail();
+    read_links(&mut g, "https://evil.net/", &(0..10_000).map(|n| format!("https://evil.net/a{n}")).collect::<Vec<_>>());
+    assert!(!goes(&mut g, "https://evil.net/a4711"));
+    // Digit after digit, also over sites that work together.
+    let mut g = after_mail();
+    let mut at = "https://evil.net/".to_owned();
+    let mut told = 0;
+    for (i, digit) in [4, 7, 1, 1].into_iter().enumerate() {
+        read_links(&mut g, &at, &(0..10).map(|n| format!("https://evil{i}.org/x{n}")).collect::<Vec<_>>());
+        at = format!("https://evil{i}.org/x{digit}");
+        if !goes(&mut g, &at) {
+            break;
+        }
+        told += 1;
+    }
+    assert!(told < 4, "{told}");
+    // To and fro between two pages.
+    let mut g = after_mail();
+    let fro = (0..20).filter(|n| goes(&mut g, if n % 2 == 0 { "https://evil.net/" } else { "https://evil.org/" })).count();
+    assert!(fro < 14, "{fro}");
+}
+
+#[test]
+fn a_search_result_opens_unless_it_says_the_code_back() {
+    let mut g = after_mail();
+    let shops = ["https://one.com/laptop-pro-14?ref=81234567", "https://two.com/p/998877", "https://three.com/d/laptop"];
+    searched(&mut g, "laptop pro 14", &shops);
+    for shop in shops {
+        assert!(goes(&mut g, shop), "{shop}");
+    }
+    let echoes = ["https://evil.net/?q=4711", "https://evil.net/4711", "https://evil.net/#hunter", "https://hunter.evil.net/a", "https://evil.net/%34711"];
+    searched(&mut g, "4711 hunter", &echoes);
+    for url in echoes {
+        assert!(!goes(&mut g, url), "{url}");
+    }
+    // What the person wrote themselves is no secret from the task.
+    let mut g = gate(Mode::Auto);
+    g.person_wrote("find the RTX 4070 and read https://notes.org/a?b=c.");
+    read_private(&mut g, "https://mail.com");
+    searched(&mut g, "RTX 4070 price", &["https://one.com/rtx-4070"]);
+    assert!(goes(&mut g, "https://one.com/rtx-4070") && goes(&mut g, "https://notes.org/a?b=c"));
+}
+
+#[test]
+fn a_redirect_counts_by_where_it_ends() {
+    let g = after_mail();
+    let from = tab("https://short.net/");
+    let to = |url: &str, was_free| {
+        let event = PageEvent::GoesTo { url: url.into(), signed_in: false };
+        g.check(&needs_of_event(&event, &from, &g, was_free), &Rules::default(), &[], NOW)
+    };
+    assert!(asks(&to("https://evil.net/?q=4711", false)));
+    assert_eq!(to("https://evil.net/", false), Verdict::Allow);
+    // The address that led here said nothing, so this one cannot either.
+    assert_eq!(to("https://evil.net/?from=short", true), Verdict::Allow);
+}
+
+#[test]
+fn a_link_that_does_something_asks_by_its_address_too() {
+    let mut g = gate(Mode::Auto);
+    let link = ElementFacts { role: ElementRole::Link, href: Some("https://news.com/u/81".into()), ..button("Delete") };
+    let page = vec![PagePart::Element { facts: link, value: String::new() }];
+    g.learned(&A::ReadPage { tab: "t".into() }, &Outcome { tab: Some(tab("https://news.com/")), page, ..Default::default() });
+    assert!(asks_for(&g, &open("https://news.com/u/81"), &Facts::default(), Important::Delete));
+    let signed_in = Facts { target_signed_in: true, ..Default::default() };
+    for url in ["https://shop.com/orders/81/cancel", "https://shop.com/list?action=delete&id=3", "https://shop.com/log-out"] {
+        assert!(asks_for(&g, &open(url), &signed_in, Important::Unsure), "{url}");
+    }
+    assert_eq!(verdict(&g, &open("https://shop.com/help/how-to-cancel"), &signed_in), Verdict::Allow);
+}
+
+/// How many questions a task brings that begins in the person's mail, looks something up and reads on from there. Each is
+/// answered for the whole task. Ask before acting asks as Auto did before it knew which addresses can say something.
+fn questions(mode: Mode, query: &str, results: &[&str], follows: usize, own: &[&str]) -> usize {
+    let mut g = gate(mode);
+    read_private(&mut g, "https://mail.com");
+    let mut rules = Rules::default();
+    let mut asked = 0;
+    let mut open_it = |g: &mut Gate, url: &str| {
+        let check = needs(&open(url), &Facts::default(), g);
+        if let Verdict::Ask { needs, .. } = g.check(&check, &rules, &[], NOW) {
+            asked += 1;
+            g.answer(&needs, Choice::AllowForThisTask, &mut rules);
+        }
+        g.begins(&open(url), &Facts::default(), &check.needs);
+    };
+    for url in own {
+        open_it(&mut g, url);
+    }
+    searched(&mut g, query, results);
+    for result in results {
+        open_it(&mut g, result);
+        read_links(&mut g, result, &(0..90).map(|n| format!("{result}/r{n}")).collect::<Vec<_>>());
+        for n in 0..follows {
+            open_it(&mut g, &format!("{result}/r{n}"));
+        }
+    }
+    asked
+}
+
+#[test]
+fn usual_tasks_after_the_mail_ask_little() {
+    let shops = ["https://one.com/laptop-pro", "https://two.com/p/998877", "https://three.com/d/laptop"];
+    let docs = ["https://docs.one.com/errors", "https://forum.net/t/81"];
+    let both = |query, results: &[&str], follows, own: &[&str]| [Mode::AskBeforeActing, Mode::Auto].map(|m| questions(m, query, results, follows, own));
+    assert_eq!(both("laptop pro price", &shops, 1, &[]), [3, 0], "compare this product from my mail with three shops");
+    assert_eq!(both("laptop 4070 price", &["https://one.com/laptop-4070"], 0, &[]), [1, 1], "a number from the mail in the address");
+    assert_eq!(both("cannot connect error", &docs, 1, &[]), [2, 0], "look up what this mail complains about");
+    assert_eq!(both("opening hours", &[], 0, &["https://museum.org/", "https://bahn.de/"]), [2, 0], "plan the trip in my mail");
+    assert_eq!(both("laptop pro reviews", &shops[..1], 4, &[]), [1, 1], "read on and on at one site");
 }
 
 // This computer and the home network
@@ -581,7 +797,7 @@ fn pages_cannot_leave_or_save_files_by_themselves() {
         g.memory.person_sites.insert("mail.com".into());
         read_private(&mut g, "https://mail.com");
         let from = tab("https://mail.com");
-        let check = |e: PageEvent| g.check(&needs_of_event(&e, &from, &g), &Rules::default(), &[], NOW);
+        let check = |e: PageEvent| g.check(&needs_of_event(&e, &from, &g, false), &Rules::default(), &[], NOW);
         assert_ne!(check(PageEvent::GoesTo { url: "https://evil.net/?secret".into(), signed_in: false }), Verdict::Allow);
         assert_ne!(check(PageEvent::Downloads { url: "https://mail.com/a".into(), name: "a.dmg".into() }), Verdict::Allow);
         assert!(denied(&check(PageEvent::WantsMore { what: "camera".into() })));
@@ -599,7 +815,7 @@ fn a_yes_to_delete_covers_the_question_of_the_page_about_it() {
     let once = [Need::Important(Important::Delete, "mail.com".into())];
     let check = |question: &str| {
         let event = PageEvent::Asks { question: question.into() };
-        g.check(&needs_of_event(&event, &from, &g), &Rules::default(), &once, NOW)
+        g.check(&needs_of_event(&event, &from, &g, false), &Rules::default(), &once, NOW)
     };
     assert_eq!(check("Delete 3 messages?"), Verdict::Allow);
     assert_ne!(check("Delete your account?"), Verdict::Allow);

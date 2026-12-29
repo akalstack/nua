@@ -7,6 +7,35 @@ import SelancarEngine
 extension EngineCheck {
     private var stage: StageView? { shell.stage as? StageView }
 
+    /// Chromium warns of a page that AI opens behind the one in view. AI hears it, and no step of its own gets past it.
+    private func flagged(_ hands: BrowserHands, _ chat: String) async {
+        var address = URLComponents(url: pages.appending(path: "page/1"), resolvingAgainstBaseURL: false)!
+        address.host = "trap.example"
+        func said(_ action: BrowserAction) async -> String {
+            do {
+                let facts = try await hands.facts(chat, action)
+                return "went on: \(try await hands.perform(chat, action, facts).tab?.url ?? "")"
+            } catch BrowserError.CouldNotLoad(let reason) { return reason } catch { return "\(error)" }
+        }
+        let before = Set(store.models.keys), url = address.url!.absoluteString, current = hands.works[chat]?.current
+        // The checks after this go on where AI was.
+        defer { hands.change(chat) { $0.current = current } }
+        let opened = await said(.openAddress(tab: nil, url: url))
+        check("AI stops at a page with a warning in a tab nobody looks at", opened == PageWarning.forAI, opened)
+        guard let tab = Set(store.models.keys).subtracting(before).first else {
+            return check("the page with the warning has a tab", false)
+        }
+        for (name, action) in [
+            ("reading it", BrowserAction.readPage(tab: tab.text)), ("a picture of it", .takePicture(tab: tab.text)),
+            ("opening it again", .openAddress(tab: tab.text, url: url)),
+        ] {
+            let answer = await said(action)
+            check("\(name) does not get past the warning", answer == PageWarning.forAI, answer)
+        }
+        check("the warning still stands", store.models[tab]?.page?.failure?.warning?.kind == .phishing)
+        store.close(tab, from: .keyboard)
+    }
+
     func several() async {
         guard let chats = shell.chats, let core = chats.core, let hands = shell.center?.hands,
             LaunchOptions.value(after: "--ai-api") != nil
@@ -28,6 +57,8 @@ extension EngineCheck {
         await pause(1)
         let tabs = chats.taskPages[id]!.map(\.id)
         check("the page in view is still the person's", store.activeID == mine && page.title == "Board shapes")
+        await flagged(hands, chat)
+        check("and stays so after a page with a warning", store.activeID == mine && page.title == "Board shapes")
         if let icons = stage.pageIcons, let picture = stage.picture {
             check(
                 "the icons are below the live picture",

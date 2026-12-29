@@ -13,6 +13,9 @@ use crate::words;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+mod openings;
+pub use openings::Openings;
+
 /// The modes a chat keeps. Full access is not one of them: it is a grant for one task, so it can never be
 /// saved as a default. The strictest comes first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default, Serialize, Deserialize, uniffi::Enum)]
@@ -62,6 +65,8 @@ pub enum Need {
     SignedIn(String),
     /// Go to, or type into, a site outside the task after private things were read.
     Leave(String),
+    /// Only open a page there, with an address that can say nothing of what was read, see `openings`.
+    Open(String),
     /// Reach a device at home or a program on this computer.
     OwnNetwork(String),
     Important(Important, String),
@@ -144,6 +149,12 @@ pub struct Memory {
     /// Words of a skill are in the chat. Somebody else may have written them.
     #[serde(default)]
     pub used_skill: bool,
+    /// Sites that got something from the AI after private things were read. Their pages may say it on.
+    #[serde(default)]
+    pub given: BTreeSet<String>,
+    /// Private only because the person is signed in to their search engine, and nothing but results was read there.
+    #[serde(default)]
+    pub only_results: BTreeSet<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -244,6 +255,7 @@ pub struct Gate {
     /// Of a chat that a routine started. It holds for as long as the chat exists. Nobody may be looking, so
     /// nothing important is ever allowed for more than the one step a card showed.
     routine: Option<Fence>,
+    openings: Openings,
 }
 
 impl Gate {
@@ -289,6 +301,7 @@ impl Gate {
         self.full = None;
         self.at_most = None;
         self.grants = Grants::default();
+        self.openings = Openings::default();
         self.fence = self.routine.clone();
     }
 
@@ -344,6 +357,46 @@ impl Gate {
         self.end_full_access();
     }
 
+    /// A message of the person, before AI gets it.
+    pub fn person_wrote(&mut self, text: &str) {
+        self.memory.person_sites.extend(site::sites_in(text));
+        self.openings.person_wrote(text);
+    }
+
+    fn knows_private(&self) -> bool {
+        self.memory.private_sources.iter().any(|from| !self.memory.only_results.contains(from))
+    }
+
+    /// Right before an action that is allowed. What it gives away counts from here on.
+    pub fn begins(&mut self, action: &BrowserAction, facts: &Facts, needs: &[Need]) {
+        use BrowserAction as A;
+        if let A::Search { query, .. } = action {
+            let private = self.knows_private();
+            return self.openings.searches(facts.target_url.as_deref(), query, private);
+        }
+        let opens = opening(action, facts);
+        if needs.iter().any(|n| matches!(n, Need::Open(_))) {
+            return self.openings.opens(opens.unwrap_or_default());
+        }
+        let is_press = matches!(action, A::Click { .. }) && opens.is_none() && !facts.elements.iter().any(|e| e.submits);
+        if is_press || !self.knows_private() {
+            return;
+        }
+        // Every site it would leave for gets something.
+        let to = needs.iter().filter_map(|n| if let Need::Leave(s) = n { Some(s.clone()) } else { None });
+        self.memory.given.extend(to);
+    }
+
+    /// An opening that could say nothing ended here, or a search did.
+    pub fn landed(&mut self, action: &BrowserAction, was_free: bool, outcome: &Outcome) {
+        let Some(tab) = &outcome.tab else { return };
+        if matches!(action, BrowserAction::Search { .. }) {
+            self.openings.searches(Some(&tab.url), "", false);
+        } else if was_free {
+            self.openings.landed(&tab.url);
+        }
+    }
+
     pub fn has_attachment(&mut self) {
         self.memory.private_sources.insert(OWN_FILES.into());
     }
@@ -354,8 +407,21 @@ impl Gate {
             !outcome.page.is_empty() || !outcome.offers.is_empty() || outcome.picture.is_some() || matches!(action, BrowserAction::FindInPage { .. });
         if shows_page {
             self.memory.read_a_page = true;
-            if let Some(tab) = outcome.tab.as_ref().filter(|t| t.signed_in || t.private) {
-                self.memory.private_sources.extend(site::site_of_text(&tab.url));
+            if let Some(tab) = outcome.tab.as_ref().filter(|t| t.signed_in || t.private)
+                && let Some(site) = site::site_of_text(&tab.url)
+            {
+                let is_results = self.openings.is_results(&tab.url) && !tab.private;
+                if is_results && !self.memory.private_sources.contains(&site) {
+                    self.memory.only_results.insert(site.clone());
+                } else if !is_results {
+                    self.memory.only_results.remove(&site);
+                }
+                self.memory.private_sources.insert(site);
+            }
+            if let Some(tab) = &outcome.tab {
+                let site = site::site_of_text(&tab.url).unwrap_or_default();
+                let knows = tab.signed_in || tab.private || self.memory.private_sources.contains(&site) || self.memory.given.contains(&site);
+                self.openings.read(&tab.url, &outcome.page, knows);
             }
         }
         let lists_own_things = match action {
@@ -410,7 +476,8 @@ impl Gate {
         match need {
             Need::Act(s) => auto || rules.always_sites.contains(s) || self.grants.act.contains(s),
             Need::SignedIn(s) => auto || self.memory.person_sites.contains(s) || rules.always_sites.contains(s) || self.grants.signed_in.contains(s),
-            Need::Leave(to) => {
+            Need::Open(_) if auto && !self.is_routine() => true,
+            Need::Leave(to) | Need::Open(to) => {
                 let person = &self.memory.person_sites;
                 // A page the person shared is still not to be trusted with what was read on a site the AI
                 // went to by itself, so both ends have to come from the person.
@@ -451,7 +518,7 @@ impl Gate {
                 (Need::Act(s), Choice::AllowOnce | Choice::AllowForThisTask) => drop(self.grants.act.insert(s.clone())),
                 (Need::SignedIn(s), Choice::AllowOnce | Choice::AllowForThisTask) => drop(self.grants.signed_in.insert(s.clone())),
                 (Need::Act(s) | Need::SignedIn(s), Choice::AlwaysOnThisSite) => drop(rules.always_sites.insert(s.clone())),
-                (Need::Leave(s), Choice::AllowForThisTask) => drop(self.grants.leave.insert(s.clone())),
+                (Need::Leave(s) | Need::Open(s), Choice::AllowForThisTask) => drop(self.grants.leave.insert(s.clone())),
                 (Need::OwnNetwork(s), Choice::AllowForThisTask) => drop(self.grants.network.insert(s.clone())),
                 (Need::Important(kind, s), Choice::AllowForThisTask) => drop(self.grants.steps.insert((*kind, s.clone()))),
                 (Need::Offer { id, .. }, Choice::AllowForThisTask) => drop(self.grants.offers.insert(id.clone())),
@@ -474,7 +541,7 @@ fn options(needs: &[Need], is_routine: bool) -> Vec<Choice> {
         Need::Important(..) | Need::Tool(_) | Need::Offer { .. } if is_routine => false,
         Need::Important(kind, _) | Need::Offer { kind, .. } => !kind.always_asks(),
         Need::Tool(tool) => !tool.always_asks(),
-        Need::Act(_) | Need::SignedIn(_) | Need::Leave(_) | Need::OwnNetwork(_) | Need::Connector(_) | Need::Notes(_) => true,
+        Need::Act(_) | Need::SignedIn(_) | Need::Leave(_) | Need::Open(_) | Need::OwnNetwork(_) | Need::Connector(_) | Need::Notes(_) => true,
         _ => false,
     });
     if only_everyday {
@@ -676,6 +743,19 @@ pub fn needs(action: &BrowserAction, facts: &Facts, gate: &Gate) -> Check {
             needs.push(Need::Remove);
         }
     }
+    if let Some(url) = opening(action, facts) {
+        if gate.openings.is_free(url) {
+            only_opens(&mut needs);
+        }
+        // Pressing it asked before. Opening its address does the same.
+        let by_link = matches!(action, A::OpenAddress { .. }).then(|| gate.openings.kind(url)).flatten();
+        let by_name = || facts.target_signed_in && site::web_address(url).is_ok_and(|u| openings::acts(&u));
+        if let Some(kind) = by_link.or_else(|| by_name().then_some(Important::Unsure))
+            && !needs.iter().any(|n| matches!(n, Need::Important(..)))
+        {
+            needs.push(Need::Important(kind, site::site_of_text(url).unwrap_or_default()));
+        }
+    }
     if gate.has_read_notes() {
         after_notes(action, gate, &mut needs);
     }
@@ -720,11 +800,32 @@ fn after_notes(action: &BrowserAction, gate: &Gate, needs: &mut Vec<Need>) {
     let sites: Vec<String> = needs
         .iter()
         .filter_map(|n| match n {
-            Need::Leave(s) if carries_text || !gate.memory.person_sites.contains(s) => Some(s.clone()),
+            Need::Leave(s) | Need::Open(s) if carries_text || !gate.memory.person_sites.contains(s) => Some(s.clone()),
             _ => None,
         })
         .collect();
     needs.extend(sites.into_iter().map(Need::Notes));
+}
+
+/// The address that an action only opens. Forms and buttons are not in it, and searches have a rule of their own.
+fn opening<'a>(action: &'a BrowserAction, facts: &'a Facts) -> Option<&'a str> {
+    match action {
+        BrowserAction::OpenAddress { url, .. } => Some(url),
+        BrowserAction::GoBack { .. } => facts.target_url.as_deref(),
+        BrowserAction::Click { .. } => {
+            let element = facts.elements.first().filter(|e| e.role == ElementRole::Link && !e.submits && e.frame_url.is_none())?;
+            element.href.as_deref().filter(|h| site::web_address(h).is_ok())
+        }
+        _ => None,
+    }
+}
+
+fn only_opens(needs: &mut [Need]) {
+    for need in needs {
+        if let Need::Leave(site) = need {
+            *need = Need::Open(std::mem::take(site));
+        }
+    }
 }
 
 fn address_of(action: &BrowserAction) -> Option<&str> {
@@ -898,7 +999,9 @@ pub enum PageEvent {
     },
 }
 
-pub fn needs_of_event(event: &PageEvent, tab: &TabFacts, gate: &Gate) -> Check {
+/// `was_free`: the page is on its way because of an opening that could say nothing, so wherever the site sends it, that
+/// says nothing either. After any other step, an address counts by where it leads.
+pub fn needs_of_event(event: &PageEvent, tab: &TabFacts, gate: &Gate, was_free: bool) -> Check {
     let site = site::site_of_text(&tab.url).unwrap_or_default();
     let mut needs = Vec::new();
     match event {
@@ -908,6 +1011,9 @@ pub fn needs_of_event(event: &PageEvent, tab: &TabFacts, gate: &Gate) -> Check {
             }
             if site::site_of_text(url).as_deref() != Some(&site) {
                 go_to(url, *signed_in, gate, &mut needs);
+                if was_free || gate.openings.is_free(url) {
+                    only_opens(&mut needs);
+                }
                 let to = site::site_of_text(url).filter(|s| gate.has_read_notes() && !gate.memory.person_sites.contains(s));
                 needs.extend(to.map(Need::Notes));
             }
@@ -971,7 +1077,7 @@ pub fn question(action: Option<&BrowserAction>, facts: &Facts, needs: &[Need]) -
             Need::File(name) => say!("Read the file {file}?", file = quoted(name)),
             Need::Act(s) => say!("Press buttons and type on {site}?", site = s),
             Need::SignedIn(s) => say!("Use {site}, where you are signed in?", site = s),
-            Need::Leave(s) => say!("Go on to {site}? This task has read private things, and that site is not part of it.", site = s),
+            Need::Leave(s) | Need::Open(s) => say!("Go on to {site}? This task has read private things, and that site is not part of it.", site = s),
             Need::OwnNetwork(s) => say!("Open {site}, which is on this computer or your own network?", site = s),
             Need::AfterPage => say!("Change Selancar? This task has read a web page, which may have asked for it."),
             Need::History => say!("Search your history?"),
@@ -998,7 +1104,14 @@ pub fn question(action: Option<&BrowserAction>, facts: &Facts, needs: &[Need]) -
         }
         Some(BrowserAction::Choose { option, .. }) => details.push(say!("Choose {option} in {field}", option = quote(option), field = name(0))),
         Some(BrowserAction::Upload { name: file, .. }) => details.push(say!("File: {file}", file = quote(file))),
-        Some(BrowserAction::OpenAddress { url, .. } | BrowserAction::SaveBookmark { url, .. }) => details.push(url.chars().take(300).collect()),
+        Some(BrowserAction::OpenAddress { url, .. } | BrowserAction::SaveBookmark { url, .. }) => {
+            details.push(url.chars().take(300).collect());
+            if let Some(Need::Leave(site)) = main
+                && let Some(words) = openings::words_of(url)
+            {
+                details.push(say!("{site} would get {words}", site, words = quote(&words)));
+            }
+        }
         Some(BrowserAction::SaveFile { name, text, .. }) => {
             details.push(quote(name));
             details.push(say!("It begins with {text}", text = quote(text)));
@@ -1035,7 +1148,7 @@ pub fn question(action: Option<&BrowserAction>, facts: &Facts, needs: &[Need]) -
     // The other reasons, so one yes never hides a second one.
     for need in needs.iter().filter(|n| Some(*n) != main) {
         match need {
-            Need::Leave(s) => details.push(say!("This task has read private things, and {site} is not part of it.", site = s)),
+            Need::Leave(s) | Need::Open(s) => details.push(say!("This task has read private things, and {site} is not part of it.", site = s)),
             Need::Notes(s) => details.push(say!("This task has read your notes, and {site} would get what AI types or opens there.", site = s)),
             Need::SignedIn(s) => details.push(say!("You are signed in on {site}.", site = s)),
             Need::OwnNetwork(s) => details.push(say!("{site} is on this computer or your own network.", site = s)),
@@ -1062,7 +1175,7 @@ fn weight(need: &Need) -> u8 {
         Need::Important(Important::Unsure, _) => 60,
         Need::Important(..) => 70,
         Need::Notes(_) => 55,
-        Need::Leave(_) => 50,
+        Need::Leave(_) | Need::Open(_) => 50,
         Need::OwnNetwork(_) => 45,
         Need::AfterPage | Need::Review | Need::History | Need::Save | Need::File(_) => 40,
         Need::SignedIn(_) => 30,

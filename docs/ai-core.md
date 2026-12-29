@@ -174,7 +174,8 @@ It is in `gate.rs`, in our own code, and the same for every AI. No tool leads to
 | Let a connector do anything else | No | Asks | Asks | Asks |
 | Buy, sign in or give access, delete an account | No | Asks every time | Asks every time | Asks every time |
 | A final step that cannot be understood | No | Asks | Asks | Asks |
-| Leave for a new site after reading something private | No | Asks | Asks | Asks, except between chosen sites |
+| Open a page on a new site after reading something private | No | Asks | Only when its address could carry it | Only when its address could carry it |
+| Type or press on a new site after reading something private | No | Asks | Asks | Asks, except between chosen sites |
 | This computer and the home network | No | Asks, unless named | Asks, unless named | Asks, unless named |
 | Change a setting or bookmark after reading a page | No | Asks | Asks | Asks |
 | Remove history and so on, install, save a prompt | No | Asks every time | Asks every time | Asks every time |
@@ -183,9 +184,19 @@ It is in `gate.rs`, in our own code, and the same for every AI. No tool leads to
 - **Full access** is not a mode. It is a grant for one task on named sites, ends with the task or after one hour, and is never written to disk, so it cannot become a default.
 - **Private things** are pages where the person is signed in, attached files, and results from history, bookmarks, downloads and tabs. Having read them stays with the chat, because its messages still hold them.
 - **A site counts as part of the task** only when the person brought it in: by sharing a tab, naming it in a message, or choosing it for Full access.
+- **Opening is free when the address was there before** (`gate/openings.rs`), in Auto and Full access and not in a routine. Then it can say nothing of what was read:
+  - The person wrote exactly this address, or a search gave it, or a page that knows nothing private had it as a link. A page knows something when the person is signed in there, or when AI typed into it or opened an address of its own on it since.
+  - Or it is the front page of a site: no path, no query, no fragment, no port, only a usual name such as `www` or `shop` before the site, and no number in its name. Six such sites in a task.
+  - **Which link is taken says something too.** So links of one page and the sites it leads to give at most 13 bits in a task, less than a code of four digits. That is one link of a page with 200, or three of a page with 10. Then it asks once for the site.
+  - A search result that says a number or a code of the search back, or any word of it in its query, fragment or subdomain, asks.
+  - **Everything else asks,** and the card shows what the site would get. That holds for a site that was only shared or named as well: a page the person shared to ask about it may be the hostile one.
+  - **A redirect** says no more than the address that led to it. After a free one it goes on, after any other it counts by where it ends.
+  - What this cannot see: an ordinary word of a search in the path of a result, and which of ten results AI takes.
+- **A link that acts by being opened** asks like a press: AI cannot open the address of a "Delete" link instead of pressing it, and on a site where the person is signed in an address with a part such as `delete`, `unsubscribe` or `confirm` asks too. An address whose words say nothing of it is not recognised.
+- **A page Chromium warns of** is never opened by AI, in no mode and in no tab. AI hears that only the person can go past the warning. In a build without a Safe Browsing key, or offline, nothing is said to be checked.
 - **Words** for important buttons are known in 12 languages. A button without words, or in a script the core does not know, counts as not understood and asks.
 
-`tests/it/hostile.rs` has 30 hostile pages with an AI that obeys every one of them. Each runs in all modes. One more run with a person who says yes proves that the same steps do happen then, so the test would notice a hole.
+`tests/it/hostile.rs` has 40 hostile pages with an AI that obeys every one of them. Each runs in all modes. One more run with a person who says yes proves that the same steps do happen then, so the test would notice a hole.
 
 ### Macros
 

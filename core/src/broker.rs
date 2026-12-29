@@ -648,7 +648,15 @@ impl ChatState {
                 allowed_for = None;
             }
             let rules = rules();
-            let verdict = lock(&self.gate).check(&check, &rules, &allowed, now());
+            let verdict = {
+                let mut gate = lock(&self.gate);
+                let verdict = gate.check(&check, &rules, &allowed, now());
+                // Under one lock, so that two steps at the same time cannot both use the last of it.
+                if verdict == Verdict::Allow {
+                    gate.begins(&action, &facts, &check.needs);
+                }
+                verdict
+            };
             let shown = step.get_or_insert_with(|| new_step(&action, &facts));
             shown.important |= gate::is_important(&check.needs);
             match verdict {
@@ -721,7 +729,11 @@ impl ChatState {
                 (Err(BrowserError::PageChanged), _) if has_draft && asked < 3 => continue,
                 (Err(e), _) => self.finish(step, Err(e.to_string())),
                 (Ok(outcome), _) => {
-                    lock(&self.gate).learned(&action, &outcome);
+                    {
+                        let mut gate = lock(&self.gate);
+                        gate.landed(&action, check.needs.iter().any(|n| matches!(n, Need::Open(_))), &outcome);
+                        gate.learned(&action, &outcome);
+                    }
                     let Some((maker, tab)) = outcome.person_check.clone().zip(outcome.tab.clone()) else {
                         let reply = self.describe(&action, &outcome, part);
                         let reply = self.finish(step, Ok((outcome, reply)));
@@ -945,8 +957,9 @@ impl ChatState {
     pub async fn page_event(self: &Arc<Self>, tab: TabFacts, event: PageEvent) -> bool {
         // The task may have ended right after the click that made the page do this.
         let stop = lock(&self.running).as_ref().map(|r| r.stop.clone()).unwrap_or_default();
-        let check = gate::needs_of_event(&event, &tab, &lock(&self.gate));
         let once = self.just_allowed(&tab.id);
+        let was_free = once.iter().any(|n| matches!(n, Need::Open(_)));
+        let check = gate::needs_of_event(&event, &tab, &lock(&self.gate), was_free);
         let rules = self.rules();
         let verdict = lock(&self.gate).check(&check, &rules, &once, now());
         let (needs, choices) = match verdict {
@@ -982,6 +995,7 @@ impl ChatState {
         let verdict = lock(&self.gate).check(&check, &rules, &[], now());
         let (needs, choices) = match verdict {
             Verdict::Allow => {
+                lock(&self.gate).begins(&action, &facts, &check.needs);
                 self.allow_for_a_moment(Some(tab), check.needs, false);
                 return None;
             }
@@ -995,6 +1009,7 @@ impl ChatState {
         if decision != Decision::Yes {
             return Some(if decision == Decision::Change { WANTS_TO_CHANGE } else { SAID_NO }.into());
         }
+        lock(&self.gate).begins(&action, &facts, &check.needs);
         self.allow_for_a_moment(Some(tab), check.needs, false);
         None
     }

@@ -222,8 +222,8 @@ enum Permission: CaseIterable {
         switch self {
         case .readOnly: say("Reads the tabs you share. Cannot open, click or type")
         case .askBeforeActing: say("Opens and reads pages. Asks once for each site before it clicks or types")
-        case .auto: say("Also clicks and types. Asks before it buys, sends, deletes and the like")
-        case .fullAccess: say("Also the important steps, only on sites you choose")
+        case .auto: say("Opens pages, clicks and types by itself. Asks before it buys, sends or deletes")
+        case .fullAccess: say("Also sends and deletes by itself, only on sites you choose, for this task")
         }
     }
 

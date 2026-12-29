@@ -85,7 +85,7 @@ pub fn check_macro_step(action: BrowserAction, facts: Facts, starter: MacroStart
         .filter(|need| match need {
             Need::Important(Important::Unsure, _) => !element.is_some_and(only_goes_on_watching),
             Need::Important(..) => true,
-            Need::Leave(_) => leaves,
+            Need::Leave(_) | Need::Open(_) => leaves,
             _ => false,
         })
         .collect();
