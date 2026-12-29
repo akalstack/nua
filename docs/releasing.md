@@ -53,7 +53,7 @@ The commit has to be clean. The app and the dmg go to Apple's notary service and
 - [ ] `make build`, `make test-all FORCE=1`, the whole engine check and `make try-update` pass **on a Mac of ours**, on exactly the commit of the release. A green mark on GitHub does not count: nothing there runs on a Mac by itself
 - [ ] CHANGELOG names the version and says what changed in plain words
 - [ ] `docs/DEFERRED.md` and "What does not work yet" on the website are still true
-- [ ] `website/privacy.html` still lists every connection the app makes
+- [ ] `website/privacy.html` still lists every connection the app makes, and says what `counter/` counts
 - [ ] `scripts/release.sh` ends without an error
 - [ ] The Gallery's list is signed again when `gallery/` changed, and is ready in `build/gallery/`
 - [ ] The dmg opens on **another Mac**, downloaded with a browser, without a warning from macOS
@@ -69,7 +69,7 @@ Only with the owner's yes. The files first and `appcast.xml` last, because the f
 v=0.1.0
 cd build/release
 wrangler r2 object put selancar-downloads/Selancar-$v-arm64.dmg --file Selancar-$v-arm64.dmg --content-type application/x-apple-diskimage --remote
-curl -sI https://selancar-downloads.akalstack.com/Selancar-$v-arm64.dmg | head -1    # has to say 200
+curl -sI "https://selancar-downloads.akalstack.com/Selancar-$v-arm64.dmg?check" | head -1    # has to say 200
 wrangler r2 object put selancar-downloads/appcast.xml --file appcast.xml --content-type application/xml --remote
 cd ../..
 
@@ -79,6 +79,33 @@ gh release create v$v build/release/Selancar-$v-arm64.dmg --prerelease --title "
 ```
 
 Then put the link into the website and deploy it, see [its README](../website/README.md#the-download).
+
+### The counter
+
+Once, with 0.1.0, and again only when `counter/` changed. Only with the owner's yes. **The website goes online first**, because its privacy page says what is counted. It is best done after the files are there and before the link is on the website, so that it can be tried while nobody loads anything.
+
+```sh
+node --test counter/                                                   # what is written down, pieces, and a counter that fails
+cd counter
+WRANGLER_SEND_METRICS=false wrangler deploy --dry-run                  # only checks
+WRANGLER_SEND_METRICS=false wrangler deploy
+cd ..
+```
+
+1. In Cloudflare's dashboard, turn on **Fail open** for both routes of `selancar-counter`. Without a paid plan a Worker runs 100,000 times a day. After that the files are then served without being counted, and not refused.
+2. Look whether everything is still served. Cloudflare does not describe a Worker in front of an address that belongs to a bucket, so this has **not been tried** and has to be looked at right away:
+
+   ```sh
+   at=https://selancar-downloads.akalstack.com
+   curl -s "$at/appcast.xml?check" | cmp - build/release/appcast.xml                                      # has to say nothing
+   curl -s "$at/Selancar-$v-arm64.dmg?check" | cmp - build/release/Selancar-$v-arm64.dmg                   # has to say nothing
+   curl -s -r 1000-1999 -o /dev/null -w '%{http_code} %{size_download}\n' "$at/Selancar-$v-arm64.dmg?check"  # 206 1000
+   curl -s -o /dev/null -w '%{http_code}\n' "$at/Selancar-0.0.0-arm64.dmg?check"                           # 404
+   ```
+
+3. Load it once without `?check`, wait a few minutes, and `scripts/counts.py` has to show one download more.
+
+**If anything is wrong,** delete both routes in the dashboard, or run `wrangler delete` in `counter/`. The files are then served as before, and nothing is counted.
 
 ### The Gallery's list
 
@@ -109,6 +136,28 @@ This starts with 0.1.0. Chromium's fixes are public the day they come out, so a 
 - **Within a week** for the other security fixes.
 - **How:** "Move to a newer Chromium" in [chromium.md](chromium.md), then `scripts/check-engine.sh`, then this checklist.
 - **Who:** two people should be able to do it, so that a holiday does not stop it. Until then the owner decides who watches.
+
+## How many people use it
+
+`counter/` stands in front of the disk image and the update list and writes one entry for each: `download`, `update` (Selancar loaded a newer one itself) or `check`, and the version. Cloudflare adds the time. Nothing else is kept: no address, not even a scrambled one, no country, no id and not the whole name of the program that asked. The app sends nothing for this. The version of a check is in the name that Sparkle always sent, `Selancar/0.1.0 Sparkle/2.11.0`, and `make test ONLY=updates` looks that it stays so.
+
+Once, by the owner: in Cloudflare's dashboard make an API token with **Account Analytics: Read** and nothing more. Save it in `~/.ramu-signing/selancar/counts-token` with the rights 0600. The number of the account is on the dashboard's first page.
+
+```sh
+export SELANCAR_CLOUDFLARE_ACCOUNT=...
+scripts/counts.py                             # downloads for each version, checks for each day and version, 30 days
+scripts/counts.py --days 90 --json > counts-$(date +%F).jsonl     # to keep: Cloudflare forgets after three months
+```
+
+How to read them:
+
+- **Update checks are not people.** One Mac asks up to four times a day, and more often when its owner clicks **Check for Updates**. Some never ask, because that is turned off, the Mac is asleep or somebody built the app from source.
+- **For a rough number of Macs in use,** look at the checks of a usual weekday. The number lies between a quarter of them, if all Macs were on all day, and all of them, if each asked once.
+- **The part of each version** says more than the total: it shows how quickly an update reaches people.
+- **A download is not a person either.** Robots load files too, and one that was begun again counts again. Pieces and going on after a break do not count.
+- The days are those of UTC. With very many requests Cloudflare counts a part and multiplies.
+
+Why it is done this way: Cloudflare's own numbers go back about a month, can be estimates and do not know the version that asks. Analytics Engine costs nothing up to 100,000 entries a day, and writing one does not hold up the answer. A database would need an update for every request and could be the thing that breaks a download.
 
 ## What changes with Chromium
 

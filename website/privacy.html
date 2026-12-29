@@ -37,7 +37,8 @@
     <p>Selancar shows pages with its own build of Chromium. A few sites with protected video can use the player of macOS instead, and this page says what that means.</p>
 
     <h2>What akalstack gets</h2>
-    <p>Nothing from the app. There is no account, no tracking, no usage statistics and no automatic crash reports.</p>
+    <p>The app sends us no usage statistics. There is no account, no tracking and no automatic crash reports.</p>
+    <p>We count how often the download and the list of updates are asked for, to know roughly how many people use Selancar. One entry holds three things: which of the two it was, the version, and the time. It does not hold your internet address, your country, what kind of Mac you have, or any number that stands for you, so two entries cannot be told to come from the same person. Cloudflare keeps the entries for three months. We may keep the totals of each day for longer.</p>
 
     <h2>What is kept on your Mac</h2>
     <ul>
@@ -76,7 +77,7 @@
       <li><strong>Chromium itself.</strong> It asks Google for its small security parts, such as lists of withdrawn certificates and dangerous files, and for the right time. These requests carry no account, but Google sees your internet address. We turned off Google sign-in, sync, its search suggestions, online spell checking and the check for leaked passwords.</li>
       <li><strong>Notifications of websites, if you allow a site to send them.</strong> When such a site signs up for messages that also arrive while it is closed, Selancar connects to Google's push service, as Chrome does, at addresses of google.com and googleapis.com. Google then sees your internet address, a random number for this copy of Selancar, which site signed up and when it sends something. The message itself is encrypted, and Google cannot read it. Selancar only connects there once a site has signed up.</li>
       <li><strong>Warnings about dangerous sites.</strong> Selancar loads Google's list of sites and files that are suspected of being dangerous, from safebrowsing.googleapis.com, and compares addresses with it on your Mac. The list holds only the beginnings of scrambled addresses. When one fits, Selancar sends Google that beginning, a few characters, to ask for the full entries. Google does not get the address of the page, but sees your internet address. This finds many dangerous sites, not all of them, and it can be wrong. You can turn it off in Settings. Pages shown with the player of macOS follow the settings of macOS.</li>
-      <li><strong>Updates.</strong> Selancar asks selancar-downloads.akalstack.com, which is hosted by Cloudflare, which version is the newest, and loads it from there. That request carries the version you have and, as every request, your internet address. You can turn automatic checks off.</li>
+      <li><strong>Updates.</strong> Selancar asks selancar-downloads.akalstack.com, which is hosted by Cloudflare, which version is the newest, and loads it from there. That request carries the version you have and, as every request, your internet address. It is counted as described above. You can turn automatic checks off.</li>
     </ul>
 
     <h2>Importing from another browser</h2>

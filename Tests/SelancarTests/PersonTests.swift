@@ -5,7 +5,6 @@ import SelancarCore
 import SelancarEngine
 import SelancarWebKit
 import Testing
-import Vision
 
 @testable import Selancar
 
@@ -77,17 +76,9 @@ extension AppTests {
             return all
         }
 
-        private func words(in picture: CGImage) throws -> String {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = false
-            // Other programs can keep the Neural Engine so busy that it refuses.
-            for (stage, devices) in try request.supportedComputeStageDevices {
-                let processor = devices.first { if case .cpu = $0 { true } else { false } }
-                if let processor { request.setComputeDevice(processor, for: stage) }
-            }
-            try VNImageRequestHandler(cgImage: picture).perform([request])
-            return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+        /// The way the app reads pictures, which also gets over it when macOS has to prepare its recognition again.
+        private func words(in picture: CGImage) async throws -> String {
+            try #require(await PictureText.read(picture)).replacing("\n", with: " ")
         }
 
         private func finish() async { await shell.profile.end() }
@@ -106,7 +97,7 @@ extension AppTests {
             try await type(Self.message, into: "message")
             // Without this the test would prove nothing: the page does say it again, and a picture shows it.
             let plain = try #require(await page.snapshot())
-            #expect(try words(in: plain).contains("wayan.private"))
+            #expect(try await words(in: plain).contains("wayan.private"))
             #expect(shell.store.activePage?.engine.state.title.contains(Self.message) == true)
             let covered = try #require(shell.center?.hands.turns.values.first)
             #expect(covered.isOpen)
@@ -121,7 +112,7 @@ extension AppTests {
             }
             let id = try #require(shell.store.activeID), page = try page
             let picture = try #require(try await shell.center?.hands.covered(id, page))
-            let read = try words(in: picture)
+            let read = try await words(in: picture)
             #expect(read.contains("Your account") && !read.contains("wayan") && !read.contains("turquoise"), "\(read)")
             // The page itself keeps what was typed.
             #expect(try await page.run("return document.querySelector('[name=email]').value;", [:]) == Self.email)

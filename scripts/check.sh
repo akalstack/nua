@@ -23,8 +23,11 @@ for path in sys.argv[1:]: compile(open(path).read(), path, "exec")' scripts/*.py
   python3 -B scripts/chromium/test_fit.py >"$said/5" 2>&1 & five=$!
   python3 -B scripts/licenses.py --check >"$said/6" 2>&1 & six=$!
   python3 -B scripts/testing/test_gallery.py >"$said/7" 2>&1 & seven=$!
+  python3 -B scripts/testing/test_counts.py >"$said/8" 2>&1 & eight=$!
+  # The counter in front of our downloads. Only this needs Node.
+  if command -v node >/dev/null; then node --test counter/; else echo "NOT RUN, because Node is missing: node --test counter/"; fi >"$said/9" 2>&1 & nine=$!
   failed=0
-  for check in $one $two $three $four $five $six $seven; do wait "$check" || failed=1; done
+  for check in $one $two $three $four $five $six $seven $eight $nine; do wait "$check" || failed=1; done
   cat "$said"/*
   exit "$failed"
 fi

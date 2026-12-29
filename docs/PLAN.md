@@ -2644,7 +2644,8 @@ Decided on 2026-12-24. Somebody can record encrypted traffic today and open it o
 - **Tests:** tab and address logic, real-page browsing, crash recovery, and frame timing on every release.
 - **Compared with Chrome:** memory, startup time and battery use on the same Mac.
 - **Security updates:** follow every Chromium security release. Target: ship urgent fixes within 72 hours of the Chromium release.
-- **Privacy:** no tracking by default. Crash reports only if the user agrees.
+- **Privacy:** no tracking and no usage statistics in the app. Crash reports only if the user agrees.
+- **Counting,** decided on 2026-12-30: how often the download and the update list are asked for, on our side of Cloudflare only (`counter/`). An entry is the kind, the version and the time, and nothing about who asked. The app sends nothing for it: Sparkle's request named the version all along. A counter inside the app is for later and was not approved. How to read the numbers: [releasing.md](releasing.md#how-many-people-use-it).
 - **Distribution:** direct download and Homebrew, not the Mac App Store. Looked at again on 2026-12-23:
   - Its rules ask browsers to use Apple's WebKit (guideline 2.5.6). The exceptions are for iPhone and iPad only, so our Chromium does not fit
   - Apps there run in a sandbox (2.4.5), which would very likely stop Selancar from using the person's installed Claude Code, Codex or OpenCode

@@ -1,0 +1,16 @@
+{
+  // Counts downloads and update checks. Goes online with 0.1.0, after the owner's yes: docs/releasing.md.
+  "name": "selancar-counter",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Cloudflare keeps no log of the requests, which would have addresses of people in it.
+  "observability": { "enabled": false },
+  "analytics_engine_datasets": [{ "binding": "COUNTS", "dataset": "selancar_counts" }],
+  // Only these. Everything else in the bucket, such as the Gallery, is served without it.
+  "routes": [
+    { "pattern": "selancar-downloads.akalstack.com/appcast.xml*", "zone_name": "akalstack.com" },
+    { "pattern": "selancar-downloads.akalstack.com/Selancar-*", "zone_name": "akalstack.com" }
+  ]
+}

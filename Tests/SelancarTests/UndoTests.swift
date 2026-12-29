@@ -42,8 +42,10 @@ extension AppTests {
             for gone in [[all[1]], Array(all[2...4])] {
                 shell.deleteFromHistory(gone.map(\.url))
                 try await until("they are gone") { await history().count == all.count - gone.count }
-                #expect(!library.recent.contains { page in gone.contains { $0.url == page.url } }, "no suggestion either")
-                #expect(engine.deleted.last == .pages(gone.map(\.url)))
+                try await until("no suggestion either") {
+                    !library.recent.contains { page in gone.contains { $0.url == page.url } }
+                }
+                try await until("the engine forgets them") { engine.deleted.last == .pages(gone.map(\.url)) }
                 // Not in any file, as long as Undo could bring it back.
                 for name in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
                     guard let bytes = try? Data(contentsOf: folder.appending(path: name)) else { continue }
@@ -51,7 +53,7 @@ extension AppTests {
                 }
                 #expect(pressUndo())
                 try await until("they are back") { await history() == all }
-                #expect(engine.putBack.last?.map(\.url) == gone.map(\.url))
+                try await until("the engine has them too") { engine.putBack.last?.map(\.url) == gone.map(\.url) }
             }
             shell.deleteFromHistory(site: "tides.example")
             try await until("the site is gone") { await history().count == 2 }

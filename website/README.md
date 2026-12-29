@@ -1,6 +1,6 @@
 # Website
 
-Online at https://selancar.akalstack.com. Plain files, without tracking or anything from another server. Open `index.html`, or run `python3 -m http.server -d website 8130`.
+Online at https://selancar.akalstack.com. Plain files, without tracking or anything from another server. What we count is described on the privacy page and done by `counter/`, outside this folder. Open `index.html`, or run `python3 -m http.server -d website 8130`.
 
 - **Host:** Cloudflare, as static files without a Worker script. `wrangler.jsonc` holds the address, `_headers` the headers, and `.assetsignore` what is not served.
 - **Deploy,** with [wrangler](https://developers.cloudflare.com/workers/wrangler/) installed and signed in. A push to GitHub does not deploy.

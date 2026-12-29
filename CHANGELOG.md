@@ -43,7 +43,7 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 
 **Privacy**
 - Block cookies from other sites, or ask sites not to sell your data. Both are off until you turn them on
-- No tracking, no usage statistics and no automatic crash reports. The [privacy page](https://selancar.akalstack.com/privacy) names every connection
+- No tracking, no usage statistics and no automatic crash reports. Only how often the download and the list of updates are asked for is counted, by version, on our server and without addresses or ids. The [privacy page](https://selancar.akalstack.com/privacy) names every connection
 
 **What does not work yet**
 - Apple Passwords, until Apple allows it

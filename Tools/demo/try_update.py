@@ -3,6 +3,7 @@ import http.server
 import json
 import os
 import plistlib
+import re
 import shutil
 import signal
 import subprocess
@@ -272,6 +273,9 @@ try:
     asked = [request for request in requests if request[0].startswith("/appcast")]
     check("the question for updates says nothing about the Mac", bool(asked) and all(
         path == "/appcast.xml" and facts["Accept-Language"] == "en" for path, facts in asked), asked)
+    # The counter in front of our downloads reads the version from here, see counter/worker.js.
+    check("it says which version asks, as every time before", all(
+        re.fullmatch(r"\S.*/0\.1\.0 Sparkle/[\d.]+", facts.get("User-Agent", "")) for _, facts in asked), asked)
     print("      it sends: " + ", ".join(f"{name}: {value}" for name, value in asked[0][1].items()))
 
     print("It is installed when the person only quits")
