@@ -10,6 +10,10 @@ final class Skills {
     private(set) var all: [Skill] = []
     private(set) var gallery: [GalleryItem] = []
     private(set) var discover = Discover.empty
+    /// Those that would really be different, as the core compared them.
+    private(set) var updates: [SkillUpdate] = []
+    /// All updates at once, for the person to read.
+    var updateAll: UpdateAll?
     /// The Gallery the person used last. What waits to be read or written opens there, and not in every window.
     weak var shownIn: GalleryModel?
     private(set) var hasRead = false
@@ -56,6 +60,10 @@ final class Skills {
 
     func review(in model: GalleryModel) -> Binding<Review?> {
         Binding(get: { [self] in shownIn === model ? review : nil }, set: { [self] in review = $0 })
+    }
+
+    func updateAll(in model: GalleryModel) -> Binding<UpdateAll?> {
+        Binding(get: { [self] in shownIn === model ? updateAll : nil }, set: { [self] in updateAll = $0 })
     }
 
     func draft(in model: GalleryModel) -> Binding<Draft?> {
@@ -136,13 +144,19 @@ final class Skills {
         guard let next = try? await core.skills() else { return }
         if all != next { all = next }
         hasRead = true
+        await readUpdates(core)
+    }
+
+    private func readUpdates(_ core: Core) async {
+        guard let next = try? await core.skillUpdates(), next != updates else { return }
+        updates = next
     }
 
     /// An AI may have made or changed one.
     func readAgain() { if let core = shared.core { Task { await read(core) } } }
 
     /// The core closed, because AI is off.
-    func forget() { (all, hasRead, draft, review) = ([], false, nil, nil) }
+    func forget() { (all, updates, hasRead, draft, review, updateAll) = ([], [], false, nil, nil, nil) }
 
     // MARK: Asking
 
@@ -182,7 +196,20 @@ final class Skills {
     }
 
     func hasUpdate(_ item: GalleryItem) -> Bool {
-        if case .gallery(_, let version)? = added(item)?.source { version < item.version } else { false }
+        update(of: item) != nil
+    }
+
+    func update(of item: GalleryItem) -> SkillUpdate? { updates.first { $0.item == item.id } }
+
+    /// One of several, so nothing opens and nothing is said. Nil when it worked.
+    func make(_ update: SkillUpdate) async -> String? {
+        guard let core = shared.core else { return say("AI is turned off.") }
+        var problem: String?
+        do { _ = try await core.addFromGallery(item: update.item, version: update.version) } catch {
+            problem = AICenter.words(error)
+        }
+        await read(core)
+        return problem
     }
 
     // MARK: Changing
@@ -371,6 +398,7 @@ final class Skills {
                 galleryProblem = nil
             } catch { galleryProblem = AICenter.words(error) }
         }
+        await readUpdates(core)
         await shared.leave(visit)
     }
 

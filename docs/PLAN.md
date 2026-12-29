@@ -862,6 +862,7 @@ After the person goes back to the full chat or to another tab, nothing comes in 
   - **Taking over** one page pauses only that page. AI goes on with the others and waits when it needs this one. **Stop** ends the whole task.
   - **Questions come one at a time,** each with the icon and name of its page, and "1 of 2" when more wait. A yes counts for that page only.
 - **Pace:** AI works at full speed in the background. While watched, its pointer moves quickly but visibly, and never slows the task noticeably.
+- **The look of AI's pointer** (the owner, 2026-12-29: "soft arrow is good"): a rounded arrow in the hue of the theme with a white edge, and beside it one of a few fixed words such as "Typing" or "Asks you first", never words of the page. What it means has a soft glow. It bends a little on its way and is there before AI clicks, and its tip and its ripple are where the click really lands. All of it moves in layers, and one drawing, `SoftArrow`, is used on the page, in the live picture, on tabs, in a replay and in setup.
 
 **Words on screen**
 
@@ -1196,6 +1197,7 @@ A skill can use a macro, and a routine can run either.
 - **Use:** type `/` or the skill's name in the bar or a chat, or choose it beside an App. AI also picks a fitting skill by itself and says which one it used. This can be turned off for each skill.
 - **Create:** write it, save a finished chat as a skill, or ask AI for one. AI only suggests. The person sees the whole text and adds it.
 - **Change:** the person edits it, or tells AI what to improve. A changed skill shows old and new side by side, and earlier versions can come back.
+- **Update:** a skill from the Gallery waits under "Needs you" only when its newer version would really be different here. A higher number alone is none. **Update All** shows every change in one sheet. One that wants more sites or apps, or whose words are not the Gallery's, comes first and needs its own tick. One that fails stays with its reason, and the others are updated.
 - **Format:** the open Agent Skills format (a folder with `SKILL.md`), so skills made for other AI apps can be added. Selancar's own details, such as sites, go into its `metadata` field.
 - **No programs:** Selancar never runs scripts that come with a skill, and says so when one has them.
 - **A skill gives no permission.** The gate, the sites and the approval cards stay the same. What the format calls `allowed-tools` is ignored.

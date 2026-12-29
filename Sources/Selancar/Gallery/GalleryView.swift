@@ -66,6 +66,9 @@ private struct SkillSheets: ViewModifier {
             .sheet(item: skills.review(in: model)) { review in
                 SkillReview(shell: shell, skills: skills) { skills.review = nil }.environment(motion).id(review.id)
             }
+            .sheet(item: skills.updateAll(in: model)) { all in
+                GalleryUpdateAll(shell: shell, all: all) { skills.updateAll = nil }.environment(motion)
+            }
             .sheet(isPresented: $model.asksAddress) {
                 SkillAddress(skills: skills) { model.asksAddress = false }.environment(motion)
             }

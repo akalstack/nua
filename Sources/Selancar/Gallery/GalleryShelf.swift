@@ -58,10 +58,13 @@ struct GalleryEntry: Identifiable {
     enum State: Equatable {
         case new, website, connecting, signingIn, needsSignIn, needsApp, failed(String), update, off, ready
 
+        /// It waits for the person.
+        var needsPerson: Bool { isMissing || self == .update }
+
         /// It cannot be used before the person did something.
-        var needsPerson: Bool {
+        var isMissing: Bool {
             switch self {
-            case .needsSignIn, .needsApp, .failed, .update: true
+            case .needsSignIn, .needsApp, .failed: true
             default: false
             }
         }

@@ -5,7 +5,7 @@ use crate::gallery::{Gallery, GalleryPlace, GalleryThing};
 use crate::say::say;
 use crate::skills::import::{self, FoundSkill, Hosts};
 use crate::skills::package::{self, FoundPackage};
-use crate::skills::{self, OldPrompt, Skill, SkillDraft, SkillSource, SkillText, SkillVersion, words};
+use crate::skills::{self, OldPrompt, Skill, SkillDraft, SkillSource, SkillText, SkillUpdate, SkillVersion, words};
 
 #[uniffi::export]
 impl Core {
@@ -140,6 +140,16 @@ impl Core {
                 None => skills.add(SkillDraft { skill, source, left_out: vec![], warnings: vec![] }),
             }
             .map_err(other)
+        })
+        .await
+    }
+
+    /// The skills here that would really be different in the Gallery's newer version.
+    pub async fn skill_updates(&self) -> Result<Vec<SkillUpdate>> {
+        self.on_disk(move |house| {
+            let items = house.common.gallery.gallery().items.into_iter();
+            let skills: Vec<_> = items.filter_map(|i| if let GalleryThing::Skill { skill } = i.what { Some((i.id, i.version, skill)) } else { None }).collect();
+            Ok(house.common.skills.updates(&skills))
         })
         .await
     }

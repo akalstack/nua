@@ -76,6 +76,70 @@ fn a_change_keeps_what_was_there_and_it_can_come_back() {
     assert!(!dir.path().join("skills/a").exists() && skills.versions(&id).is_empty() && skills.replace(&id, skill("A", "x", &[]), None).is_err());
 }
 
+fn from_gallery(version: u32) -> SkillSource {
+    SkillSource::Gallery { id: "plan".into(), version }
+}
+
+fn offer(version: u32, text: &SkillText) -> Vec<(String, u32, SkillText)> {
+    vec![("plan".into(), version, text.clone())]
+}
+
+#[test]
+fn a_higher_number_alone_is_no_update() {
+    let dir = tempfile::tempdir().unwrap();
+    let skills = Skills::open(dir.path());
+    let one = skill("Plan", "one", &["https://a.example"]);
+    skills.add_starters(offer(1, &one)).unwrap();
+    // The Gallery may write the same site in another way, and nobody would get anything new.
+    assert_eq!(skills.updates(&offer(2, &skill("Plan", " one\n", &["a.example"]))), []);
+    let found = skills.updates(&offer(2, &skill("Plan", "two", &["a.example"])));
+    assert!(matches!(&found[..], [u] if u.version == 2 && !u.is_edited && u.new_sites.is_empty() && u.new_services.is_empty() && !u.leaves_sites));
+    // It is the same after a restart, and one that was added before the Gallery's words were kept is not taken for an edited one.
+    fs::remove_dir_all(dir.path().join("skills-given")).unwrap();
+    let skills = Skills::open(dir.path());
+    assert_eq!(skills.updates(&offer(2, &skill("Plan", "two", &["a.example"]))), found);
+    skills.replace(&found[0].skill, skill("Plan", "two", &["a.example"]), Some(from_gallery(2))).unwrap();
+    assert_eq!(Skills::open(dir.path()).updates(&offer(2, &skill("Plan", "two", &["a.example"]))), []);
+}
+
+#[test]
+fn an_update_says_what_it_asks_for_and_whether_the_words_are_the_persons() {
+    let dir = tempfile::tempdir().unwrap();
+    let skills = Skills::open(dir.path());
+    let one = skill("Plan", "one", &["a.example"]);
+    skills.add_starters(offer(1, &one)).unwrap();
+    let more = SkillText { connectors: vec!["notion".into()], roles: vec!["calendar".into()], ..skill("Plan", "one", &["a.example", "b.example"]) };
+    let update = skills.updates(&offer(2, &more)).remove(0);
+    assert_eq!((update.new_sites, update.new_services), (vec!["b.example".to_owned()], vec!["notion".to_owned(), "calendar".to_owned()]));
+    assert!(skills.updates(&offer(2, &skill("Plan", "one", &[]))).remove(0).leaves_sites);
+
+    // An earlier version that came back is what the person wants, so a newer one asks before it takes its place.
+    let two = skill("Plan", "two", &["a.example"]);
+    skills.replace(&update.skill, two.clone(), Some(from_gallery(2))).unwrap();
+    skills.bring_back(&update.skill, 1).unwrap();
+    assert_eq!(skills.updates(&offer(3, &two)), [], "they had these words and went back");
+    assert!(Skills::open(dir.path()).updates(&offer(3, &skill("Plan", "three", &["a.example"]))).remove(0).is_edited);
+}
+
+#[test]
+fn what_the_gallery_brings_is_the_same_after_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let shelf = crate::gallery::Shelf::new(dir.path());
+    let list = shelf.open(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../gallery/gallery.json")), None).unwrap();
+    let all = || {
+        list.items
+            .iter()
+            .filter_map(|i| if let crate::gallery::GalleryThing::Skill { skill } = &i.what { Some((i.id.clone(), i.version, skill.clone())) } else { None })
+    };
+    Skills::open(dir.path()).add_starters(all().collect()).unwrap();
+    let skills = Skills::open(dir.path());
+    assert_eq!(skills.all().len(), all().count());
+    assert_eq!(skills.updates(&all().map(|(id, version, skill)| (id, version + 1, skill)).collect::<Vec<_>>()), []);
+    let changed = all().map(|(id, version, skill)| (id, version + 1, SkillText { text: skill.text + " More.", ..skill })).collect::<Vec<_>>();
+    let found = skills.updates(&changed);
+    assert!(found.len() == all().count() && found.iter().all(|u| !u.is_edited && u.new_sites.is_empty()));
+}
+
 #[test]
 fn saved_prompts_move_once_whatever_happens_between() {
     let dir = tempfile::tempdir().unwrap();

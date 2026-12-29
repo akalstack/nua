@@ -224,6 +224,9 @@ struct SkillReview: View {
                 Label(warning, sign: "exclamationmark.triangle").words(12).foregroundStyle(Theme.warning)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let update = review.item.flatMap(skills.update(of:)) {
+                UpdateNotes(asks: skills.asks(update), isEdited: update.isEdited)
+            }
             SkillPowers()
             HStack {
                 if let problem = skills.problem { Text(problem).words(12).foregroundStyle(Theme.warning) }

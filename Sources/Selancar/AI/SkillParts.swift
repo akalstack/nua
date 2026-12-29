@@ -10,6 +10,8 @@ struct SkillCompare: View {
     /// In a chat there is less room, so a long text scrolls inside.
     var maxHeight: CGFloat = 260
     var label: String?
+    /// Among several, a text that stays as it was is left out.
+    var showsSameText = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -24,27 +26,31 @@ struct SkillCompare: View {
                         new.begins.isEmpty ? none : new.begins.joined(separator: ", "))
                 }
             }
-            FadingScroll(upTo: maxHeight) {
-                Group {
-                    if let old, old.text != new.text {
-                        ViewThatFits(in: .horizontal) {
-                            sides(TextCompare.rows(old.text, new.text)).frame(minWidth: 520, idealWidth: 520, maxWidth: .infinity)
-                            unified(TextCompare.rows(old.text, new.text))
-                        }
-                    } else {
-                        text(new.text)
-                    }
-                }
-                .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .background(Rounded(8).fill(Theme.field))
-            .accessibilityLabel(label ?? (old == nil ? say("The text of the skill") : say("Old and new text")))
+            if showsSameText || old?.text != new.text { words }
             if !new.files.isEmpty {
                 let names = new.files.joined(separator: ", ")
                 Text(say(new.files.count, "With 1 more text: \(names)", "With \(new.files.count) more texts: \(names)"))
                     .words(12).foregroundStyle(Theme.quiet).lineLimit(3)
             }
         }
+    }
+
+    private var words: some View {
+        FadingScroll(upTo: maxHeight) {
+            Group {
+                if let old, old.text != new.text {
+                    ViewThatFits(in: .horizontal) {
+                        sides(TextCompare.rows(old.text, new.text)).frame(minWidth: 520, idealWidth: 520, maxWidth: .infinity)
+                        unified(TextCompare.rows(old.text, new.text))
+                    }
+                } else {
+                    text(new.text)
+                }
+            }
+            .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Rounded(8).fill(Theme.field))
+        .accessibilityLabel(label ?? (old == nil ? say("The text of the skill") : say("Old and new text")))
     }
 
     static func sites(_ sites: [String]) -> String { sites.isEmpty ? say("Every site") : sites.joined(separator: ", ") }

@@ -131,6 +131,21 @@ pub struct SkillVersion {
     pub skill: SkillText,
 }
 
+/// A newer version in the Gallery that would really change something here.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SkillUpdate {
+    pub skill: String,
+    pub item: String,
+    pub version: u32,
+    /// The words here are not those the Gallery gave, so an update would put others in their place.
+    pub is_edited: bool,
+    /// Sites and services it did not use before. They need a yes of their own.
+    pub new_sites: Vec<String>,
+    pub new_services: Vec<String>,
+    /// It kept to its sites before, and would not any more.
+    pub leaves_sites: bool,
+}
+
 /// A saved prompt as it was before there were skills.
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct OldPrompt {
@@ -269,6 +284,7 @@ impl Skills {
         self.write(&name, &text).map_err(not_saved)?;
         let kept = Kept { id: id.clone(), name, source, ai_picks, off_in: BTreeSet::new(), added_at: now(), changed_at: now(), left_out, replaced: 0 };
         let skill = describe(&kept, &text, 0);
+        self.remember_given(&kept, &text);
         state.book.skills.push(kept);
         state.texts.insert(id, text);
         Ok(skill)
@@ -321,6 +337,7 @@ impl Skills {
             }
             if let Some(source) = source {
                 kept.source = source;
+                self.remember_given(kept, &text);
             }
             let skill = describe(kept, &text, self.count_versions(id));
             state.texts.insert(id.to_owned(), text);
@@ -336,7 +353,51 @@ impl Skills {
         })?;
         let _ = fs::remove_dir_all(self.folder(&name));
         let _ = fs::remove_dir_all(self.root.join("skill-versions").join(id));
+        let _ = fs::remove_file(self.given(id));
         Ok(())
+    }
+
+    // The Gallery's own words
+
+    fn given(&self, id: &str) -> PathBuf {
+        self.root.join("skills-given").join(format!("{id}.json"))
+    }
+
+    /// Without this file the skill only counts as changed by the person, which asks once more and loses nothing.
+    fn remember_given(&self, kept: &Kept, text: &SkillText) {
+        let place = self.given(&kept.id);
+        let is_kept =
+            matches!(kept.source, SkillSource::Gallery { .. }) && private_dir(&self.root.join("skills-given")).and_then(|()| write_json(&place, text)).is_ok();
+        if !is_kept {
+            let _ = fs::remove_file(place);
+        }
+    }
+
+    /// What the Gallery has that is newer and really different. A higher number alone is no update.
+    pub fn updates(&self, offered: &[(String, u32, SkillText)]) -> Vec<SkillUpdate> {
+        let state = lock(&self.state);
+        let of = |kept: &Kept| {
+            let SkillSource::Gallery { id, version } = &kept.source else { return None };
+            let (item, number, next) = offered.iter().find(|(item, number, _)| item == id && number > version)?;
+            let (next, _) = checked(next.clone()).ok()?;
+            let here = state.texts.get(&kept.id)?;
+            // One that was never replaced is as it came, also when it came before this was kept.
+            let given = read_json::<SkillText>(&self.given(&kept.id)).ok().or_else(|| (kept.replaced == 0).then(|| here.clone()));
+            if next == *here || given.as_ref() == Some(&next) {
+                return None;
+            }
+            let new = |now: &[String], was: &[String]| -> Vec<String> { now.iter().filter(|n| !was.contains(n)).cloned().collect() };
+            Some(SkillUpdate {
+                skill: kept.id.clone(),
+                item: item.clone(),
+                version: *number,
+                is_edited: given.as_ref() != Some(here),
+                new_sites: new(&next.sites, &here.sites),
+                new_services: [new(&next.connectors, &here.connectors), new(&next.roles, &here.roles)].concat(),
+                leaves_sites: next.sites.is_empty() && !here.sites.is_empty(),
+            })
+        };
+        state.book.skills.iter().filter_map(of).collect()
     }
 
     pub fn set_ai_picks(&self, id: &str, picks: bool) -> Result<()> {

@@ -8,6 +8,8 @@ struct GallerySection<Content: View>: View {
     var note = ""
     /// The way to all of them.
     var all: (() -> Void)?
+    /// Or something else the whole part can do.
+    var deed: (title: String, run: () -> Void)?
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -20,6 +22,7 @@ struct GallerySection<Content: View>: View {
                     if let all {
                         WordLink(title: say("See all"), label: say("See all: \(title)"), action: all)
                     }
+                    if let deed { WordLink(title: deed.title, action: deed.run) }
                 }
                 if !note.isEmpty {
                     Text(note).words(12.5).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
@@ -90,7 +93,7 @@ struct GalleryButton: View {
 
     var body: some View {
         let state = shell.state(of: entry), isWorking = state == .connecting || state == .signingIn
-        let isMain = isLarge || state.needsPerson, shape = Rounded(Theme.buttonRadius)
+        let isMain = isLarge || state.isMissing, shape = Rounded(Theme.buttonRadius)
         Button {
             shell.press(entry, state, in: model, from: row)
         } label: {
@@ -425,7 +428,7 @@ struct GalleryAdded: View {
         let waiting = all.filter { $0.1.needsPerson }, rest = all.filter { !$0.1.needsPerson }
         return VStack(alignment: .leading, spacing: 26) {
             if all.isEmpty, macros.isEmpty { empty } else { GalleryTitle(title: kind?.title ?? say("Added")) }
-            if kind != .packages { part(say("Needs you"), waiting) }
+            needsYou(kind == .packages ? [] : waiting)
             let packages = packages, held = Set(packages.flatMap(shell.parts(of:)))
             let isLoose = { (entry: GalleryEntry) in entry.part.map(held.contains) != true }
             ForEach(packages) { package in
@@ -457,24 +460,27 @@ struct GalleryAdded: View {
         return shell.allPackages.filter { ids.contains($0.id) }
     }
 
-    @ViewBuilder private func part(
-        _ title: String, _ entries: [(GalleryEntry, GalleryEntry.State)], all: (() -> Void)? = nil
-    ) -> some View {
-        if !entries.isEmpty {
-            GallerySection(title: title, all: all) {
+    @ViewBuilder private func needsYou(_ entries: [(GalleryEntry, GalleryEntry.State)]) -> some View {
+        let packages = shows(.packages) ? shell.packageUpdates : []
+        if !entries.isEmpty || !packages.isEmpty {
+            let updates = shell.galleryUpdates
+            GallerySection(
+                title: say("Needs you"),
+                deed: updates.count < 2
+                    ? nil
+                    : (
+                        say("Update All"),
+                        {
+                            shell.claimGallery(model)
+                            shell.skills?.updateAll = UpdateAll(updates)
+                        }
+                    )
+            ) {
                 VStack(spacing: 0) {
-                    ForEach(entries, id: \.0.id) { entry, state in
-                        GalleryRow(
-                            shell: shell, model: model, entry: entry, line: line(entry, state), isWarning: state.needsPerson,
-                            place: entry.id, iconSize: 32
-                        ) {
-                            if let skill = entry.skill, !state.needsPerson {
-                                SwitchButton(title: say("\(entry.title) in this profile"), isOn: state != .off) {
-                                    shell.skills?.set(skill.id, isOn: $0, in: shell.profile.id)
-                                }
-                            } else {
-                                GalleryButton(shell: shell, model: model, entry: entry, row: entry.id)
-                            }
+                    rows(entries)
+                    ForEach(packages) { update in
+                        if case .package(let package, _) = update.what {
+                            PackageUpdateRow(package: package) { model.open(.app(package.id)) }
                         }
                     }
                 }
@@ -483,8 +489,48 @@ struct GalleryAdded: View {
         }
     }
 
+    private func rows(_ entries: [(GalleryEntry, GalleryEntry.State)]) -> some View {
+        ForEach(entries, id: \.0.id) { entry, state in
+            GalleryRow(
+                shell: shell, model: model, entry: entry, line: line(entry, state), isWarning: isWarning(entry, state),
+                place: entry.id, iconSize: 32
+            ) {
+                if let skill = entry.skill, !state.needsPerson {
+                    SwitchButton(title: say("\(entry.title) in this profile"), isOn: state != .off) {
+                        shell.skills?.set(skill.id, isOn: $0, in: shell.profile.id)
+                    }
+                } else {
+                    GalleryButton(shell: shell, model: model, entry: entry, row: entry.id)
+                }
+            }
+        }
+    }
+
+    /// An update is nothing wrong. One that wants more than before should be read with care.
+    private func isWarning(_ entry: GalleryEntry, _ state: GalleryEntry.State) -> Bool {
+        state.isMissing || state == .update && asksForMore(entry)
+    }
+
+    private func asksForMore(_ entry: GalleryEntry) -> Bool {
+        guard let skills = shell.skills, let update = entry.item.flatMap(skills.update(of:)) else { return false }
+        return !skills.asks(update).isEmpty
+    }
+
+    @ViewBuilder private func part(
+        _ title: String, _ entries: [(GalleryEntry, GalleryEntry.State)], all: (() -> Void)? = nil
+    ) -> some View {
+        if !entries.isEmpty {
+            GallerySection(title: title, all: all) {
+                VStack(spacing: 0) {
+                    rows(entries)
+                }
+                .padding(4).card()
+            }
+        }
+    }
+
     private func line(_ entry: GalleryEntry, _ state: GalleryEntry.State) -> String {
-        if state == .update { return say("There is a newer version. You see what changed first") }
+        if state == .update { return asksForMore(entry) ? say("New version, asks for more") : say("New version") }
         if let skill = entry.skill {
             return "/\(skill.name)" + (entry.sites.first.map { " · \($0)" } ?? "")
         }
