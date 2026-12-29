@@ -91,6 +91,19 @@ final class CoreChats {
         appIDs[core] = id
     }
 
+    /// The core made a chat for a question. The list, or news of the chat, can bring it here before this name does. Then it
+    /// is here twice, and the one with the question stays.
+    func name(_ id: ChatID, _ core: String) {
+        if let twin = appIDs[core], twin != id {
+            coreIDs[twin] = nil
+            transcripts[twin] = nil
+            infos[twin] = nil
+            unread.remove(twin)
+            controller.forget(twin)
+        }
+        connect(id, core)
+    }
+
     func isWorking(_ core: String) -> Bool { app(core).flatMap { transcripts[$0]?.isWorking } ?? false }
     func title(of core: String) -> String? { app(core).flatMap { controller.book[$0]?.title } }
     func isPaused(_ core: String) -> Bool { app(core).flatMap { transcripts[$0]?.isPaused } ?? false }
@@ -326,7 +339,7 @@ final class CoreChats {
             }
             try Task.checkCancellation()
             core = try await engine.newChat(ai: ai, mode: question.mode)
-            connect(id, core)
+            name(id, core)
             controller.models[id]?.ai = ai
             if !question.connectors.isEmpty { try await engine.setConnectors(chat: core, ids: question.connectors) }
             if !question.fullAccess.isEmpty { try await engine.giveFullAccess(chat: core, sites: question.fullAccess) }

@@ -162,6 +162,21 @@ extension AppTests {
             await finish()
         }
 
+        /// The core has a new chat a moment before the app knows its name, and the list can be read in between.
+        @Test func `a chat that begins while the list is read is in it once`() async throws {
+            let chats = try #require(first.chats), core = try #require(chats.core), engine = try await core.center.open()
+            let asked = ChatID()
+            chats.put(Chat(id: asked, title: "One?", startedAt: .now, updatedAt: .now))
+            let name = try await engine.newChat(ai: nil, mode: nil)
+            await core.load()
+            core.name(asked, name)
+            #expect(chats.recentChats.map(\.id) == [asked] && core.app(name) == asked)
+            // Reading it again does not bring the other one back.
+            await core.load()
+            #expect(chats.recentChats.map(\.id) == [asked])
+            await finish()
+        }
+
         // MARK: Profiles
 
         @Test func `an AI that wants everything gets nothing of another profile`() async throws {
