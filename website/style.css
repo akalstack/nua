@@ -90,15 +90,15 @@ a:hover { text-decoration-thickness: 2px; }
 .top a:not(.name) { color: var(--quiet); text-decoration: none; padding-block: 10px; font-size: 1rem; }
 .top a:not(.name):hover { color: var(--ink); }
 
-/* The first page has its bar in front of everything. The large name is right below it, so the bar has only the mark. On a
-   phone it stays at the top of the page: there it would cover what is read. */
+/* The first page has its bar in front of everything. On a phone it stays at the top
+   of the page: there it would cover what is read. */
 
 .bar {
   position: fixed; z-index: 10; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px;
   padding: 5px 8px; border-radius: 18px; background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 14px 34px -18px rgb(4 20 60 / 0.6);
 }
-.bar .mark { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; }
-.bar a:not(.mark) { white-space: nowrap; color: var(--ink); text-decoration: none; padding: 10px 12px; border-radius: 12px; line-height: 1.5; }
+.bar .name { margin-right: 0; padding: 0 10px 0 9px; border-radius: 12px; }
+.bar a:not(.name) { white-space: nowrap; color: var(--ink); text-decoration: none; padding: 10px 12px; border-radius: 12px; line-height: 1.5; }
 .bar a:hover { background: var(--frame); }
 
 /* Buttons */
@@ -120,11 +120,9 @@ a:hover { text-decoration-thickness: 2px; }
 .sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .scene { position: relative; padding: 120px 24px 72px; text-align: center; overflow: clip; }
 .scene > * { position: relative; }
-.scene h1 { font-size: clamp(2.125rem, 4.7vw, 4rem); max-width: 15em; margin-inline: auto; }
+.scene h1 { font-size: clamp(2.5rem, min(6vw, 10.5svh), 5.25rem); max-width: 13em; margin-inline: auto; }
 .lead { font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.5; margin-top: 14px; }
-.word { display: flex; justify-content: center; font: 500 min(21vw, 38svh)/1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -0.055em; user-select: none; }
-.word span { display: block; }
-.ship { width: min(100%, 1000px); margin: -5vw auto 0; }
+.ship { width: min(100%, 1000px); margin: 48px auto 0; }
 .sea .get { flex-direction: column; margin-top: 36px; gap: 12px; }
 .still { display: none; }
 
@@ -231,10 +229,8 @@ figure img { display: block; width: 100%; height: auto; }
     .moves .scene { position: sticky; top: 0; height: 100svh; padding: 0; }
     .moves .scene > * { position: absolute; }
     .moves .say { inset: clamp(92px, 12svh, 128px) 24px auto; opacity: calc(1 - var(--tide) * 2.6); transform: translateY(calc(var(--tide) * -16svh)); }
-    .moves .word { inset: 31svh 0 auto; transform: translateY(calc(var(--tide) * 34svh)); }
-    .moves .word span { will-change: transform; }
     .moves .ship {
-      --w: min(100vw - 40px, 1120px, (100svh - 150px) * 1.5625); --dock: 56svh; left: 50%; width: var(--w); margin: 0; will-change: transform;
+      --w: min(100vw - 40px, 1120px, (100svh - 150px) * 1.5625); --dock: max(43svh, 330px); left: 50%; width: var(--w); margin: 0; will-change: transform;
       top: calc(var(--dock) + (50svh + 34px - var(--w) * 0.32 - var(--dock)) * var(--rise));
       transform: translate(-50%, var(--ride, 0px)) rotate(var(--lean, 0deg)) scale(calc(0.86 + 0.14 * var(--rise)));
       transform-origin: 50% 0;
@@ -243,13 +239,10 @@ figure img { display: block; width: 100%; height: auto; }
     .moves .hero .get p { font-size: 1rem; }
     @media (max-width: 760px) {
       /* The window is too small to lie behind the button: it waits below it, half under water, and comes up when they go. */
-      .moves .word { top: max(30svh, 250px); }
       .moves .hero .get {
-        /* The letters come up through this place first. */
-        animation: gone 500ms 900ms backwards reverse;
-        inset: calc(max(30svh, 250px) + 21vw + 32px) 24px auto; opacity: calc(1 - var(--tide) * 3); transform: translateY(calc(var(--tide) * -90svh));
+        inset: max(36svh, 296px) 24px auto; opacity: calc(1 - var(--tide) * 3); transform: translateY(calc(var(--tide) * -90svh));
       }
-      .moves .ship { --dock: max(71svh, 250px + 21vw + 204px); }
+      .moves .ship { --dock: max(62svh, 500px); }
     }
   }
   .moves .still {

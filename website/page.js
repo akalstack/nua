@@ -1,4 +1,4 @@
-// The sea of the first page: it draws the waves, and lets the name and the window float on them. Nothing else, and nothing
+// The sea of the first page: it draws the waves, and lets the window float on them. Nothing else, and nothing
 // leaves this page. Without it, or with reduced motion, the page is complete and stands still.
 (() => {
   const root = document.documentElement
@@ -9,7 +9,7 @@
     const hero = document.querySelector('.hero'), end = document.querySelector('.end')
     if (!hero || !end) return
     const scene = hero.querySelector('.scene'), ship = hero.querySelector('.ship'), get = hero.querySelector('.get')
-    const letters = [...hero.querySelectorAll('.word span')], button = hero.querySelector('.still')
+    const button = hero.querySelector('.still')
     // How high the water of a layer stands and how high its waves are, both as a part of the height, and its color.
     const planes = [
       { on: hero, canvas: hero.querySelector('.far'), layers: [[0.47, 0.02, 1], [0.53, 0.026, 2]] },
@@ -74,16 +74,9 @@
       if (stands && !begin) return
       const water = planes[1], layer = water.layers[0]
       const age = (performance.now() - begin) / 1000
-      letters.forEach((letter, index) => {
-        const x = water.width * (0.12 + 0.76 * (index + 0.5) / letters.length)
-        const lift = surface(water, layer, x) - water.height * layer[0]
-        const slope = (surface(water, layer, x + 30) - surface(water, layer, x - 30)) / 60
-        // At first each comes out of the water.
-        const up = Math.min(1, Math.max(0, (age - index * 0.07) / 1.1)), below = (1 - up) ** 4
-        letter.style.transform = `translateY(${(lift + below * water.height * 0.4).toFixed(2)}px) rotate(${(slope * 26).toFixed(2)}deg)`
-      })
       const x = water.width / 2, still = 1 - Math.min(1, tide * 1.6)
       const slope = (surface(water, layer, x + 200) - surface(water, layer, x - 200)) / 400
+      // At first it comes out of the water.
       const below = (1 - Math.min(1, age / 1.3)) ** 4
       ship.style.setProperty('--ride', `${((surface(water, layer, x) - water.height * layer[0]) * 0.7 * still + below * water.height * 0.3).toFixed(2)}px`)
       ship.style.setProperty('--lean', `${(slope * 20 * still).toFixed(3)}deg`)

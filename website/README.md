@@ -13,7 +13,7 @@ Online at https://selancar.akalstack.com. Plain files, without tracking or anyth
 
 - **The words have to be true.** When the app changes, check the list of what does not work yet and every connection on the privacy page, then deploy. The privacy page has to name every connection of the app.
 - **Pictures** come from the real app with `scripts/site-pictures.sh`. Take new ones when the interface changes. Nothing in them is drawn; some are cut to a part of the window. The pages in them are made up, in `Tools/demo`.
-- **Movement** follows the scrolling and is CSS. Only the sea needs `page.js`, which draws the waves and lets the name and the window float on them. Where a browser cannot do that, with reduced motion and on a small window, everything stands still and is complete. Look at both after a change.
+- **Movement** follows the scrolling and is CSS. Only the sea needs `page.js`, which draws the waves and lets the window float on them. Where a browser cannot do that, with reduced motion and on a small window, everything stands still and is complete. Look at both after a change.
 - **Colors** are those of the app. The font is Plus Jakarta Sans under the [SIL Open Font License](fonts/PlusJakartaSans-OFL.txt).
 - **The download** is not linked until the owner has published it, see [releasing.md](../docs/releasing.md).
 
