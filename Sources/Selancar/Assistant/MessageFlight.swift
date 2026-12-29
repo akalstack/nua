@@ -118,7 +118,7 @@ final class FlightDeck {
 
     private let flights: Flights
     private let motion: MotionSettings
-    private unowned let stage: NSView
+    private unowned let stage: StageView
     private var copies: [Copy] = []
 
     private final class Copy {
@@ -134,7 +134,7 @@ final class FlightDeck {
         }
     }
 
-    init(on stage: NSView, flights: Flights, motion: MotionSettings) {
+    init(on stage: StageView, flights: Flights, motion: MotionSettings) {
         (self.stage, self.flights, self.motion) = (stage, flights, motion)
     }
 
@@ -143,15 +143,14 @@ final class FlightDeck {
 
     /// - Parameter width: The widest a bubble gets.
     func leave(
-        _ text: String, from start: Start, width: CGFloat, chat: ChatID?, after: Int, entry: Int? = nil, origin: ActionOrigin,
-        above top: NSView
+        _ text: String, from start: Start, width: CGFloat, chat: ChatID?, after: Int, entry: Int? = nil, origin: ActionOrigin
     ) {
         guard motion.effects != .reduced, !text.isEmpty else { return }
-        let view = FlyingBubble(text, width: width, scale: top.window?.backingScaleFactor ?? 2, top.liveColors)
+        let view = FlyingBubble(text, width: width, scale: stage.window?.backingScaleFactor ?? 2, stage.liveColors)
         guard view.lines <= Self.mostLines else { return }
         let flight = flights.begin(text, chat: chat, after: after, entry: entry)
         view.start(start)
-        stage.addSubview(view, positioned: .above, relativeTo: top)
+        stage.place(view, on: .flight)
         copies.append(Copy(flight, view, origin))
         // Its place may never come, such as when nobody can answer.
         Task { [weak self] in

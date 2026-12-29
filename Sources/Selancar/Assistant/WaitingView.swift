@@ -222,7 +222,7 @@ private struct WaitingRow: View {
                 .padding(.horizontal, 5)
         )
         .contentShape(Rectangle())
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .contextMenu { choices }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(

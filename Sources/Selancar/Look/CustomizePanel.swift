@@ -82,7 +82,7 @@ final class CustomizePanel: SurfaceView {
 
     override func viewDidMoveToSuperview() {
         super.viewDidMoveToSuperview()
-        superview?.addSubview(shade, positioned: .below, relativeTo: self)
+        (superview as? StageView)?.place(shade, on: .side, under: self)
     }
 
     /// All of it, also while it is out of sight, so nothing is left to do while it moves.
@@ -285,7 +285,7 @@ struct ChoiceRow<Value: Hashable>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle(scale: 0.98, radius: 6))
-            .onHover { isHovering = $0 }
+            .pointed { isHovering = $0 }
             .accessibilityAddTraits(isChosen ? .isSelected : [])
         }
     }

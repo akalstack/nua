@@ -206,7 +206,7 @@ final class TabsStrip: NSView {
         layer?.addSublayer(track)
         setAccessibilityElement(false)
         setAccessibilityHidden(true)
-        stage.addSubview(self, positioned: .above, relativeTo: stage.tabs)
+        stage.place(self, on: .strip)
     }
 
     required init?(coder: NSCoder) { fatalError("Not used") }

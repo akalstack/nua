@@ -18,7 +18,7 @@ struct GlanceArea: View {
                     .clipShape(shape.shape(in: shell.space.look.style))
                     .background(FloatingPanel(shape: shape))
                     .contentShape(Rectangle())
-                    .onHover { glance.pointer(isInside: $0) }
+                    .pointed { glance.pointer(isInside: $0) }
                     .onGeometryChange(for: CGRect.self) {
                         $0.frame(in: .global)
                     } action: {

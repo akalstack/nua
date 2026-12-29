@@ -67,7 +67,7 @@ struct NoticeArea: View {
         }
         .focused($hasKeyboard)
         .onChange(of: hasKeyboard) { shell.holdNotice(.keyboard, hasKeyboard) }
-        .onHover { shell.holdNotice(.pointer, $0) }
+        .pointed { shell.holdNotice(.pointer, $0) }
         .onExitCommand { shell.closeNoticeByHand() }
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
@@ -144,7 +144,7 @@ private struct AdjustMenu: View {
             NoticeWords(title: say("Adjust"), isMain: false, isHovering: isHovering)
         }
         .menuStyle(.button).buttonStyle(PressStyle(scale: 0.96)).menuIndicator(.hidden).fixedSize()
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
     }
 }
 
@@ -159,7 +159,7 @@ struct NoticeButton: View {
             NoticeWords(title: title, isMain: isMain, isHovering: isHovering)
         }
         .buttonStyle(PressStyle(scale: 0.96))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
     }
 }
 

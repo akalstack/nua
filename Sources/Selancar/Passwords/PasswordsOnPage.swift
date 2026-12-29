@@ -118,7 +118,7 @@ private struct SavedNameRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover(perform: hover)
+        .pointed(perform: hover)
         .accessibilityLabel(spoken)
     }
 

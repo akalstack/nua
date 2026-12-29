@@ -48,7 +48,7 @@ struct SwitchRow: View {
         }
         .contentShape(Rectangle())
         .onTapGesture(perform: toggle)
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .focusable(isAvailable)
         .focusEffectDisabled()
         .focused($isFocused)

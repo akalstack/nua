@@ -49,6 +49,8 @@ final class PeekWatch: NSResponder {
         let layout = stage.layout
         let isInside = (shell.isPeeking ? layout.peekArea : layout.peekStrip).contains(point)
         guard isInside != self.isInside else { return }
+        // Below a card or a window of commands the edge is not there.
+        if isInside, !shell.isPeeking, let top = stage.layer(at: point), top > .strip { return }
         self.isInside = isInside
         if isInside { wait(Self.dwell, thenPeek: true) } else { wait(Self.patience, thenPeek: false) }
     }

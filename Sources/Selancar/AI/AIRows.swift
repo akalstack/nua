@@ -185,7 +185,7 @@ private struct ModelRow: View {
             .frame(width: 28, height: AIRows.row).padding(.trailing, 4)
             .accessibilityHidden(true)
         }
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .animation(motion.fade, value: isHovering)
     }
 
@@ -275,7 +275,7 @@ struct SmallChoice<Value: Hashable>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle(scale: 0.97))
-            .onHover { isHovering = $0 }
+            .pointed { isHovering = $0 }
             .accessibilityAddTraits(isChosen ? .isSelected : [])
         }
     }

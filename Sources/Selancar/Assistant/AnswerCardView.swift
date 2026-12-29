@@ -201,7 +201,7 @@ struct AnswerCardView: View {
                         option(item)
                     }
                     .buttonStyle(PressStyle(scale: 0.99)).disabled(sent != nil || card.chosen != nil)
-                    .onHover { isHovering = $0 ? item.name : nil }
+                    .pointed { isHovering = $0 ? item.name : nil }
                     .modifier(Placed(name: item.name, places: $places))
                     .accessibilityHint(say("Answers AI with this"))
                 }

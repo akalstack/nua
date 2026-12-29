@@ -77,7 +77,7 @@ struct TaskTabs: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.98))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityLabel(say(tabs.count, "1 tab of this task", "\(tabs.count) tabs of this task"))
         .accessibilityValue(isOpen ? say("Open") : say("Closed"))
     }
@@ -160,7 +160,7 @@ private struct TaskTabRow: View {
                     .fill(id == shell.store.activeID ? Theme.selected : isHovering ? Theme.hover : .clear)
             )
             .opacity(isHeld ? 0.4 : 1)
-            .onHover { isHovering = $0 }
+            .pointed { isHovering = $0 }
             .contextMenu { menu }
             .gesture(drag)
         }

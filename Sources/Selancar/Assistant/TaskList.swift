@@ -170,7 +170,7 @@ struct TaskList: View {
         ) {
             shell.openChat(item.id, from: .pointer)
         }
-        .onHover { isOver in
+        .pointed { isOver in
             if isOver { rows.hovered = item.id } else if rows.hovered == item.id { rows.hovered = nil }
             // A pointer that only passes by shows nothing.
             Task {
@@ -374,7 +374,7 @@ private struct TaskRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 1))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityLabel(item.title)
         .accessibilityValue(item.state.isRunning ? "\(item.state.words). \(step)" : "\(item.state.words), \(age)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])

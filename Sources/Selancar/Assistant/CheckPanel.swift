@@ -49,8 +49,8 @@ final class CheckPanel: SurfaceView {
     // MARK: Open and close
 
     /// - Parameter start: Where the page was small, or nil when it was nowhere.
-    func open(in stage: NSView, below: NSView?, over area: CGRect, from start: CGRect?) {
-        if superview == nil { stage.addSubview(self, positioned: below == nil ? .above : .below, relativeTo: below) }
+    func open(in stage: StageView, over area: CGRect, from start: CGRect?) {
+        if superview == nil { stage.place(self, on: .cover) }
         let isFirst = shown == nil
         shown = checks.openID
         take()

@@ -211,7 +211,7 @@ private struct ModelRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle(scale: 0.98))
-            .onHover { isHovering = $0 }
+            .pointed { isHovering = $0 }
             .background(ButtonPlaceView(place: place))
             .accessibilityLabel(work == .chats && title == say("Model") ? say("Model for everything") : say("Model: \(title)"))
             .accessibilityValue([name, effort].compactMap { $0 }.joined(separator: ", "))

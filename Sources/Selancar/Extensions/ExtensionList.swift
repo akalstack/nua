@@ -115,7 +115,7 @@ private struct ExtensionListRow: View {
         }
         .padding(.leading, 12).padding(.trailing, 8).frame(height: height)
         .background { if isHovering { Rounded(Theme.buttonRadius).fill(Theme.hover).padding(.horizontal, 6) } }
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
     }
 
     /// What it may do on this site.

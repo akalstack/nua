@@ -139,7 +139,7 @@ private struct RoutineRow: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .help(info.routine.plan.title)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
@@ -350,7 +350,7 @@ private struct RunRow: View {
         }
         .buttonStyle(.plain)
         .disabled(run.chat == nil)
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityElement(children: .combine)
         .accessibilityHint(run.chat == nil ? "" : say("Shows everything it did"))
     }

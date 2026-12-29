@@ -58,7 +58,7 @@ struct GroupHeading: View {
             Rounded(corner).fill(isHovering ? color.opacity(0.1) : .clear)
         )
         .contentShape(Reaching(reach))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityElement(children: shell.store.renamedGroup == id ? .contain : .ignore)
         .accessibilityLabel(say("Group \(name)"))
         .accessibilityValue(
@@ -138,7 +138,7 @@ struct EarlierHeading: View {
             .contentShape(Reaching(reach))
         }
         .buttonStyle(PressStyle(scale: 1))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityLabel(say("Earlier"))
         .accessibilityValue(
             isOpen ? say(count, "1 tab, open", "\(count) tabs, open") : say(count, "1 tab, folded", "\(count) tabs, folded"))
@@ -196,7 +196,7 @@ struct TabsHeading: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle(scale: 0.96))
-                .onHover { isOverClear = $0 }
+                .pointed { isOverClear = $0 }
                 .hoverLabel(say("Close tabs you are not using"), keys: shell.keys(.clearTabs))
                 .accessibilityLabel(say("Clear Tabs"))
                 .onDisappear { isOverClear = false }
@@ -208,7 +208,7 @@ struct TabsHeading: View {
         }
         .padding(.trailing, 5)
         .contentShape(Rectangle())
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .animation(motion.fade, value: isAwake)
         .animation(motion.fade, value: isOverClear)
         .contextMenu {

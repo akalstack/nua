@@ -108,7 +108,7 @@ struct CommandBarView: View {
             Color.clear.frame(width: layout.addressBar.width, height: layout.addressBar.height).contentShape(Rectangle())
         }
         .buttonStyle(StillStyle())
-        .onHover { if !bar.isOpen, !bar.isAtRest { bar.isPointedAt = $0 } }
+        .pointed { if !bar.isOpen, !bar.isAtRest { bar.isPointedAt = $0 } }
         .allowsHitTesting(!bar.isOpen)
         .accessibilityLabel(say("Address and commands"))
         .accessibilityValue(page?.url?.absoluteString ?? "")
@@ -272,7 +272,7 @@ struct CommandBarRow: View, Equatable {
                 // VoiceOver and the keyboard find it in any case.
                 .opacity(!isWide || isSelected || isInside ? 1 : 0)
             }
-            .onHover { isInside = $0 }
+            .pointed { isInside = $0 }
             .accessibilityElement(children: .contain)
         } else {
             row

@@ -328,7 +328,7 @@ struct SetupChoice<Icon: View, More: View>: View {
                 shape.strokeBorder(Theme.hairline).allowsHitTesting(false)
             }
         }
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
     }
 }
 
@@ -789,7 +789,7 @@ private struct PinChoice: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.985, radius: Theme.cardRadius))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityLabel(site.name)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }

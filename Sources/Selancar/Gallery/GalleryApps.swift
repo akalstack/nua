@@ -156,7 +156,7 @@ private struct GalleryFoundRow<Icon: View>: View {
             .background(Rounded(Theme.cardRadius).fill(isHovering ? Theme.hover.opacity(0.6) : .clear))
             .contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle(scale: 0.99, radius: 10)).onHover { isHovering = $0 }
+        .buttonStyle(PressStyle(scale: 0.99, radius: 10)).pointed { isHovering = $0 }
         .accessibilityLabel("\(title), \(kind). \(line)").accessibilityHint(say("Opens its page"))
     }
 }

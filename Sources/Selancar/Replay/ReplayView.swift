@@ -357,7 +357,7 @@ private struct ReplaySteps: View {
                 }
                 .padding(.horizontal, 10).padding(.vertical, 12)
             }
-            .onHover { isPointed = $0 }
+            .pointed { isPointed = $0 }
             .onChange(of: model.index) {
                 guard !(isPointed && model.isPlaying), let line = model.story.line(of: model.index) else { return }
                 withAnimation(motion.move(.keyboard)) { scroll.scrollTo(line) }

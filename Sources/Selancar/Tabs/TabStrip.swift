@@ -1114,7 +1114,7 @@ private struct TabCell: View {
         // Between its page and its chat it has another name and icon.
         .animation(motion.fade, value: model.place.view)
         .contentShape(Reaching(reach))
-        .onHover {
+        .pointed {
             isHovering = $0
             hoverBegan = $0 ? .now : nil
             shell.store.hover(model.id, $0)
@@ -1370,7 +1370,7 @@ private struct NewTabButton: View {
         }
         .buttonStyle(PressStyle(scale: 1))
         .accessibilityLabel(say("New Tab"))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
     }
 }
 

@@ -104,7 +104,7 @@ struct GalleryButton: View {
                 .contentShape(shape)
         }
         .buttonStyle(PressStyle(scale: 0.96))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .disabled(isWorking).opacity(isWorking ? 0.6 : 1)
         .accessibilityLabel("\(Self.title(entry, state)) \(entry.title)")
     }
@@ -168,7 +168,7 @@ struct GalleryRow<Trailing: View>: View {
         }
         .padding(.vertical, 8).padding(.horizontal, 10)
         .background(Rounded(Theme.cardRadius).fill(isHovering ? Theme.hover.opacity(0.6) : .clear))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityElement(children: .contain)
         .id(place)
     }
@@ -290,7 +290,7 @@ struct PictureCard<Picture: View, Trailing: View>: View {
                     .overlay { if DisplayNeeds.shared.increasesContrast { shape.strokeBorder(Theme.hairline) } }
                     .contentShape(shape)
             }
-            .buttonStyle(PressStyle(scale: 0.99, radius: Theme.cardRadius)).onHover { isHovering = $0 }
+            .buttonStyle(PressStyle(scale: 0.99, radius: Theme.cardRadius)).pointed { isHovering = $0 }
             .accessibilityLabel("\(title). \(line)").accessibilityHint(hint)
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {

@@ -166,10 +166,10 @@ final class LargeDiagramView: NSView {
     // MARK: Open and close
 
     /// - Parameter start: Where the diagram is in the chat. It grows out of there.
-    func open(in stage: NSView, below top: NSView?, from start: CGRect) {
+    func open(in stage: StageView, from start: CGRect) {
         before = stage.window?.firstResponder
         frame = stage.bounds
-        stage.addSubview(self, positioned: top == nil ? .above : .below, relativeTo: top)
+        stage.place(self, on: .cover)
         layoutSubtreeIfNeeded()
         fit(animated: false)
         window?.makeFirstResponder(self)

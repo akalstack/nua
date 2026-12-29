@@ -40,7 +40,7 @@ struct AssistantButton: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
-            .onHover { isHovering = $0 }
+            .pointed { isHovering = $0 }
             .hoverLabel(label(isOpen, sign), keys: shell.keys(.toggleAssistant))
             .accessibilityLabel(label(isOpen, sign))
             .frame(maxWidth: .infinity, alignment: .trailing)

@@ -58,7 +58,7 @@ struct SideListButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityLabel(count > 0 ? "\(title), \(count)" : title).accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }

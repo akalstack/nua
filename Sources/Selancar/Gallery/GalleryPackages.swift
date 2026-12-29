@@ -63,7 +63,7 @@ private struct WorkCard: View {
             .padding(16).modifier(PackageGround(isHovering: isHovering))
         }
         .buttonStyle(PressStyle(scale: 0.98, radius: Theme.cardRadius))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityLabel("\(package.title), \(package.count(isSetUp)). \(package.line)")
     }
 }
@@ -127,7 +127,7 @@ private struct PackageTile: View {
             .modifier(PackageGround(isHovering: isHovering))
         }
         .buttonStyle(PressStyle(scale: 0.98, radius: Theme.cardRadius))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityLabel("\(package.title), \(package.count(isSetUp))").help(package.line)
     }
 }
@@ -412,7 +412,7 @@ private struct TryCard: View {
             }
             .padding(10).modifier(PackageGround(isHovering: isHovering))
         }
-        .buttonStyle(PressStyle(scale: 0.98, radius: Theme.cardRadius)).onHover { isHovering = $0 }
+        .buttonStyle(PressStyle(scale: 0.98, radius: Theme.cardRadius)).pointed { isHovering = $0 }
         .accessibilityLabel(entry.title).help(say("Starts in a new tab. One that needs your words waits in the input."))
     }
 }

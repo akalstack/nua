@@ -176,7 +176,7 @@ private struct FloatingVideoButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(radius: size / 2))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .help(label)
         .accessibilityLabel(label)
     }

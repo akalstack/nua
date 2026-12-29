@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 extension NSView {
     /// The pointer is on this view, and not on something that lies over it. macOS tells everything below the pointer that it
@@ -60,4 +61,13 @@ final class PointerWatch: NSResponder, FeelsPointer {
     override func mouseEntered(with event: NSEvent) { mouseMoved(with: event) }
     override func mouseMoved(with event: NSEvent) { isOver = view?.isOnTop(at: event.locationInWindow) ?? false }
     override func mouseExited(with event: NSEvent) { isOver = false }
+}
+
+extension View {
+    /// The pointer came to this part, or left it. The only way for a part to light up, instead of `onHover`: it hears nothing
+    /// while something else lies on it, or while another window does.
+    ///
+    /// `HostView` tells SwiftUI about the pointer only where `StageView.hitTest` says that it is on top. In windows and
+    /// popovers without one, macOS knows that itself.
+    func pointed(perform changed: @escaping (_ isOver: Bool) -> Void) -> some View { onHover(perform: changed) }
 }

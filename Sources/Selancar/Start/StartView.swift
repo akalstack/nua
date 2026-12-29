@@ -78,7 +78,8 @@ struct StartView: View {
                     CustomizeButton(shell: shell, isOnPicture: isOnPicture)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                         .padding(14)
-                        .opacity(shell.customizer.isOpen ? 0 : 1)
+                        .opacity(shell.customizer.isOpen ? 0 : 1).allowsHitTesting(!shell.customizer.isOpen)
+                        .accessibilityHidden(shell.customizer.isOpen)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -124,7 +125,7 @@ private struct CustomizeButton: View {
 
     var body: some View {
         IconButton(symbol: "paintpalette", label: say("Customize")) { shell.customize(from: .pointer) }
-            .onHover { isPointedAt = $0 }
+            .pointed { isPointedAt = $0 }
             .task(id: isPointedAt) {
                 // Who only passes by does not want it, and the button lights up first.
                 guard isPointedAt, (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }

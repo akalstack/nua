@@ -162,7 +162,7 @@ struct ListRow: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .help(title)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isChosen ? .isSelected : [])

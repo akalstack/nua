@@ -145,7 +145,7 @@ final class StageView: NSView, ShellStage {
         toolbar = StillView([
             sheet, sheetGround, tint, rim, pages.heads, navigation, mediaButton, keptButtons, address, addressHead, extensions,
         ])
-        tabPlace = StillView([tabBar, tabs, tabBadge])
+        tabPlace = StillView([tabBar, tabs])
         glanceArea = host(GlanceArea(shell: shell))
         super.init(frame: .zero)
         labelArea.clickArea = { .zero }
@@ -157,27 +157,22 @@ final class StageView: NSView, ShellStage {
 
         // The sidebar and its tabs lie above the pages, because a hidden sidebar slides out over them.
         backstage.setAccessibilityHidden(true)
-        for view in [
-            backstage, frameGround, background, barPicture, barGlow, dragArea, oldSheet, toolbar,
-            pages, sidePanel,
-            panelShadow,
-            backdrop, glow, start,
-            input,
-            sidebarGround, sidebar, profileGlow, figure,
-            sidebarEdge,
-            sidebarButton,
-            tabPlace, profiles, player,
-            notice, tools, driven, sitePanel, picker, veil, bar, ghost,
-            glanceArea, customizing, labelArea,
-        ] {
-            addSubview(view)
-        }
+        let parts: [(StageLayer, [NSView])] = [
+            (.frame, [backstage, frameGround, background, barPicture, barGlow, dragArea, oldSheet]), (.bars, [toolbar]),
+            (.page, [pages]), (.panel, [sidePanel, panelShadow]), (.start, [backdrop, glow, start]), (.input, [input]),
+            (.sidebar, [sidebarGround, sidebar, profileGlow, figure, sidebarEdge]),
+            (.strip, [sidebarButton, tabPlace, profiles, player]), (.card, [notice, tools, driven, sitePanel, picker]),
+            (.command, [veil, bar]), (.held, [ghost]), (.glance, [glanceArea]), (.side, [customizing]), (.label, [labelArea]),
+        ]
+        for (layer, views) in parts { for view in views { place(view, on: layer) } }
+        // A picture of the theme. Without this it would take every click on the empty part of the sidebar.
+        figure.clickArea = { .zero }
         driven.clickAreas = { [unowned self] in DrivenLines.places(in: layout, shell: shell).map(\.frame) }
         tools.clickAreas = { [unowned self] in PageTools.frames(in: layout, shell: shell) }
         if shell.isLinkWindow {
             let view = HostView.of(LinkWindowTail(shell: shell), shell.motion, shell.space.look, tint: atEnd)
             tail = view
-            addSubview(view, positioned: .below, relativeTo: notice)
+            place(view, on: .strip)
         }
         player.isHidden = true
         for view in [mediaButton, keptButtons] { view.isHidden = true }
@@ -218,6 +213,13 @@ final class StageView: NSView, ShellStage {
     required init?(coder: NSCoder) { fatalError("Not used") }
 
     override var isFlipped: Bool { true }
+    let layers = StageLayers()
+
+    /// The one place that says what is on top. What fades out is gone for the hand from the first moment.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard !isAway, !isHidden, frame.contains(point) else { return nil }
+        return onTop(at: superview.map { convert(point, from: $0) } ?? point) ?? self
+    }
 
     /// A chat keeps the light under its input. Only the new tab has other backgrounds.
     private var isGlowOff: Bool { (layout.view == .start || newTab != nil) && shell.space.look.look.newTab.background != .glow }
@@ -248,8 +250,6 @@ final class StageView: NSView, ShellStage {
     /// Where the keyboard was.
     weak var lastResponder: NSView?
 
-    override func hitTest(_ point: NSPoint) -> NSView? { isAway ? nil : super.hitTest(point) }
-
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         guard newSize != layout.window else { return }
@@ -272,7 +272,7 @@ final class StageView: NSView, ShellStage {
         let start = picture.flatMap { $0.isHidden || $0.tab != checks.open?.tab ? nil : $0.frameOnScreen }
         let panel = checkPanel ?? CheckPanel(checks, shell: shell)
         checkPanel = panel
-        panel.open(in: self, below: notice, over: layout.page, from: start)
+        panel.open(in: self, over: layout.page, from: start)
         followCheck(checks)
     }
 
@@ -320,7 +320,7 @@ final class StageView: NSView, ShellStage {
         view.chosen = { [weak self] in self?.choose($0, from: $1) }
         view.changed = { [weak self] in self?.arrange(nil) }
         allPages = view
-        view.open(in: self, above: pages, over: layout.page, pageSize: layout.pageRest, from: small)
+        view.open(in: self, over: layout.page, pageSize: layout.pageRest, from: small)
         arrange(nil)
     }
 
@@ -364,7 +364,7 @@ final class StageView: NSView, ShellStage {
         let link = point.map { CGRect(x: $0.x - layout.page.minX - 60, y: $0.y - layout.page.minY - 12, width: 120, height: 24) }
         let view = LinkPeekView(id, shell: shell, from: link)
         linkPeek = view
-        addSubview(view, positioned: .above, relativeTo: allPages ?? pages)
+        place(view, on: .look)
         view.open(over: layout.page)
     }
     private var peekSeen: TabID?
@@ -494,7 +494,7 @@ final class StageView: NSView, ShellStage {
         let view = pageIcons ?? HostView.of(PageIconsBelowPicture(shell: shell), motion, shell.space.look)
         if pageIcons == nil {
             pageIcons = view
-            addSubview(view, positioned: .above, relativeTo: picture)
+            place(view, on: .picture)
         }
         let input = layout.input(height: shell.inputHeight)
         let frame =
@@ -527,7 +527,7 @@ final class StageView: NSView, ShellStage {
         // The command window lies above it and leaves it as it is.
         showAddress()
         if addressHead.isOverBar {
-            if addressHead.superview !== self { addSubview(addressHead, positioned: .above, relativeTo: bar) }
+            if addressHead.superview !== self { place(addressHead, on: .command) }
         } else if addressHead.superview !== toolbar {
             toolbar.addSubview(addressHead, positioned: .above, relativeTo: address)
         }
@@ -586,7 +586,7 @@ final class StageView: NSView, ShellStage {
         view.closed = { [weak self, weak view] in if self?.large === view { self?.large = nil } }
         large = view
         // What Selancar says and the command window stay above it.
-        view.open(in: self, below: notice, from: place.convert(place.visibleRect, to: self))
+        view.open(in: self, from: place.convert(place.visibleRect, to: self))
     }
 
     private var tabBefore: TabID?
@@ -671,7 +671,7 @@ final class StageView: NSView, ShellStage {
         if panelEdge == nil, layout.isExtensionOpen {
             let edge = SurfaceEdge(of: .panel, shell: shell)
             panelEdge = edge
-            addSubview(edge, positioned: .above, relativeTo: input)
+            place(edge, on: .panelEdge)
         }
         // AI and an extension change places: the surface stays, and only what is on it is another.
         let trades = old.view == .page && layout.view == .page && old.hasPanel && layout.hasPanel
@@ -706,7 +706,12 @@ final class StageView: NSView, ShellStage {
         if tradesTabs { (window as? BrowserWindow)?.fitTitleBar() }
         tabBar.isHidden = layout.tabs == .vertical
         tabBar.fill(layout.tabBar)
-        tabBadge.isHidden = layout.tabBadgeWidth == 0
+        // It is only in the window while it is shown. Hidden, it could still have the keyboard and a menu of its own.
+        if layout.tabBadgeWidth == 0 {
+            tabBadge.removeFromSuperview()
+        } else if tabBadge.superview == nil {
+            tabPlace.addSubview(tabBadge)
+        }
         tabBadge.fill(Self.reach(layout.tabBadge))
         arrangePlayer(from: old, with: tradesTabs ? nil : spring, beside: beside)
         // From the side to the top, or back.
@@ -1250,18 +1255,18 @@ final class StageView: NSView, ShellStage {
             let surface = ChatSurface(shell: shell, chats: chats)
             chat = surface
             surface.moved = { [unowned self] in chatMoved(isByHand: $0) }
-            addSubview(surface, positioned: .below, relativeTo: backdrop)
+            place(surface, on: .panel)
             let list = TaskListSurface(shell: shell, chats: chats)
             self.list = list
             list.frame = layout.list()
-            addSubview(list, positioned: .above, relativeTo: surface)
+            place(list, on: .panel)
             let picture = LivePicture(shell: shell)
             self.picture = picture
-            addSubview(picture, positioned: .above, relativeTo: input)
+            place(picture, on: .picture)
             panelEdge?.removeFromSuperview()
             let edge = SurfaceEdge(of: .panel, shell: shell)
             panelEdge = edge
-            addSubview(edge, positioned: .above, relativeTo: picture)
+            place(edge, on: .panelEdge)
             surface.frame = layout.chat()
             surface.alphaValue = 0
 
@@ -1272,7 +1277,7 @@ final class StageView: NSView, ShellStage {
             button.name = "AssistantButton"
             button.frame = Self.reach(layout.assistantButton)
             assistantButton = button
-            addSubview(button, positioned: .below, relativeTo: sidebar)
+            place(button, on: .barButton)
             if spring != nil { button.fadeIn(over: MotionToken.fade) }
         } else if shell.chats == nil, let chat {
             self.chat = nil
@@ -1364,7 +1369,7 @@ final class StageView: NSView, ShellStage {
         let isKey = NSApp.currentEvent?.type == .keyDown
         deck.leave(
             text, from: .words(words), width: bubbleWidth, chat: shell.view == .start ? nil : shell.chatID,
-            after: shell.chat?.entries.last?.id ?? -1, origin: isKey ? .keyboard : .pointer, above: input)
+            after: shell.chat?.entries.last?.id ?? -1, origin: isKey ? .keyboard : .pointer)
     }
 
     // MARK: Messages on their way
@@ -1384,7 +1389,7 @@ final class StageView: NSView, ShellStage {
         let isKey = NSApp.currentEvent?.type == .keyDown
         deck.leave(
             text, from: .words(convert(CGPoint.zero, from: input.text)), width: bubbleWidth, chat: id,
-            after: shell.chat?.entries.last?.id ?? -1, origin: isKey ? .keyboard : .pointer, above: input)
+            after: shell.chat?.entries.last?.id ?? -1, origin: isKey ? .keyboard : .pointer)
         // The words are in one place at a time.
         input.empty()
     }
@@ -1395,7 +1400,7 @@ final class StageView: NSView, ShellStage {
         guard messageArea.contains(button) else { return }
         deck.leave(
             text, from: .button(button), width: bubbleWidth, chat: shown.id, after: shown.entries.last?.id ?? -1,
-            origin: NSApp.currentEvent?.type == .keyDown ? .keyboard : .pointer, above: input)
+            origin: NSApp.currentEvent?.type == .keyDown ? .keyboard : .pointer)
     }
 
     func sendChosen(_ text: String, from place: CGRect, entry: Int) {
@@ -1405,7 +1410,7 @@ final class StageView: NSView, ShellStage {
         guard messageArea.contains(button) else { return }
         deck.leave(
             text, from: .button(button), width: bubbleWidth, chat: id, after: entry - 1, entry: entry,
-            origin: NSApp.currentEvent?.type == .keyDown ? .keyboard : .pointer, above: input)
+            origin: NSApp.currentEvent?.type == .keyDown ? .keyboard : .pointer)
     }
 
     /// Of the chat as it is, or as it will be when a new tab becomes one.

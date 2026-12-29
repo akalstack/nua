@@ -109,7 +109,7 @@ private struct SwitcherButton<Icon: View>: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .hoverLabel(name)
         .accessibilityLabel(name).accessibilityValue(value).accessibilityAddTraits(isOpen ? .isSelected : [])
     }

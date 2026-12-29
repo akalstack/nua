@@ -65,7 +65,7 @@ struct ProfileButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.94))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .hoverLabel(
             profile.displayName, keys: number <= 9 ? shell.keys(BrowserCommand.profiles[number - 1]) : nil,
             detail: waits && !isHere ? say("A task there needs you") : nil

@@ -567,7 +567,7 @@ private struct Pill<Icon: View>: View {
                 .fill(isHovering || isOpen ? Theme.hover : .clear)
         )
         .contentShape(Rectangle())
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
     }
 }
 

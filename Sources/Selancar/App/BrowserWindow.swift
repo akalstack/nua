@@ -226,7 +226,7 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
         let model = SetupModel(shell: shell, only: step)
         model.finish = { [weak self] in self?.finishSetup() }
         model.comesBack = { [weak self] in
-            NSApp.activate()
+            Front.come()
             self?.makeKeyAndOrderFront(nil)
         }
         setup = model
@@ -320,6 +320,8 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
     }
 
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        // What nobody sees never has the keyboard. AppKit takes it from what is hidden, and would still give it back.
+        if let view = responder as? NSView, view.window === self, view.isHiddenOrHasHiddenAncestor { return false }
         let result = super.makeFirstResponder(responder)
         if !earlyKeys.isEmpty { Task { sendEarlyKeys() } }
         return result

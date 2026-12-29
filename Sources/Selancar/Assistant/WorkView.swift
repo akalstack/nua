@@ -225,7 +225,7 @@ private struct FoldButton<Content: View>: View {
             }
         }
         .buttonStyle(PressStyle(scale: 0.985))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityLabel(label)
         .accessibilityValue(isOpen ? say("Open") : say("Folded"))
         .accessibilityHint(isOpen ? say("Hides the steps") : say("Shows the steps"))
@@ -346,7 +346,7 @@ private struct StepRow: View, Equatable {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.985))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityLabel([line.title, line.detail].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityValue(isOpen ? say("Open") : say("Folded"))
     }
@@ -461,7 +461,7 @@ struct ChoiceButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.96))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .layoutValue(key: IsMainButton.self, value: isMain)
     }
 }

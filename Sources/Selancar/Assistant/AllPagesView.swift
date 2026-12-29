@@ -37,9 +37,9 @@ final class AllPagesView: SurfaceView {
     required init?(coder: NSCoder) { fatalError("Not used") }
 
     /// - Parameter start: The page that was small until now, and where. It grows into its place, the others fade in.
-    func open(in stage: NSView, above pages: NSView, over area: CGRect, pageSize: CGSize, from start: (TabID, CGRect)?) {
+    func open(in stage: StageView, over area: CGRect, pageSize: CGSize, from start: (TabID, CGRect)?) {
         before = stage.window?.firstResponder
-        stage.addSubview(self, positioned: .above, relativeTo: pages)
+        stage.place(self, on: .page)
         frame = area
         self.pageSize = pageSize
         look()
@@ -50,7 +50,7 @@ final class AllPagesView: SurfaceView {
             picture.grow(from: place.offsetBy(dx: -frame.minX, dy: -frame.minY), radius: LivePicture.radius, with: spring)
         }
         // Keys would go to a page that is only small now.
-        if (before as? NSView)?.isDescendant(of: pages) == true { window?.makeFirstResponder(self) }
+        if (before as? NSView)?.isDescendant(of: stage.pages) == true { window?.makeFirstResponder(self) }
         shell.announce(say("\(order.count) pages of this task beside each other"))
     }
 

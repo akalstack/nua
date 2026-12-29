@@ -321,7 +321,7 @@ struct PickerRow<Content: View, Trailing: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.99))
-        .onHover { if $0 { shell.picker.point(at: index) } }
+        .pointed { if $0 { shell.picker.point(at: index) } }
     }
 }
 

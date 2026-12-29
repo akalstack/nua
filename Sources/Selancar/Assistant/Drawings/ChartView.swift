@@ -226,7 +226,7 @@ struct ChartView: View {
                         Text(partWords(index)).monospacedDigit().foregroundStyle(Theme.quiet).fixedSize()
                     }
                     .words(12).contentShape(Rectangle())
-                    .onHover { isOver in chosen = isOver ? index : chosen == index ? nil : chosen }
+                    .pointed { isOver in chosen = isOver ? index : chosen == index ? nil : chosen }
                 }
             }
             .frame(maxWidth: 260).accessibilityHidden(true)

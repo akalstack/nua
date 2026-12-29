@@ -352,7 +352,7 @@ private struct CodeFooter: View {
             .words(12, .medium).foregroundStyle(isHovering ? Theme.ink : Theme.quiet)
             .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle(scale: 0.985)).onHover { isHovering = $0 }
+        .buttonStyle(PressStyle(scale: 0.985)).pointed { isHovering = $0 }
     }
 }
 

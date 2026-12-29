@@ -378,7 +378,7 @@ private struct ToolbarChoice: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .accessibilityRepresentation { Toggle(button.title, isOn: Binding(get: { isOn }, set: set)) }
     }
 }
@@ -562,7 +562,7 @@ struct ShortcutField: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.98))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .background { if isRecording { KeyCatcher(press: press) } }
         .accessibilityValue(isRecording ? say("Waiting for keys") : label ?? say("None"))
     }

@@ -42,6 +42,16 @@ fi
 if grep -rlE "import (AppKit|SwiftUI|WebKit)" Sources/SelancarCore; then
   fail "SelancarCore must stay free of interface frameworks."
 fi
+if grep -rnE "\.onHover\b" Sources/Selancar --include='*.swift' | grep -v "Shell/PointerWatch.swift:"; then
+  fail "Use .pointed instead of .onHover, so that nothing lights up below something else."
+fi
+if grep -rnE "stage\??\.addSubview\(" Sources/Selancar --include='*.swift' | grep -v "backstage\."; then
+  fail "Put it on a layer of the window with stage.place(view, on:), see StageLayers.swift."
+fi
+if grep -rlE "NSTrackingArea\($|NSTrackingArea\([a-z]" Sources/Selancar --include='*.swift' \
+  | grep -vE "Shell/(PointerWatch|HoverLabels|SidebarViews|Toolbar)\.swift|Drawings/DiagramBox\.swift|Media/FloatingVideo\.swift"; then
+  fail "Use PointerWatch instead of an own NSTrackingArea, so that it knows when something lies over it."
+fi
 [ "${1:-}" = "--layers" ] && exit 0
 scripts/core.sh
 scripts/swift.sh

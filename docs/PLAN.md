@@ -1704,6 +1704,14 @@ A short recording of the Duet animations you like will guide the final feel.
 - Text has at least 4.5:1 contrast on every background, also over the moving one.
 - **Logo:** it has depth. Each drop goes from deep to bright. Chosen by the owner on 2026-12-22.
 
+### What lies on what
+Decided on 2026-12-29, after a menu opened that belonged to a part nobody saw.
+
+- **One list says the order,** `StageLayer`, and every part of the window is on one of its layers. One function says what is on top at a point, `StageView.hitTest`, and the click, the hover, the shape of the pointer, the labels and what is dropped all ask it.
+- **What is drawn on top gets the pointer.** A card owns its whole area, also where it is empty. What fades out is gone for the hand at once.
+- **What is not there is really not there:** no click, no hover, no menu and no keyboard. The letter of a profile before the tabs is only in the window with tabs on top.
+- Real menus are menus of macOS. `make check` refuses code that goes around this, and `LayerTests` compares a picture of every part with what the pointer reaches there, in 29 states of the window.
+
 ### Themes
 Decided on 2026-12-23. A theme always has a light and a dark side that belong together, so changing between them never needs another choice.
 

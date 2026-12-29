@@ -138,12 +138,16 @@ final class HostView<Content: View>: NSHostingView<Content>, CatchesUp, FeelsPoi
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
-        if let clickArea, let superview, !clickArea().contains(convert(point, from: superview)) { return nil }
-        if let clickAreas, let superview {
+        if clickArea == nil, clickAreas == nil { return super.hitTest(point) }
+        // Its whole area is its own, also where SwiftUI has nothing to click: from macOS 27 on that would let the click
+        // through to the page below a card.
+        guard let superview, !isHidden, frame.contains(point) else { return nil }
+        if let clickArea, !clickArea().contains(convert(point, from: superview)) { return nil }
+        if let clickAreas {
             let place = convert(point, from: superview)
             guard clickAreas().contains(where: { $0.contains(place) }) else { return nil }
         }
-        return super.hitTest(point)
+        return super.hitTest(point) ?? self
     }
 }
 
@@ -169,6 +173,15 @@ extension HostView<AnyView> {
 }
 
 extension NSView {
+    /// The part that gets a click there, from the top. What is hidden or fades out gets none.
+    /// - Parameter point: In this view.
+    func onTop(at point: CGPoint) -> NSView? {
+        for view in subviews.reversed() where !view.isHidden && view.alphaValue > 0 {
+            if let hit = view.hitTest(point) { return hit }
+        }
+        return nil
+    }
+
     /// SwiftUI lays its content out again whenever a frame is set, also when it is the same one.
     func fill(_ frame: CGRect) { if self.frame != frame { self.frame = frame } }
 }
@@ -188,8 +201,8 @@ final class StillView: NSView {
 
     override var isFlipped: Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? {
-        let hit = super.hitTest(point)
-        return hit === self ? nil : hit
+        guard !isHidden, frame.contains(point) else { return nil }
+        return onTop(at: superview.map { convert(point, from: $0) } ?? point)
     }
 }
 

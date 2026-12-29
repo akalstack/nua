@@ -46,7 +46,7 @@ struct MediaPlayerView: View {
             }
             .clipShape(Rounded(Theme.tabRadius).shape(in: shell.space.look.style))
             .background { FloatingPanel(shape: Rounded(Theme.tabRadius)) }
-            .onHover { if !$0 { player.pointer(on: nil) } }
+            .pointed { if !$0 { player.pointer(on: nil) } }
             .onExitCommand { if player.isPanelOpen { player.closePanel() } else { player.show(nil) } }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(say("Media player"))
@@ -84,7 +84,7 @@ struct MediaRow: View {
         }
         .background { glow }
         .contentShape(Rectangle())
-        .onHover { if $0, !isAlone { player.pointer(on: item.id) } }
+        .pointed { if $0, !isAlone { player.pointer(on: item.id) } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(title), \(site)")
     }
@@ -284,7 +284,7 @@ struct MediaButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .hoverLabel(say("Media Player"))
         .accessibilityLabel(say("Media Player"))
         .accessibilityValue(player.isPanelOpen ? say("Open") : say("Closed"))
@@ -322,7 +322,7 @@ struct SoundMark: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .hoverLabel(label)
         .contextMenu { SoundMenu(shell: shell, id: id) }
         .accessibilityLabel(label)

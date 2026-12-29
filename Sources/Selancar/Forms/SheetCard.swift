@@ -136,7 +136,7 @@ struct SheetCard: View {
                         .background(Rounded(8).fill(over == index ? Theme.hover : .clear)).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .onHover { over = $0 ? index : nil }
+                    .pointed { over = $0 ? index : nil }
                 }
             }
         }

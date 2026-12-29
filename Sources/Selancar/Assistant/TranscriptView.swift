@@ -195,7 +195,7 @@ private struct WaysOn: View {
         .frame(height: 28)
         .padding(.leading, -5)
         .contentShape(Rectangle())
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .animation(motion.fade, value: isOver)
     }
 }
@@ -403,7 +403,7 @@ private struct QuestionRow: View {
         // The line has its own room only while it is there, and what follows is not written before AI read this.
         .animation(motion.fade, value: entry.isUnread)
         .contentShape(Rectangle())
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
     }
 
     @ViewBuilder private var buttons: some View {
@@ -620,7 +620,7 @@ private struct ShowPageButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.96))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .animation(motion.fade, value: isWaiting)
         .hoverLabel(say("Show page"), detail: page.displayTitle)
         .accessibilityLabel(say("Show page"))

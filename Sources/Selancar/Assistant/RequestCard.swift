@@ -397,7 +397,7 @@ private struct AskCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.99))
-        .onHover { isHovering = $0 ? title : nil }
+        .pointed { isHovering = $0 ? title : nil }
         .modifier(Placed(name: title, places: $places))
         .accessibilityAddTraits(isChosen ? .isSelected : [])
         .accessibilityHint(request.text)

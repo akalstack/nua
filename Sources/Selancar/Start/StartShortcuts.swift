@@ -417,7 +417,7 @@ private struct StartShortcutButton: View {
         // Pressed, the others get a little smaller, and their picture with them.
         .buttonStyle(PressStyle(scale: shortcut == .tasks ? 1 : 0.97, radius: Theme.cardRadius))
         .focused($isFocused)
-        .onHover {
+        .pointed {
             pointerCameOrWent()
             isHovering = $0
         }

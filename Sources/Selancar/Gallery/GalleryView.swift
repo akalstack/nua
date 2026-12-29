@@ -324,7 +324,7 @@ private struct GalleryHead: View {
                 .contentShape(Rectangle())
         }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-        .onHover { isOnAdd = $0 }.accessibilityLabel(say("Add your own")).help(say("Add your own"))
+        .pointed { isOnAdd = $0 }.accessibilityLabel(say("Add your own")).help(say("Add your own"))
     }
 }
 
@@ -389,7 +389,7 @@ private struct GalleryWord: View {
                 .background(Rounded(Theme.buttonRadius).fill(isOn ? Theme.field : isHovering ? Theme.hover : .clear))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle(scale: 0.98)).onHover { isHovering = $0 }
+        .buttonStyle(PressStyle(scale: 0.98)).pointed { isHovering = $0 }
         .accessibilityLabel(title).accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

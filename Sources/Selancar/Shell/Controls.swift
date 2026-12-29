@@ -84,7 +84,7 @@ struct WordButtonStyle: ButtonStyle {
                 .opacity(isEnabled ? 1 : 0.45)
                 .contentShape(Rectangle())
                 .contentShape(.focusEffect, shape)
-                .onHover { isHovering = $0 }
+                .pointed { isHovering = $0 }
         }
     }
 }
@@ -134,7 +134,7 @@ struct IconButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(radius: radius, reach: reach))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .hoverLabel(label, keys: keys)
         .accessibilityLabel(label)
     }
@@ -162,7 +162,7 @@ struct RowButton: View {
             Sign(symbol).font(.system(size: symbol == "xmark" ? size * 0.44 : size * 0.52, weight: .medium))
         }
         .buttonStyle(Style(size: size, reach: reach, isHovering: isHovering))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
         .hoverLabel(label)
         .accessibilityLabel(label)
     }

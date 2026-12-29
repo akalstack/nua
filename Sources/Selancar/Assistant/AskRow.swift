@@ -86,6 +86,6 @@ private struct Chip: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.97))
-        .onHover { isHovering = $0 }
+        .pointed { isHovering = $0 }
     }
 }
