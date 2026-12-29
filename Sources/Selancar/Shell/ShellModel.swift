@@ -179,6 +179,7 @@ final class ShellModel {
     var isTranslationOpen = false
     var aloud = ReadAloud()
     let liveCaptions = LiveCaptions()
+    let airPlay = AirPlay()
     let macroDesk = MacroDesk()
     var selectedTranslation: SelectedTranslation?
     var readerChoice = Preferences.reader
@@ -390,6 +391,7 @@ final class ShellModel {
         if ownsProfile { endingAI = Task { await profile.end() } }
         aloud.stop()
         liveCaptions.stop()
+        airPlay.stop()
         media.shutDown()
         store.shutDown()
     }
@@ -1299,6 +1301,7 @@ final class ShellModel {
         case .readerView: canRead
         case .readAloud: canReadAloud
         case .liveCaptions: canCaption
+        case .airPlay: canAirPlay
         case .translatePage: canTranslate
         case .explainSelection, .rewriteSelection: canUseSelection
         case .closeOtherTabs: !otherTabs.isEmpty
@@ -1489,6 +1492,7 @@ final class ShellModel {
         case .readerView: toggleReader()
         case .readAloud: toggleReadAloud()
         case .liveCaptions: toggleLiveCaptions()
+        case .airPlay: toggleAirPlay()
         case .translatePage: toggleTranslation()
         }
     }

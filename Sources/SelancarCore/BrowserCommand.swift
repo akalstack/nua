@@ -11,7 +11,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
     case toggleSidebar, switchSidebarSide, widenSidebar, narrowSidebar, toggleTabLayout, toggleTabSize
     case newWindow, newPrivateWindow, closeWindow, toggleFullScreen
     case toggleBookmark, showBookmarks, showHistory, showDownloads
-    case find, findNext, findPrevious, readerView, readAloud, translatePage, showPlayer, floatVideo, liveCaptions,
+    case find, findNext, findPrevious, readerView, readAloud, translatePage, showPlayer, floatVideo, airPlay, liveCaptions,
         zoomIn, zoomOut, actualSize, printPage,
         sharePage,
         takePicture,
@@ -165,6 +165,11 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
             (
                 say("Read Aloud"), "speaker.wave.2.bubble", nil,
                 say(search: "listen voice speak article text to speech stop reading")
+            )
+        case .airPlay:
+            (
+                say("AirPlay"), "airplay.video", nil,
+                say(search: "cast tv television speaker homepod chromecast send video to device")
             )
         case .liveCaptions:
             (
@@ -354,7 +359,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
         case .openAddress, .back, .forward, .reload, .copyAddress, .makeQuickLink, .installApp, .showMacros, .recordMacro,
             .newMacro,
             .toggleBookmark, .readerView, .readAloud, .translatePage,
-            .showPlayer, .floatVideo, .liveCaptions,
+            .showPlayer, .floatVideo, .airPlay, .liveCaptions,
             .find, .findNext,
             .findPrevious, .zoomIn,
             .zoomOut,

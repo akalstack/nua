@@ -147,6 +147,16 @@ extension AppTests {
             #expect(!page.isWatched)
         }
 
+        @Test func `AirPlay goes around no proxy and leaves nothing of a private window`() {
+            let film = AirPlay.Film(kind: "address", url: "https://example.com/a.mp4")
+            #expect(AirPlay.refusal(film, isPrivate: false, hasProxy: false) == nil)
+            #expect(AirPlay.refusal(film, isPrivate: true, hasProxy: false) != nil)
+            #expect(AirPlay.refusal(film, isPrivate: false, hasProxy: true) != nil)
+            for kind in ["pieces", "locked", "none"] {
+                #expect(AirPlay.refusal(.init(kind: kind), isPrivate: false, hasProxy: false) != nil)
+            }
+        }
+
         @Test func `the pointer opens a row after a rest, and passing by opens nothing`() async throws {
             let (song, _) = try open(PageMedia())
             try open(nil)

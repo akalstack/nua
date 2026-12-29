@@ -15,7 +15,7 @@ struct PageTools: View {
 
     /// Where it takes clicks.
     static func frames(in layout: ShellLayout, shell: ShellModel) -> [CGRect] {
-        [frame(in: layout, shell: shell), captionsFrame(in: layout, shell: shell)]
+        [frame(in: layout, shell: shell), captionsFrame(in: layout, shell: shell), airPlayFrame(in: layout, shell: shell)]
             + shell.siteAsks.filter { !shell.isCovered($0) }.map { siteFrame($0, in: layout, shell: shell) }
     }
 
@@ -63,6 +63,15 @@ struct PageTools: View {
         return CGRect(x: area.midX - width / 2, y: area.maxY - 24 - height, width: width, height: height)
     }
 
+    /// Above the captions, when both are there.
+    static func airPlayFrame(in layout: ShellLayout, shell: ShellModel) -> CGRect {
+        guard shell.showsAirPlay else { return .zero }
+        let area = shell.pageForTools(layout, shell.store.activeID), captions = captionsFrame(in: layout, shell: shell)
+        let size = AirPlayCard.size, width = min(size.width, max(area.width - 48, 0))
+        let bottom = captions.isEmpty ? area.maxY - 24 : captions.minY - 8
+        return CGRect(x: area.midX - width / 2, y: bottom - size.height, width: width, height: size.height)
+    }
+
     var body: some View {
         let _ = WorkCount.built("PageTools")
         GeometryReader { window in
@@ -83,6 +92,13 @@ struct PageTools: View {
             if shell.showsCaptions {
                 let place = Self.captionsFrame(in: layout, shell: shell)
                 LiveCaptionsCard(shell: shell, captions: shell.liveCaptions)
+                    .frame(width: place.width, height: place.height)
+                    .offset(x: place.minX, y: place.minY)
+                    .transition(.opacity)
+            }
+            if shell.showsAirPlay {
+                let place = Self.airPlayFrame(in: layout, shell: shell)
+                AirPlayCard(shell: shell, airPlay: shell.airPlay)
                     .frame(width: place.width, height: place.height)
                     .offset(x: place.minX, y: place.minY)
                     .transition(.opacity)

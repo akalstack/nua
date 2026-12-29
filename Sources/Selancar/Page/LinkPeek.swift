@@ -91,7 +91,7 @@ extension ShellModel {
         // These are about a tab, and it is none yet.
         case .backToPin, .pinThisPage, .removePin, .makeQuickLink, .installApp, .showMacros, .recordMacro, .readerView,
             .readAloud,
-            .liveCaptions,
+            .liveCaptions, .airPlay,
             .translatePage,
             .floatVideo, .togglePin,
             .developerTools, .openConsole, .chooseElement, .toolsRight, .toolsBottom, .toolsLeft, .toolsWindow:

@@ -1616,16 +1616,22 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 - [x] **Read aloud** with the Mac's voices. It reads what is selected or the whole article, marks where it is, and has pause, a paragraph back and on, speed and voice. Without a selection it reads what the reading view would show. It ends when the page goes
 - [x] **Copy Text from Picture,** in the menu of a right click. Live Text of macOS reads it on the Mac, in about a fifth of a second. The other way of macOS took half a minute the first time, so it is only for Macs without Live Text
 - [x] **Live captions,** made on the Mac, for macOS 26 and newer. The sound comes from Chromium's own copy of what one page plays, so macOS asks for nothing and no other app is heard. English knows long talk; Indonesian uses the recognition made for dictation. macOS may load a language from Apple, only after a click. The words are not kept, also not in a private window
-- [ ] **Cast.** Looked at, not on, and waits for the owner's yes. See below
+- [x] **AirPlay instead of Cast.** The owner said yes to casting on 2026-12-30 and prefers AirPlay on the Mac. See below
 - [x] **Sites as apps,** with **Install as App** in the File menu. See below
 
-**Cast: what it would connect to** (read in the source of our Chromium, nothing was started)
+**AirPlay**
+- macOS offers AirPlay to an app only for Apple's own player and something that has an address (`AVRoutePickerView` takes an `AVPlayer` and nothing else on the Mac). So that player plays the video of the page from its address, from the same place, and the page waits. Closing the card takes the place back.
+- **It works** for videos, songs and streams with an address: news, blogs, podcasts, films as files. **It does not** where a site hands its video over in pieces, as YouTube and most large sites do, for protected video, and for a video in a frame of another site. The card says so and names Screen Mirroring in Control Center, which macOS lets no app start.
+- Not in a private window, and not in a profile with a proxy: the player of macOS connects by itself, and the TV loads the video too.
+- Nobody has tried it with a TV or a speaker yet. Checked is that the video is found, that Apple's player loads it, and that nothing plays before a device is chosen.
+
+**Google Cast: what it would connect to**, if the owner wants it for YouTube as well
 - On a click: a question to every device in the local network (mDNS for `_googlecast._tcp`, and SSDP to 239.255.255.250). On the Mac Chromium asks only after a click on Cast, and macOS asks the person first whether Selancar may look in the local network. From then on it repeats until Selancar quits.
 - To the chosen device: a TLS connection on port 8009, and the encrypted picture and sound of the tab over UDP. Nothing of that leaves the local network.
 - The device itself loads its receiver from Google, and for videos of a site the player of that site. So Google knows that the device is used, as with every Chromecast.
 - Sites that offer Cast themselves load Google's script from gstatic.com, as they do today in every browser. With Cast on, that script finds something to talk to.
 - No closed part of Google is needed: all of it is in Chromium under the BSD license. The certificates that prove a real device are in there too. "Google Cast" is a brand of Google, so the button would only say **Cast**.
-- To do after a yes: the switch, a button and a list of devices in our look, one line on the privacy page, and a try with a real device.
+- To do, if it is wanted: the switch, a button and a list of devices in our look, one line on the privacy page, and a try with a real device.
 
 **Sites as apps**
 - They are Chromium's own app shims: a small app in `~/Applications/Selancar Apps` with the icon of the site, its own process, window, Dock icon and menu bar. It uses the sign-ins of the profile it was made in. A private window has none.

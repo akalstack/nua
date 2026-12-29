@@ -206,6 +206,21 @@ extension PageScript {
             .map(([selector, { rows }]) => rows.length + ' × ' + selector + '\n' + inside(rows[Math.min(1, rows.length - 1)])).join('\n');
         };
 
+        /// What a person would mean by "this video": the one that plays, or else the largest. For AirPlay, which needs an address.
+        const films = root => [...root.querySelectorAll('*')].flatMap(e => /^(VIDEO|AUDIO)$/.test(e.tagName) ? [e] : e.shadowRoot ? films(e.shadowRoot) : e.tagName === 'IFRAME' && e.contentDocument ? films(e.contentDocument) : []);
+        const film = pauses => {
+          const size = e => { const box = e.getBoundingClientRect(); return box.width * box.height; };
+          const rank = e => (e.paused ? 0 : 1e9) + (e.muted ? 0 : 1e8) + size(e);
+          const e = films(document).filter(e => e.currentSrc || e.srcObject).sort((a, b) => rank(b) - rank(a))[0];
+          if (!e) return { kind: 'none' };
+          if (e.mediaKeys || e.disableRemotePlayback) return { kind: 'locked' };
+          if (e.srcObject || !/^https?:/.test(e.currentSrc)) return { kind: 'pieces' };
+          const now = { kind: 'address', url: e.currentSrc, time: e.currentTime, isPlaying: !e.paused };
+          if (pauses) e.pause();
+          return now;
+        };
+        const filmGoesOn = (url, time) => { const e = films(document).find(e => e.currentSrc === url); if (e) e.currentTime = time; };
+
         /// A bar beside the page is none of the page.
         const hideBars = () => { const style = document.createElement('style'); style.textContent = ':root { scrollbar-width: none !important }'; document.documentElement.append(style); };
 

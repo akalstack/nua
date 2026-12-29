@@ -26,8 +26,31 @@ extension EngineCheck {
 
     private func item(_ id: TabID) -> MediaItem? { player.items[id] }
 
+    /// Without a TV: that the video is found, that Apple's player can load it, and what is said when it cannot go there.
+    private func airPlay() async {
+        guard await begin("film") != nil else { return }
+        let airPlay = shell.airPlay
+        shell.toggleAirPlay()
+        check(
+            "AirPlay has the video of the page", await wait { airPlay.state == .ready && shell.showsAirPlay }, "\(airPlay.state)")
+        check("Apple's player can load it", await wait { (airPlay.position?.length ?? 0) > 1 }, "\(airPlay.position as Any)")
+        check(
+            "nothing plays there before a device is chosen",
+            !airPlay.isPlaying && (page.engine as? any PageMediaSource)?.media?.isPlaying == true,
+            "there \(airPlay.isPlaying), page \(String(describing: (page.engine as? any PageMediaSource)?.media))")
+        shell.toggleAirPlay()
+        check("and it ends", !airPlay.isOn && airPlay.player == nil)
+        await show("page/1")
+        shell.toggleAirPlay()
+        check(
+            "a page without a video says so", await wait { if case .refused = airPlay.state { true } else { false } },
+            "\(airPlay.state)")
+        shell.toggleAirPlay()
+    }
+
     func media() async {
         guard page.engine is any PageMediaSource else { return lacks("the player") }
+        await airPlay()
         let quiet = store.activeID!
         guard let song = await begin("song") else { return }
         check("what plays in the tab in view is not in the player", player.rows.isEmpty && item(song)?.media.isPlaying == true)

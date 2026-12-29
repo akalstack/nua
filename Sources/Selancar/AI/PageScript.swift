@@ -12,6 +12,8 @@ enum PageScript {
     static let html = call("return $.html();")
     static let links = call("return JSON.stringify($.links());")
     static let pull = call("return JSON.stringify($.pull(JSON.parse(spec)));")
+    static let film = call("return JSON.stringify($.film(pauses));")
+    static let filmGoesOn = call("$.filmGoesOn(url, time); return '';")
     static let lists = call("return $.lists();")
     static let hideBars = call("$.hideBars(); return '';")
     static let has = call("return $.has(selector) ? 'yes' : '';")
@@ -798,7 +800,7 @@ enum PageScript {
             locate, appears, stopWaiting, handled, hideOne, spoken, targetAt, targetOf, recorded, stopRecording, focused, markTarget,
             ready, aim, pressed, begin, landed, beforeReturn, returnByScript, entry, chosen, isSwitched, path, around,
             checks,
-            write, html, links, has, pull, lists, hideBars, read, factsOf: report, act, press, type, pressReturn, choose, upload, element, reveal, find, scroll, settle, cover, uncover, privateParts,
+            write, html, links, has, pull, lists, hideBars, film, filmGoesOn, read, factsOf: report, act, press, type, pressReturn, choose, upload, element, reveal, find, scroll, settle, cover, uncover, privateParts,
             turn, takeBack, know, told, typePrivately, problems, signInPart, signIn, clearSignIn,
             selection, replaceSelection, revealText, clickText
           };
