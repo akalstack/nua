@@ -94,9 +94,9 @@ extension ShellModel {
 
     /// Nothing is asked before something small is removed. It comes back with the button, or with Command-Z.
     /// - Parameter finish: What makes it final.
-    func offerUndo(_ text: String, undo: @escaping () -> Void, finish: @escaping () -> Void = {}) {
+    func offerUndo(_ text: String, kind: String? = nil, undo: @escaping () -> Void, finish: @escaping () -> Void = {}) {
         let removal = Removal(undo: undo, finish: finish)
-        notify(Notice(text: text, action: (say("Undo"), { removal.undo() }), removal: removal))
+        notify(Notice(text: text, kind: kind, action: (say("Undo"), { removal.undo() }), removal: removal))
     }
 
     /// What was removed last comes back.

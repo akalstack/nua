@@ -140,6 +140,15 @@ public final class ChromiumEngine: BrowserEngine {
         }
     }
 
+    public func putBackVisits(_ pages: [VisitedPage]) {
+        struct Page: Encodable { let url: String, title: String, visits: Int, last: Double }
+        let list = pages.map {
+            Page(url: $0.url.absoluteString, title: $0.title, visits: $0.visits, last: $0.last.timeIntervalSince1970)
+        }
+        guard let json = try? JSONEncoder().encode(list) else { return }
+        whenReady { [bridge, id] in bridge.history_put_back(id, String(decoding: json, as: UTF8.self)) }
+    }
+
     public func setProxy(_ proxy: EngineProxy?, done: @escaping () -> Void) {
         whenReady { [bridge, id] in
             bridge.profile_set_proxy(

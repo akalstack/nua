@@ -141,8 +141,12 @@ struct SearchEngineSettings: View {
                     }
                     Spacer(minLength: 8)
                     Button(say("Edit…")) { edited = Edited(engine: engine) }.accessibilityLabel(say("Edit \(engine.name)"))
-                    Button(say("Remove")) { search.change { $0.remove(engine.id) } }.disabled(search.engine == engine)
-                        .accessibilityLabel(say("Remove \(engine.name)"))
+                    RemoveButton(name: engine.name) {
+                        let old = search.choice
+                        search.change { $0.remove(engine.id) }
+                        return { search.change { $0.putBack(from: old) } }
+                    }
+                    .disabled(search.engine == engine)
                 }
                 .setting(engine.name)
             }

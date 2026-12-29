@@ -138,8 +138,9 @@ private struct ThemeActions: View {
         Button(say("Save as a File…")) { shell.saveThemeFile(theme) }
         if shell.space.look.saved.contains(where: { $0.id == theme.id }) {
             Button(say("Rename…")) { shell.renameTheme(theme) }
-            Button(say("Remove…"), role: .destructive) {
-                guard shell.removeTheme(theme), case .theme = model.address else { return }
+            Button(say("Remove"), role: .destructive) {
+                shell.removeTheme(theme)
+                guard case .theme = model.address else { return }
                 model.open(.part(.themes))
             }
         }
@@ -293,15 +294,11 @@ extension ShellModel {
         return field.stringValue.trimmed
     }
 
-    func removeTheme(_ theme: BrowserTheme) -> Bool {
-        let alert = NSAlert()
-        alert.messageText = say("Remove “\(theme.name)”?")
-        alert.informativeText = say("It can't be brought back. If you wear it now, your browser keeps looking like this.")
-        alert.addButton(withTitle: say("Remove")).hasDestructiveAction = true
-        alert.addButton(withTitle: say("Cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else { return false }
-        space.look.remove(theme.id)
-        return true
+    /// Its pictures stay until the next start, so Undo brings back all of it.
+    func removeTheme(_ theme: BrowserTheme) {
+        let look = space.look, old = look.saved
+        look.remove(theme.id)
+        offerUndo(say("Removed “\(theme.name)”"), undo: { look.putBack(from: old) })
     }
 
     private func tellTheme(_ title: String, _ words: String) {

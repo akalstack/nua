@@ -16,7 +16,11 @@ struct QuickLinkSettings: View {
                         tag: link.origin == .learned ? say("Learned") : nil, isOn: link.isOn
                     ) { isOn in links.change { $0.turn(link.id, on: isOn) } }
                     Button(say("Edit…")) { links.draft = .init(link: link) }.accessibilityLabel(say("Edit \(link.name)"))
-                    Button(say("Remove")) { links.change { $0.remove(link.id) } }.accessibilityLabel(say("Remove \(link.name)"))
+                    RemoveButton(name: link.name) {
+                        let old = links.book
+                        links.change { $0.remove(link.id) }
+                        return { links.change { $0.putBack(from: old) } }
+                    }
                 }
                 .setting(link.name)
             }

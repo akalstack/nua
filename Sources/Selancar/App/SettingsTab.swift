@@ -74,7 +74,7 @@ final class SettingsTab: OwnTab {
 
     override func host(in shell: ShellModel) -> HostView<AnyView> {
         .of(
-            SettingsView(shell: shell, center: shell.windows ?? WindowCenter(), model: model, gallery: gallery)
+            SettingsView(shell: shell, center: shell.windows ?? WindowCenter(), model: model, gallery: gallery).environment(shell)
                 // Its fields and lists use the labels of macOS, as other windows do.
                 .environment(\.hasHoverLabels, false), shell.motion, shell.space.look)
     }

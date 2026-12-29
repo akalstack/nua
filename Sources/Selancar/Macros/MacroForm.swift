@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 extension ShellModel {
     func remove(_ macro: Macro) {
         let undo = macros.remove(macro)
-        notify(Notice(text: say("“\(macro.name)” was removed"), kind: "macro", action: (say("Undo"), undo)))
+        offerUndo(say("“\(macro.name)” was removed"), kind: "macro", undo: undo)
     }
 
     func export(_ macro: Macro) {

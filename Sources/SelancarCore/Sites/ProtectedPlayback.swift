@@ -145,6 +145,11 @@ public struct PlaybackChoices: Codable, Equatable, Sendable {
         own[host] = nil
         used.remove(host)
     }
+    /// Undo of that.
+    public mutating func putBack(_ host: String, from old: PlaybackChoices) {
+        own[host] = own[host] ?? old.own[host]
+        if old.used.contains(host) { used.insert(host) }
+    }
     public mutating func use(_ host: String) { used.insert(host) }
     public mutating func offer(_ place: String) { offered.insert(place) }
 }

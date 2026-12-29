@@ -21,6 +21,7 @@ final class Routines {
     /// Newest first.
     private(set) var all: [RoutineInfo] = []
     private(set) var hasRead = false
+    @ObservationIgnored private var leaving: Leaving
     var chosenID: String?
     var draft: RoutineDraft? { didSet { if draft == nil { followMacros() } } }
     /// Runs those that need no AI.
@@ -35,6 +36,7 @@ final class Routines {
     init(center: AICenter, host: ProfileAI) {
         self.center = center
         self.host = host
+        leaving = Leaving("routinesLeaving." + host.id)
         macros = RoutineMacros(center: center, host: host)
         let mac = NSWorkspace.shared.notificationCenter, app = NotificationCenter.default
         // After waking up, the network needs a moment.
@@ -86,7 +88,11 @@ final class Routines {
     // MARK: Hearing
 
     func read(_ engine: Engine) async {
-        guard let next = try? await engine.routines() else { return }
+        for id in leaving.takeLeft() {
+            try? await engine.removeRoutine(id: id)
+            leaving.remove(id)
+        }
+        guard let next = try? await engine.routines().filter({ !leaving.ids.contains($0.routine.id) }) else { return }
         let sorted = Array(next.reversed())
         if all != sorted { all = sorted }
         hasRead = true
@@ -210,8 +216,24 @@ final class Routines {
     func stop(_ id: String) { run(id) { try await $0.stopRoutine(id: id) } }
     func set(_ id: String, isOn: Bool) { run(id) { try await $0.setRoutineOn(id: id, on: isOn) } }
     func remove(_ id: String) {
+        hide(id)
+        run(id) { [weak self] in
+            try await $0.removeRoutine(id: id)
+            self?.leaving.remove(id)
+        }
+    }
+    /// Out of the list and off, with its past runs as long as it can come back.
+    func hide(_ id: String) {
+        let isOn = all.contains { $0.routine.id == id && $0.routine.on }
+        leaving.insert(id)
         if chosenID == id { chosenID = nil }
-        run(id) { try await $0.removeRoutine(id: id) }
+        all.removeAll { $0.routine.id == id }
+        if isOn { set(id, isOn: false) }
+    }
+    func show(_ id: String, isOn: Bool) {
+        leaving.remove(id)
+        // One that was off says why, and turning it off again would lose that.
+        if isOn { set(id, isOn: true) } else { run(id) { _ in } }
     }
 
     /// Saves what is in the editor.

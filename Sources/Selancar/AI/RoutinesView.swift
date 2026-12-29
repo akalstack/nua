@@ -17,6 +17,7 @@ struct RoutinesView: View {
                 ) { Button(say("Open Settings")) { shell.openSettings(.ai) } }
             }
         }
+        .removalNotice(shell)
         .frame(minWidth: 620, idealWidth: 780, maxWidth: .infinity, minHeight: 420, idealHeight: 600, maxHeight: .infinity)
         .background(Theme.surface)
         .tint(Theme.accent)
@@ -194,9 +195,12 @@ private struct RoutineDetails: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .confirmationDialog(say("Remove “\(plan.title)”?"), isPresented: $isRemoving) {
-            Button(say("Remove"), role: .destructive) { routines.remove(id) }
+            Button(say("Remove"), role: .destructive) {
+                routines.stop(id)
+                shell.removeRoutine(info, from: routines)
+            }
         } message: {
-            Text(say("Its past runs are deleted too."))
+            Text(say("It works now, and stops then."))
         }
     }
 
@@ -239,7 +243,10 @@ private struct RoutineDetails: View {
                 Button(say("Edit…")) { routines.draft = RoutineDraft(routine: id, plan: plan) }
                 Spacer(minLength: 0)
                 Menu {
-                    Button(say("Remove…"), role: .destructive) { isRemoving = true }
+                    // It comes back with Undo, and its past runs with it. Only work that would end is asked about.
+                    Button(info.isRunning ? say("Remove…") : say("Remove"), role: .destructive) {
+                        if info.isRunning { isRemoving = true } else { shell.removeRoutine(info, from: routines) }
+                    }
                 } label: {
                     Label(say("More for this routine"), sign: "ellipsis").labelStyle(.iconOnly)
                         .words(12, .semibold).foregroundStyle(Theme.quiet)

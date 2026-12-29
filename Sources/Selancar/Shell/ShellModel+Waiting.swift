@@ -34,11 +34,7 @@ extension ShellModel {
         }
         if let editing = input?.editing, ids.contains(editing.id) { input?.endEditing() }
         core.deleteWaiting(ids, of: chat.id) { [weak self] undo in
-            self?.notify(
-                Notice(
-                    text: say(ids.count, "Message deleted", "\(ids.count) messages deleted"),
-                    action: (say("Undo"), { undo(place) }))
-            )
+            self?.offerUndo(say(ids.count, "Message deleted", "\(ids.count) messages deleted"), undo: { undo(place) })
         }
     }
 

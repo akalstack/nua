@@ -116,6 +116,37 @@ struct NoticeArea: View {
     }
 }
 
+extension View {
+    /// Undo in a window of its own or on a sheet, where nobody sees the line below the page.
+    func removalNotice(_ shell: ShellModel) -> some View { overlay(alignment: .bottom) { RemovalNotice(shell: shell) } }
+}
+
+private struct RemovalNotice: View {
+    let shell: ShellModel
+
+    var body: some View {
+        ZStack {
+            if let notice = shell.notice, notice.removal != nil, let action = notice.action {
+                NoticeCard(text: notice.text) {
+                    NoticeButton(title: action.title, isMain: true) { shell.answerNotice(action.run) }
+                        // The key of this window. In a field somebody typed in, it is about the words there.
+                        .background {
+                            Button("") {
+                                let text = NSApp.keyWindow?.firstResponder as? NSTextView
+                                if !shell.undoByKey(at: text) { text?.undoManager?.undo() }
+                            }
+                            .keyboardShortcut("z", modifiers: .command).opacity(0).accessibilityHidden(true)
+                        }
+                    IconButton(symbol: "xmark", label: say("Close"), iconSize: 10) { shell.closeNoticeByHand() }
+                }
+                .pointed { shell.holdNotice(.pointer, $0) }
+                .id(notice.id).transition(.opacity)
+            }
+        }
+        .padding(.horizontal, 16).padding(.bottom, 16)
+    }
+}
+
 private struct NoticeCard<Buttons: View>: View {
     let text: String
     @ViewBuilder let buttons: Buttons

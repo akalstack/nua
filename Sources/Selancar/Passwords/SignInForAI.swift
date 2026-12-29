@@ -110,11 +110,21 @@ final class SignInForAI {
         }
     }
 
-    func remove(_ permission: SignInPermission) {
+    /// - Returns: How it comes back, also in the tasks it was allowed for.
+    @discardableResult
+    func remove(_ permission: SignInPermission) -> () -> Void {
         read()
+        let old = always, oldTasks = tasks
         always.removeAll { $0 == permission }
         write()
         for chat in tasks.keys { tasks[chat]?.removeAll { $0.site == permission.site } }
+        return { [self] in
+            // Allowed again meanwhile, it stays as it was allowed then.
+            guard !always.contains(where: { $0.site == permission.site }) else { return }
+            always.putBack(from: old, \.id) { $0 == permission }
+            for (chat, mine) in oldTasks { tasks[chat]?.putBack(from: mine, \.id) { $0.site == permission.site } }
+            write()
+        }
     }
 
     private func write() {

@@ -247,7 +247,7 @@ struct PlaybackSettings: View {
                             .help(say("Opens a form on GitHub with only the name of this site and your system"))
                             .accessibilityLabel(say("Suggest \(row.host) for everybody"))
                     }
-                    Button(say("Remove")) { playback.forget(row.host) }.accessibilityLabel(say("Remove \(row.host)"))
+                    RemoveButton(name: row.host) { playback.forget(row.host) }
                 }
             }
             LabeledContent {

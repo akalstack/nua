@@ -100,9 +100,12 @@ final class Macros {
     }
     /// - Returns: How to take it back.
     func remove(_ macro: Macro) -> () -> Void {
-        let wasOn = choices.isOn(macro.id)
+        let old = library.shelf, before = choices
         library.change { $0.remove(macro.id) }
         change { $0.forget(macro.id) }
-        return { [weak self] in self?.save(macro, isOn: wasOn) }
+        return { [weak self] in
+            self?.library.change { $0.putBack(from: old) }
+            self?.change { $0.putBack(macro.id, from: before) }
+        }
     }
 }

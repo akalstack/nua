@@ -92,36 +92,48 @@ public actor History {
         lastSearch = nil
         let before = count
         try? database.transaction {
-            for entry in entries where Self.remembers(entry.url) {
-                try database.run(
-                    """
-                    INSERT INTO pages (url, title, site, visits, last) VALUES (?, ?, ?, ?, ?)
-                    ON CONFLICT (url) DO UPDATE SET
-                      title = CASE WHEN excluded.title <> '' AND excluded.last >= last THEN excluded.title ELSE title END,
-                      visits = visits + excluded.visits, last = MAX(last, excluded.last)
-                    """,
-                    [
-                        .text(entry.url.absoluteString), .text(entry.title), .text(entry.url.siteName),
-                        .number(Int64(max(1, entry.visits))), .real(entry.last.timeIntervalSince1970),
-                    ])
-            }
+            for entry in entries where Self.remembers(entry.url) { try write(entry, visits: max(1, entry.visits)) }
         }
         return count - before
     }
 
-    public func delete(_ urls: [URL]) {
+    private func write(_ entry: HistoryEntry, visits: Int) throws {
+        try database?.run(
+            """
+            INSERT INTO pages (url, title, site, visits, last) VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT (url) DO UPDATE SET
+              title = CASE WHEN excluded.title <> '' AND excluded.last >= last THEN excluded.title ELSE title END,
+              visits = visits + excluded.visits, last = MAX(last, excluded.last)
+            """,
+            [
+                .text(entry.url.absoluteString), .text(entry.title), .text(entry.url.siteName),
+                .number(Int64(visits)), .real(entry.last.timeIntervalSince1970),
+            ])
+    }
+
+    /// - Returns: What was there, for an Undo. It is nowhere else any more.
+    @discardableResult
+    public func delete(_ urls: [URL]) -> [HistoryEntry] {
         lastSearch = nil
+        let gone = urls.flatMap { entries("WHERE url = ?", [.text($0.absoluteString)]) }
         try? database?.transaction {
             for url in urls { try database?.run("DELETE FROM pages WHERE url = ?", [.text(url.absoluteString)]) }
         }
         tidy()
+        return gone
+    }
+
+    /// Undo. A page that was opened again meanwhile has all of its visits then.
+    public func putBack(_ entries: [HistoryEntry]) {
+        lastSearch = nil
+        try? database?.transaction { for entry in entries { try write(entry, visits: entry.visits) } }
     }
 
     /// - Returns: The pages that were in the list.
     @discardableResult
-    public func deleteSite(_ site: String) -> [URL] {
+    public func deleteSite(_ site: String) -> [HistoryEntry] {
         lastSearch = nil
-        let pages = entries("WHERE site = ?", [.text(site)]).map(\.url)
+        let pages = entries("WHERE site = ?", [.text(site)])
         try? database?.run("DELETE FROM pages WHERE site = ?", [.text(site)])
         tidy()
         return pages

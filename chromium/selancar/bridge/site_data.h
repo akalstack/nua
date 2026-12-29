@@ -36,6 +36,7 @@ void ImportCookies(Profile* profile,
 
 // Takes addresses, one in each line, out of Chromium's list of visited pages.
 void DeleteFromHistory(Profile* profile, const char* urls);
+void PutBackIntoHistory(Profile* profile, const char* pages);
 // Every visit since then, in seconds since 1970. 0 for all.
 void DeleteHistorySince(Profile* profile, double since);
 // Every page of a site and of everything below it, also those that only sent on to another one.

@@ -188,17 +188,9 @@ extension ShellModel {
         guard let first = pins.first.flatMap({ store.tabs[$0] }) else { return }
         store.close(pins, from: origin, removesPins: true)
         let count = pins.count
-        notify(
-            Notice(
-                text: count == 1 ? say("Removed \(first.pinnedName)") : say("Removed \(count) pinned tabs"),
-                action: (
-                    say("Undo"),
-                    { [weak self] in
-                        guard let self else { return }
-                        _ = store.reopen(Set(pins))
-                        closeNotice()
-                    }
-                )))
+        offerUndo(
+            count == 1 ? say("Removed \(first.pinnedName)") : say("Removed \(count) pinned tabs"),
+            undo: { [weak self] in _ = self?.store.reopen(Set(pins)) })
     }
 
     func copyAddress(of id: TabID) {

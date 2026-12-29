@@ -28,6 +28,9 @@ final class SkillMemory {
         }
     }
 
+    /// Undo of that.
+    func putBack(from old: SkillChoices) { change { $0.putBack(from: old) } }
+
     private func change(_ body: (inout SkillChoices) -> Void) {
         var new = choices
         body(&new)

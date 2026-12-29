@@ -133,6 +133,8 @@ public protocol PageEngine: AnyObject {
     func stopLoading()
     /// Gives the page the keyboard.
     func focus()
+    /// The keyboard is in a field of the page, so what is typed or undone belongs there. True when the engine cannot tell.
+    var takesText: Bool { get }
     /// For a page that hangs.
     func waitLonger()
     /// Ends it like a crash. The rest goes on.
@@ -218,6 +220,7 @@ extension PageEngine {
     public func inView(_ rect: CGRect) -> CGRect { rect.offsetBy(dx: contentPlace.minX, dy: contentPlace.minY) }
     public func showSource() {}
     public func focus() { view.window?.makeFirstResponder(view) }
+    public var takesText: Bool { true }
     public func sleep() async -> String? { "This engine cannot unload a page." }
 }
 
@@ -460,6 +463,8 @@ public protocol BrowserEngine: AnyObject {
     func forgetDownloads(_ downloads: DeletedVisits)
     /// The person took these out of the history. The engine may have a list of its own.
     func deleteVisits(_ visits: DeletedVisits)
+    /// Undo of that.
+    func putBackVisits(_ pages: [VisitedPage])
     /// Measures how long the engine keeps the main thread, for the motion bench.
     func recordWork(_ isOn: Bool)
     func recordedWork() -> [EngineWork]
@@ -510,6 +515,7 @@ extension BrowserEngine {
     }
     public func setAwakeSites(_ sites: [String]) {}
     public func deleteVisits(_ visits: DeletedVisits) {}
+    public func putBackVisits(_ pages: [VisitedPage]) {}
     public func setDownloads(folder: URL, asksWhere: Bool) {}
     /// Only for pretended ones, which never open anything.
     public func setProxy(_ proxy: EngineProxy?, done: @escaping () -> Void) { done() }
@@ -596,6 +602,18 @@ public protocol BookmarkEngine: AnyObject {
     /// All it has now. Nil when it cannot tell.
     func bookmarksInEngine() async -> Data?
     func setBookmarks(_ all: Data)
+}
+
+/// A page of the history.
+public struct VisitedPage: Equatable, Sendable {
+    public let url: URL
+    public let title: String
+    public let visits: Int
+    public let last: Date
+
+    public init(url: URL, title: String, visits: Int, last: Date) {
+        (self.url, self.title, self.visits, self.last) = (url, title, visits, last)
+    }
 }
 
 /// What the person took out of the history.

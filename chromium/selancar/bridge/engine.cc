@@ -210,6 +210,12 @@ const SelancarEngine kTable = {
       return page ? page->NativeView() : nullptr;
     },
     .page_focus = [](SelancarPageID id) { WithPage(id, [](Page& page) { page.Focus(); }); },
+    .page_takes_text =
+        [](SelancarPageID id) {
+          bool takes = false;
+          WithPage(id, [&](Page& page) { takes = page.contents()->IsFocusedElementEditable(); });
+          return takes;
+        },
     .page_load = [](SelancarPageID id,
                     const char* url) { WithPage(id, [&](Page& page) { page.Load(GURL(url)); }); },
     .page_show = [](SelancarPageID id, const char* html,
@@ -431,6 +437,12 @@ const SelancarEngine kTable = {
         [](SelancarProfileID id, const char* urls) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             DeleteFromHistory(profile, urls);
+          }
+        },
+    .history_put_back =
+        [](SelancarProfileID id, const char* pages) {
+          if (Profile* profile = Engine::Get().ProfileOf(id)) {
+            PutBackIntoHistory(profile, pages);
           }
         },
     .history_delete_since =

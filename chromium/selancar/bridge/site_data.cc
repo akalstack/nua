@@ -30,6 +30,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/task/bind_post_task.h"
 #include "base/task/cancelable_task_tracker.h"
 #include "base/task/sequenced_task_runner.h"
@@ -460,6 +461,35 @@ void DeleteFromHistory(Profile* profile, const char* urls) {
   }
   if (history && !list.empty()) {
     history->DeleteURLs(list);
+  }
+}
+
+void PutBackIntoHistory(Profile* profile, const char* pages) {
+  auto* history =
+      HistoryServiceFactory::GetForProfile(profile, ServiceAccessType::EXPLICIT_ACCESS);
+  const std::optional<base::Value> list = base::JSONReader::Read(pages, base::JSON_PARSE_RFC);
+  if (!history || !list || !list->is_list()) {
+    return;
+  }
+  history::URLRows rows;
+  for (const base::Value& item : list->GetList()) {
+    const base::DictValue* page = item.GetIfDict();
+    const std::string* address = page ? page->FindString("url") : nullptr;
+    if (!address) {
+      continue;
+    }
+    history::URLRow row{GURL(*address)};
+    if (!row.url().is_valid()) {
+      continue;
+    }
+    const std::string* title = page->FindString("title");
+    row.set_title(base::UTF8ToUTF16(title ? *title : std::string()));
+    row.set_visit_count(page->FindInt("visits").value_or(1));
+    row.set_last_visit(base::Time::FromSecondsSinceUnixEpoch(page->FindDouble("last").value_or(0)));
+    rows.push_back(std::move(row));
+  }
+  if (!rows.empty()) {
+    history->AddPagesWithDetails(rows, history::SOURCE_BROWSED);
   }
 }
 

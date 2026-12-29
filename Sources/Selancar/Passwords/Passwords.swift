@@ -126,6 +126,8 @@ final class Passwords {
     func used(_ use: SignInUse) { change { $0.uses = Array(([use] + ($0.uses ?? [])).prefix(100)) } }
 
     func forgetUses() { change { $0.uses = nil } }
+    /// Undo of that. One that came meanwhile stays the first.
+    func putBack(_ uses: [SignInUse]) { change { $0.uses = Array((($0.uses ?? []) + uses).prefix(100)) } }
 
     /// The engine lets such a site through for a week. Selancar signs in nowhere there for a little longer.
     func opened(inSpiteOfWarning url: URL?, at date: Date = .now) {

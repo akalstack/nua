@@ -30,6 +30,8 @@ final class TaskListSurface: SurfaceView {
     /// - Parameter trades: The chat was in this place before, or is there next.
     func arrange(_ layout: ShellLayout, from old: ShellLayout, trades: Bool, with spring: LayerSpring?, motion: MotionSettings) {
         let slides = motion.effects != .reduced, isShown = layout.isListOpen
+        // Not in the view: that would build the whole list when the panel only moves.
+        if !isShown, !shell.taskSearch.chosen.isEmpty { shell.taskSearch.chosen = .init() }
         if trades {
             // The same surface to the eye. It is there at once, and what is on it comes in from the side it belongs to.
             move(to: layout.list(), with: nil)
@@ -125,7 +127,6 @@ struct TaskList: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .coordinateSpace(.named("tasks"))
         .onChange(of: board.items.map(\.id)) { shell.keepChosenTasks() }
-        .onChange(of: shell.isListOpen) { if !shell.isListOpen { search.chosen = .init() } }
         .confirmationDialog(
             say(search.asked.count, "Delete this chat?", "Delete \(search.asked.count) chats?"),
             isPresented: Binding(get: { !search.asked.isEmpty }, set: { if !$0 { search.asked = [] } }),

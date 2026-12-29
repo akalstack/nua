@@ -170,6 +170,9 @@ public struct SearchChoice: Equatable, Sendable, Codable {
     /// The one in use stays until another is chosen.
     public mutating func remove(_ id: SearchEngine.ID) { if id != chosen { own.removeAll { $0.id == id } } }
 
+    /// Undo of that.
+    public mutating func putBack(from old: Self) { own.putBack(from: old.own, \.id) }
+
     private enum CodingKeys: CodingKey { case chosen, own, suggests }
 
     public init(from decoder: any Decoder) throws {

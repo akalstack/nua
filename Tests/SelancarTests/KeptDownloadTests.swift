@@ -86,6 +86,16 @@ extension AppTests {
             #expect(forgotten == [.pages([try #require(download.source)])])
         }
 
+        @Test func `Undo brings a failed one back, and it can still go on`() throws {
+            var forgotten: [DeletedVisits] = []
+            center.didForget = { forgotten.append($0) }
+            download.tell(.failed("No connection", canResume: true))
+            let old = center.list, taken = try #require(center.take([entry.id]))
+            #expect(center.list.all.isEmpty && download.asked.isEmpty && forgotten.isEmpty)
+            taken.undo()
+            #expect(center.list == old)
+        }
+
         /// The engine already puts it under a free name. What lies there from before is not ours to delete.
         @Test func `a failure leaves the file alone that was there before`() async throws {
             let folder = download.file.deletingLastPathComponent()

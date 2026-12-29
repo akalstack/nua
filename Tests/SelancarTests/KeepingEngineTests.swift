@@ -6,7 +6,7 @@ import Testing
 @testable import Selancar
 
 /// An engine that keeps the zoom, the list of visits and the sites that stay awake itself, as Chromium does.
-private final class KeepingEngine: BrowserEngine, EngineChoices {
+final class KeepingEngine: BrowserEngine, EngineChoices {
     var choices: (any EngineChoices)? { self }
     var told: [String] = []
     func setSpelling(_ isOn: Bool) {}
@@ -45,9 +45,11 @@ private final class KeepingEngine: BrowserEngine, EngineChoices {
     func setAwakeSites(_ sites: [String]) { awake.append(sites) }
     func setDownloads(folder: URL, asksWhere: Bool) { places.append(asksWhere) }
     func deleteVisits(_ visits: DeletedVisits) { deleted.append(visits) }
+    private(set) var putBack: [[VisitedPage]] = []
+    func putBackVisits(_ pages: [VisitedPage]) { putBack.append(pages) }
 }
 
-private final class ZoomedPage: BlankPage {
+final class ZoomedPage: BlankPage {
     /// What was answered for a page that hangs.
     var answers: [String] = []
     override func waitLonger() { answers.append("wait") }

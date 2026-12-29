@@ -157,7 +157,10 @@ struct SleepSettings: View {
             Section(say("Always awake")) {
                 ForEach(sites.rules.awake, id: \.self) { site in
                     SettingRow(site) {
-                        Button(say("Remove")) { sites.change { $0.allowSleep(site) } }.accessibilityLabel(say("Remove \(site)"))
+                        RemoveButton(name: site) {
+                            sites.change { $0.allowSleep(site) }
+                            return { sites.change { $0.keepAwake(site) } }
+                        }
                     }
                 }
                 LabeledContent {
@@ -203,7 +206,9 @@ struct PrivacySettings: View {
             .confirmationDialog(range.question, isPresented: $isAsking) {
                 Button(say("Clear"), role: .destructive) { clear() }
             } message: {
-                Text(kinds.contains(.siteData) ? say("Sites will ask you to sign in again.") : say("This cannot be undone."))
+                Text(
+                    kinds.contains(.siteData)
+                        ? say("Sites will ask you to sign in again. This cannot be undone.") : say("This cannot be undone."))
             }
         } header: {
             Text(

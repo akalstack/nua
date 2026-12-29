@@ -182,14 +182,22 @@ struct TranslationSettings: View {
                 ForEach(languages, id: \.self) { Text(PageLanguage.name($0)).tag(String?.some($0)) }
             }
             ForEach(all.choices.always, id: \.self) { language in
-                row(say("Always translate \(PageLanguage.name(language))")) { all.change { $0.setAlways(false, language) } }
+                row(say("Always translate \(PageLanguage.name(language))")) {
+                    all.change { $0.setAlways(false, language) }
+                    return { all.change { $0.setAlways(true, language) } }
+                }
             }
             ForEach(all.choices.reads, id: \.self) { language in
-                row(say("You read \(PageLanguage.name(language))")) { all.change { $0.setReads(false, language) } }
+                row(say("You read \(PageLanguage.name(language))")) {
+                    all.change { $0.setReads(false, language) }
+                    return { all.change { $0.setReads(true, language) } }
+                }
             }
             ForEach(sites.rules.neverTranslated, id: \.self) { host in
                 row(say("Never translate \(host)")) {
-                    if let url = URL(string: "https://\(host)") { sites.change { $0.setNeverTranslates(false, url) } }
+                    guard let url = URL(string: "https://\(host)") else { return nil }
+                    sites.change { $0.setNeverTranslates(false, url) }
+                    return { sites.change { $0.setNeverTranslates(true, url) } }
                 }
             }
         }
@@ -197,7 +205,7 @@ struct TranslationSettings: View {
         .task { languages = await MacTranslation.languages() }
     }
 
-    private func row(_ title: String, _ remove: @escaping () -> Void) -> some View {
-        SettingRow(title) { Button(say("Remove"), action: remove).accessibilityLabel(say("Remove: \(title)")) }
+    private func row(_ title: String, _ remove: @escaping () -> (() -> Void)?) -> some View {
+        SettingRow(title) { RemoveButton(name: title, label: say("Remove: \(title)"), remove: remove) }
     }
 }

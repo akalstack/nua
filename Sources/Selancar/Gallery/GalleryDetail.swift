@@ -36,9 +36,8 @@ struct GalleryDetail: View {
         } message: {
             Text(
                 entry.isConnector
-                    ? say("Its key and sign-in are removed from this Mac. Chats go on without it.")
-                    : entry.item == nil
-                        ? say("Its text and its earlier versions are removed.") : say("You can add it again at any time."))
+                    ? say("Its key and sign-in are removed from this Mac. Chats go on without it. This cannot be undone.")
+                    : say("You can add it again at any time."))
         }
     }
 
@@ -50,7 +49,7 @@ struct GalleryDetail: View {
     private func remove() {
         let own = entry.item == nil
         if let id = entry.connector?.id { shell.center?.connectors.remove(id) }
-        if let id = entry.skill?.id { shell.skills?.remove(id) }
+        if let skill = entry.skill { shell.removeSkill(skill.id, named: entry.title) }
         // Its page goes with it.
         if own { model.open(.part(.added)) }
     }
@@ -111,7 +110,11 @@ struct GalleryDetail: View {
             }
             if let skill = entry.skill { Button(say("Save as a File…")) { shell.skills?.share(skill) } }
             Divider()
-            Button(say("Remove…"), role: .destructive) { isRemoving = true }
+            if entry.isConnector {
+                Button(say("Remove…"), role: .destructive) { isRemoving = true }
+            } else {
+                Button(say("Remove"), role: .destructive, action: remove)
+            }
         } label: {
             Label(say("More for \(entry.title)"), sign: "ellipsis").labelStyle(.iconOnly).words(12, .semibold)
                 .foregroundStyle(Theme.quiet).frame(width: 28, height: 28).contentShape(Rectangle())

@@ -152,6 +152,9 @@ public struct SkillChoices: Codable, Equatable, Sendable {
         choices = Array(choices.prefix(100))
     }
 
+    /// Undo of what was forgotten.
+    public mutating func putBack(from old: SkillChoices) { choices.putBack(from: old.choices, \.service) }
+
     /// With the history of that time. Nil for all of it.
     public mutating func forget(since start: Date?) { choices.removeAll { start == nil || $0.at >= start! } }
 

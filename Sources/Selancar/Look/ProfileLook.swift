@@ -199,6 +199,12 @@ final class ProfileLook {
     func rename(_ id: BrowserTheme.ID, _ name: String) { setSaved(saved.map { $0.id == id ? $0.renamed(name) : $0 }) }
     func remove(_ id: BrowserTheme.ID) { setSaved(saved.filter { $0.id != id }) }
 
+    func putBack(from old: [BrowserTheme]) {
+        var all = saved
+        all.putBack(from: old, \.id)
+        setSaved(all)
+    }
+
     private func setSaved(_ themes: [BrowserTheme]) {
         guard themes != saved else { return }
         saved = Array(themes.prefix(200))

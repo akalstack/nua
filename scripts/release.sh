@@ -115,10 +115,9 @@ fi
 
 step "Make the dmg"
 name="Selancar-$SELANCAR_VERSION${SELANCAR_CHROMIUM:+-$SELANCAR_CHROMIUM}.dmg"
-mkdir "$work/dmg" "$work/feed" "$work/home"
-mv "$app" "$work/dmg/"
-ln -s /Applications "$work/dmg/Applications"
-hdiutil create -quiet -volname "Selancar" -srcfolder "$work/dmg" -format ULMO -fs APFS "$work/feed/$name"
+mkdir "$work/feed" "$work/home"
+scripts/dmg/make.sh "$app" "$work/feed/$name"
+rm -rf "$app"
 if [ "$dry" = no ]; then
   codesign --sign "$SELANCAR_SIGN_IDENTITY" --timestamp "$work/feed/$name"
   notarize "$work/feed/$name"
@@ -137,6 +136,11 @@ step "Check"
 "$tools/sign_update" --ed-key-file "$SELANCAR_KEY_FILE" --verify "$work/feed/appcast.xml"
 grep -q "<sparkle:version>$SELANCAR_BUILD</sparkle:version>" "$work/feed/appcast.xml" || fail "The feed does not name this version."
 hdiutil verify -quiet "$work/feed/$name"
+# What people drag out of it is still what was signed.
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/seen" "$work/feed/$name"
+sealed=no; if codesign --verify --deep --strict "$work/seen/Selancar.app"; then sealed=yes; fi
+hdiutil detach -quiet "$work/seen"
+[ "$sealed" = yes ] || fail "The app in the dmg is not as it was signed."
 rm -rf "$out"
 mkdir -p "$out"
 cp "$work/feed/$name" "$work/feed/appcast.xml" "$out/"

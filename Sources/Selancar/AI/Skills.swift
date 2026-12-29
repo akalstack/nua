@@ -9,6 +9,7 @@ import SwiftUI
 final class Skills {
     @ObservationIgnored private unowned let shared: AICore
     private(set) var all: [Skill] = []
+    @ObservationIgnored private var leaving = Leaving("skillsLeaving")
     private(set) var gallery: [GalleryItem] = []
     private(set) var discover = Discover.empty
     /// Those that would really be different, as the core compared them.
@@ -150,7 +151,11 @@ final class Skills {
     }
 
     private func read(_ core: Core) async {
-        guard let next = try? await core.skills() else { return }
+        for id in leaving.takeLeft() {
+            try? await core.removeSkill(id: id)
+            leaving.remove(id)
+        }
+        guard let next = try? await core.skills().filter({ !leaving.ids.contains($0.id) }) else { return }
         if all != next { all = next }
         hasRead = true
         await readUpdates(core)
@@ -247,7 +252,22 @@ final class Skills {
         return saved != nil
     }
 
-    func remove(_ id: String) { Task { await change { try await $0.removeSkill(id: id) } } }
+    func remove(_ id: String) {
+        hide(id)
+        Task {
+            await change { try await $0.removeSkill(id: id) }
+            leaving.remove(id)
+        }
+    }
+    /// Out of every list, and with all of its versions as long as it can come back.
+    func hide(_ id: String) {
+        leaving.insert(id)
+        all.removeAll { $0.id == id }
+    }
+    func show(_ id: String) {
+        leaving.remove(id)
+        readAgain()
+    }
     func setAIPicks(_ id: String, _ picks: Bool) { Task { await change { try await $0.setSkillAiPicks(id: id, picks: picks) } } }
     func set(_ id: String, isOn: Bool, in profile: String) {
         Task { await change { try await $0.setSkillOn(id: id, profile: profile, on: isOn) } }

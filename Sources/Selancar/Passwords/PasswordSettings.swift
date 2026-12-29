@@ -134,6 +134,7 @@ private struct AppleConnection: View {
 private struct SignInForAISection: View {
     let passwords: Passwords
     @State private var showsUses = false
+    @Environment(ShellModel.self) private var shell: ShellModel?
 
     var body: some View {
         Section {
@@ -143,8 +144,8 @@ private struct SignInForAISection: View {
                         if !permission.username.isEmpty {
                             Text(permission.username).foregroundStyle(Theme.quiet).lineLimit(1).truncationMode(.middle)
                         }
-                        Button(say("Remove")) { passwords.forAI.remove(permission) }
-                            .accessibilityLabel(say("Ask again on \(URL(string: permission.site)?.siteName ?? permission.site)"))
+                        let name = URL(string: permission.site)?.siteName ?? permission.site
+                        RemoveButton(name: name, label: say("Ask again on \(name)")) { passwords.forAI.remove(permission) }
                     }
                 }
             }
@@ -158,7 +159,11 @@ private struct SignInForAISection: View {
                 SettingRow(say(uses.count, "Used once", "Used \(uses.count) times")) {
                     HStack(spacing: 10) {
                         Button(showsUses ? say("Hide") : say("Show")) { showsUses.toggle() }
-                        Button(say("Clear")) { passwords.forgetUses() }.accessibilityLabel(say("Clear this list"))
+                        Button(say("Clear")) {
+                            passwords.forgetUses()
+                            shell?.offerUndo(say("List cleared"), undo: { passwords.putBack(uses) })
+                        }
+                        .accessibilityLabel(say("Clear this list"))
                     }
                 }
                 if showsUses {

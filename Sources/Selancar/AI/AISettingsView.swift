@@ -125,7 +125,11 @@ private struct WhoAnswers: View {
                 LabeledContent {
                     HStack(spacing: 10) {
                         Button(say("Models…")) { editModels(source.id) }.accessibilityLabel(say("Models of \(source.name)"))
-                        Button(say("Remove")) { if let id = source.connection { Task { await center.removeAPI(id) } } }
+                        AskingButton(
+                            title: say("Remove"), question: say("Remove \(source.name)?"),
+                            words: say("Its key is removed from this Mac. This cannot be undone."),
+                            label: say("Remove \(source.name)")
+                        ) { if let id = source.connection { Task { await center.removeAPI(id) } } }
                         SwitchButton(title: source.name, isOn: !source.isOff) { isOn in
                             if let id = source.connection { Task { await center.setOn(isOn, api: id) } }
                         }
@@ -187,14 +191,18 @@ private struct Permissions: View {
             // Like a site, it is only ever allowed on a card.
             if center.rules?.historyAllowed == true {
                 SettingRow(say("Search my history")) {
-                    Button(say("Remove")) { center.changeRules { $0.historyAllowed = false } }
-                        .accessibilityLabel(say("Stop AI from searching my history"))
+                    RemoveButton(name: say("Search my history"), label: say("Stop AI from searching my history")) {
+                        center.changeRules { $0.historyAllowed = false }
+                        return { center.changeRules { $0.historyAllowed = true } }
+                    }
                 }
             }
             ForEach(sites, id: \.self) { site in
                 SettingRow(site) {
-                    Button(say("Remove")) { center.changeRules { $0.alwaysAllowedSites.removeAll { $0 == site } } }
-                        .accessibilityLabel(say("Remove \(site)"))
+                    RemoveButton(name: site) {
+                        center.changeRules { $0.alwaysAllowedSites.removeAll { $0 == site } }
+                        return { center.changeRules { $0.alwaysAllowedSites.putBack(from: sites, \.self) { $0 == site } } }
+                    }
                 }
             }
             if sites.isEmpty { Text(say("No site is always allowed")).foregroundStyle(Theme.quiet) }

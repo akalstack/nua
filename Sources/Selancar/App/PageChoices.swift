@@ -155,8 +155,10 @@ struct TracksSettings: View {
                 if blocks {
                     ForEach(sites.rules.withOtherCookies, id: \.self) { site in
                         SettingRow(site, say("Allowed on this site")) {
-                            Button(say("Remove")) { sites.change { $0.blockOtherCookies(site) } }
-                                .accessibilityLabel(say("Remove \(site)"))
+                            RemoveButton(name: site) {
+                                sites.change { $0.blockOtherCookies(site) }
+                                return { sites.change { $0.allowOtherCookies(site) } }
+                            }
                         }
                     }
                     LabeledContent {

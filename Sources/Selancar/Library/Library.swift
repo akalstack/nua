@@ -50,8 +50,8 @@ final class Library {
     @ObservationIgnored private let keeps: Bool
     /// For an engine that keeps a list of its own.
     /// All of a site is gone.
-    @ObservationIgnored var didForget: (String) -> Void = { _ in }
-    @ObservationIgnored var didDelete: (DeletedVisits) -> Void = { _ in }
+    /// Others forget it too, and say how they get it back.
+    @ObservationIgnored var didDelete: (DeletedVisits) -> (_ back: [HistoryEntry]) -> Void = { _ in { _ in } }
     /// In this run and only in memory, for private windows and tests.
     @ObservationIgnored private var visits: [String: Int] = [:]
 
@@ -110,24 +110,40 @@ final class Library {
 
     // MARK: Deleting
 
-    func delete(_ urls: [URL]) async {
-        await history.delete(urls)
-        didDelete(.pages(urls))
+    /// Undo of what was deleted. It holds the pages, and they are nowhere else: not in a file, and gone with Selancar.
+    typealias Undo = @MainActor () async -> Void
+
+    @discardableResult
+    func delete(_ urls: [URL]) async -> Undo {
+        let gone = await history.delete(urls)
+        let rest = didDelete(.pages(urls))
+        await reload()
+        return { await self.putBack(gone, rest) }
+    }
+
+    private func putBack(_ gone: [HistoryEntry], _ rest: ([HistoryEntry]) -> Void) async {
+        await history.putBack(gone)
+        rest(gone)
         await reload()
     }
 
     func deleteHistory(since start: Date?) async {
         await history.delete(since: start)
-        didDelete(.since(start))
+        _ = didDelete(.since(start))
         if start == nil { visits = [:] }
         await reload()
     }
 
-    func deleteHistory(of site: String) async {
-        didDelete(.site(site, await history.deleteSite(site)))
+    @discardableResult
+    func deleteHistory(of site: String) async -> Undo {
+        let gone = await history.deleteSite(site), count = visits[site]
+        let rest = didDelete(.site(site, gone.map(\.url)))
         visits[site] = nil
-        didForget(site)
         await reload()
+        return {
+            self.visits[site] = count.map { $0 + self.visits[site, default: 0] } ?? self.visits[site]
+            await self.putBack(gone, rest)
+        }
     }
 
     /// - Returns: How many pages are new.

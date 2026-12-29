@@ -61,7 +61,13 @@ final class Memory {
     func change(_ old: String, to new: String) async -> Bool {
         await change { _ = try await $0.changeMemory(old: old, new: new) }
     }
-    func forget(_ text: String) async { await change { try await $0.forgetMemory(text: text) } }
+    /// - Returns: Its place, for an Undo. Nil when it did not work.
+    func forget(_ text: String) async -> UInt32? {
+        var place: UInt32?
+        await change { place = try await $0.forgetMemory(text: text) }
+        return place
+    }
+    func putBack(_ text: String, at place: UInt32) async { await change { try await $0.putBackMemory(text: text, at: place) } }
 
     func showInFinder() async {
         await change {
@@ -114,7 +120,7 @@ struct MemorySettings: View {
                 .modifier(SettingsFooter())
             }
             .task { await memory.look() }
-            .sheet(isPresented: $isOpen) { MemoryPage(memory: memory) { isOpen = false }.asSheet() }
+            .sheet(isPresented: $isOpen) { MemoryPage(shell: shell, memory: memory) { isOpen = false }.asSheet() }
         }
         // A private window never gets them.
         if !shell.space.isPrivate { notes }
@@ -161,6 +167,7 @@ struct MemorySettings: View {
 
 /// Every memory, to change or forget.
 struct MemoryPage: View {
+    let shell: ShellModel
     let memory: Memory
     let close: () -> Void
     @State private var new = ""
@@ -202,6 +209,7 @@ struct MemoryPage: View {
             }
             .padding(16)
         }
+        .removalNotice(shell)
         .frame(width: 480, height: 520)
         .background(Theme.surface)
         .buttonStyle(.quiet)
@@ -231,7 +239,7 @@ struct MemoryPage: View {
                     (edited, words, isEditing) = (text, text, true)
                 }
                 RowButton(symbol: "trash", label: say("Forget"), reach: .around(2)) {
-                    Task { await memory.forget(text) }
+                    shell.forget(text, in: memory)
                 }
             }
             .padding(.horizontal, 8).padding(.vertical, 5)
@@ -240,7 +248,7 @@ struct MemoryPage: View {
                 Button(isKept ? say("Let It Be Tidied") : say("Keep as It Is")) {
                     Task { await memory.keepAsItIs(text, !isKept) }
                 }
-                Button(say("Forget")) { Task { await memory.forget(text) } }
+                Button(say("Forget")) { shell.forget(text, in: memory) }
             }
             .accessibilityElement(children: .contain).accessibilityLabel(text)
         }

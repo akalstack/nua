@@ -233,6 +233,7 @@ final class ChromiumPage: @MainActor ReaderPage {
     func end() { bridge.page_end(id) }
     func showSource() { bridge.page_source(id) }
     func focus() { bridge.page_focus(id) }
+    var takesText: Bool { bridge.page_takes_text(id) }
     func close() { engine.close(self) }
 
     func sleep() async -> String? {

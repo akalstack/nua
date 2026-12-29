@@ -33,8 +33,14 @@ impl Engine {
         self.on_disk(move |inner| inner.notebook().change(&old, &new).map_err(other)).await
     }
 
-    pub async fn forget_memory(&self, text: String) -> Result<()> {
-        self.on_disk(move |inner| inner.notebook().remove(&text).map_err(other)).await
+    /// Its place comes back, for an Undo.
+    pub async fn forget_memory(&self, text: String) -> Result<u32> {
+        self.on_disk(move |inner| inner.notebook().remove(&text).map(|at| at as u32).map_err(other)).await
+    }
+
+    /// Undo of that.
+    pub async fn put_back_memory(&self, text: String, at: u32) -> Result<()> {
+        self.on_disk(move |inner| inner.notebook().put_back(&text, at as usize).map_err(other)).await
     }
 
     /// The file they are in, for "Show in Finder". It is made when there is none yet.

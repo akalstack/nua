@@ -100,7 +100,7 @@ impl ChatState {
         match undo {
             Undo::SkillMade { id } => self.shared.common.skills.remove(&id),
             Undo::SkillChanged { id, version } => self.shared.common.skills.bring_back(&id, version).map(drop),
-            Undo::MemoryMade { text } => self.book().remove(&text),
+            Undo::MemoryMade { text } => self.book().remove(&text).map(drop),
             Undo::MemoryChanged { new, old } => self.book().change(&new, &old).map(drop),
             Undo::RoutineMade { id } => match self.shared.routines.change(|b| b.all.retain(|k| k.routine.id != id)) {
                 Ok(()) => {

@@ -57,9 +57,10 @@ struct LibraryView: View {
             case .downloads: DownloadList(shell: shell, search: search)
             }
         }
+        .removalNotice(shell)
         .frame(minWidth: 560, idealWidth: 780, maxWidth: .infinity, minHeight: 360, idealHeight: 560, maxHeight: .infinity)
         .onChange(of: page) { search.text = "" }
-        .sheet(item: $edited) { BookmarkForm(shelf: shell.space.library.shelf, bookmark: $0) }
+        .sheet(item: $edited) { BookmarkForm(shell: shell, bookmark: $0) }
     }
 }
 
@@ -198,7 +199,7 @@ private struct HistoryList: View {
                     Button(say("Delete")) { delete(urls) }
                     if urls.count == 1, let url = urls.first {
                         Button(say("Delete Everything from \(url.siteName)")) {
-                            Task { await library.deleteHistory(of: url.siteName) }
+                            shell.deleteFromHistory(site: url.siteName)
                         }
                     }
                 } primaryAction: {
@@ -224,7 +225,7 @@ private struct HistoryList: View {
         }
     }
 
-    private func delete(_ urls: Set<URL>) { Task { await library.delete(Array(urls)) } }
+    private func delete(_ urls: Set<URL>) { shell.deleteFromHistory(Array(urls)) }
 
     private static func name(_ day: Date) -> String {
         let calendar = Calendar.current
@@ -331,18 +332,7 @@ private struct BookmarkList: View {
     }
 
     private func delete(_ ids: Set<Bookmark.ID>) {
-        guard !ids.isEmpty else { return }
-        let old = shelf.bookmarks
-        shelf.change { $0.remove(ids) }
-        shell.notify(
-            Notice(
-                text: ids.count == 1 ? say("Bookmark removed") : say("Bookmarks removed"),
-                action: (
-                    say("Undo"),
-                    { [shelf] in
-                        shelf.change { $0 = old }
-                    }
-                )))
+        shell.removeBookmarks(ids)
         chosen = []
     }
 }
@@ -353,8 +343,9 @@ extension Bookmark {
 }
 
 private struct BookmarkForm: View {
-    let shelf: BookmarkShelf
+    let shell: ShellModel
     let bookmark: Bookmark
+    private var shelf: BookmarkShelf { shell.space.library.shelf }
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
     @State private var address = ""
@@ -374,7 +365,7 @@ private struct BookmarkForm: View {
             }
         } buttons: {
             Button(say("Delete"), role: .destructive) {
-                shelf.change { $0.remove([bookmark.id]) }
+                shell.removeBookmarks([bookmark.id])
                 dismiss()
             }
             Spacer()
@@ -426,7 +417,8 @@ private struct DownloadList: View {
         PanelHead(title: say("Downloads")) {
             Button(say("Open Folder")) { NSWorkspace.shared.open(DownloadCenter.folder) }
             if !center.list.all.isEmpty {
-                Button(say("Clear List")) { center.clear() }.disabled(center.list.all.allSatisfy(\.isRunning))
+                Button(say("Clear List")) { shell.removeDownloads(Set(center.list.all.map(\.id))) }
+                    .disabled(center.list.all.allSatisfy(\.isRunning))
             }
         }
         if list.isEmpty {
@@ -436,14 +428,14 @@ private struct DownloadList: View {
         } else {
             List(list, selection: $chosen) { row($0).listRowSeparator(.hidden) }
                 .calmList()
-                .onDeleteCommand { center.remove(chosen) }
+                .onDeleteCommand { shell.removeDownloads(chosen) }
                 .contextMenu(forSelectionType: UUID.self) { ids in
                     if ids.count == 1, let one = ids.first.flatMap({ center.list[$0] }), one.state == .done {
                         Button(say("Open")) { center.open(one) }
                         Button(say("Show in Finder")) { center.show(one) }
                         Divider()
                     }
-                    Button(say("Remove from List")) { center.remove(ids) }
+                    Button(say("Remove from List")) { shell.removeDownloads(ids) }
                 } primaryAction: { ids in
                     if let one = ids.first.flatMap({ center.list[$0] }) { center.open(one) }
                 }

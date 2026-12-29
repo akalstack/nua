@@ -99,7 +99,7 @@ private struct ExtensionRowView: View {
         .confirmationDialog(say("Remove \(item.name)?"), isPresented: $asksToRemove) {
             Button(say("Remove"), role: .destructive) { all.remove(item.id) }
         } message: {
-            Text(say("Everything it keeps on this Mac is deleted."))
+            Text(say("Everything it keeps on this Mac is deleted. This cannot be undone."))
         }
     }
 

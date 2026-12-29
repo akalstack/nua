@@ -180,21 +180,17 @@ extension ShellModel {
     }
 
     private func tellShortcuts(_ words: String, _ before: NewTabLook) {
-        notify(
-            Notice(
-                text: words, kind: "shortcuts",
-                action: (
-                    say("Undo"),
-                    { [weak self] in
-                        guard let self else { return }
-                        withAnimation(motion.fade) {
-                            self.space.look.change {
-                                ($0.newTab.shortcuts, $0.newTab.showsShortcuts) = (before.shortcuts, before.showsShortcuts)
-                            }
-                        }
-                        closeNotice()
+        offerUndo(
+            words, kind: "shortcuts",
+            undo: { [weak self] in
+                guard let self else { return }
+                closeNotice()
+                withAnimation(motion.fade) {
+                    self.space.look.change {
+                        ($0.newTab.shortcuts, $0.newTab.showsShortcuts) = (before.shortcuts, before.showsShortcuts)
                     }
-                )))
+                }
+            })
     }
 
     /// One step to a side, past those that cannot be seen now.

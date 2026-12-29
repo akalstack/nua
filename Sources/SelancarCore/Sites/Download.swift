@@ -105,6 +105,9 @@ public struct Downloads: Equatable, Sendable, Codable {
         all.removeAll { !$0.isRunning && $0.started >= start ?? .distantPast }
     }
 
+    /// Undo of a removal.
+    public mutating func putBack(from old: Downloads) { all.putBack(from: old.all, \.id) }
+
     /// After a restart nothing is running any more.
     public mutating func endAll() {
         for index in all.indices where all[index].isRunning { all[index].state = .failed(say("Stopped when Selancar closed")) }

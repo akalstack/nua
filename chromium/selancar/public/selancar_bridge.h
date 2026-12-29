@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 // Change it with every change to this file. The engine refuses an interface with another version.
-#define SELANCAR_BRIDGE_VERSION 28
+#define SELANCAR_BRIDGE_VERSION 29
 
 // The same number that extensions see as the tab's id. 0 is no page.
 typedef int32_t SelancarPageID;
@@ -596,6 +596,8 @@ typedef struct SelancarEngine {
   void (*window_group)(SelancarWindowID window, const char* json);
   void* (*page_view)(SelancarPageID page);
   void (*page_focus)(SelancarPageID page);
+  // The keyboard is in a field of the page now, so what is typed and undone belongs there.
+  bool (*page_takes_text)(SelancarPageID page);
   void (*page_load)(SelancarPageID page, const char* url);
   // Shows this document of the interface, as the page at `url`: relative addresses, cookies of pictures and what the page
   // believes to be its address are from there. At most 1 MB.
@@ -706,6 +708,8 @@ typedef struct SelancarEngine {
   void (*set_awake_sites)(SelancarProfileID profile, const char* sites);
   // Takes addresses, separated by new lines, out of Chromium's own list of visited pages.
   void (*history_delete)(SelancarProfileID profile, const char* urls);
+  // Undo: pages that were just taken out are back, as [{"url", "title", "visits", "last"}] with seconds since 1970.
+  void (*history_put_back)(SelancarProfileID profile, const char* pages);
   // Every visit since then, in seconds since 1970. 0 for all.
   void (*history_delete_since)(SelancarProfileID profile, double since);
   // All pages of a site such as "example.com", also with "www." before it. "mail.example.com" is another one, and so is

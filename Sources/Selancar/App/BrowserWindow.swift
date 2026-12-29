@@ -390,6 +390,7 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
         if event.modifierFlags.contains(.command) { shell.glance.close() }
         if setup == nil, shell.isForTools(event, at: firstResponder) { return super.performKeyEquivalent(with: event) }
         if setup == nil, shell.pressInPeek(event) { return true }
+        if ShellModel.isUndo(event), shell.undoByKey(at: firstResponder) { return true }
         if handleShortcut(event) { return true }
         // The menu bar asks about every command it has. A plain letter, which a page hands on too, is none of them.
         let isPlain = event.modifierFlags.isDisjoint(with: [.command, .control, .function])

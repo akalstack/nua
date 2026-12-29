@@ -99,10 +99,23 @@ impl Notebook {
         Ok(new)
     }
 
-    pub fn remove(&self, text: &str) -> Result<(), String> {
+    /// Its line comes back, for `put_back`.
+    pub fn remove(&self, text: &str) -> Result<usize, String> {
         let mut lines = self.lines()?;
         let at = lines.iter().position(|l| of_line(l).as_deref() == Some(text)).ok_or(say!("This memory is not there any more."))?;
         lines.remove(at);
+        self.write(lines)?;
+        Ok(at)
+    }
+
+    /// Undo. Written again meanwhile, it stays where it is.
+    pub fn put_back(&self, text: &str, at: usize) -> Result<(), String> {
+        let text = checked(text)?;
+        let mut lines = self.lines()?;
+        if lines.iter().any(|l| of_line(l).as_deref() == Some(&text)) {
+            return Ok(());
+        }
+        lines.insert(at.min(lines.len()), format!("- {text}"));
         self.write(lines)
     }
 
@@ -157,6 +170,10 @@ mod tests {
         fs::write(book.file(), &text).unwrap();
         assert_eq!(book.all(), ["Flies with Garuda", "Writes dates as 24 December"]);
         book.change("Flies with Garuda", "Flies with Pelita").unwrap();
+        let at = book.remove("Writes dates as 24 December").unwrap();
+        book.put_back("Writes dates as 24 December", at).unwrap();
+        book.put_back("Writes dates as 24 December", 0).unwrap();
+        assert_eq!(book.all(), ["Flies with Pelita", "Writes dates as 24 December"], "back in its place, and only once");
         book.remove("Writes dates as 24 December").unwrap();
         let now = fs::read_to_string(book.file()).unwrap();
         assert!(now.contains("## Mine\nA line of my own.") && book.all() == ["Flies with Pelita"]);

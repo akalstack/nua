@@ -81,7 +81,13 @@ final class Playback {
     }
 
     func choose(_ isProtected: Bool, _ host: String) { change { $0.choose(isProtected, host) } }
-    func forget(_ host: String) { change { $0.forget(host) } }
+    /// - Returns: How it comes back.
+    @discardableResult
+    func forget(_ host: String) -> () -> Void {
+        let old = choices
+        change { $0.forget(host) }
+        return { [weak self] in self?.change { $0.putBack(host, from: old) } }
+    }
 
     /// What a choice at an address counts for: the site, or the part of it that was chosen before or is on the list.
     func place(of url: URL) -> String {

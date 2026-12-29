@@ -14,6 +14,10 @@ public func startSelancar() {
         Preferences.use(folder)
     }
     AppLanguage.start()
+    // Not for the ones we try things with. Those are started by a script, and take options.
+    if !LaunchOptions.takesAll, !LaunchOptions.usesScratch, !LaunchOptions.has("--background"), !Background.willReturn() {
+        MoveToApplications.offerOnce()
+    }
     // After an update in the background, and beside a person who works on the same Mac. At login macOS says so only later.
     if LaunchOptions.isMeasured || LaunchOptions.has("--background") || Background.willReturn() { Front.startUnseen() }
     // An app with our Chromium inside runs on it. Without one, or with --webkit, WebKit shows the pages,

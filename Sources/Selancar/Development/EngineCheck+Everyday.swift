@@ -57,6 +57,13 @@ extension EngineCheck {
     private func keySounds() async {
         KeyAlarm.listen()
         await show("page/1")
+        // Command-Z brings back what was removed, unless a field of the page has the keyboard.
+        page.engine.focus()
+        _ = await say("document.body.append(Object.assign(document.createElement('input'), {id: 'undo'}))")
+        check("a page without a field does not take the text", !page.engine.takesText)
+        _ = await say("document.getElementById('undo').focus()")
+        check("a field of the page does", await wait(3) { self.page.engine.takesText })
+        await show("page/1")
         _ = await say(
             "document.addEventListener('keydown', e => document.body.dataset.heard = (document.body.dataset.heard || '') + e.code + ' '); return ''"
         )

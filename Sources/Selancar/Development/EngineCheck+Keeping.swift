@@ -87,13 +87,21 @@ extension EngineCheck {
             "both know the pages",
             [now.theirs, now.ours].allSatisfy { $0.contains("\(site)/page/2") && $0.contains("shore.example/page/2") },
             "\(now)")
-        await library.delete([pages.appending(path: "page/2")])
+        let undo = await library.delete([pages.appending(path: "page/2")])
         now = await visits()
         check("one page is gone from both", ![now.theirs, now.ours].contains { $0.contains("\(site)/page/2") }, "\(now)")
         check("and only that one", [now.theirs, now.ours].allSatisfy { $0.contains("\(site)/page/3") }, "\(now)")
-        await library.deleteHistory(of: far.url!.siteName)
+        await undo()
+        now = await visits()
+        check("Undo brings it back to both", [now.theirs, now.ours].allSatisfy { $0.contains("\(site)/page/2") }, "\(now)")
+        let undoSite = await library.deleteHistory(of: far.url!.siteName)
         now = await visits()
         check("a site is gone from both", !(now.theirs + now.ours).contains { $0.hasPrefix("shore.example") }, "\(now)")
+        await undoSite()
+        now = await visits()
+        check(
+            "Undo brings the site back to both", [now.theirs, now.ours].allSatisfy { $0.contains("shore.example/page/2") },
+            "\(now)")
         await library.deleteHistory(since: .now.addingTimeInterval(-3600))
         now = await visits()
         // The page of this question was opened after it.

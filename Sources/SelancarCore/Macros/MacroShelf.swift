@@ -11,6 +11,8 @@ public struct MacroShelf: Codable, Equatable, Sendable {
         if let index = macros.firstIndex(where: { $0.id == macro.id }) { macros[index] = macro } else { macros.append(macro) }
     }
     public mutating func remove(_ id: Macro.ID) { macros.removeAll { $0.id == id } }
+    /// Undo of that.
+    public mutating func putBack(from old: MacroShelf) { macros.putBack(from: old.macros, \.id) }
 }
 
 /// What a profile chose about them.
@@ -39,6 +41,11 @@ public struct MacroChoices: Codable, Equatable, Sendable {
     public mutating func forget(_ id: Macro.ID) {
         on.remove(id)
         inPrivate.remove(id)
+    }
+    /// Undo of that.
+    public mutating func putBack(_ id: Macro.ID, from old: MacroChoices) {
+        if old.on.contains(id) { on.insert(id) }
+        if old.inPrivate.contains(id) { inPrivate.insert(id) }
     }
 }
 

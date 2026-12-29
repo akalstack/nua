@@ -224,10 +224,23 @@ final class DownloadCenter: PageDownloadDelegate {
         if let file = download.file { NSWorkspace.shared.activateFileViewerSelecting([file]) }
     }
 
-    func remove(_ ids: Set<UUID>) {
-        let gone = list.all.filter { ids.contains($0.id) && !$0.isRunning }
-        letGo(of: gone)
+    func remove(_ ids: Set<UUID>) { take(ids)?.finish() }
+
+    /// Out of the list, with a way back. What an engine could go on with stays there until nobody can undo it.
+    func take(_ ids: Set<UUID>) -> (count: Int, undo: () -> Void, finish: () -> Void)? {
+        let old = list, gone = old.all.filter { ids.contains($0.id) && !$0.isRunning }
+        guard !gone.isEmpty else { return nil }
         change { $0.remove(ids) }
+        forget(gone.filter { !$0.canResume })
+        return (
+            gone.count, { [weak self] in self?.change { $0.putBack(from: old) } },
+            { [weak self] in self?.forget(gone.filter(\.canResume)) }
+        )
+    }
+
+    private func forget(_ gone: [Download]) {
+        guard !gone.isEmpty else { return }
+        letGo(of: gone)
         didForget(.pages(gone.compactMap(\.source)))
     }
 

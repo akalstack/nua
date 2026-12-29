@@ -146,4 +146,5 @@ final class EnginePair: BrowserEngine {
     func setAwakeSites(_ sites: [String]) { main.setAwakeSites(sites) }
     func forgetDownloads(_ downloads: DeletedVisits) { main.forgetDownloads(downloads) }
     func deleteVisits(_ visits: DeletedVisits) { main.deleteVisits(visits) }
+    func putBackVisits(_ pages: [VisitedPage]) { main.putBackVisits(pages) }
 }

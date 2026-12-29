@@ -188,15 +188,21 @@ struct AIAppRow: View {
                     }
                     Spacer()
                     models(of: login)
-                    Button(say("Remove")) { if let id = login.connection { Task { await center.removeLogin(id) } } }
-                        .accessibilityLabel(say("Remove \(login.name)"))
+                    AskingButton(
+                        title: say("Remove"), question: say("Remove \(login.name)?"),
+                        words: say("To use it again you add the login again. This cannot be undone."),
+                        label: say("Remove \(login.name)")
+                    ) { if let id = login.connection { Task { await center.removeLogin(id) } } }
                 }
             }
             HStack {
                 if let source { models(of: source) }
                 if provider == .grokBuild {
                     if way == .signIn, source?.isReady == true {
-                        Button(say("Sign Out")) { Task { await center.signOut(provider) } }
+                        AskingButton(
+                            title: say("Sign Out"), question: say("Sign out of \(provider.title)?"),
+                            words: say("To use it again you sign in again. This cannot be undone.")
+                        ) { Task { await center.signOut(provider) } }
                     }
                     if getter.isHere { Button(say("Remove \(provider.title)")) { Task { await getter.remove() } } }
                 }
@@ -232,7 +238,10 @@ struct AIAppRow: View {
     private var keyButtons: some View {
         HStack(spacing: 8) {
             Button(say("Change Key…"), action: enter)
-            Button(say("Remove Key")) { Task { await center.removeKey(provider) } }
+            AskingButton(
+                title: say("Remove Key"), question: say("Remove the key of \(provider.title)?"),
+                words: say("Its key is removed from this Mac. This cannot be undone.")
+            ) { Task { await center.removeKey(provider) } }
         }
     }
 

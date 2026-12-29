@@ -372,6 +372,37 @@ Decided on 2026-12-23. A call, a film, a form or a PDF has to work on the first 
 
 **Later:** sites as their own apps in the Dock, and playing on a TV.
 
+### Deleting and Undo
+
+Asked for by the owner on 2026-12-29. Something small goes at once and comes back with **Undo**, or with Command-Z right after, unless the keyboard is in a field where something was typed. Something large that cannot come back is asked about before, and the question says so. Never both. Several things deleted together come back with one Undo.
+
+| What | How |
+| --- | --- |
+| History: one page, several, a whole site | Undo |
+| Bookmarks and folders, also in their form | Undo, with folder and order |
+| List of downloads, one, several or all | Undo. The files stay |
+| Chats, also several | Undo. A question only when AI still works |
+| Skills, own themes, macros | Undo |
+| Routines | Undo, with their past runs. A question only while one works |
+| Memories of AI, messages that wait | Undo, in the same place |
+| Quick Links, search engines, shortcuts on the new tab, pinned tabs, tabs | Undo |
+| Sites in Settings: awake, cookies, translation, protected playback, where AI may sign in or act | Undo |
+| Picture or figure of the look | Undo of Customize |
+| Packages of the Gallery, apps and connectors | A question. Their keys and sign-ins go |
+| Keys, logins, models one added, signing out of an AI | A question |
+| Passwords, passkeys, what forms fill in | A question |
+| Extensions with their data, all chats, all of Replay, browsing data, profiles | A question |
+
+- **Deleted history is nowhere.** It leaves the list, the suggestions, what was learned from it, Chromium's own list and the files at once. For the Undo it is only in memory, until the line is gone, something else is deleted or Selancar ends. After a crash it stays deleted.
+- **Skills and routines** leave every list at once, and their files go when nobody can undo it any more. When Selancar ends before that, they go at the next start.
+- The library, routines and memories are windows of their own, so the line with Undo is in them too.
+
+### The disk image and moving in
+
+- `scripts/dmg/make.sh` makes the disk image with its window: Selancar on the left, Applications on the right, and a calm sea between them. There are no words in the picture, so it fits every language. One picture serves light and dark: `picture.swift` stops when black or white names would be hard to read on it.
+- The tools that write it have fixed versions and checksums, and need no screen and no Finder. `make release` checks at the end that the app in the image is still as it was signed.
+- Opened from the disk image or from Downloads, Selancar offers once to move to Applications. It copies itself completely, puts an older one into the Trash and opens again from there. "Not Now" is kept, and it never asks at a start in the background.
+
 ### Switching profiles
 Decided on 2026-12-23. Work and personal use stay apart, and going from one to the other takes one move. This replaces the earlier choice of one window for each profile.
 

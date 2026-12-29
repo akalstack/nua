@@ -269,6 +269,14 @@ public struct QuickLinkBook: Equatable, Sendable, Codable {
         if let link = found, isThere(link.host) { found = nil }
     }
 
+    /// Undo of what was removed or forgotten. What was learned since then stays.
+    public mutating func putBack(from old: QuickLinkBook) {
+        links.putBack(from: old.links, \.id)
+        removed.formIntersection(old.removed)
+        trail.putBack(from: old.trail, \.url)
+        found = found ?? old.found
+    }
+
     // MARK: The suggestion
 
     /// Somebody typed, changed or pasted this address, or searched a site for something. Links they clicked do not count.

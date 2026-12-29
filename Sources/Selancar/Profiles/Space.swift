@@ -86,13 +86,19 @@ final class Space {
             self.downloads.didForget = { [weak engine] in engine?.forgetDownloads($0) }
             sites.tell(engine)
             library.didDelete = { [weak engine, links = self.quickLinks, skills = self.skillMemory] in
+                let book = links.book, choices = skills.choices
                 engine?.deleteVisits($0)
                 links.forget($0)
                 skills.forget($0)
+                return { [weak engine] pages in
+                    engine?.putBackVisits(
+                        pages.map { VisitedPage(url: $0.url, title: $0.title, visits: $0.visits, last: $0.last) })
+                    links.change { $0.putBack(from: book) }
+                    skills.putBack(from: choices)
+                }
             }
             mirror = engine.bookmarks.map { BookmarkMirror(library.shelf, $0, folder: folder) }
             mirror?.changedMany = { [weak extensions = self.extensions] in extensions?.tell(.changedBookmarks($0, undo: $1)) }
-            library.didForget = { [links = self.quickLinks] site in links.change { $0.forget(site: site) } }
         }
         let place = { [weak engine] () -> Void in
             engine?.setDownloads(folder: DownloadCenter.folder, asksWhere: DownloadCenter.asksWhere)
