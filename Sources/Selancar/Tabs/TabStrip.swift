@@ -1004,6 +1004,7 @@ private struct TabCell: View {
     let frame: CGRect
     let list: ListPlace
     @State private var isHovering = false
+    @State private var hoverBegan: ContinuousClock.Instant?
     @Environment(MotionSettings.self) private var motion
     @Environment(\.tabCorner) private var corner
 
@@ -1043,19 +1044,12 @@ private struct TabCell: View {
                 }
                 Text(title)
                     // The same for every tab, whatever the pointer does. Only the background says which one is open.
-                    .words(13).foregroundStyle(Theme.ink).lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-                    // A long one fades out at the end of the tab, and before the cross while that is there. No letter moves.
-                    .mask {
-                        TitleFade(room: showsSound || !showsClose(in: size.width) ? 0 : max(0, closeRoom(in: size.width) - 8))
-                            .animation(Self.crossFade, value: isHovering)
-                    }
+                    .words(13).foregroundStyle(Theme.ink)
+                    // A long one fades out at the end of the tab, and before what is there: the speaker, the cross or both.
+                    // No letter moves.
+                    .fadesOut(before: max(0, endRoom(in: size.width) - 8))
+                    .animation(Self.crossFade, value: isHovering)
                     .opacity(showsTitle ? 1 : 0)
-                if showsTitle, showsSound {
-                    // The mark itself lies above the row, because it takes clicks. The cross stands beside it.
-                    Color.clear.frame(width: RowButton.size + (closeRoom(in: size.width) > 0 ? closeSize : 0), height: 1)
-                }
             }
             .padding(.leading, showsTitle ? Self.edge(isPart: isPart) : max(0, (size.width - 20) / 2))
             .padding(.trailing, showsTitle ? 8 : 0)
@@ -1084,7 +1078,7 @@ private struct TabCell: View {
                         let above = (tab.size.height - size) / 2
                         RowButton(
                             symbol: "xmark", label: say("Close tab"), size: size,
-                            reach: EdgeReach(top: above, left: edge == 3 ? 0 : 5, bottom: above, right: edge), action: close
+                            reach: EdgeReach(top: above, left: edge == 3 ? 0 : 5, bottom: above, right: edge), action: pressClose
                         )
                         .transition(.opacity)
                     }
@@ -1095,9 +1089,10 @@ private struct TabCell: View {
                 .animation(Self.crossFade, value: isHovering)
                 if showsSound, !isPinned, tab.size.width > 72 {
                     SoundMark(shell: shell, id: model.id)
-                        // Beside the place of the cross, also while there is none, so it never moves.
-                        .padding(.trailing, 6 + (closeRoom(in: tab.size.width) > 0 ? closeSize : 0))
+                        // At the end of the tab, and beside the cross while that is there.
+                        .padding(.trailing, soundEdge(in: tab.size.width))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                        .animation(motion.effects == .reduced ? nil : Self.crossFade, value: isHovering)
                 } else if showsSound, let place = soundPlace(in: tab.size) {
                     SoundMark(
                         shell: shell, id: model.id, ground: soundGround, size: soundSize,
@@ -1121,6 +1116,7 @@ private struct TabCell: View {
         .contentShape(Reaching(reach))
         .onHover {
             isHovering = $0
+            hoverBegan = $0 ? .now : nil
             shell.store.hover(model.id, $0)
             hover.set(model.id, $0)
             guard $0 else {
@@ -1162,6 +1158,14 @@ private struct TabCell: View {
         }
     }
 
+    /// The cross comes where the speaker was. Whoever aimed at the speaker and pressed at once meant the sound.
+    private func pressClose() {
+        if showsSound, isInSidebar || !isActive, let hoverBegan, hoverBegan.duration(to: .now) < Self.aim {
+            return shell.store.setMuted(!isMuted, model.id)
+        }
+        close()
+    }
+
     private func close() {
         if !isInSidebar { shell.keepTabWidths(closing: model.id) }
         shell.closeTabs([model.id], from: .pointer)
@@ -1177,8 +1181,19 @@ private struct TabCell: View {
     private func hasClose(in width: CGFloat) -> Bool {
         !isPinned && width > 60 && (isInSidebar || isActive || width >= Self.leastWithClose)
     }
-    /// What the cross takes from the end of a tab. A mark for sound stands beside it and never moves, so there it stays free.
+    /// Nobody reads a new button and presses it in less time.
+    private static let aim = Duration.milliseconds(300)
+    /// What the cross takes from the end of a tab.
     private func closeRoom(in width: CGFloat) -> CGFloat { hasClose(in: width) ? Self.edge(isPart: isPart) + closeSize : 0 }
+    /// From the end of the tab to the speaker. Alone it stands where the cross comes.
+    private func soundEdge(in width: CGFloat) -> CGFloat {
+        showsClose(in: width) ? 6 + closeSize : Self.edge(isPart: isPart) + (closeSize - RowButton.size) / 2
+    }
+    /// What the title has to leave free at its end now.
+    private func endRoom(in width: CGFloat) -> CGFloat {
+        if showsSound { return soundEdge(in: width) + RowButton.size }
+        return showsClose(in: width) ? closeRoom(in: width) : 0
+    }
     private var closeSize: CGFloat { shell.look.tabSize == .compact ? RowButton.compact : RowButton.size }
 
     private var isSelected: Bool { shell.store.selection.ids.contains(model.id) }
@@ -1220,7 +1235,8 @@ private struct TabCell: View {
     private var label: HoverLabels.Label? {
         guard !isDragging else { return nil }
         let size = place().size, around = Self.edge(isPart: isPart)
-        let room = size.width - around - 20 - (isPart ? 6 : 8) - max(8, closeRoom(in: size.width))
+        let room =
+            size.width - around - 20 - (isPart ? 6 : 8) - max(8, closeRoom(in: size.width) + (showsSound ? RowButton.size : 0))
         let isCut = isPinned || size.width <= 72 || TabTitle.width(title, in: shell.space.look.style.font) > room
         guard isCut || isFaded else { return nil }
         let site = showsPage ? page?.url?.siteName : nil
@@ -1318,21 +1334,6 @@ private struct TabCell: View {
         } else {
             Sign("magnifyingglass").font(.system(size: 13)).foregroundStyle(Theme.symbol)
                 .frame(width: 20, height: 20)
-        }
-    }
-}
-
-/// A title that is too long fades out at the end of its row.
-struct TitleFade: View {
-    /// For the cross.
-    var room: CGFloat = 0
-    private static let length: CGFloat = 16
-
-    var body: some View {
-        HStack(spacing: 0) {
-            Rectangle()
-            LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: Self.length)
-            Color.clear.frame(width: room)
         }
     }
 }

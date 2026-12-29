@@ -392,6 +392,8 @@ enum Rehearsal {
             held = CGPoint(x: numbers[0], y: numbers[1])
         case "release": MotionBench.mouse(.leftMouseUp, held, in: window)
         // Tabs by their number in the list: "select:1,2,3", "group:1,2=Work", "split:1,2"
+        // Its speaker stays, also without sound: "mute:2"
+        case "mute": for id in picked(numbers, shell) { shell.store.setMuted(true, id) }
         case "tab#": if let n = Int(value) { shell.store.select(shortcut: n) }
         case "select":
             let outline = shell.store.outline

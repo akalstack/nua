@@ -353,12 +353,11 @@ private struct TaskRow: View {
             HStack(spacing: 10) {
                 mark.frame(width: 20)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(item.title).words(13).foregroundStyle(Theme.ink).lineLimit(1)
+                    Text(item.title).words(13).foregroundStyle(Theme.ink).fadesOut()
                     if item.state.isRunning {
                         Text(step).words(12).foregroundStyle(Theme.quiet).lineLimit(1)
                     }
                 }
-                Spacer(minLength: 0)
                 if !item.state.isRunning {
                     Text(age).words(12).monospacedDigit().foregroundStyle(Theme.quiet).fixedSize()
                 }

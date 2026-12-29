@@ -99,9 +99,9 @@ struct MediaRow: View {
                 HStack(spacing: Self.edge) {
                     cover
                     VStack(alignment: .leading, spacing: 1) {
-                        words(title, 12.5, .medium).foregroundStyle(Theme.ink)
-                        words(media.artist.isEmpty ? site : "\(media.artist) · \(site)", 11, .regular)
-                            .foregroundStyle(Theme.quiet)
+                        Text(title).words(12.5, .medium).foregroundStyle(Theme.ink).fadesOut()
+                        Text(media.artist.isEmpty ? site : "\(media.artist) · \(site)").words(11).foregroundStyle(Theme.quiet)
+                            .fadesOut()
                     }
                 }
                 .contentShape(Rectangle())
@@ -132,18 +132,6 @@ struct MediaRow: View {
         }
         .onChange(of: player.focusWish) { if isOpen, !isAlone { isFocused = true } }
         .onChange(of: isFocused) { if isFocused, KeyboardRing.shared.isShown { player.show(item.id) } }
-    }
-
-    /// A long name fades out at its end.
-    private func words(_ text: String, _ size: CGFloat, _ weight: Font.Weight) -> some View {
-        Text(text).words(size, weight).lineLimit(1).fixedSize(horizontal: true, vertical: false)
-            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-            .mask {
-                HStack(spacing: 0) {
-                    Rectangle()
-                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 14)
-                }
-            }
     }
 
     @ViewBuilder private var cover: some View {

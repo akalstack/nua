@@ -48,6 +48,12 @@ extension AppTests {
             return CGPoint(x: tab.maxX - 6 - RowButton.size * 1.5, y: tab.midY)
         }
 
+        /// Where the mark is while the pointer is elsewhere, and the cross while it is here.
+        private func end(_ id: TabID) throws -> CGPoint {
+            let tab = try frame(id)
+            return CGPoint(x: tab.maxX - 9 - RowButton.size / 2, y: tab.midY)
+        }
+
         private func event(_ type: NSEvent.EventType, _ place: CGPoint) throws -> NSEvent {
             try #require(
                 NSEvent.mouseEvent(
@@ -84,6 +90,19 @@ extension AppTests {
             #expect(store.isMuted(song) && store.activeID == other)
             try await click(try besideCross(song))
             #expect(!store.isMuted(song) && store.activeID == other)
+        }
+
+        /// As in Chrome: the owner on 2026-12-29.
+        @Test func `it stands at the end of the tab, and who aims at it there does not close the tab`() async throws {
+            shell.look.set(TabLayout.vertical)
+            let (song, _) = try play(), other = try quiet()
+            await window.rest()
+            try await click(try end(song))
+            #expect(store.isMuted(song) && store.tabs[song] != nil && store.activeID == other)
+            // By now the cross can be seen there.
+            try await Task.sleep(for: .milliseconds(350))
+            try await click(try end(song))
+            #expect(store.tabs[song] == nil)
         }
 
         @Test(arguments: TabLayout.allCases)
@@ -123,7 +142,7 @@ extension AppTests {
             _ = try quiet()
             await window.rest()
             func words(_ id: TabID) throws -> [String] {
-                let menu = try menu(try besideCross(id))
+                let menu = try menu(try end(id))
                 menu.update()
                 return menu.items.filter { !$0.isSeparatorItem }.map(\.title)
             }

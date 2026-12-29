@@ -404,9 +404,7 @@ struct AddressSite: View {
                 if !isEmpty, let title = shell.addressTitle(in: room, bar: bar, of: tab) {
                     Group {
                         Text(verbatim: "/").words(13).frame(width: Self.slash).opacity(Theme.presence(0.6))
-                        Text(title).words(13).lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-                            .mask { TitleFade() }
+                        Text(title).words(13).fadesOut()
                             .opacity(isQuiet ? Theme.presence(0.75) : 1)
                     }
                     .foregroundStyle(Theme.quiet)

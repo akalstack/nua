@@ -126,6 +126,7 @@ private struct TaskTabRow: View {
     let shell: ShellModel
     let chats: ChatController
     let id: TabID
+    @Environment(MotionSettings.self) private var motion
     @State private var isHovering = false
     /// Where a drag began that Escape ended.
     @State private var cancelled: CGPoint?
@@ -139,8 +140,7 @@ private struct TaskTabRow: View {
                 } label: {
                     HStack(spacing: 8) {
                         SiteIcon(site: tab.url?.siteName ?? "", size: 16, store: shell.store)
-                        Text(tab.displayTitle).words(13).foregroundStyle(Theme.ink).lineLimit(1)
-                        Spacer(minLength: 0)
+                        Text(tab.displayTitle).words(13).foregroundStyle(Theme.ink).fadesOut()
                         if let mark = chats.marks[id] { AgentMarkView(mark: mark, size: 13) }
                     }
                     .frame(maxHeight: .infinity).contentShape(Rectangle())
@@ -154,15 +154,18 @@ private struct TaskTabRow: View {
                         symbol: "speaker.slash.fill", label: say("Muted. Turn on the sound"), reach: .around(2)
                     ) { setMuted(false) }
                 }
-                // Their room is always there, so the marks beside them stay where they are.
-                HStack(spacing: 0) {
-                    RowButton(symbol: "plus.square.on.square", label: say("Keep as tab"), reach: .around(2)) {
-                        keepTab()
+                // Like on a tab, they take room only while the pointer is here. VoiceOver has them as actions.
+                if isHovering {
+                    HStack(spacing: 0) {
+                        RowButton(symbol: "plus.square.on.square", label: say("Keep as tab"), reach: .around(2)) {
+                            keepTab()
+                        }
+                        RowButton(symbol: "xmark", label: say("Close tab"), reach: .around(2)) { close() }
                     }
-                    RowButton(symbol: "xmark", label: say("Close tab"), reach: .around(2)) { close() }
+                    .transition(.opacity)
                 }
-                .opacity(isHovering ? 1 : 0).allowsHitTesting(isHovering).accessibilityHidden(!isHovering)
             }
+            .animation(motion.effects == .reduced ? nil : .easeOut(duration: 0.1), value: isHovering)
             .padding(.leading, 8).padding(.trailing, 4).frame(height: 32)
             .background(
                 Rounded(8)

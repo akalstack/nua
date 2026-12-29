@@ -260,23 +260,34 @@ struct ChoiceRow<Value: Hashable>: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(all, id: \.self) { value in
-                let isChosen = value == chosen
-                Button {
-                    withAnimation(motion.fade) { choose(value) }
-                } label: {
-                    Text(title(value)).words(12.5, isChosen ? .medium : .regular).lineLimit(1).fixedSize().padding(.horizontal, 4)
-                        .foregroundStyle(isChosen ? Theme.ink : Theme.quiet)
-                        .frame(maxWidth: .infinity).frame(height: 26)
-                        .background { if isChosen { Rounded(6).fill(Theme.highlight) } }
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressStyle(scale: 0.98, radius: 6))
-                .accessibilityAddTraits(isChosen ? .isSelected : [])
+                One(title: title(value), isChosen: value == chosen) { withAnimation(motion.fade) { choose(value) } }
             }
         }
         .padding(2)
         .background(Rounded(Theme.buttonRadius).fill(scheme == .dark ? Theme.chrome : Theme.hover))
         .accessibilityElement(children: .contain).accessibilityLabel(name)
+    }
+
+    private struct One: View {
+        let title: String
+        let isChosen: Bool
+        let action: () -> Void
+        @State private var isHovering = false
+
+        var body: some View {
+            Button(action: action) {
+                Text(title).words(12.5, isChosen ? .medium : .regular).lineLimit(1).fixedSize().padding(.horizontal, 4)
+                    .foregroundStyle(isChosen || isHovering ? Theme.ink : Theme.quiet)
+                    .frame(maxWidth: .infinity).frame(height: 26)
+                    .background {
+                        if isChosen { Rounded(6).fill(Theme.highlight) } else if isHovering { Rounded(6).fill(Theme.hover) }
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle(scale: 0.98, radius: 6))
+            .onHover { isHovering = $0 }
+            .accessibilityAddTraits(isChosen ? .isSelected : [])
+        }
     }
 }
 
@@ -396,8 +407,7 @@ private struct ShortcutList: View {
                     } label: {
                         HStack(spacing: 8) {
                             StartShortcutPicture(shortcut: one, service: shell.service(of: one), side: 26, isStill: true)
-                            Text(shell.title(of: one)).words(12.5).foregroundStyle(Theme.ink).lineLimit(1)
-                            Spacer(minLength: 4)
+                            Text(shell.title(of: one)).words(12.5).foregroundStyle(Theme.ink).fadesOut()
                             Sign("chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.symbol)
                         }
                         .padding(.horizontal, 8).frame(height: 36).contentShape(Rectangle())

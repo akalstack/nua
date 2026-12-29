@@ -416,8 +416,7 @@ final class GhostView: NSView {
                 } else {
                     Sign("link").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.symbol)
                 }
-                Text(title).words(13, .medium).foregroundStyle(Theme.ink).lineLimit(1)
-                Spacer(minLength: 0)
+                Text(title).words(13, .medium).foregroundStyle(Theme.ink).fadesOut()
                 if tabs.count > 1 { CountBadge(count: tabs.count) }
             }
             .padding(.horizontal, 10)
