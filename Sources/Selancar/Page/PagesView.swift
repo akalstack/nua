@@ -266,6 +266,8 @@ final class PagesView: NSView {
         }?.pane.tab
     }
 
+    func wasTouched(at point: CGPoint) { hosts.first { !$0.isHidden && $0.frame.contains(point) }?.wasTouched() }
+
     /// The address of the active page, while there are several.
     var activeAddress: AddressBarView? { split == nil ? nil : hosts.first { $0.pane.tab == shell.store.activeID }?.bar.address }
 

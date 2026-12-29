@@ -154,6 +154,8 @@ pub struct ChatState {
     lanes: Lanes,
     saving: Mutex<()>,
     save_waits: AtomicBool,
+    /// Before this, changes are collected for the next time.
+    save_again: Mutex<Option<Instant>>,
     pub deleted: AtomicBool,
     pub part_chars: AtomicU64,
     pub calls: AtomicU64,
@@ -208,6 +210,8 @@ impl Reply {
     }
 }
 
+/// Between two times that a chat at work is written to disk.
+const SAVE_REST: Duration = Duration::from_secs(1);
 const ACTION_TIME: Duration = Duration::from_secs(90);
 /// How long a page may still react to a click that was allowed.
 const REACTION_TIME: Duration = Duration::from_secs(10);
@@ -284,6 +288,7 @@ impl ChatState {
             lanes,
             saving: Mutex::default(),
             save_waits: AtomicBool::new(false),
+            save_again: Mutex::default(),
             deleted: AtomicBool::new(false),
             part_chars: AtomicU64::new(24_000),
             calls: AtomicU64::new(0),
@@ -317,12 +322,27 @@ impl ChatState {
         let _ = self.shared.events.send((self.id.clone(), event));
     }
 
-    /// Writes the chat to disk without holding up the caller.
+    /// Writes the chat to disk without holding up the caller. The whole file is written each time, so while an AI works its
+    /// steps are collected and written together, about once a second. A crash loses no more than that.
     pub fn save(self: &Arc<Self>) {
         // One that has not begun yet will write this change as well.
         if self.save_waits.swap(true, Ordering::SeqCst) {
             return;
         }
+        let this = self.clone();
+        let rest = lock(&self.save_again).map(|at| at.saturating_duration_since(Instant::now())).unwrap_or_default();
+        match tokio::runtime::Handle::try_current() {
+            Ok(handle) if rest.is_zero() => drop(handle.spawn_blocking(move || this.save_now())),
+            Ok(handle) => drop(handle.spawn(async move {
+                tokio::time::sleep(rest).await;
+                let _ = tokio::task::spawn_blocking(move || this.save_now()).await;
+            })),
+            Err(_) => this.save_now(),
+        }
+    }
+
+    /// The same without waiting for others.
+    fn save_at_once(self: &Arc<Self>) {
         let this = self.clone();
         match tokio::runtime::Handle::try_current() {
             Ok(handle) => drop(handle.spawn_blocking(move || this.save_now())),
@@ -339,7 +359,10 @@ impl ChatState {
         }
         let mut record = lock(&self.record).clone();
         record.memory = lock(&self.gate).memory.clone();
+        let began = Instant::now();
         let _ = self.shared.store.save(&record);
+        // A long chat on a slow disk rests longer.
+        *lock(&self.save_again) = Some(Instant::now() + SAVE_REST.max(began.elapsed() * 20).min(SAVE_REST * 10));
     }
 
     /// After this no save can bring the chat back.
@@ -701,7 +724,12 @@ impl ChatState {
                     lock(&self.gate).learned(&action, &outcome);
                     let Some((maker, tab)) = outcome.person_check.clone().zip(outcome.tab.clone()) else {
                         let reply = self.describe(&action, &outcome, part);
-                        return self.finish(step, Ok((outcome, reply)));
+                        let reply = self.finish(step, Ok((outcome, reply)));
+                        // What was changed somewhere is known after a crash as well.
+                        if matches!(check.level, Level::Act | Level::Selancar) {
+                            self.save_at_once();
+                        }
+                        return reply;
                     };
                     let looks = matches!(action, BrowserAction::ReadPage { .. } | BrowserAction::TakePicture { .. } | BrowserAction::FindInPage { .. });
                     let mut reply = if looks { Reply::default() } else { self.describe(&action, &outcome, part) };
@@ -1437,5 +1465,48 @@ pub async fn deliver(mut events: mpsc::UnboundedReceiver<(String, ChatEvent)>, l
             let batch = batches.remove(&chat).unwrap_or_default();
             listener.changed(chat, batch);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// macOS once counted 2 GB in five minutes: the whole chat was written after every step of the AI.
+    #[tokio::test]
+    async fn steps_that_follow_each_other_are_written_together_and_none_is_lost() {
+        let chat = crate::apps::probe::nobody().unwrap();
+        chat.deleted.store(false, Ordering::SeqCst);
+        let file = chat.shared.store.folder().join("chats/check/chat.json");
+        let written = || std::fs::read_to_string(&file).unwrap_or_default();
+        let (mut kept, mut times) = (String::new(), 0);
+        for step in 0..100 {
+            lock(&chat.record).title = format!("step {step}");
+            chat.save();
+            tokio::time::sleep(Duration::from_millis(5)).await;
+            if written() != kept {
+                (kept, times) = (written(), times + 1);
+            }
+        }
+        assert!((1..=2).contains(&times), "written {times} times");
+        assert!(kept.contains("step "), "the first is there at once");
+        for _ in 0..100 {
+            if written().contains("step 99") {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        assert!(written().contains("step 99"), "the last is never left out");
+        lock(&chat.record).title = "sent".into();
+        chat.save_at_once();
+        for _ in 0..40 {
+            if written().contains("sent") {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        assert!(written().contains("sent"), "what changed something does not wait");
+        chat.delete_files().unwrap();
+        let _ = std::fs::remove_dir_all(chat.shared.store.folder());
     }
 }

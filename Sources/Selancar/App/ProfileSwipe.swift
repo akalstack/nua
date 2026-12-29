@@ -37,7 +37,9 @@ final class ProfileSwipe {
         if event.momentumPhase != [] { if case .slides = state { return true } else { return false } }
         switch event.phase {
         case .mayBegin, .began:
-            let point = window.stage.convert(event.locationInWindow, from: nil)
+            // The end of the last one never came, for example because the fingers left while another window took over.
+            if case .slides = state, stage != nil { end(isCancelled: true) }
+            let point = window.stage.convert(place ?? event.locationInWindow, from: nil)
             state = canBegin(at: point, in: window.stage) ? .begins(.zero) : .ignores
             return moves(event, in: window)
         case .changed: return moves(event, in: window)

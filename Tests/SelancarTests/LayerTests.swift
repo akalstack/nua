@@ -307,6 +307,50 @@ extension AppTests {
             #expect(top(inEditor) != .side)
         }
 
+        /// The old page stays on top until the new one is drawn, so nothing flashes. Two fingers on it would then move a page
+        /// that is gone a moment later, and macOS keeps a whole gesture where it began: the new page seems to stand still.
+        @Test func `right after a change of tabs the pointer reaches the new page`() async throws {
+            let (shell, window) = testWindow(), pages = window.stage.pages
+            let ids = (0..<3).map { shell.store.open(URL(string: "https://site\($0).example/")!, from: .keyboard) }
+            await window.rest()
+            let point = CGPoint(x: window.stage.layout.page.midX, y: window.stage.layout.page.midY)
+            for id in [ids[0], ids[1], ids[0], ids[2]] {
+                shell.store.select(id, from: .pointer)
+                let page = try #require(shell.store.models[id]?.page?.engine.view)
+                let hit = window.stage.hitTest(window.stage.convert(point, to: window.stage.superview))
+                #expect(hit?.isDescendant(of: page) == true, "\(hit.map { "\(type(of: $0))" } ?? "nothing")")
+                #expect(pages.tab(at: point) == id)
+            }
+        }
+
+        @Test func `a standstill is written down without a word about what was open`() async throws {
+            let file = FileManager.default.temporaryDirectory.appending(path: "standstills-\(UUID().uuidString).log")
+            defer { try? FileManager.default.removeItem(at: file) }
+            let log = StandstillLog()
+            log.start(file: file)
+            func text() -> String {
+                log.flush()
+                return (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            }
+            // One turn of the main thread that takes too long.
+            DispatchQueue.main.async { Thread.sleep(forTimeInterval: 0.3) }
+            try await until("the note", sees: { text() }) { text().contains("Selancar stood still for ") }
+
+            let (shell, window) = testWindow()
+            shell.store.open(URL(string: "https://secret.example/")!, from: .keyboard)
+            await window.rest()
+            let page = try #require(shell.store.activePage), stage = window.stage
+            let point = CGPoint(x: stage.layout.page.midX, y: stage.layout.page.midY)
+            let lid = NSView(frame: page.engine.view.superview!.bounds)
+            page.engine.view.superview?.addSubview(lid)
+            log.scrollBegins(at: point, over: page, in: stage, isPrivate: true)
+            #expect(!text().contains("scroll"), "nothing of a private window")
+            log.scrollBegins(at: point, over: page, in: stage, isPrivate: false)
+            #expect(text().contains("a scroll over a page went to NSView") && !text().contains("secret"))
+            for _ in 0..<3000 { log.note(.scrollLost("a view with a rather long name")) }
+            #expect(text().utf8.count < 70_000, "it never grows for ever")
+        }
+
         /// The person saw its menu below the button of the sidebar, with the tabs at the side.
         @Test func `the letter of a profile before the tabs is only in the window with tabs on top`() async throws {
             Preferences.useScratch()

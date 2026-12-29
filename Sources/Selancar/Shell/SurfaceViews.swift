@@ -174,9 +174,11 @@ extension HostView<AnyView> {
 
 extension NSView {
     /// The part that gets a click there, from the top. What is hidden or fades out gets none.
-    /// - Parameter point: In this view.
-    func onTop(at point: CGPoint) -> NSView? {
-        for view in subviews.reversed() where !view.isHidden && view.alphaValue > 0 {
+    /// - Parameters:
+    ///   - point: In this view.
+    ///   - other: One that is seen and gets nothing.
+    func onTop(at point: CGPoint, but other: NSView? = nil) -> NSView? {
+        for view in subviews.reversed() where !view.isHidden && view.alphaValue > 0 && view !== other {
             if let hit = view.hitTest(point) { return hit }
         }
         return nil

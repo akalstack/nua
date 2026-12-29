@@ -1723,6 +1723,8 @@ Decided on 2026-12-29, after a menu opened that belonged to a part nobody saw.
 - **One list says the order,** `StageLayer`, and every part of the window is on one of its layers. One function says what is on top at a point, `StageView.hitTest`, and the click, the hover, the shape of the pointer, the labels and what is dropped all ask it.
 - **What is drawn on top gets the pointer.** A card owns its whole area, also where it is empty. What fades out is gone for the hand at once.
 - **What is not there is really not there:** no click, no hover, no menu and no keyboard. The letter of a profile before the tabs is only in the window with tabs on top.
+- **What is only still to be seen gets nothing.** After a change of tabs the old page stays on top until the new one is drawn, for at most 150 ms, but the hand already has the new one. macOS keeps a whole gesture of two fingers with the view it began on, so before this the new page seemed to stand still until the fingers were lifted.
+- **A freeze can be looked up.** `standstills.log` beside the profiles notes when Selancar stood still for over 250 ms, when a scroll over a page went to something else, and when a page took over a second to answer. It stays on this Mac, never says what was open, says nothing about private windows and never grows beyond 64 KB. `make test ONLY=engine/scrolling` scrolls after everything that can lie over a page, `ONLY=engine/realscroll` on public pages, and `ONLY=engine/reallocks` compares locked pages with blocking on and off.
 - Real menus are menus of macOS. `make check` refuses code that goes around this, and `LayerTests` compares a picture of every part with what the pointer reaches there, in 29 states of the window.
 
 ### Themes

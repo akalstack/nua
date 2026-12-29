@@ -29,7 +29,7 @@ final class PageHostView: SurfaceView {
     private let shell: ShellModel
     let pane = PaneModel()
     /// The page and what lies on it.
-    private let content = SurfaceView()
+    private let content = PageContent()
     private let overlay: NSView
     /// Above it in a split view. It lies beside this view, not in it.
     let bar: PaneBarView
@@ -38,7 +38,7 @@ final class PageHostView: SurfaceView {
     private let edge = PageEdgeReader()
     private var sizing = PageSizing()
     /// The page that was here before. It stays on top until the new one has drawn, or an empty frame shows between them.
-    private var leaving: NSView?
+    private var leaving: NSView? { didSet { content.old = leaving } }
     private let cover = SnapshotView()
     /// The page whose color is not known yet.
     private weak var waitsForColor: PageModel?
@@ -237,6 +237,9 @@ final class PageHostView: SurfaceView {
     }
 
     /// Another tab takes this place, or none.
+    /// Somebody scrolls or clicks. A picture of how the page was would stand still under their hand.
+    func wasTouched() { cover.fadeOut() }
+
     func leave() {
         letGo()
         isHeld = false
@@ -369,6 +372,19 @@ final class PageHostView: SurfaceView {
         guard let view = page?.view, view.frame.size != size, size.width > 0, size.height > 0 else { return }
         view.setFrameSize(size)
         Self.layoutCount += 1
+    }
+}
+
+/// Holds the page of a pane and what lies on it.
+private final class PageContent: SurfaceView {
+    /// Only still to be seen, until the page that came is drawn. What the hand does is for that one: a gesture stays with the
+    /// view it began on, so all of it would be lost on a page that is gone a moment later.
+    weak var old: NSView?
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let old else { return super.hitTest(point) }
+        guard !isHidden, frame.contains(point) else { return nil }
+        return onTop(at: superview.map { convert(point, from: $0) } ?? point, but: old)
     }
 }
 

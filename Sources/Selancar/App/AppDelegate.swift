@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func start() {
         if LaunchOptions.isMeasured { HandsOff.begin(staysBehind: LaunchOptions.staysBehind) }
         Usage.launching()
+        StandstillLog.shared.start()
         // What an end in the middle of moving passwords left.
         let files = PasswordMoving.files
         Task.detached(priority: .utility) { files.cleanUp() }

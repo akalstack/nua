@@ -93,7 +93,7 @@ final class EngineCheck {
             ("claude", claudeCode), ("signin", signInForAI), ("import", importSecrets), ("suggestions", suggestions),
             ("replay", replays), ("tools", developerTools),
             ("input", input),
-            ("resizing", resizing),
+            ("resizing", resizing), ("scrolling", scrolling), ("realscroll", realScroll), ("reallocks", realLocks),
             ("windows", windows), ("profiles", profiles), ("passwords", passwords), ("forms", forms), ("apple", apple),
             ("control", control),
             ("actions", actions),

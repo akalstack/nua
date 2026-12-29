@@ -147,6 +147,13 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
         guard event.window === self else { return event }
         if event.type == .scrollWheel, swipe.takes(event, in: self) { return nil }
         takeFromAI(event)
+        if event.type != .scrollWheel || event.phase == .began || event.phase == [] {
+            let point = stage.convert(event.locationInWindow, from: nil)
+            stage.pages.wasTouched(at: point)
+            if event.type == .scrollWheel, let id = stage.pages.tab(at: point), let page = shell.store.models[id]?.page {
+                StandstillLog.shared.scrollBegins(at: point, over: page, in: stage, isPrivate: shell.space.isPrivate)
+            }
+        }
         guard event.type != .scrollWheel, event.type != .rightMouseDown else { return event }
         if event.type == .otherMouseDown {
             guard event.buttonNumber == 2, let id = shell.store.hoveredID else { return event }

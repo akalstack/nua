@@ -4,18 +4,20 @@ import SelancarEngine
 
 /// What a click costs, and links of well-known sites, which must all go on working.
 extension EngineCheck {
+    /// Public pages of different kinds.
+    static let knownSites = [
+        "en.wikipedia.org/wiki/Tide", "github.com/servo/servo", "www.bbc.com", "www.theguardian.com/international",
+        "www.nytimes.com", "www.spiegel.de", "www.detik.com", "www.kompas.com", "news.ycombinator.com",
+        "stackoverflow.com/questions", "www.reddit.com/r/oceanography/", "www.imdb.com", "www.youtube.com",
+        "www.amazon.com", "www.ebay.com", "www.tokopedia.com", "www.booking.com", "www.openstreetmap.org",
+        "www.apple.com", "www.microsoft.com",
+    ]
+
     /// Reaches the internet, so it only runs when it is asked for by name: `--parts realsites`. Without any account, in an
     /// empty profile. Nothing is sent but the clicks on links.
     func realSites() async {
         guard LaunchOptions.value(after: "--parts")?.contains("realsites") == true else { return }
-        let sites = [
-            "en.wikipedia.org/wiki/Tide", "github.com/servo/servo", "www.bbc.com", "www.theguardian.com/international",
-            "www.nytimes.com", "www.spiegel.de", "www.detik.com", "www.kompas.com", "news.ycombinator.com",
-            "stackoverflow.com/questions", "www.reddit.com/r/oceanography/", "www.imdb.com", "www.youtube.com",
-            "www.amazon.com", "www.ebay.com", "www.tokopedia.com", "www.booking.com", "www.openstreetmap.org",
-            "www.apple.com", "www.microsoft.com",
-        ]
-        for site in sites {
+        for site in Self.knownSites {
             guard let url = URL(string: "https://\(site)") else { continue }
             var told: [String] = [], isFine = true
             for kind in ["here", "elsewhere", "tab"] {

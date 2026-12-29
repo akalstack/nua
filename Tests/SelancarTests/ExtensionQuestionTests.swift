@@ -114,6 +114,28 @@ extension AppTests {
             try await until("it is closed") { self.engine.closedPopups == 1 }
         }
 
+        /// Two crashes of 28 December came from a small window that was closed inside the engine's own call about it.
+        @Test func `a second small window takes the place of the first, and the end of that one does not close it`() async throws
+        {
+            let model = ExtensionsModel(engine: engine, all: all), window = NSWindow()
+            window.isReleasedWhenClosed = false
+            window.contentView = NSView(frame: CGRect(x: 0, y: 0, width: 400, height: 300))
+            window.orderBack(nil)
+            defer { window.close() }
+            model.attach(to: window)
+            model.anchor = { _ in window.contentView.map { ($0, CGRect(x: 100, y: 200, width: 30, height: 30)) } }
+            engine.delegate?.extensionDidOpenPopup("a", view: NSView(), size: CGSize(width: 200, height: 100))
+            let first = try #require(model.popover)
+            engine.delegate?.extensionDidOpenPopup("b", view: NSView(), size: CGSize(width: 200, height: 100))
+            let second = try #require(model.popover)
+            #expect(second !== first && engine.closedPopups == 0, "nothing is closed inside the engine's call")
+            // What AppKit says late about the first one.
+            model.popoverDidClose(Notification(name: NSPopover.didCloseNotification, object: first))
+            #expect(model.popover === second && engine.closedPopups == 0)
+            model.popoverDidClose(Notification(name: NSPopover.didCloseNotification, object: second))
+            #expect(model.popover == nil && engine.closedPopups == 1)
+        }
+
         @Test func `a card says that an extension which controls pages has rules of its own`() {
             func height(_ drives: Bool) -> CGFloat {
                 ExtensionCard.height(

@@ -253,7 +253,7 @@ pub async fn offered_tools(kind: AiKind, launch: &Launch) -> Result<Vec<String>,
 }
 
 /// A chat without a browser behind it, only so that the tool server has something to serve.
-pub(super) fn nobody() -> Result<Arc<crate::broker::ChatState>, Problem> {
+pub(crate) fn nobody() -> Result<Arc<crate::broker::ChatState>, Problem> {
     struct NoBrowser;
     #[async_trait::async_trait]
     impl crate::actions::Browser for NoBrowser {

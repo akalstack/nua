@@ -108,6 +108,9 @@ extension ExtensionsModel: ExtensionEngineDelegate {
             }
             return
         }
+        // One of another extension is still there. Its end must not take the new one along.
+        popover?.delegate = nil
+        popover?.close()
         let popover = NSPopover()
         let controller = NSViewController()
         controller.view = NSView(frame: CGRect(origin: .zero, size: size))
@@ -139,6 +142,7 @@ extension ExtensionsModel: ExtensionEngineDelegate {
 
 extension ExtensionsModel: NSPopoverDelegate {
     func popoverDidClose(_ notification: Notification) {
+        guard notification.object as? NSPopover === popover else { return }
         popover = nil
         if let window { engine?.closeExtensionPopup(in: window) }
     }
