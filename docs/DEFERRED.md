@@ -6,13 +6,15 @@ What only you can do or decide: it needs your account, your hand, your money or 
 Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 
 **Only you can do it, and the download waits for it:**
-1. Say yes to publishing: the download, the feed and its link on the website. [releasing.md](releasing.md#publish) has the commands.
+1. Say yes to publishing: the download, the feed and its link on the website. [releasing.md](releasing.md#publish) has the commands. It includes [the counter](releasing.md#the-counter) in front of the downloads, which needs its own yes, and a token that you make if you want to read the numbers.
 2. Open the finished dmg on another Mac that never had Selancar, downloaded with a browser. macOS should not warn. No second Mac was here to try it on.
 3. Keep a second copy of the key for updates in your password manager.
 4. **See one notification.** Allow a site to notify, say Allow when macOS asks, and click what comes: once with Selancar in front, once behind another app, once with every window closed. Messages do arrive on the signed app, but nobody has seen one on the screen or clicked it. [What was seen](stage-4x-notifications.md#seen-working-on-the-signed-app). Until then the website and the changelog call notifications unfinished.
 5. Use it for a day with your own sites and one real AI: import, sign in, a call with camera and microphone. A program tried all of that with made-up pages only.
 
 **Soon after:** decide who watches Chromium's security releases, and on which machine they are built. The first fixes usually come within a week.
+
+**Try once, whenever you like:** play a video of a news site or a podcast, choose **View > AirPlay** and pick your TV or speaker. The list of macOS opens, but no TV was here to send to. Then say whether Google Cast is worth its connections to Google, for YouTube on a TV.
 
 **Everything else below can wait.** It is trying things with your own accounts, matters of taste, or services that let Selancar in only later. What does not work without it is named on the website and in the changelog: Apple Passwords, notifications, and some protected video.
 

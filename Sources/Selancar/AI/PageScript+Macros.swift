@@ -106,12 +106,15 @@ extension PageScript {
 
         let waitEnd = null;
         const done = new Set();
+        /// What looking has cost since the last time somebody waited here, for our checks.
+        const looking = { count: 0, spent: 0, since: 0 };
         const handled = (id, isDone) => { const e = byID.get(id)?.deref(); if (e) isDone ? done.add(e) : done.delete(e); };
         const stopWaiting = () => waitEnd?.({ state: 'stopped' });
         const appears = targets => new Promise(tell => {
           stopWaiting();
           const looks = targets.map(t => ({ target: t, names: wordsFrom(t) }));
           let timer = 0, last = -1e9, cost = 0;
+          Object.assign(looking, { count: 0, spent: 0, since: performance.now() });
           const end = answer => {
             clearTimeout(timer);
             watcher.disconnect();
@@ -130,6 +133,8 @@ extension PageScript {
             }
             last = performance.now();
             cost = last - start;
+            looking.count++;
+            looking.spent += cost;
           };
           // The more a look costs, the rarer it is: about 1 percent of the time at the most.
           const soon = () => {

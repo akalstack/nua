@@ -169,22 +169,26 @@ extension EngineCheck {
 
         // What it costs to wait on a page that never rests.
         await show("macros/quiet")
-        // In turns, and the quietest of each: whatever else the Mac does only ever adds to one of them.
-        // Many short looks find a quiet moment sooner than a few long ones.
-        var calm = 1.0, waiting = 1.0, watched = 0
-        for _ in 1...10 {
-            await pause(0.2)
-            calm = min(calm, await busy())
+        // The page counts what its looks take. How busy its thread is says nothing: that goes from 0 to 11 percent without a
+        // macro, as other programs come and go. The quietest turn counts, since a break in the middle of a look adds to it.
+        var least = 1.0, watched = 0, most = 0
+        for _ in 1...5 {
             macros.save(skip, isOn: true)
-            await pause(0.4)
+            await pause(1)
             if page.macros != nil { watched += 1 }
-            waiting = min(waiting, await busy())
+            let cost = await say(
+                """
+                const { count, spent, since } = globalThis.selancarPage.looking;
+                return count + ' ' + spent / (performance.now() - since);
+                """, page
+            ).split(separator: " ").compactMap { Double($0) }
+            if cost.count == 2, cost[0] > 0 { (most, least) = (max(most, Int(cost[0])), min(least, cost[1])) }
             _ = macros.remove(skip)
         }
-        check("one watcher waits there", watched == 10, "\(watched)")
+        check("one watcher waits there", watched == 5, "\(watched)")
         check(
-            "waiting costs little on a page that changes all the time", waiting - calm < 0.03,
-            String(format: "%.3f without, %.3f with", calm, waiting))
+            "waiting costs little on a page that changes all the time", most > 0 && least < 0.03,
+            String(format: "%d looks took %.4f of the time", most, least))
         _ = macros.remove(report)
         check("without macros the watcher is gone", page.macros == nil)
     }
@@ -234,21 +238,5 @@ extension EngineCheck {
             words.joined(separator: "; "))
         shell.stopRecording(keeps: false)
         check("one click ends it", shell.macroDesk.recorder == nil)
-    }
-
-    /// How much of the time the page's own thread works.
-    private func busy() async -> Double {
-        let said = await say(
-            """
-            const start = performance.now(); let worked = 0;
-            while (performance.now() - start < 500) {
-              const before = performance.now();
-              await new Promise(done => { const port = new MessageChannel(); port.port1.onmessage = done; port.port2.postMessage(0); });
-              const gap = performance.now() - before;
-              if (gap > 1) worked += gap;
-            }
-            return String(worked / (performance.now() - start));
-            """, page)
-        return Double(said) ?? 1
     }
 }

@@ -797,7 +797,7 @@ enum PageScript {
           const clickText = text => { const e = named(text, true); e?.click(); return !!e; };
 
           return {
-            locate, appears, stopWaiting, handled, hideOne, spoken, targetAt, targetOf, recorded, stopRecording, focused, markTarget,
+            locate, appears, stopWaiting, looking, handled, hideOne, spoken, targetAt, targetOf, recorded, stopRecording, focused, markTarget,
             ready, aim, pressed, begin, landed, beforeReturn, returnByScript, entry, chosen, isSwitched, path, around,
             checks,
             write, html, links, has, pull, lists, hideBars, film, filmGoesOn, read, factsOf: report, act, press, type, pressReturn, choose, upload, element, reveal, find, scroll, settle, cover, uncover, privateParts,
