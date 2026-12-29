@@ -327,10 +327,10 @@ figure img { display: block; width: 100%; height: auto; }
       .wash { display: block; position: absolute; inset: 0 0 0 -12%; background: var(--c); }
       .swell, .wash { clip-path: var(--edge); animation: swell linear both; animation-timeline: --wear; animation-range: var(--on); }
       .calm { animation: calm linear both; animation-timeline: --wear; animation-range: var(--on); }
-      .w1 { --c: var(--blossom); --on: contain 3% contain 21%; --words: contain 11% contain 38%; }
-      .w2 { --c: var(--reef); --on: contain 28% contain 46%; --words: contain 36% contain 63%; }
-      .w3 { --c: var(--arcade); --on: contain 53% contain 71%; --words: contain 61% contain 88%; }
-      .w4 { --c: var(--night); --on: contain 78% contain 96%; --words: contain 86% contain 116%; }
+      .w1 { --c: var(--reef); --on: contain 3% contain 21%; --words: contain 11% contain 38%; }
+      .w2 { --c: var(--arcade); --on: contain 28% contain 46%; --words: contain 36% contain 63%; }
+      .w3 { --c: var(--night); --on: contain 53% contain 71%; --words: contain 61% contain 88%; }
+      .w4 { --c: var(--blossom); --on: contain 78% contain 96%; --words: contain 86% contain 116%; }
       .wear figcaption { text-align: center; font-size: clamp(1.75rem, 4.4vw, 3.5rem); line-height: 1.2; letter-spacing: -0.045em; animation: named linear both; animation-timeline: --wear; animation-range: var(--words); }
       .own figcaption { animation-name: gone; animation-range: contain 6% contain 12%; }
     }

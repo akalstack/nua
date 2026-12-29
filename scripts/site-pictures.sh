@@ -27,7 +27,7 @@ for look in ${LOOKS:-light dark}; do
   # One task from the question to its Replay.
   take "$tabs;open:https://coastletters.example/;$tidy;tab#:9;wait:2.5;$(shot window);ask:Book a surf lesson for two on Saturday;wait:0.3;button;wait:1;$(shot task-ask);wait:7.6;$(shot task-work);wait:9;growPicture;wait:7;$(shot task-card);answer:Buy;wait:7;$(shot task-done);${REPLAY:-replay:3};wait:3;$(shot task-replay)"
   # The same window in other clothes, so nothing but the look differs.
-  themes="$(for theme in cherry-blossom deep-sea arcade night-city; do echo "wear:selancar-$theme;wait:1.5;$(shot "theme-$theme")"; done | tr '\n' ';')"
+  themes="$(for theme in deep-sea arcade night-city cherry-blossom; do echo "wear:selancar-$theme;wait:1.5;$(shot "theme-$theme")"; done | tr '\n' ';')"
   take "$tabs;open:https://coastletters.example/;$tidy;command:t;wait:1;$(shot theme-own);${themes%;}"
   take "$tabs;open:https://tides.example/;open:https://surfschool.example/;$tidy;split:6,7;wait:1.5;$(shot split)"
   take "setup;wait:1.6;enter;wait:0.6;right;wait:0.6;right;wait:0.9;$(shot ai)"
