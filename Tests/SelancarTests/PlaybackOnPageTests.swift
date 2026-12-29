@@ -117,6 +117,21 @@ extension AppTests {
             #expect(try playback.isProtected(player) == false && isClosed)
         }
 
+        /// The owner on 2026-12-29: Spotify and Apple TV belong to Selancar, and the sites in Settings are the person's own choices.
+        @Test func `Settings has only what the person chose, also after a visit to a site Selancar knows`() async throws {
+            _ = try await open(player)
+            let playback = try playback
+            #expect(playback.choices.used == ["open.spotify.com"] && playback.sites.isEmpty)
+            playback.choose(true, "films.example")
+            playback.choose(false, "open.spotify.com")
+            #expect(playback.sites.map(\.host) == ["films.example", "open.spotify.com"], "opened normally is a choice too")
+            #expect(playback.sites.map(\.isListed) == [false, true])
+            playback.forget("open.spotify.com")
+            #expect(playback.sites.map(\.host) == ["films.example"])
+            #expect(
+                PlaybackPlan(player, list: playback.lists.list, choices: playback.choices) != .normal, "Selancar decides again")
+        }
+
         @Test func `whoever has sign-ins there keeps them and gets the offer`() async throws {
             main.cookies = ["open.spotify.com"]
             let id = try await open(player)

@@ -3347,7 +3347,7 @@
     "These do not fit together. Which is right?": "Ini tidak cocok satu sama lain. Mana yang benar?",
     "These keys belong to “{0}”.": "Tombol ini milik “{0}”.",
     "These passwords could not be opened.": "Kata sandi ini tidak bisa dibuka.",
-    "These sites play protected video and music with what macOS brings along. Open tabs stay as they are.": "Situs-situs ini memutar video dan musik terlindungi dengan yang sudah ada di macOS. Tab yang terbuka tidak berubah.",
+    "Plays protected video and music with what macOS brings along. Selancar knows sites such as Spotify and Apple TV by itself. Here are only the ones you chose.": "Memutar video dan musik terlindungi dengan yang sudah ada di macOS. Selancar sudah mengenal situs seperti Spotify dan Apple TV. Di sini hanya ada yang Anda pilih.",
     "These tabs are still in use, so they stay open": "Tab-tab ini masih dipakai, jadi tetap terbuka",
     "These tabs have little in common": "Tab-tab ini tidak punya banyak kesamaan",
     "They are locked with a primary password. Type it, and try again.": "Semuanya terkunci dengan kata sandi utama. Ketikkan, lalu coba lagi.",

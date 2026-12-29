@@ -228,7 +228,7 @@ extension ShellModel {
     }
 }
 
-/// Part of Privacy: every site that opens with it, from the person and from Selancar.
+/// Part of Privacy: the sites the person chose for it.
 struct PlaybackSettings: View {
     let playback: Playback
     /// Opens a page in a tab.
@@ -241,17 +241,13 @@ struct PlaybackSettings: View {
         Section {
             ForEach(playback.sites, id: \.host) { row in
                 HStack(spacing: 8) {
-                    SwitchRow(title: row.host, detail: "", tag: row.isOwn ? say("Added by you") : nil, isOn: row.isOn) {
-                        playback.choose($0, row.host)
+                    SwitchRow(title: row.host, detail: "", isOn: row.isOn) { playback.choose($0, row.host) }
+                    if row.isOn, !row.isListed, let form = PlaybackLists.form(for: row.host) {
+                        Button(say("Suggest for Everybody")) { open(form) }
+                            .help(say("Opens a form on GitHub with only the name of this site and your system"))
+                            .accessibilityLabel(say("Suggest \(row.host) for everybody"))
                     }
-                    if row.isOwn {
-                        if row.isOn, let form = PlaybackLists.form(for: row.host) {
-                            Button(say("Suggest for Everybody")) { open(form) }
-                                .help(say("Opens a form on GitHub with only the name of this site and your system"))
-                                .accessibilityLabel(say("Suggest \(row.host) for everybody"))
-                        }
-                        Button(say("Remove")) { playback.forget(row.host) }.accessibilityLabel(say("Remove \(row.host)"))
-                    }
+                    Button(say("Remove")) { playback.forget(row.host) }.accessibilityLabel(say("Remove \(row.host)"))
                 }
             }
             LabeledContent {
@@ -269,9 +265,15 @@ struct PlaybackSettings: View {
         } header: {
             Text(PlaybackMark.title)
         } footer: {
-            Text(say("These sites play protected video and music with what macOS brings along. Open tabs stay as they are."))
-                .modifier(SettingsFooter())
+            Text(
+                say(
+                    "Plays protected video and music with what macOS brings along. Selancar knows sites such as Spotify and Apple TV by itself. Here are only the ones you chose."
+                )
+            )
+            .modifier(SettingsFooter())
         }
+        // The names of services are the same in every language.
+        .setting("\(PlaybackMark.title) Spotify Apple TV Netflix Disney+ DRM Widevine FairPlay")
         .onChange(of: site) { isWrong = false }
     }
 

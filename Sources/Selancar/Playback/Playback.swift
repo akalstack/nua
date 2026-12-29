@@ -102,10 +102,12 @@ final class Playback {
     /// It was asked, whatever the answer is.
     func didOffer(_ place: String) { change { $0.offer(place) } }
 
-    /// Everything Settings shows, by host.
-    var sites: [(host: String, isOn: Bool, isOwn: Bool)] {
-        let listed = lists.list.hosts.union(choices.used)
-        return listed.union(choices.own.keys).sorted().map { ($0, choices.own[$0] ?? true, !listed.contains($0)) }
+    /// Everything Settings shows, by host: what the person chose. What Selancar knows by itself is no choice of theirs, so it
+    /// is not there. One that left the list is, because it still opens like that for whoever was there.
+    var sites: [(host: String, isOn: Bool, isListed: Bool)] {
+        let known = lists.list.hosts
+        return choices.used.subtracting(known).union(choices.own.keys).sorted()
+            .map { ($0, choices.own[$0] ?? true, known.contains($0)) }
     }
 }
 
