@@ -291,6 +291,10 @@ private struct EntryView: View, Equatable {
                     open: { shell.openFromChat($0) }, copy: { Clipboard.take(card.text) },
                     press: { await shell.press($0, in: card, of: chat.id, seen: $1, entered: $2) },
                     picture: { await FreePictures.small($0, through: shell.space.proxy.engineProxy) }))
+        case .forms(let forms):
+            SentFormsView(forms: forms, icons: shell.store) { tab in
+                if let tab = TabID(text: tab) { shell.showForPerson(tab) }
+            }
         case .done(let action): ActionRow(action: action)
         case .problem(let text): ProblemRow(text: text)
         case .stopped:

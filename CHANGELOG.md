@@ -26,6 +26,7 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 - Ask about the page you are on, or hand over a task and watch it. You can take over at any time
 - Put AI's page beside yours and watch it work while you go on
 - It asks before it buys, sends or deletes something. How much it may do alone is your choice
+- Several forms on several sites go out with one yes, after you saw what stands in each
 - Sign in for AI: it can sign in for you without ever seeing your password
 - Replay shows every step afterwards
 - Skills, routines, macros and connectors. Where one needs a key, a button opens the page that makes it, filled in already

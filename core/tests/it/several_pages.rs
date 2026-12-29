@@ -43,6 +43,10 @@ impl Task {
         self.begin(name, args).await.unwrap()
     }
 
+    pub fn stop(&self) {
+        self.stop.stop();
+    }
+
     pub async fn read_all(&self) {
         for reply in [1, 2, 3, 4].map(|n| self.begin("read_page", json!({"tab": n}))) {
             assert!(!reply.await.unwrap().is_error);

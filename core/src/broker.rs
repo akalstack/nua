@@ -24,12 +24,16 @@ use std::time::{Duration, Instant};
 use tokio::sync::{mpsc, oneshot, watch};
 
 mod connect;
+mod forms;
 mod keep;
 mod notes;
 mod person;
 mod routine;
 mod skill;
 mod wish;
+
+use forms::End;
+pub use forms::form_words;
 
 pub use keep::Remind;
 pub use skill::SkillChange;
@@ -152,6 +156,10 @@ pub struct ChatState {
     told_memory: Mutex<Option<String>>,
     /// Which steps may run beside each other.
     lanes: Lanes,
+    /// Tabs that AI typed something into and did not send yet.
+    filled: Mutex<HashSet<String>>,
+    /// The id that the open card has now, when it is not the one it came with.
+    changed_question: Mutex<Option<String>>,
     saving: Mutex<()>,
     save_waits: AtomicBool,
     /// Before this, changes are collected for the next time.
@@ -286,6 +294,8 @@ impl ChatState {
             told_skills: Mutex::default(),
             told_memory: Mutex::default(),
             lanes,
+            filled: Mutex::default(),
+            changed_question: Mutex::default(),
             saving: Mutex::default(),
             save_waits: AtomicBool::new(false),
             save_again: Mutex::default(),
@@ -585,6 +595,7 @@ impl ChatState {
             Ok(Request::ChangeSkill { skill, change }) => return self.change_skill(&skill, change).await,
             Ok(Request::MoreTools { group }) => return self.more_tools(&group),
             Ok(Request::AskPerson { question, options, many }) => return self.ask_person(&question, &options, many).await,
+            Ok(Request::SendForms(forms)) => return self.send_forms(forms).await,
             Ok(Request::YourTurn { tab, task }) => return self.your_turn(tab, &task).await,
             Ok(Request::SignIn { tab }) => return self.sign_in(tab).await,
             Ok(Request::PrivateEntry { tab, element }) => return self.private_entry(tab, element).await,
@@ -627,9 +638,14 @@ impl ChatState {
             },
         };
 
+        self.carry_out(action, part, is_opening, None, &mut End::default()).await
+    }
+
+    /// - `seen`: What the person allowed on a card of several, and the page as it was there. It holds only for exactly that.
+    /// - `end`: Whether the step was done, or may have been.
+    async fn carry_out(self: &Arc<Self>, action: BrowserAction, part: usize, is_opening: bool, seen: Option<(Vec<Need>, Facts)>, end: &mut End) -> Reply {
         let mut step: Option<Step> = None;
-        let mut allowed: Vec<Need> = Vec::new();
-        let mut allowed_for: Option<Facts> = None;
+        let (mut allowed, mut allowed_for) = seen.map_or((vec![], None), |(needs, facts)| (needs, Some(facts)));
         let mut asked = 0;
         let mut checked = 0;
         // Held from before the last look at the page until the answer is used.
@@ -697,6 +713,7 @@ impl ChatState {
                 Verdict::Allow => {}
             }
             asking = None;
+            let sends = self.sent_mark(&action, &facts, &check.needs);
             // Allowed for the whole task before. Nobody saw this one, so there is nothing to compare it with.
             if allowed_for.is_none() {
                 draft::forget(&mut facts);
@@ -711,8 +728,15 @@ impl ChatState {
             let tab = facts.tab.clone();
             self.allow_for_a_moment(tab.as_ref().map(|t| t.id.clone()), check.needs.clone(), is_opening);
             let of_macro = if let BrowserAction::RunMacro { tab, .. } = &action { Some(InMacro::new(self, tab)) } else { None };
+            *end = End::Unclear;
             let result = self.browser_call(self.shared.browser.perform(self.id.clone(), Some(shown.id.clone()), action.clone(), facts)).await;
             drop(of_macro);
+            *end = match &result {
+                Ok(_) => End::Done,
+                Err(BrowserError::PageChanged | BrowserError::PersonCheck { .. } | BrowserError::NotFound { .. }) => End::NotDone,
+                Err(_) => End::Unclear,
+            };
+            self.note_sending(&action, sends, *end);
             if let Some(it) = lock(&self.just_allowed).iter_mut().find(|a| a.tab == tab.as_ref().map(|t| t.id.clone())) {
                 it.at = Instant::now();
             }
@@ -826,6 +850,12 @@ impl ChatState {
 
     fn needs(&self, action: &BrowserAction, facts: &Facts) -> Check {
         let mut check = gate::needs(action, facts, &lock(&self.gate));
+        if let Some((site, mark)) = self.sent_mark(action, facts, &check.needs) {
+            let gate = lock(&self.gate);
+            if gate.unclear.contains(&site) || mark.is_some_and(|m| gate.sent.contains(&m)) {
+                check.needs.push(Need::Again(site));
+            }
+        }
         if !self.shared.common.browsing_on() && matches!(check.level, Level::Navigate | Level::Act) {
             check.needs.push(Need::Never("AI browsing is turned off in Settings. You can still read the shared tabs.".into()));
         }
@@ -932,11 +962,13 @@ impl ChatState {
             asker: self.outside_name(),
         };
         let (answer, answered) = oneshot::channel();
+        *lock(&self.changed_question) = None;
         *lock(&self.question) = Some(OpenQuestion { question: question.clone(), answer, by_page });
         self.status(Status::WaitingForPerson);
         self.emit(ChatEvent::Question { question: question.clone() });
         let reaction = answered.await.unwrap_or(Reaction::Choice(Choice::DontAllow));
-        self.emit(ChatEvent::QuestionClosed { id: question.id });
+        let id = lock(&self.changed_question).take().unwrap_or(question.id);
+        self.emit(ChatEvent::QuestionClosed { id });
         reaction
     }
 

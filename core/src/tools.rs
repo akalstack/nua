@@ -70,7 +70,7 @@ pub const GROUPS: [(&str, &str); 5] = [
     ("memory", "remember things about the person, past chats, the person's notes"),
     (
         "page",
-        "run a macro of the person, actions that a page itself offers, sign in with a login the person saved, a field that only the person fills in, such as a password, and what is wrong with a page",
+        "run a macro of the person, actions that a page itself offers, sign in with a login the person saved, a field that only the person fills in, such as a password, send several filled-in forms with one question, and what is wrong with a page",
     ),
 ];
 
@@ -80,7 +80,7 @@ fn group_of(tool: &str) -> Option<&'static str> {
         "make_routine" | "remind" | "save_skill" | "change_skill" | "set_up_connector" => "make",
         "show_card" | "make_card" | "collect" | "save_result" | "read_download" | "tell_when_done" => "results",
         "remember" | "find_chats" | "find_notes" | "read_note" | "save_note" => "memory",
-        "private_entry" | "sign_in" | "page_problems" | "page_actions" | "use_page_action" | "run_macro" => "page",
+        "private_entry" | "sign_in" | "send_forms" | "page_problems" | "page_actions" | "use_page_action" | "run_macro" => "page",
         _ => return None,
     })
 }
@@ -440,6 +440,15 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
             ),
         ),
         (
+            (true, true, false),
+            "send_forms",
+            "Sends 2 to 4 filled-in forms on different sites with one question to the person. Fill in all of them first and send none. The answer says what became of each.",
+            object(
+                json!({"forms": {"type": "array", "minItems": 2, "maxItems": 4, "items": object(json!({"tab": {"type": "integer", "description": "Number of the tab."}, "element": {"type": "integer", "description": "The number of the button that sends it."}}), &["tab", "element"])}}),
+                &["forms"],
+            ),
+        ),
+        (
             (false, true, false),
             "run_macro",
             "Runs a macro: steps that the person keeps for this site. One call does all of them, quicker than doing them yourself.",
@@ -597,6 +606,8 @@ pub enum Request {
         arguments: Value,
     },
     MakeRoutine(Box<RoutinePlan>),
+    /// The tab and the button of each.
+    SendForms(Vec<(String, u64)>),
     UseSkill {
         skill: String,
         file: Option<String>,
@@ -825,6 +836,24 @@ pub fn parse(name: &str, args: &Value, numbers: &Numbers) -> Result<Request, Str
         }
         "page_problems" => BrowserAction::PageProblems { tab: numbers.tab(args)? },
         "page_actions" => BrowserAction::FindOffers { tab: numbers.tab(args)? },
+        "send_forms" => {
+            let mut forms: Vec<(String, u64)> = Vec::new();
+            for form in list("forms")? {
+                if number(&form, "tab")?.is_none() {
+                    return Err("Each form needs \"tab\" and \"element\".".into());
+                }
+                let tab = numbers.tab(&form)?;
+                if forms.iter().any(|(t, _)| *t == tab) {
+                    return Err("Two of these forms are in the same tab. Send one form at a time there.".into());
+                }
+                forms.push((tab.clone(), numbers.element(&tab, &form)?));
+            }
+            return match forms.len() {
+                2..=crate::lanes::MOST_PAGES => Ok(Request::SendForms(forms)),
+                0 | 1 => Err("This is for 2 to 4 forms. Send a single one with click.".into()),
+                _ => Err("At most 4 forms at once.".into()),
+            };
+        }
         "use_page_action" => {
             let input = crate::offers::checked_input(&inner_arguments(args)?)?;
             return Ok(Request::UsePageAction { tab: numbers.tab(args)?, name: string(args, "action")?, input });
@@ -1177,6 +1206,7 @@ mod tests {
             "your_turn",
             "private_entry",
             "sign_in",
+            "send_forms",
             "page_problems",
             "set_up_connector",
             "remind",

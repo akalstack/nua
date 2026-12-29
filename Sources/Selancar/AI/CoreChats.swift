@@ -425,7 +425,7 @@ final class CoreChats {
 
     private func refuse(_ id: ChatID) {
         switch transcripts[id]?.question?.kind {
-        case .approval, .skill, .words: answer(.dontAllow, for: id)
+        case .approval, .skill, .words, .forms: answer(.dontAllow, for: id)
         case .ask, .yourTurn, .personCheck, .private, .signIn, .connector: turnDone(false, for: id)
         case nil: break
         }

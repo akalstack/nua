@@ -335,6 +335,9 @@ pub struct FormField {
     pub input_type: String,
     pub autocomplete: String,
     pub filled: bool,
+    /// It must be filled in, or holds something the page does not take.
+    #[uniffi(default)]
+    pub missing: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, uniffi::Record)]

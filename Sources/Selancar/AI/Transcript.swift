@@ -93,7 +93,16 @@ nonisolated struct Transcript: Sendable {
             messages[place].parts[part] = .made(card: card)
             rebuild(place)
         case .partAdded(let id, let part): return change(id) { $0.parts.append(part) }
+        case .formsChanged(let id, let name, let forms):
+            return change(id) { message in
+                let index = message.parts.lastIndex { if case .forms(let old, _) = $0 { old == name } else { false } }
+                if let index { message.parts[index] = .forms(id: name, forms: forms) }
+            }
         case .question(let question):
+            // The same card, with one more that is ready.
+            if case .forms = question.kind, let old = self.question, case .forms = old.kind {
+                ids["question " + question.id] = ids["question " + old.id]
+            }
             dropQuestion()
             self.question = question
             showQuestion()
@@ -244,6 +253,7 @@ nonisolated struct Transcript: Sendable {
         let kind: ChatRequest.Kind =
             switch question.kind {
             case .approval: .approval
+            case .forms(let forms): .forms(forms.map(\.line))
             case .skill(let before, let after): .skill(old: before?.words, new: after.words)
             case .words(let before, let after): .words(old: before, new: after)
             case .ask(_, let many): many ? .questions : .question
@@ -379,6 +389,16 @@ nonisolated struct Transcript: Sendable {
                 guard !card.gone else { continue }
                 let said = messages[index...].first { $0.author == .person && $0.card == card.id }?.text
                 result.append(ChatEntry(id: id("card " + card.id), content: .composed(card.shown(said: said))))
+            case .forms(let own, let forms):
+                close(true)
+                let name = "forms " + own
+                // The card goes on as what became of them.
+                if ids[name] == nil, let closed = lastClosed, case .forms = closed.question.kind {
+                    ids[name] = closed.entry
+                    lastClosed = nil
+                }
+                let isOver = message.ending != nil || !isWorking
+                result.append(ChatEntry(id: id(name), content: .forms(forms.map { $0.line(isOver: isOver) })))
             case .notice(let notice):
                 close(true)
                 result.append(ChatEntry(id: id(name), content: .notice(Self.words(notice))))
@@ -499,7 +519,15 @@ nonisolated struct Transcript: Sendable {
             case .allowOnce: return draft.yes
             case .change: return SendDraft.change
             case .dontAllow: return draft.no
-            case .alwaysOnThisSite, .allowForThisTask: break
+            case .alwaysOnThisSite, .allowForThisTask, .oneByOne: break
+            }
+        }
+        if case .forms(let forms) = kind {
+            let ready = forms.count { $0.state == .ready }
+            switch choice {
+            case .allowOnce: return say(ready, "Send 1 ready", "Send \(ready) ready")
+            case .dontAllow: return say("Don’t send")
+            default: break
             }
         }
         // Such a card has a yes and a no.
@@ -516,6 +544,7 @@ nonisolated struct Transcript: Sendable {
         case .alwaysOnThisSite: say("Always on this site")
         case .allowForThisTask: say("Allow for this task")
         case .change: say("Change")
+        case .oneByOne: say("One by One")
         case .dontAllow: say("Don’t allow")
         }
     }
@@ -526,6 +555,7 @@ nonisolated struct Transcript: Sendable {
         case .alwaysOnThisSite: say("Always allowed on this site")
         case .allowedForThisTask: say("Allowed for this task")
         case .toChange: say("To change")
+        case .oneByOne: say("One by One")
         case .notAllowed: say("Not allowed")
         }
     }
@@ -546,12 +576,14 @@ nonisolated struct Transcript: Sendable {
     }
 
     static func draft(_ question: CoreQuestion) -> SendDraft? {
-        question.draft.map { draft in
-            SendDraft(
-                draft.act == .send ? .send : draft.act == .post ? .post : draft.act == .buy ? .buy : .other,
-                parts: draft.parts.map { SendDraft.Part(kind(of: $0.kind), $0.label, $0.text, isHidden: $0.hidden) },
-                gaps: draft.gaps.map(words))
-        }
+        question.draft.map(Self.draft)
+    }
+
+    static func draft(_ draft: DraftCard) -> SendDraft {
+        SendDraft(
+            draft.act == .send ? .send : draft.act == .post ? .post : draft.act == .buy ? .buy : .other,
+            parts: draft.parts.map { SendDraft.Part(kind(of: $0.kind), $0.label, $0.text, isHidden: $0.hidden) },
+            gaps: draft.gaps.map(words))
     }
 
     private static func kind(of kind: DraftKind) -> SendDraft.Kind {
@@ -634,6 +666,39 @@ extension CoreMessage {
             case .made(let own): own.id == card
             default: false
             }
+        }
+    }
+}
+
+extension FormRow {
+    nonisolated var line: FormLine {
+        FormLine(
+            id: tab, site: site, title: title, state: state == .missing ? .missing(missing) : state.shown,
+            draft: draft.map(Transcript.draft),
+            isPartial: draft?.gaps.contains { [.frame, .closed, .drawing, .hiddenValues, .rest, .fields].contains($0.kind) }
+                == true)
+    }
+}
+
+extension SentForm {
+    /// - Parameter isOver: Nothing works on it any more, so what looks as if it were on its way may have arrived or not.
+    nonisolated func line(isOver: Bool) -> FormLine {
+        FormLine(id: tab, site: site, title: title, state: isOver && state == .sending ? .unclear : state.shown)
+    }
+}
+
+extension FormState {
+    nonisolated var shown: FormLine.State {
+        switch self {
+        case .ready: .ready
+        case .missing: .missing([])
+        case .asksAlone: .asksAlone
+        case .inHand: .inHand
+        case .failed: .failed
+        case .sending: .sending
+        case .sent: .sent
+        case .notSent: .notSent
+        case .unclear: .unclear
         }
     }
 }

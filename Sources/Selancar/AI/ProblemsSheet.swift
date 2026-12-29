@@ -127,6 +127,8 @@ extension ChatController {
                 guard let tab = request.tab.flatMap(TabID.init(text:)) else { return }
                 shell?.showForPerson(tab)
             },
+            showPage: { [weak shell] in if let tab = TabID(text: $0) { shell?.showForPerson(tab) } },
+            icons: shell.store,
             isTabShown: { [weak shell] in
                 guard let shell, shell.view == .page, let tab = request.tab.flatMap(TabID.init(text:)) else { return false }
                 return shell.store.activeID == tab || shell.store.tabs.split(of: shell.store.activeID)?.open.contains(tab) == true

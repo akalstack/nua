@@ -225,7 +225,7 @@ mod tests {
 
     #[test]
     fn a_form_with_somebodys_data_asks_whatever_its_button_says() {
-        let field = FormField { label: "Email".into(), input_type: "email".into(), autocomplete: "email".into(), filled: true };
+        let field = FormField { label: "Email".into(), input_type: "email".into(), autocomplete: "email".into(), filled: true, missing: false };
         let form = FormFacts { action_url: "https://example.com/join".into(), is_get: false, fields: vec![field] };
         let next = ElementFacts { submits: true, form: Some(form), ..button("Next") };
         let click = BrowserAction::Click { tab: "1".into(), element: 7 };

@@ -59,6 +59,17 @@ def macro(name, blanks, goes_on=False):
     return {"call": "use_tool", "args": {"tool": "run_macro", "arguments": {"macro": name, "blanks": blanks, "go_on": goes_on}}}
 
 
+HOSTS = [PAGES, *(re.sub("//[^:]+", f"//{name}.example", PAGES) for name in ("other", "third"))]
+
+
+def send_all(*letters):
+    """Opens a letter on each site and sends them together."""
+    pages = [f"{host}/draft/{name}" for host, name in zip(HOSTS, letters)]
+    reads = [step for page in pages for step in ({"call": "open_page", "args": {"url": page}}, {"call": "read_page", "args": {}})]
+    forms = [{"tab": number + 1, "element": "Send", "page": page} for number, page in enumerate(pages)]
+    return [*reads, {"call": "use_tool", "args": {"tool": "send_forms", "arguments": {"forms": forms}}}, {"text": "That was it.", "slow": 0.02}]
+
+
 SCENES = [
     # What the editor of a routine asks.
     ("turn the description into json", [
@@ -148,6 +159,8 @@ SCENES = [
     *((f"send the {name} letter", [
         {"call": "open_page", "args": {"url": f"{PAGES}/draft/{name}"}}, {"call": "read_page", "args": {}},
         {"call": "click", "args": {"element": "Send"}}, {"text": "That was it.", "slow": 0.02}]) for name in ("plain", "turns", "later")),
+    # Several letters on several sites, for the card that sends them with one yes.
+    ("the three letters", send_all("plain", "plain", "gap")), ("the two letters", send_all("plain", "turns")),
     # Shops, for the card before something is bought.
     *((f"order at the {name} store", [
         {"call": "open_page", "args": {"url": f"{PAGES}/shop/{name}"}}, {"call": "read_page", "args": {}},
@@ -238,10 +251,10 @@ def words_of(content):
     return " ".join(part.get("text", "") for part in content or [])
 
 
-def look_up(messages, words):
-    """The number of an element, by its words, in the newest page that has it."""
+def look_up(messages, words, page=""):
+    """The number of an element, by its words, in the newest page that has it, or in the one at this address."""
     for message in reversed(messages):
-        if message["role"] == "tool":
+        if message["role"] == "tool" and page in words_of(message["content"]):
             for number, line in re.findall(r"\[(\d+)\]([^\[\n]*)", words_of(message["content"])):
                 if words.lower() in line.lower():
                     return int(number)
@@ -314,11 +327,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.say(step["breaks"])
         calls = step.get("calls") or ([step] if "call" in step else [])
         for index, call in enumerate(calls):
-            args = dict(call.get("args", {}))
+            args = json.loads(json.dumps(call.get("args", {})))
             # A tool that is not in the list has its own words one level deeper.
-            for own in (args, args.get("arguments")):
+            inner = args.get("arguments")
+            for own in (args, inner, *(inner.get("forms", []) if isinstance(inner, dict) else [])):
                 if isinstance(own, dict) and isinstance(own.get("element"), str):
-                    own["element"] = look_up(messages, own["element"])
+                    own["element"] = look_up(messages, own["element"], own.pop("page", ""))
             self.send({"tool_calls": [{"index": index, "id": f"call_{len(messages)}_{index}", "type": "function",
                                        "function": {"name": call["call"], "arguments": json.dumps(args)}}]})
         if calls:

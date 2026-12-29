@@ -18,6 +18,7 @@ mod person_checks;
 mod profiles;
 mod routines;
 mod server;
+mod several_forms;
 mod several_pages;
 mod skills;
 mod tasks;

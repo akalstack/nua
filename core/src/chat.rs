@@ -90,6 +90,50 @@ pub enum MessagePart {
     Made {
         card: MadeCard,
     },
+    /// What became of several forms that went out with one yes.
+    Forms {
+        id: String,
+        forms: Vec<SentForm>,
+    },
+}
+
+/// One of several forms on one card, by its tab.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct FormRow {
+    pub tab: String,
+    pub site: String,
+    pub title: String,
+    pub state: FormState,
+    /// What stands in it, read from the page. Never kept in the chat, and AI does not get it.
+    pub draft: Option<crate::draft::DraftCard>,
+    /// The names of the fields that are still empty and must not be.
+    pub missing: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
+pub enum FormState {
+    Ready,
+    Missing,
+    /// It never goes with others, such as buying and signing in.
+    AsksAlone,
+    /// The person is typing in it.
+    InHand,
+    /// It could not be read.
+    Failed,
+    Sending,
+    Sent,
+    NotSent,
+    /// Nobody can say whether it was sent.
+    Unclear,
+}
+
+/// Without what stood in it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, uniffi::Record)]
+pub struct SentForm {
+    pub tab: String,
+    pub site: String,
+    pub title: String,
+    pub state: FormState,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
@@ -98,6 +142,7 @@ pub enum ChoiceMade {
     AlwaysOnThisSite,
     AllowedForThisTask,
     ToChange,
+    OneByOne,
     NotAllowed,
 }
 
@@ -108,6 +153,7 @@ impl From<Choice> for ChoiceMade {
             Choice::AlwaysOnThisSite => Self::AlwaysOnThisSite,
             Choice::AllowForThisTask => Self::AllowedForThisTask,
             Choice::Change => Self::ToChange,
+            Choice::OneByOne => Self::OneByOne,
             Choice::DontAllow => Self::NotAllowed,
         }
     }
@@ -380,6 +426,8 @@ pub enum QuestionKind {
     SignIn { host: String, is_known: bool },
     /// The app adds it, asks for the key, signs in and tests it.
     Connector { name: String, address: String, about: String, sign_in: ConnectorSignIn, reviewed: bool },
+    /// Several forms that one yes sends. When one of them changes, the same card comes again with another id.
+    Forms { forms: Vec<FormRow> },
 }
 
 /// The one status line.
@@ -424,6 +472,12 @@ pub enum ChatEvent {
     /// A card that was put together has other values now.
     CardChanged {
         card: MadeCard,
+    },
+    /// A form was sent, or was not.
+    FormsChanged {
+        message: String,
+        id: String,
+        forms: Vec<SentForm>,
     },
     Question {
         question: Question,

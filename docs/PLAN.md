@@ -864,6 +864,12 @@ After the person goes back to the full chat or to another tab, nothing comes in 
   - **In the chat** it is one line, such as "Reading 4 pages · 2 done", with the pages inside when it is opened. The order of the pages does not change while they work.
   - **Taking over** one page pauses only that page. AI goes on with the others and waits when it needs this one. **Stop** ends the whole task.
   - **Questions come one at a time,** each with the icon and name of its page, and "1 of 2" when more wait. A yes counts for that page only.
+  - **Several forms, one card** (the owner, 2026-12-29). AI asks once for all that is missing before it fills in the first form, and sends none while it fills them in. Then one card says "3 forms are ready", with a line for each: its site, who gets it or how it begins, and how it stands. A line opens to exactly what stands in the form, read from the page. What the page hides is said on the folded line already.
+    - **Send 2 ready**, **One by One** and **Don't send**. **Fix** and **Show** lead to the page. A form that was not ready joins the card when it is.
+    - The yes counts for the lines and values on this card, and only here for more than one page. Each form is read again right before it goes, and one that is different asks by itself. The others go.
+    - Buying, signing in, giving access, deleting an account and a last step that is not understood never go with others. A routine still asks for each.
+    - One form at a time on one site, and only on different sites beside each other. Typing in one keeps back only that one.
+    - Afterwards the card is a list of what was sent, what was not, and what nobody can say for sure. The same message never goes twice without a yes, and on a site where it is not clear nothing goes without one, with Full access too.
 - **Pace:** AI works at full speed in the background. While watched, its pointer moves quickly but visibly, and never slows the task noticeably.
 - **The look of AI's pointer** (the owner, 2026-12-29: "soft arrow is good"): a rounded arrow in the hue of the theme with a white edge, and beside it one of a few fixed words such as "Typing" or "Asks you first", never words of the page. What it means has a soft glow. It bends a little on its way and is there before AI clicks, and its tip and its ripple are where the click really lands. All of it moves in layers, and one drawing, `SoftArrow`, is used on the page, in the live picture, on tabs, in a replay and in setup.
 

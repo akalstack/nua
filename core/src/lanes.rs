@@ -125,6 +125,10 @@ impl Lanes {
         self.change(|state| if is_held { state.held.insert(tab.to_owned()) } else { state.held.remove(tab) });
     }
 
+    pub fn is_held(&self, tab: &str) -> bool {
+        lock(&self.state).held.contains(tab)
+    }
+
     pub fn let_all_go(&self) {
         self.change(|state| state.held.clear());
     }

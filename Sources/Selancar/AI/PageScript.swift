@@ -221,12 +221,19 @@ enum PageScript {
           };
 
           const isField = e => e.matches('input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]), textarea, select') || isEditor(e);
-          const fieldFacts = e => ({
-            label: nameOf(e), inputType: passwords.has(e) ? 'password' : (e.type || '').toLowerCase(),
-            autocomplete: e.getAttribute('autocomplete') || '',
-            filled: e.type === 'checkbox' || e.type === 'radio' ? false : e.type === 'file' ? e.files.length > 0
-              : isEditor(e) ? textOf(e) !== '' : e.tagName === 'SELECT' ? e.selectedIndex > 0 : (e.value || '').trim() !== ''
-          });
+          const fieldFacts = e => {
+            const isTicked = e.type === 'checkbox' || e.type === 'radio';
+            const filled = isTicked ? false : e.type === 'file' ? e.files.length > 0
+              : isEditor(e) ? textOf(e) !== '' : e.tagName === 'SELECT' ? e.selectedIndex > 0 : (e.value || '').trim() !== '';
+            // One of a group of round buttons speaks for all of them.
+            const group = e.type === 'radio' && e.name ? e.form?.elements[e.name] : null;
+            const speaks = !group || (group[0] ?? group) === e;
+            return {
+              label: nameOf(e), inputType: passwords.has(e) ? 'password' : (e.type || '').toLowerCase(),
+              autocomplete: e.getAttribute('autocomplete') || '', filled,
+              missing: speaks && (e.willValidate === true && !e.validity.valid || e.getAttribute('aria-required') === 'true' && !isTicked && !filled)
+            };
+          };
 
           /// The form an element belongs to. Many pages have none, so what surrounds it and holds fields counts as one.
           const areaOf = e => {

@@ -182,6 +182,7 @@ nonisolated enum PageReader {
             var inputType: String
             var autocomplete: String
             var filled: Bool
+            var missing: Bool?
         }
 
         static let roles: [String: ElementRole] = [
@@ -197,7 +198,9 @@ nonisolated enum PageReader {
                     FormFacts(
                         actionUrl: form.actionURL, isGet: form.isGet,
                         fields: form.fields.map {
-                            FormField(label: $0.label, inputType: $0.inputType, autocomplete: $0.autocomplete, filled: $0.filled)
+                            FormField(
+                                label: $0.label, inputType: $0.inputType, autocomplete: $0.autocomplete, filled: $0.filled,
+                                missing: $0.missing ?? false)
                         })
                 }, frameUrl: frameURL, context: context, personCheck: isCheck ?? false, language: language ?? "",
                 draft: draft?.draft, purchase: purchase?.draft)
@@ -216,7 +219,9 @@ nonisolated enum PageReader {
                 Form(
                     actionURL: form.actionUrl, isGet: form.isGet,
                     fields: form.fields.map {
-                        Field(label: $0.label, inputType: $0.inputType, autocomplete: $0.autocomplete, filled: $0.filled)
+                        Field(
+                            label: $0.label, inputType: $0.inputType, autocomplete: $0.autocomplete, filled: $0.filled,
+                            missing: $0.missing)
                     })
             }
             frameURL = facts.frameUrl

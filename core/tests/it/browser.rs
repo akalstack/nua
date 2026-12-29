@@ -27,6 +27,10 @@ pub struct Page {
     pub offers: Vec<Offer>,
     /// Of the person.
     pub macros: Vec<Kept>,
+    /// What stood in a form is gone after a press, as when it was sent.
+    pub empties: bool,
+    /// A press ends in an error, and nobody knows what it did.
+    pub breaks: bool,
 }
 
 pub fn page(title: &str, parts: Vec<PagePart>) -> Page {
@@ -321,6 +325,14 @@ impl Browser for Pretend {
             A::Click { tab, element } => {
                 state.log.push(format!("click {} on {site}", label(0)));
                 let from = state.find(&tab)?;
+                if state.page(&from.url).breaks {
+                    return Err(BrowserError::CouldNotLoad { reason: "The connection was lost.".into() });
+                }
+                if state.page(&from.url).empties
+                    && let Some(page) = state.pages.get_mut(&from.url)
+                {
+                    page.parts.retain(|p| !matches!(p, PagePart::Element { facts, .. } if facts.draft.is_some()));
+                }
                 if let Some(href) = &expected.elements[0].href {
                     out = state.go(Some(tab), href);
                 } else if let Some(url) = state.page(&from.url).leads.get(&element).cloned() {

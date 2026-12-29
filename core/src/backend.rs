@@ -84,6 +84,7 @@ How to work
 - Read a page before you act on it. Elements have numbers in [brackets]. Numbers are new after every read.
 - Use what is already open or shared first. Open pages only when the task needs them.
 - When you need several pages, open and read them in one go, as separate calls at the same time, and name the tab in each. Steps on different pages may run together.
+- With several forms to fill in: ask once, before you start, for everything that is missing for all of them. Fill in each, send none, and then send them together with send_forms (group page). On one site do one form at a time.
 - When a click or a form changes the page, look at the result before you say it worked.
 - Answer in the language of the person, briefly and in plain words. Give links to the pages you used. Do not mention tool names or element numbers.
 - When you cannot go on without an answer, use ask_person instead of guessing. Do not ask what you can find out.
@@ -181,6 +182,10 @@ pub fn message_text(message: &Message, max: usize) -> Option<String> {
             MessagePart::Table { table } => text += &format!("\n{}\n", tools::clip(&crate::table::table_as_markdown(table.clone()), 4_000)),
             MessagePart::Card { card } => text += &format!("\n{}\n", tools::clip(&crate::cards::card_as_text(card.clone()), 4_000)),
             MessagePart::Made { card } if !card.gone => text += &format!("\n{}\n", tools::clip(&crate::a2ui::made_card_as_text(card.clone()), 4_000)),
+            MessagePart::Forms { forms, .. } => {
+                let lines: Vec<_> = forms.iter().map(|f| format!("{}: {}", f.site, crate::broker::form_words(f.state))).collect();
+                text += &format!("\n(Forms. {})\n", lines.join(", "));
+            }
             _ => {}
         }
     }

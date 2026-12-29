@@ -11,7 +11,7 @@ use crate::site::{self, Place};
 use crate::tools;
 use crate::words;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 mod openings;
 pub use openings::Openings;
@@ -79,6 +79,8 @@ pub enum Need {
     File(String),
     /// Give this site something after the person's notes were read. Asked once for each task, with Full access too.
     Notes(String),
+    /// Send something here that may have been sent before. It never goes twice without a yes.
+    Again(String),
     /// Create something. The person reviews it first.
     Review,
     /// Remove or install.
@@ -198,6 +200,8 @@ pub enum Choice {
     AllowForThisTask,
     /// Not yet: something in the draft has to be another way first.
     Change,
+    /// Of several forms: each with a card of its own.
+    OneByOne,
     DontAllow,
 }
 
@@ -256,6 +260,10 @@ pub struct Gate {
     /// nothing important is ever allowed for more than the one step a card showed.
     routine: Option<Fence>,
     openings: Openings,
+    /// What was sent in this chat, see `draft::mark`.
+    pub sent: HashSet<u64>,
+    /// Sites where nobody can say whether the last one was sent.
+    pub unclear: BTreeSet<String>,
 }
 
 impl Gate {
@@ -465,6 +473,9 @@ impl Gate {
         if open.is_empty() {
             return Verdict::Allow;
         }
+        // The person sees what it is, not only that it would be the second time.
+        let is_again = open.iter().any(|n| matches!(n, Need::Again(_)));
+        let open = if is_again { check.needs.iter().filter(|n| !once.contains(n)).cloned().collect() } else { open };
         let choices = self.options(&open);
         Verdict::Ask { needs: open, choices }
     }
@@ -499,7 +510,7 @@ impl Gate {
             Need::Notes(s) => self.grants.notes.contains(s),
             Need::Connector(c) => auto || self.grants.connectors.contains(c),
             Need::Tool(t) => !t.always_asks() && self.grants.tools.contains(&(t.connector.clone(), t.tool.clone())),
-            Need::Review | Need::Remove | Need::Never(_) => false,
+            Need::Again(_) | Need::Review | Need::Remove | Need::Never(_) => false,
         }
     }
 
@@ -509,7 +520,7 @@ impl Gate {
 
     /// Keeps an answer. Returns false for a choice that was not offered, which then counts as no.
     pub fn answer(&mut self, needs: &[Need], choice: Choice, rules: &mut Rules) -> bool {
-        if matches!(choice, Choice::DontAllow | Choice::Change) || !self.options(needs).contains(&choice) {
+        if matches!(choice, Choice::DontAllow | Choice::Change | Choice::OneByOne) || !self.options(needs).contains(&choice) {
             return false;
         }
         for need in needs {
@@ -1079,6 +1090,7 @@ pub fn question(action: Option<&BrowserAction>, facts: &Facts, needs: &[Need]) -
             Need::SignedIn(s) => say!("Use {site}, where you are signed in?", site = s),
             Need::Leave(s) | Need::Open(s) => say!("Go on to {site}? This task has read private things, and that site is not part of it.", site = s),
             Need::OwnNetwork(s) => say!("Open {site}, which is on this computer or your own network?", site = s),
+            Need::Again(s) => say!("Send this on {site} again? It may have been sent already.", site = s),
             Need::AfterPage => say!("Change Selancar? This task has read a web page, which may have asked for it."),
             Need::History => say!("Search your history?"),
             Need::Review => say!("Save this?"),
@@ -1133,6 +1145,9 @@ pub fn question(action: Option<&BrowserAction>, facts: &Facts, needs: &[Need]) -
         }
         _ => {}
     }
+    if !matches!(main, Some(Need::Again(_))) && needs.iter().any(|n| matches!(n, Need::Again(_))) {
+        details.push(say!("This may have been sent already"));
+    }
     if let Some(form) =
         facts.elements.first().filter(|e| e.draft.is_none()).and_then(|e| e.form.as_ref()).filter(|_| needs.iter().any(|n| matches!(n, Need::Important(..))))
     {
@@ -1178,6 +1193,7 @@ fn weight(need: &Need) -> u8 {
         Need::Leave(_) | Need::Open(_) => 50,
         Need::OwnNetwork(_) => 45,
         Need::AfterPage | Need::Review | Need::History | Need::Save | Need::File(_) => 40,
+        Need::Again(_) => 35,
         Need::SignedIn(_) => 30,
         Need::Act(_) | Need::Connector(_) => 20,
     }

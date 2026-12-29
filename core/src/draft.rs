@@ -167,6 +167,22 @@ pub fn card(action: &BrowserAction, facts: &Facts, needs: &[Need]) -> Option<Dra
     Some(DraftCard { act, parts: draft.parts, gaps: draft.gaps })
 }
 
+/// Tells one message from another, to see when the same one would go out twice. Nil for what nobody could tell apart.
+pub fn mark(site: &str, action: &BrowserAction, facts: &Facts) -> Option<u64> {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let draft = facts.elements.first()?.draft.as_ref()?;
+    let typed = if let BrowserAction::TypeText { text, .. } = action { Some(text) } else { None };
+    // What a page adds unseen is often new each time, and typed words take the place of the old ones.
+    let mut parts = draft.parts.iter().filter(|p| !p.hidden && !p.text.trim().is_empty() && !(p.own && typed.is_some())).peekable();
+    if parts.peek().is_none() && typed.is_none() {
+        return None;
+    }
+    let mut hasher = DefaultHasher::new();
+    (site, typed).hash(&mut hasher);
+    parts.for_each(|p| (&p.label, p.text.trim()).hash(&mut hasher));
+    Some(hasher.finish())
+}
+
 /// What a press would buy. The shop comes from the address, also when the button lies in a part from somebody else.
 fn purchase(facts: &Facts) -> Option<DraftCard> {
     let element = facts.elements.first()?;

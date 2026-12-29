@@ -25,6 +25,10 @@ struct CardActions {
     /// Opens a site's test for people over the page in view.
     var solve: () -> Void = {}
     var showTab: () -> Void = {}
+    /// The page of one form of several, by its tab.
+    var showPage: (String) -> Void = { _ in }
+    /// For the icons of the sites on a card.
+    var icons: BrowserStore?
     /// The page it is about is in view, beside the card.
     var isTabShown: () -> Bool = { false }
 }
@@ -208,6 +212,9 @@ struct RequestCard: View {
                 ask: connectors?.keyAsk(at: words.address) ?? KeyAsk(service: words.name), actions: actions)
         case .approval:
             if let draft = request.draft { SendDraftView(draft: draft) }
+            choices
+        case .forms(let forms):
+            FormLinesView(forms: forms, icons: actions.icons, show: actions.showPage)
             choices
         case .question, .questions: choices
         }

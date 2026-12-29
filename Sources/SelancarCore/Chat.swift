@@ -33,6 +33,8 @@ public struct ChatEntry: Equatable, Sendable, Identifiable {
         case table(ResultTable)
         case card(AnswerCard)
         case composed(ComposedCard)
+        /// What became of several forms that one yes sent.
+        case forms([FormLine])
     }
 
     /// A way on, below something that ended early.
@@ -116,6 +118,8 @@ public struct ChatRequest: Equatable, Sendable {
         /// Selancar signs in with a saved login. The names on it are only for the person.
         case signIn(SignInWords)
         case connector(ConnectorWords)
+        /// One yes for several forms, each on a line.
+        case forms([FormLine])
 
         /// The words on it are the AI's. Everything else on a card comes from Selancar.
         public var isOfAI: Bool { self == .question || self == .questions }

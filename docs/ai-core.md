@@ -198,6 +198,16 @@ It is in `gate.rs`, in our own code, and the same for every AI. No tool leads to
 
 `tests/it/hostile.rs` has 40 hostile pages with an AI that obeys every one of them. Each runs in all modes. One more run with a person who says yes proves that the same steps do happen then, so the test would notice a hole.
 
+### Several forms, one yes
+
+The tool `send_forms` ([forms.rs](../core/src/broker/forms.rs)) sends 2 to 4 filled-in forms on different sites after one card.
+
+- **Read from the pages.** Each line of the card is the `DraftCard` of its button, and nothing on it is a word of the AI. A form that lacks something is looked at again every 1.5 seconds. When it is ready, the card gets another id, so a click on the one before does not count.
+- **Together go** only `Send`, `Post` and `SubmitPersonalData`, all on the site the line names. Everything else has a card of its own, also a button in a part from another site, and every form of a routine.
+- **The yes is for exactly what stood there.** `carry_out` starts with the needs and facts of the card and reads the form again. When they differ, the yes is gone and the form asks by itself.
+- **Never twice by accident.** The gate remembers what was sent (`draft::mark`) and the sites where a sending ended without a clear result: an error, a stop, or a form that still stands there as before. There `Need::Again` asks, with Full access too. A page can send what is typed into it by itself, and nobody can stop that. When a form is gone after AI filled it in, it counts as unclear.
+- **What stays in the chat** is the site and how it went, never what stood in the form.
+
 ### Macros
 
 `check_macro_step` judges one step of a macro without a chat: free, only after a yes, or never. It uses the same `needs` and `question` as everything else here. When a chat runs a macro (`run_macro`), the app asks `macro_step_may` before each step, and the rules of that chat hold: its mode, its answers, its fence, and what it has read. It is refused when no macro runs in that tab. More in [the findings](stage-4e-findings.md).
