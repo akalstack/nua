@@ -38,6 +38,9 @@ enum LaunchOptions {
         return arguments.firstIndex(of: name).flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil }
     }
 
+    /// A site app was opened and needs Selancar behind it, without a window of ours.
+    static var isForSiteApp: Bool { has(Starter.siteApp) }
+
     /// Addresses to open. One after an option belongs to that option.
     static var pages: [String] {
         arguments.indices.dropFirst().filter { arguments[$0].hasPrefix("http") && !arguments[$0 - 1].hasPrefix("--") }.map {

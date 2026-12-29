@@ -98,6 +98,10 @@ The plan has the rule. `selancar/click.cc` runs inside the page and looks at the
 
 The pages that try it are in `Tools/demo/clicks.py`. Add one there for each trick that gets through, and one for each real button that is held back. In an `onclick` say `window.open`, because `open` alone is `document.open` there and empties the page.
 
+## Sites as apps
+
+`bridge/site_apps.cc` asks Chromium to install, list, open and remove them, and Chromium makes the app shim. We changed four things: the name of the folder, the name of the browser in their menus, that a link to another site goes to a window of ours, and that links are never caught by an app (`PwaNavigationCapturing` is off). `ONLY=engine/siteapps` makes one in an empty home folder and removes it again. A build that is started by hand needs `CFFIXED_USER_HOME` for that, `HOME` alone still leads to the real one.
+
 ## Take back a change to a header
 
 The build goes by the dates of files. When a header that many files include is changed and changed back, giving it its old date saves an hour, but then **everything compiled in between has to go too**: `find out/arm64/obj -newermt <time>` finds it. Otherwise some files know one layout and some another, and pages crash in places that have nothing to do with it.

@@ -86,7 +86,7 @@ final class EngineCheck {
             ("energy", energy),
             ("failures", failures),
             ("warnings", warnings), ("proxy", proxy), ("hands", hands), ("offers", offers), ("media", media),
-            ("words", wordsOfPages),
+            ("words", wordsOfPages), ("maintext", mainText), ("readsizes", readSizes), ("siteapps", sitesAsApps),
             ("codecs", codecs),
             ("solve", solve), ("several", several), ("picture", livePicture), ("drafts", drafts), ("sending", sending),
             ("shops", shops),

@@ -75,6 +75,7 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
                 command(name, in: menu)
             }
             menu.addItem(.separator())
+            command(.installApp, in: menu)
             command(.sharePage, in: menu)
             command(.takePicture, in: menu)
             command(.printPage, in: menu)

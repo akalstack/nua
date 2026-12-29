@@ -310,6 +310,11 @@ class Handler(BaseHTTPRequestHandler):
         question = words_of(messages[last]["content"]).lower()
         done = sum(1 for m in messages[last:] if m["role"] == "assistant")
         steps = next(steps for pattern, steps in SCENES if re.search(pattern, question))
+        # A long chat is made shorter, and then some of the steps are not in it any more. The last one says where we are.
+        said = [json.loads(call["function"]["arguments"]) for call in (messages[-2].get("tool_calls") or [])] if len(messages) > 1 else []
+        while any("I know the chat so far" in words_of(m["content"]) for m in messages) and done < len(steps) - 1 \
+                and "call" in steps[done] and said == [steps[done].get("args", {})]:
+            done += 1
         return steps[min(done, len(steps) - 1)]
 
     def play(self, step, messages):

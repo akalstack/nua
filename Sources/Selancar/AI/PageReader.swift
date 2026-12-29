@@ -30,7 +30,9 @@ nonisolated enum PageReader {
         page.elements = answer.elements?.map(\.facts) ?? []
         for part in answer.parts ?? [] {
             if let path = part.frame { page.gaps.append(Page.Gap(index: page.parts.count, path: path)) }
-            if let element = part.facts {
+            if let around = part.around {
+                page.parts.append(.around(place: around))
+            } else if let element = part.facts {
                 page.parts.append(.element(facts: element.facts, value: part.value ?? ""))
             } else if let text = part.text {
                 page.parts.append(part.level.map { .heading(level: $0, text: text) } ?? .text(text: text))
@@ -97,6 +99,8 @@ nonisolated enum PageReader {
         var facts: Element?
         var value: String?
         var frame: String?
+        /// From here on it is not the main text. Empty where that comes again.
+        var around: String?
     }
 
     private struct Expected: Encodable {

@@ -36,6 +36,7 @@ public final class ChromiumEngine: BrowserEngine {
     public var blocking: (any BlockingEngine)? { self }
     /// Private windows show extensions the ones of their profile.
     public var bookmarks: (any BookmarkEngine)? { isPrivate ? nil : self }
+    public var siteApps: (any SiteAppEngine)? { isPrivate ? nil : self }
     public var bookmarkNews: (Data) -> Void = { _ in }
     public var passwordsChanged: () -> Void = {}
     public var extensionEvent: (ExtensionEvent) -> Void = { _ in }

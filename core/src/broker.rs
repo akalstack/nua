@@ -14,7 +14,7 @@ use crate::offers;
 use crate::routines::{RoutineNews, Routines};
 use crate::say::{count, say, step};
 use crate::store::{Record, Settings, Store};
-use crate::tools::{self, Numbers, Request};
+use crate::tools::{self, Numbers, Part, Request};
 use crate::{now, random_id, site};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
@@ -616,7 +616,7 @@ impl ChatState {
             Ok(Request::ReadNote { note, part }) => return self.read_note(&note, part).await,
             Ok(Request::SaveNote { note, text }) => return self.save_note(&note, &text).await,
             Ok(Request::SaveResult { name, format, text }) => match self.file_text(format, text) {
-                Ok(text) => (BrowserAction::SaveFile { name, format, text }, 1),
+                Ok(text) => (BrowserAction::SaveFile { name, format, text }, Part::FIRST),
                 Err(why) => return Reply::mistake(why),
             },
             Ok(Request::Do { action, part }) => (action, part),
@@ -625,7 +625,7 @@ impl ChatState {
                 match known {
                     Some(it) => match it.blanks.iter().find(|b| !goes_on && !blanks.contains_key(*b)) {
                         Some(blank) => return Reply::mistake(format!("Fill in the blank {}.", tools::clip(blank, 80))),
-                        None => (BrowserAction::RunMacro { tab, id: it.id, name, blanks, goes_on }, 1),
+                        None => (BrowserAction::RunMacro { tab, id: it.id, name, blanks, goes_on }, Part::FIRST),
                     },
                     None => return Reply::mistake("The person has no macro with that name for the page in this tab. Do the steps yourself."),
                 }
@@ -633,12 +633,12 @@ impl ChatState {
             Ok(Request::UsePageAction { tab, name, input }) => {
                 let known = lock(&self.offers).get(&tab).and_then(|all| all.iter().find(|o| o.name == name)).map(|o| o.id.clone());
                 match known {
-                    Some(offer) => (BrowserAction::UseOffer { tab, offer, name, input }, 1),
+                    Some(offer) => (BrowserAction::UseOffer { tab, offer, name, input }, Part::FIRST),
                     None => return Reply::mistake("The page has no action with that name. List its actions with page_actions first."),
                 }
             }
             Ok(Request::Upload { tab, element, attachment }) => match self.attachment(&attachment) {
-                Some((path, name)) => (BrowserAction::Upload { tab, element, path, name }, 1),
+                Some((path, name)) => (BrowserAction::Upload { tab, element, path, name }, Part::FIRST),
                 None => return Reply::mistake("The person attached no file with that name to this chat."),
             },
         };
@@ -648,7 +648,7 @@ impl ChatState {
 
     /// - `seen`: What the person allowed on a card of several, and the page as it was there. It holds only for exactly that.
     /// - `end`: Whether the step was done, or may have been.
-    async fn carry_out(self: &Arc<Self>, action: BrowserAction, part: usize, is_opening: bool, seen: Option<(Vec<Need>, Facts)>, end: &mut End) -> Reply {
+    async fn carry_out(self: &Arc<Self>, action: BrowserAction, part: Part, is_opening: bool, seen: Option<(Vec<Need>, Facts)>, end: &mut End) -> Reply {
         let mut step: Option<Step> = None;
         let (mut allowed, mut allowed_for) = seen.map_or((vec![], None), |(needs, facts)| (needs, Some(facts)));
         let mut asked = 0;
@@ -733,6 +733,7 @@ impl ChatState {
             let tab = facts.tab.clone();
             self.allow_for_a_moment(tab.as_ref().map(|t| t.id.clone()), check.needs.clone(), is_opening);
             let of_macro = if let BrowserAction::RunMacro { tab, .. } = &action { Some(InMacro::new(self, tab)) } else { None };
+            let is_link = facts.elements.first().is_some_and(|e| e.role == ElementRole::Link);
             *end = End::Unclear;
             let result = self.browser_call(self.shared.browser.perform(self.id.clone(), Some(shown.id.clone()), action.clone(), facts)).await;
             drop(of_macro);
@@ -763,6 +764,7 @@ impl ChatState {
                         gate.landed(&action, check.needs.iter().any(|n| matches!(n, Need::Open(_))), &outcome);
                         gate.learned(&action, &outcome);
                     }
+                    lock(&self.numbers).did(&action, is_link);
                     let Some((maker, tab)) = outcome.person_check.clone().zip(outcome.tab.clone()) else {
                         let reply = self.describe(&action, &outcome, part);
                         let reply = self.finish(step, Ok((outcome, reply)));
@@ -1091,11 +1093,11 @@ impl ChatState {
         tools::untrusted("tab titles", &lines.join("\n"))
     }
 
-    fn describe(&self, action: &BrowserAction, outcome: &Outcome, part: usize) -> Reply {
+    fn describe(&self, action: &BrowserAction, outcome: &Outcome, part: Part) -> Reply {
         match action {
             BrowserAction::ReadDownload { name } => {
                 let lines: Vec<&str> = outcome.page.iter().filter_map(|p| if let PagePart::Text { text } = p { Some(text.as_str()) } else { None }).collect();
-                let text = tools::part_of(&tools::visible_lines(&lines.join("\n")), part, self.part_chars.load(Ordering::Relaxed) as usize);
+                let text = tools::part_of(&tools::visible_lines(&lines.join("\n")), part.number, self.part_chars.load(Ordering::Relaxed) as usize);
                 return Reply { text: tools::untrusted(&format!("the file {name}"), &text), ..Default::default() };
             }
             BrowserAction::PageProblems { .. } => {

@@ -1,7 +1,7 @@
 /// Everything Selancar can do on request: from the menus, the command bar, a shortcut or a button.
 public enum BrowserCommand: String, CaseIterable, Sendable {
     case newTab, closeTab, closeOtherTabs, clearTabs, clearEarlier, reopenTab, openAddress, openCommands
-    case back, forward, reload, copyAddress, makeQuickLink
+    case back, forward, reload, copyAddress, makeQuickLink, installApp
     case showMacros, recordMacro, newMacro
     case nextTab, previousTab, focusTabs, foldTabs, togglePin, backToPin, pinThisPage, removePin, moveTabUp, moveTabDown
     case groupTabs, ungroupTabs, nameGroup, foldGroup, tidyTabs
@@ -47,6 +47,8 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
         case .copyAddress: (say("Copy Address"), "link", Shortcut("c", [.shift, .command]), say(search: "url link"))
         case .makeQuickLink:
             (say("Make a Quick Link…"), "link.badge.plus", nil, say(search: "shortcut code ticket number address"))
+        case .installApp:
+            (say("Install as App"), "dock.arrow.down.rectangle", nil, say(search: "pwa web app dock icon window own shortcut"))
         case .showMacros: (say("Macros on This Page"), "repeat", nil, say(search: "automatic clicks repeat skip run steps"))
         case .recordMacro: (say("Record a Macro"), "record.circle", nil, say(search: "repeat clicks steps automatic"))
         case .newMacro: (say("New Macro…"), "plus.circle", nil, say(search: "repeat clicks steps automatic"))
@@ -349,7 +351,8 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
         case .splitView, .openBesideMyPage, .separatePages, .movePageLeft, .movePageRight, .movePageUp, .movePageDown,
             .widenPage, .narrowPage, .equalPages, .foldPage, .unfoldPages:
             .split
-        case .openAddress, .back, .forward, .reload, .copyAddress, .makeQuickLink, .showMacros, .recordMacro, .newMacro,
+        case .openAddress, .back, .forward, .reload, .copyAddress, .makeQuickLink, .installApp, .showMacros, .recordMacro,
+            .newMacro,
             .toggleBookmark, .readerView, .readAloud, .translatePage,
             .showPlayer, .floatVideo, .liveCaptions,
             .find, .findNext,
@@ -410,7 +413,8 @@ public enum ToolbarButton: String, CaseIterable, Sendable, Identifiable {
 
 /// A place in Settings that the command bar can open.
 public enum SettingsPlace: String, CaseIterable, Sendable {
-    case search, quickLinks, macros, translation, tabUse, defaultBrowser, tabs, sidebar, earlier, glance, sleep, privacy,
+    case search, quickLinks, macros, translation, tabUse, defaultBrowser, tabs, sidebar, earlier, glance, siteApps, sleep,
+        privacy,
         permissions,
         passwords,
         extensions,
@@ -431,6 +435,7 @@ public enum SettingsPlace: String, CaseIterable, Sendable {
         case .sidebar: say("Sidebar")
         case .earlier: say("Earlier Tabs")
         case .glance: say("At a Glance")
+        case .siteApps: say("Sites as Apps")
         case .sleep: say("Memory Saving")
         case .tabUse: say("Tabs by Memory and Power")
         case .defaultBrowser: say("Default Browser")
@@ -467,6 +472,7 @@ public enum SettingsPlace: String, CaseIterable, Sendable {
         case .sidebar: say(search: "left right hide width")
         case .earlier: say(search: "unused days tidy")
         case .glance: say(search: "calendar events next meeting join")
+        case .siteApps: say(search: "pwa web app dock icon install remove")
         case .tabUse: say(search: "task manager slow battery energy ram cpu greedy")
         case .defaultBrowser: say(search: "make standard links other apps")
         case .sleep: say(search: "sleeping tabs ram awake unload")

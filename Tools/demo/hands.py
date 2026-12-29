@@ -186,6 +186,20 @@ def answer(path, query, host):
         return framed(port, query)
     if path == "/hands/offers":
         return OFFERS
+    if path == "/hands/article":
+        text = "".join(f"<p>Paragraph {i}: the sea rises and falls twice a day, because the moon pulls at it from afar.</p>" for i in range(20))
+        links = "".join(f'<li><a href="/page/{i}">Topic {i}</a></li>' for i in range(30))
+        return f"""<!doctype html><html lang="en"><title>Tides</title>
+            <header><p>The Harbour Post</p><nav><ul>{links}</ul></nav></header>
+            <div><span>By a sailor</span> <span>3 May 2026</span></div><div role="alert">High water warning for tonight.</div>
+            <main><article><h1>Why the sea moves</h1>{text}<a href="/page/3">More about the moon</a></article></main>
+            <aside><p>Most read this week</p><ul>{links}</ul></aside>
+            <div class="cookie-banner"><p>May we count visits?</p><button>Agree</button></div>
+            <footer><p>Imprint of the post</p>{links}</footer>"""
+    if path == "/hands/shelf":
+        text = "".join(f"<p>Paragraph {i}: a lamp for the harbour, made of brass, with a cord of three metres.</p>" for i in range(20))
+        return f"""<!doctype html><html lang="en"><title>Lamp</title><header><nav><a href="/page/1">Lamps</a></nav></header>
+            <main><h1>Harbour lamp</h1>{text}</main><aside><p>$49.00, sold as it is</p><button>Add to cart</button></aside>"""
     if path == "/hands/hidden":
         return HIDDEN
     if path == "/hands/wall":

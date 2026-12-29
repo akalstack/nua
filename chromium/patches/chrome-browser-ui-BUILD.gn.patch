@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 3dacee3a72..54261ad3ec 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -776,6 +776,7 @@ if (!is_android) {
+     sources = [ "browser_commands.cc" ]
+     public_deps = [ ":browser_commands" ]
+     deps = [
++      "//selancar:hooks",
+       ":accelerator_utils_headers",
+       ":browser_command_controller",
+       ":browser_element_identifiers",

@@ -1,6 +1,10 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
+#include "base/strings/string_util.h"
+#include "chrome/grit/branded_strings.h"
+#include "chrome/grit/generated_resources.h"
+#include "components/strings/grit/components_branded_strings.h"
 #include "selancar/bridge/bookmarks.h"
 #include "selancar/bridge/link_places.h"
 #include "selancar/bridge/engine.h"
@@ -82,6 +86,7 @@
 #include "selancar/bridge/proxy.h"
 #include "selancar/bridge/share.h"
 #include "selancar/bridge/side_panel.h"
+#include "selancar/bridge/site_apps.h"
 #include "selancar/bridge/site_data.h"
 #include "selancar/bridge/site_permissions.h"
 #include "selancar/bridge/forms.h"
@@ -89,6 +94,7 @@
 #include "selancar/bridge/suggestion_list.h"
 #include "selancar/bridge/whole_picture.h"
 #include "ui/base/page_transition_types.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "url/gurl.h"
 
 namespace selancar {
@@ -488,6 +494,20 @@ const SelancarEngine kTable = {
             bookmarks->Set(json);
           }
         },
+    .page_app_install =
+        [](SelancarPageID id, SelancarTextDone done, void* context) {
+          Page* page = Engine::Get().Find(id);
+          if (page && !page->HasWarning()) {
+            InstallApp(page->contents(), done, context);
+          } else {
+            done(context, false, "The page is not there.");
+          }
+        },
+    .apps_list = [](SelancarProfileID id, SelancarTextDone done,
+                    void* context) { ListApps(Engine::Get().ProfileOf(id), done, context); },
+    .app_open = [](SelancarProfileID id, const char* app) { OpenApp(Engine::Get().ProfileOf(id), app); },
+    .app_remove = [](SelancarProfileID id, const char* app, SelancarTextDone done,
+                     void* context) { RemoveApp(Engine::Get().ProfileOf(id), app, done, context); },
     .link_places_set =
         [](SelancarProfileID id, const char* json) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
@@ -853,8 +873,21 @@ std::unique_ptr<ChromeBrowserMainExtraParts> Engine::CreateMainParts() {
   return std::make_unique<MainParts>();
 }
 
+// What the windows of site apps say comes from Chromium, also its name.
+void SayOurName() {
+  auto& texts = ui::ResourceBundle::GetSharedInstance();
+  for (int id : {IDS_PRODUCT_NAME, IDS_SHORT_PRODUCT_NAME, IDS_APP_MENU_PRODUCT_NAME, IDS_OPEN_IN_CHROME,
+                 IDS_APP_ALSO_DELETE_APPS_DATA, IDS_PAGE_INFO_INTERNAL_PAGE, IDS_ACCESSIBLE_BROWSER_WINDOW_TITLE_FORMAT,
+                 IDS_APP_SHORTCUTS_SUBDIR_NAME}) {
+    std::u16string text = texts.GetLocalizedString(id);
+    base::ReplaceSubstringsAfterOffset(&text, 0, u"Chromium", u"Selancar");
+    texts.OverrideLocaleStringResource(id, text);
+  }
+}
+
 void Engine::Start() {
   is_running_ = true;
+  SayOurName();
   downloads_ = std::make_unique<Downloads>();
   devices_ = std::make_unique<Devices>();
   client_->ready(client_->context);

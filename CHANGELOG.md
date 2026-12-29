@@ -20,12 +20,14 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 - Peek at a link, float a video, translate a page on your Mac, or show it for reading
 - Have a page read aloud, copy the text in a picture, and get live captions for what a page plays. All of it happens on your Mac. Live captions need macOS 26
 - A Gallery with skills, apps, macros and themes that can grow without a new version of Selancar
+- Install a site as an app, with its own window and icon in the Dock and the sign-ins you have in Selancar
 - Themes that change the whole window, from the quiet Deep Sea to the strong Carbon, Night Drive, Orbit and Summit. You can also make one from a photo or a few words
 - In English and Indonesian
 
 **With your own AI**
 - Works with Claude Code, Codex, OpenCode, Muse, Grok Build, Antigravity, a model on your Mac or an API key. Selancar sells no AI
 - Ask about the page you are on, or hand over a task and watch it. You can take over at any time
+- Of an article AI reads the main text first and is told what was left out, so it needs less
 - Put AI's page beside yours and watch it work while you go on
 - It asks before it buys, sends or deletes something. How much it may do alone is your choice
 - Several forms on several sites go out with one yes, after you saw what stands in each

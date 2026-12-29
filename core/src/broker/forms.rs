@@ -262,7 +262,7 @@ impl ChatState {
         let before = form.facts.clone();
         let seed = was_seen.then(|| (if form.is_free { vec![] } else { form.needs.clone() }, form.facts.clone()));
         let mut end = End::default();
-        let reply = self.carry_out(form.action.clone(), 1, false, seed, &mut end).await;
+        let reply = self.carry_out(form.action.clone(), Part::FIRST, false, seed, &mut end).await;
         if end == End::Done && self.is_still_there(&form.action, &before).await {
             end = End::Unclear;
         }

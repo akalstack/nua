@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 // Change it with every change to this file. The engine refuses an interface with another version.
-#define SELANCAR_BRIDGE_VERSION 30
+#define SELANCAR_BRIDGE_VERSION 31
 
 // The same number that extensions see as the tab's id. 0 is no page.
 typedef int32_t SelancarPageID;
@@ -731,6 +731,12 @@ typedef struct SelancarEngine {
   void (*bookmarks_read)(SelancarProfileID profile, SelancarTextDone done, void* context);
   // All bookmarks of the profile in the same form. Extensions see exactly these.
   void (*bookmarks_set)(SelancarProfileID profile, const char* json);
+  // Sites as apps, with a window and an icon in the Dock of their own and the sign-ins of the profile. A private window has
+  // none. page_app_install answers with {"id", "name", "url", "isNew"}, and apps_list with a list of these.
+  void (*page_app_install)(SelancarPageID page, SelancarTextDone done, void* context);
+  void (*apps_list)(SelancarProfileID profile, SelancarTextDone done, void* context);
+  void (*app_open)(SelancarProfileID profile, const char* app);
+  void (*app_remove)(SelancarProfileID profile, const char* app, SelancarTextDone done, void* context);
   // Which sites open links that are no web pages: {"mailto": "https://mail.example/new?to=%s"}. A kind that is missing
   // goes to macOS again.
   void (*link_places_set)(SelancarProfileID profile, const char* json);

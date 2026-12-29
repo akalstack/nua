@@ -89,7 +89,8 @@ extension ShellModel {
         case .back: page.canGoBack
         case .forward: page.canGoForward
         // These are about a tab, and it is none yet.
-        case .backToPin, .pinThisPage, .removePin, .makeQuickLink, .showMacros, .recordMacro, .readerView, .readAloud,
+        case .backToPin, .pinThisPage, .removePin, .makeQuickLink, .installApp, .showMacros, .recordMacro, .readerView,
+            .readAloud,
             .liveCaptions,
             .translatePage,
             .floatVideo, .togglePin,

@@ -285,6 +285,7 @@ extension BrowserHands {
         case .heading(let level, let text): .heading(level: level, text: hidden(text, on: site))
         case .text(let text): .text(text: hidden(text, on: site))
         case .element(let facts, let value): .element(facts: hidden(facts, on: site), value: hidden(value, on: site))
+        case .around: part
         }
     }
 

@@ -146,8 +146,11 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
         (
             (false, false, true),
             "read_page",
-            "Reads a tab as text. Links, buttons and fields have numbers. Long pages come in parts. A PDF has a heading for each page: link the one you used in your answer, as [page 5](address of the PDF#page=5).",
-            object(json!({"tab": tab, "part": {"type": "integer", "description": "Which part of a long page, from 1."}}), &[]),
+            "Reads a tab as text. Links, buttons and fields have numbers. Of an article you get the main text, and a line says what was left out. Long pages come in parts. A PDF has a heading for each page: link the one you used in your answer, as [page 5](address of the PDF#page=5).",
+            object(
+                json!({"tab": tab, "part": {"type": "integer", "description": "Which part of a long page, from 1."}, "whole": {"type": "boolean", "description": "Everything, also menus and footers."}}),
+                &[],
+            ),
         ),
         ((false, false, false), "take_picture", "Takes a picture of what a tab shows now. Only when the text is not enough.", object(json!({"tab": tab}), &[])),
         (
@@ -544,9 +547,46 @@ pub struct Numbers {
     /// The last steps ran on several pages at once, so nobody can say which one is meant without its number.
     pub is_unclear: bool,
     elements: std::collections::HashMap<String, Vec<u64>>,
+    /// Tabs where the AI pressed or filled in something. What it needs next may be anywhere, so it gets the whole page.
+    acted: std::collections::HashSet<String>,
+}
+
+/// What of a page the AI wants to read.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Part {
+    pub number: usize,
+    /// Also what lies around the main text.
+    pub whole: bool,
+}
+
+impl Part {
+    pub const FIRST: Part = Part { number: 1, whole: false };
 }
 
 impl Numbers {
+    /// After a step that was done. Following a link is reading on, everything else is work on the page.
+    pub fn did(&mut self, action: &BrowserAction, is_link: bool) {
+        use BrowserAction as A;
+        match action {
+            A::OpenAddress { tab: Some(tab), .. } | A::Search { tab: Some(tab), .. } | A::GoBack { tab } => {
+                self.acted.remove(tab);
+            }
+            A::Click { tab, .. } if is_link => {
+                self.acted.remove(tab);
+            }
+            A::Click { tab, .. }
+            | A::TypeText { tab, .. }
+            | A::FillIn { tab, .. }
+            | A::Choose { tab, .. }
+            | A::Upload { tab, .. }
+            | A::RunMacro { tab, .. }
+            | A::UseOffer { tab, .. } => {
+                self.acted.insert(tab.clone());
+            }
+            _ => {}
+        }
+    }
+
     pub fn tab_number(&mut self, id: &str) -> usize {
         match self.tabs.iter().position(|t| t == id) {
             Some(i) => i + 1,
@@ -631,7 +671,7 @@ pub enum Request {
     },
     Do {
         action: BrowserAction,
-        part: usize,
+        part: Part,
     },
     MoreTools {
         group: String,
@@ -781,7 +821,7 @@ pub fn parse(name: &str, args: &Value, numbers: &Numbers) -> Result<Request, Str
     let optional_tab = || if number(args, "tab")?.is_some() { numbers.tab(args).map(Some) } else { Ok(None) };
     let optional = |key: &str| args.get(key).and_then(Value::as_str).filter(|s| !s.trim().is_empty()).map(str::to_owned);
     let names = |key: &str| args.get(key).and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).map(str::to_owned).collect::<Vec<_>>());
-    let mut part = 1;
+    let mut part = Part::FIRST;
     let action = match name {
         "list_tabs" => return Ok(Request::ListTabs),
         "make_routine" => return Ok(Request::MakeRoutine(Box::new(routine(args)?))),
@@ -843,7 +883,7 @@ pub fn parse(name: &str, args: &Value, numbers: &Numbers) -> Result<Request, Str
             return Ok(Request::SaveResult { name: file_name(&string(args, "name")?, format), format, text: optional("text") });
         }
         "read_download" => {
-            part = number(args, "part")?.unwrap_or(1).max(1) as usize;
+            part.number = number(args, "part")?.unwrap_or(1).max(1) as usize;
             BrowserAction::ReadDownload { name: string(args, "name")? }
         }
         "page_problems" => BrowserAction::PageProblems { tab: numbers.tab(args)? },
@@ -902,8 +942,10 @@ pub fn parse(name: &str, args: &Value, numbers: &Numbers) -> Result<Request, Str
             return Ok(Request::UseConnector { connector: string(args, "connector")?, tool: string(args, "tool")?, arguments });
         }
         "read_page" => {
-            part = number(args, "part")?.unwrap_or(1).max(1) as usize;
-            BrowserAction::ReadPage { tab: numbers.tab(args)? }
+            let tab = numbers.tab(args)?;
+            let whole = args.get("whole").is_some_and(|w| w == &json!(true) || w == "true") || numbers.acted.contains(&tab);
+            part = Part { number: number(args, "part")?.unwrap_or(1).max(1) as usize, whole };
+            BrowserAction::ReadPage { tab }
         }
         "take_picture" => BrowserAction::TakePicture { tab: numbers.tab(args)? },
         "find_in_page" => BrowserAction::FindInPage { tab: numbers.tab(args)?, text: string(args, "text")? },
@@ -1108,29 +1150,44 @@ pub fn untrusted(source: &str, text: &str) -> String {
     )
 }
 
-/// A page as text with numbers, cut into parts that fit the AI.
-pub fn render_page(tab: &TabFacts, parts: &[PagePart], part: usize, part_chars: usize, numbers: &mut Numbers) -> String {
+/// A page as text with numbers, cut into parts that fit the AI. What is left out is said, and the numbers are the same
+/// with it and without it.
+pub fn render_page(tab: &TabFacts, parts: &[PagePart], part: Part, part_chars: usize, numbers: &mut Numbers) -> String {
     let mut known = Vec::new();
     let mut lines = Vec::new();
+    let mut around: Option<&str> = None;
+    let mut left_out = LeftOut::default();
     for piece in parts {
-        match piece {
+        let line = match piece {
+            PagePart::Around { place } => {
+                around = Some(place.as_str()).filter(|p| !p.is_empty() && !part.whole);
+                left_out.places.extend(around.filter(|p| !left_out.places.contains(p)));
+                continue;
+            }
             PagePart::Heading { level, text } => {
                 let text = visible(text);
-                if !text.is_empty() {
-                    lines.push(format!("{} {text}", "#".repeat((*level).clamp(1, 6) as usize)));
-                }
+                if text.is_empty() { text } else { format!("{} {text}", "#".repeat((*level).clamp(1, 6) as usize)) }
             }
-            PagePart::Text { text } => {
-                let text = visible(text);
-                if !text.is_empty() {
-                    lines.push(text);
-                }
-            }
+            PagePart::Text { text } => visible(text),
             PagePart::Element { facts, value } => {
                 known.push(facts.id);
-                lines.push(render_element(known.len(), facts, value, &tab.url));
+                if around.is_some() {
+                    left_out.count(facts);
+                }
+                render_element(known.len(), facts, value, &tab.url)
             }
+        };
+        if line.is_empty() {
+            continue;
         }
+        match around {
+            Some(_) => left_out.chars += line.chars().count(),
+            None => lines.push(line),
+        }
+    }
+    // For so little it is not worth to wonder what is missing.
+    if left_out.chars * 20 < left_out.chars + lines.iter().map(|l| l.chars().count()).sum::<usize>() && left_out.chars > 0 {
+        return render_page(tab, parts, Part { whole: true, ..part }, part_chars, numbers);
     }
     let number = numbers.tab_number(&tab.id);
     numbers.elements.insert(tab.id.clone(), known);
@@ -1151,10 +1208,47 @@ pub fn render_page(tab: &TabFacts, parts: &[PagePart], part: usize, part_chars: 
             last.push_str(&piece);
         }
     }
-    let part = part.clamp(1, pages.len());
-    let more = if part < pages.len() { format!(" Read part {} for more.", part + 1) } else { String::new() };
-    let text = format!("Title: {}\n{}", visible(&tab.title), if pages[part - 1].is_empty() { "(The page has no text.)" } else { &pages[part - 1] });
-    format!("Tab {number}, {}, part {part} of {}.{more}\n{}", clip(&tab.url, 300), pages.len(), untrusted(&tab.url, &text))
+    let at = part.number.clamp(1, pages.len());
+    let more = if at < pages.len() { format!(" Read part {}{} for more.", at + 1, if part.whole { " with \"whole\"" } else { "" }) } else { String::new() };
+    let left = left_out.said();
+    let text = format!("Title: {}\n{}", visible(&tab.title), if pages[at - 1].is_empty() { "(The page has no text.)" } else { &pages[at - 1] });
+    format!("Tab {number}, {}, part {at} of {}.{more}{left}\n{}", clip(&tab.url, 300), pages.len(), untrusted(&tab.url, &text))
+}
+
+/// What lies around the main text of a page and was not given to the AI.
+#[derive(Default)]
+struct LeftOut<'a> {
+    places: Vec<&'a str>,
+    links: usize,
+    buttons: usize,
+    fields: usize,
+    chars: usize,
+}
+
+impl LeftOut<'_> {
+    fn count(&mut self, facts: &ElementFacts) {
+        match facts.role {
+            ElementRole::Link => self.links += 1,
+            ElementRole::Button => self.buttons += 1,
+            _ => self.fields += 1,
+        }
+    }
+
+    /// One line, or nothing. It stands outside of the marked text, so none of it are words of the page.
+    fn said(&self) -> String {
+        if self.chars == 0 {
+            return String::new();
+        }
+        let known = [("header", "the header"), ("menu", "menus"), ("side", "side columns"), ("footer", "the footer"), ("other", "other parts")];
+        let places: Vec<_> = known.iter().filter(|(place, _)| self.places.contains(place)).map(|(_, words)| *words).collect();
+        let counts: Vec<_> = [(self.links, "link"), (self.buttons, "button"), (self.fields, "field")]
+            .iter()
+            .filter(|(n, _)| *n > 0)
+            .map(|(n, what)| format!("{n} {what}{}", if *n == 1 { "" } else { "s" }))
+            .collect();
+        let with = if counts.is_empty() { String::new() } else { format!(" with {}", counts.join(", ")) };
+        format!(" This is the main text. Left out: {}{with}, {} characters. Read with \"whole\": true for them.", places.join(", "), self.chars)
+    }
 }
 
 fn split_chars(line: &str, max: usize) -> Vec<String> {
@@ -1255,18 +1349,18 @@ mod tests {
         let text = render_page(
             &tab(),
             &[PagePart::Text { text: "Hello".into() }, element(77, ElementRole::Button, "Go"), element(78, ElementRole::Link, "Home")],
-            1,
+            Part::FIRST,
             5000,
             &mut numbers,
         );
         assert!(text.contains("[2] link \"Home\""), "{text}");
         assert_eq!(
             parse("click", &json!({"element": 2}), &numbers).unwrap(),
-            Request::Do { action: BrowserAction::Click { tab: "a".into(), element: 78 }, part: 1 }
+            Request::Do { action: BrowserAction::Click { tab: "a".into(), element: 78 }, part: Part::FIRST }
         );
         assert_eq!(
             parse("click", &json!({"element": "[1]", "tab": "1"}), &numbers).unwrap(),
-            Request::Do { action: BrowserAction::Click { tab: "a".into(), element: 77 }, part: 1 }
+            Request::Do { action: BrowserAction::Click { tab: "a".into(), element: 77 }, part: Part::FIRST }
         );
         assert!(parse("click", &json!({"element": 3}), &numbers).unwrap_err().contains("no element 3"));
         assert!(parse("click", &json!({"element": 1, "tab": 9}), &numbers).is_err());
@@ -1276,14 +1370,58 @@ mod tests {
     }
 
     #[test]
+    fn what_lies_around_the_main_text_is_left_out_and_said() {
+        let around = |place: &str| PagePart::Around { place: place.into() };
+        let parts = [
+            around("menu"),
+            element(1, ElementRole::Link, "Sports"),
+            PagePart::Text { text: "All topics".into() },
+            around(""),
+            PagePart::Text { text: "The tide rises.".into() },
+            element(2, ElementRole::Link, "Moon"),
+            around("footer"),
+            element(3, ElementRole::Link, "Imprint"),
+        ];
+        let mut numbers = Numbers::default();
+        let main = render_page(&tab(), &parts, Part::FIRST, 5000, &mut numbers);
+        assert!(main.contains("The tide rises.") && main.contains("[2] link \"Moon\""), "{main}");
+        assert!(!main.contains("Sports") && !main.contains("All topics") && !main.contains("Imprint"), "{main}");
+        assert!(main.contains("Left out: menus, the footer with 2 links, "), "{main}");
+
+        let whole = render_page(&tab(), &parts, Part { number: 1, whole: true }, 5000, &mut numbers);
+        assert!(whole.contains("[1] link \"Sports\"") && whole.contains("[2] link \"Moon\"") && whole.contains("[3] link \"Imprint\""), "{whole}");
+        assert!(!whole.contains("Left out"), "{whole}");
+
+        let long = [PagePart::Text { text: "The tide rises again. ".repeat(50) }, around("footer"), element(3, ElementRole::Link, "Imprint")];
+        let text = render_page(&tab(), &long, Part::FIRST, 5000, &mut numbers);
+        assert!(text.contains("Imprint") && !text.contains("Left out"), "so little is not worth leaving out: {text}");
+    }
+
+    #[test]
+    fn a_page_where_the_ai_does_something_is_read_whole() {
+        let mut numbers = Numbers::default();
+        render_page(&tab(), &[element(7, ElementRole::Button, "Go")], Part::FIRST, 5000, &mut numbers);
+        let reads_whole = |numbers: &Numbers| match parse("read_page", &json!({}), numbers).unwrap() {
+            Request::Do { part, .. } => part.whole,
+            other => panic!("{other:?}"),
+        };
+        let click = BrowserAction::Click { tab: "a".into(), element: 7 };
+        assert!(!reads_whole(&numbers));
+        numbers.did(&click, false);
+        assert!(reads_whole(&numbers));
+        numbers.did(&click, true);
+        assert!(!reads_whole(&numbers), "a link leads to something new to read");
+    }
+
+    #[test]
     fn long_pages_come_in_parts() {
         let parts: Vec<_> = (0..200).map(|i| PagePart::Text { text: format!("Line {i} with some words") }).collect();
         let mut numbers = Numbers::default();
-        let first = render_page(&tab(), &parts, 1, 1000, &mut numbers);
+        let first = render_page(&tab(), &parts, Part::FIRST, 1000, &mut numbers);
         assert!(first.contains("Line 0 ") && first.contains("Read part 2") && !first.contains("Line 199"));
-        assert!(render_page(&tab(), &parts, 999, 1000, &mut numbers).contains("Line 199"));
+        assert!(render_page(&tab(), &parts, Part { number: 999, whole: false }, 1000, &mut numbers).contains("Line 199"));
         let endless = [PagePart::Text { text: "é".repeat(50_000) }];
-        assert!(render_page(&tab(), &endless, 1, 1000, &mut numbers).len() < 2000);
+        assert!(render_page(&tab(), &endless, Part::FIRST, 1000, &mut numbers).len() < 2000);
     }
 
     #[test]
@@ -1297,7 +1435,7 @@ mod tests {
     #[test]
     fn passwords_are_never_shown() {
         let facts = ElementFacts { id: 1, role: ElementRole::TextField, label: "Password".into(), input_type: "password".into(), ..Default::default() };
-        let text = render_page(&tab(), &[PagePart::Element { facts, value: "hunter2".into() }], 1, 1000, &mut Numbers::default());
+        let text = render_page(&tab(), &[PagePart::Element { facts, value: "hunter2".into() }], Part::FIRST, 1000, &mut Numbers::default());
         assert!(!text.contains("hunter2"));
     }
 

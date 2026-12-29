@@ -407,6 +407,11 @@ pub enum PagePart {
         facts: ElementFacts,
         value: String,
     },
+    /// What comes now lies around the main text: "header", "menu", "side", "footer" or "other". Empty where the main
+    /// text comes again. A page where the main text is not clear has none of these.
+    Around {
+        place: String,
+    },
 }
 
 /// An action of a page (WebMCP). The words are the page's own, the rest is what the browser knows.

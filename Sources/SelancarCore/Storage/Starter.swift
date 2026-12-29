@@ -7,6 +7,8 @@ import Foundation
 public struct Starter: Equatable, Sendable {
     /// Said by scripts/dev.sh, which people type into a terminal.
     public static let word = "--my-data"
+    /// Said by a site app that was opened while Selancar did not run. Chromium's name for it.
+    public static let siteApp = "--no-startup-window"
 
     /// macOS itself, as for a double click, the Dock or a link. Otherwise another program ran the file in the app.
     let isMacOS: Bool
@@ -28,7 +30,7 @@ public struct Starter: Equatable, Sendable {
     /// with those for trying it, it would open pages, run scripts in them and tell what they say, all with the sign-ins of the
     /// person. Chromium has more of that kind.
     public static func harmless(_ arguments: [String]) -> [String] {
-        let known: Set = [word, "--scratch", "--background", "--webkit"]
+        let known: Set = [word, "--scratch", "--background", "--webkit", siteApp]
         return arguments.prefix(1)
             + arguments.dropFirst().filter {
                 known.contains($0) || $0.hasPrefix("https://") || $0.hasPrefix("http://")

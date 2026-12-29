@@ -8,9 +8,10 @@ import SelancarEngine
 extension BrowserHands {
     /// Those that can be started in this tab. One that waits for something starts itself.
     func macros(in tab: TabID) -> [MacroFacts] {
-        guard let shell = host.shell(of: tab), shell.canUseMacros else { return [] }
+        guard let shell = host.shell(of: tab), let url = (host.model(tab)?.page?.engine as? any PageActions)?.documentURL,
+            url.scheme == "https" || url.scheme == "http"
+        else { return [] }
         let macros = shell.space.macros
-        let url = (host.model(tab)?.page?.engine as? any PageActions)?.documentURL
         return macros.fitting(url).filter { $0.trigger != .appears && macros.problem(of: $0) == nil }
             .prefix(12).map { MacroFacts($0, macros) }
     }

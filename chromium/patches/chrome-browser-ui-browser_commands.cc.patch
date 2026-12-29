@@ -1,0 +1,29 @@
+diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index 9d29638d02..3d601fcce2 100644
+--- a/chrome/browser/ui/browser_commands.cc
++++ b/chrome/browser/ui/browser_commands.cc
+@@ -214,6 +214,7 @@
+ #include "extensions/buildflags/buildflags.h"
+ #include "pdf/buildflags.h"
+ #include "printing/buildflags/buildflags.h"
++#include "selancar/hooks.h"
+ #include "rlz/buildflags/buildflags.h"
+ #include "third_party/metrics_proto/omnibox_event.pb.h"
+ #include "third_party/omnibox_proto/chrome_aim_entry_point.pb.h"
+@@ -3053,6 +3054,16 @@ BrowserWindowInterface* OpenInChrome(
+       ProfileBrowserCollection::GetForProfile(hosted_app_browser->GetProfile())
+           ->FindTabbedBrowser();
+ 
++  if (const auto open = selancar::GetHooks().open_page;
++      open && !target_browser) {
++    open(hosted_app_browser->GetProfile(),
++         hosted_app_browser->GetTabStripModel()
++             ->GetActiveWebContents()
++             ->GetVisibleURL(),
++         base::DoNothing());
++    return nullptr;
++  }
++
+   if (!target_browser) {
+     target_browser = CreateNewBrowser(hosted_app_browser, true);
+   }

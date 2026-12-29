@@ -1,0 +1,36 @@
+diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
+index a0b70b9569..74f22c429f 100644
+--- a/chrome/browser/ui/navigator/browser_navigator.cc
++++ b/chrome/browser/ui/navigator/browser_navigator.cc
+@@ -58,6 +58,7 @@
+ #include "chrome/browser/web_applications/web_app_tab_helper.h"
+ #include "chrome/common/chrome_features.h"
+ #include "chrome/common/webui_url_constants.h"
++#include "selancar/hooks.h"
+ #include "components/captive_portal/core/buildflags.h"
+ #include "components/constrained_window/constrained_window_views.h"
+ #include "components/no_state_prefetch/browser/no_state_prefetch_manager.h"
+@@ -801,6 +802,23 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+     return nullptr;
+   }
+ 
++  // Selancar: a link in the window of a site app that leads to a tab, while no
++  // window of the interface is open. Chromium would make one of its own.
++  if (const auto open = selancar::GetHooks().open_page;
++      open && source_browser &&
++      source_browser->GetType() !=
++          BrowserWindowInterface::Type::TYPE_NORMAL &&
++      (params->disposition ==
++           ui::mojom::WindowOpenDisposition::kNewForegroundTab ||
++       params->disposition ==
++           ui::mojom::WindowOpenDisposition::kNewBackgroundTab ||
++       params->disposition == ui::mojom::WindowOpenDisposition::kNewWindow) &&
++      !ProfileBrowserCollection::GetForProfile(params->initiating_profile)
++           ->FindTabbedBrowser() &&
++      open(params->initiating_profile, params->url, base::DoNothing())) {
++    return nullptr;
++  }
++
+   // Picture-in-picture browser windows must have a source contents in order for
+   // the window to function correctly. If we have no source contents to work
+   // with (e.g. if an extension popup attempts to open a PiP window), we should

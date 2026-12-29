@@ -167,10 +167,10 @@ final class Background {
     /// Whoever quits again while the note is open means it.
     @ObservationIgnored private var isTelling = false
 
-    /// The last window was closed.
-    func stayInDock() {
+    /// The last window was closed, or none was opened yet, and what was in it is still to come.
+    func stayInDock(isStart: Bool = false) {
         guard !isActive, !isEntering else { return }
-        center.restWithoutWindow()
+        if !isStart { center.restWithoutWindow() }
         (isActive, isInDock) = (true, true)
         didChange()
     }
@@ -227,8 +227,8 @@ final class Background {
         // What just changed may be told to the person first, and may change back.
         ending = Task { [weak self] in
             try? await Task.sleep(for: .seconds(2))
-            // A download that began in a window comes to its end first.
-            while self?.isActive == true, DownloadCenter.isBusy {
+            // A download that began in a window comes to its end first, and a site app needs its engine.
+            while self?.isActive == true, DownloadCenter.isBusy || SiteApps.areOpen {
                 try? await Task.sleep(for: .seconds(15), tolerance: .seconds(5))
             }
             self?.endNow()

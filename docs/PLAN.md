@@ -1616,8 +1616,31 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 - [x] **Read aloud** with the Mac's voices. It reads what is selected or the whole article, marks where it is, and has pause, a paragraph back and on, speed and voice. Without a selection it reads what the reading view would show. It ends when the page goes
 - [x] **Copy Text from Picture,** in the menu of a right click. Live Text of macOS reads it on the Mac, in about a fifth of a second. The other way of macOS took half a minute the first time, so it is only for Macs without Live Text
 - [x] **Live captions,** made on the Mac, for macOS 26 and newer. The sound comes from Chromium's own copy of what one page plays, so macOS asks for nothing and no other app is heard. English knows long talk; Indonesian uses the recognition made for dictation. macOS may load a language from Apple, only after a click. The words are not kept, also not in a private window
-- [ ] **Cast.** Before anybody has it: what it connects to, and whether it needs parts of Google
-- [ ] **Sites as apps** in the Dock. First whether macOS opens them without a warning
+- [ ] **Cast.** Looked at, not on, and waits for the owner's yes. See below
+- [x] **Sites as apps,** with **Install as App** in the File menu. See below
+
+**Cast: what it would connect to** (read in the source of our Chromium, nothing was started)
+- On a click: a question to every device in the local network (mDNS for `_googlecast._tcp`, and SSDP to 239.255.255.250). On the Mac Chromium asks only after a click on Cast, and macOS asks the person first whether Selancar may look in the local network. From then on it repeats until Selancar quits.
+- To the chosen device: a TLS connection on port 8009, and the encrypted picture and sound of the tab over UDP. Nothing of that leaves the local network.
+- The device itself loads its receiver from Google, and for videos of a site the player of that site. So Google knows that the device is used, as with every Chromecast.
+- Sites that offer Cast themselves load Google's script from gstatic.com, as they do today in every browser. With Cast on, that script finds something to talk to.
+- No closed part of Google is needed: all of it is in Chromium under the BSD license. The certificates that prove a real device are in there too. "Google Cast" is a brand of Google, so the button would only say **Cast**.
+- To do after a yes: the switch, a button and a list of devices in our look, one line on the privacy page, and a try with a real device.
+
+**Sites as apps**
+- They are Chromium's own app shims: a small app in `~/Applications/Selancar Apps` with the icon of the site, its own process, window, Dock icon and menu bar. It uses the sign-ins of the profile it was made in. A private window has none.
+- Each is signed on the Mac itself, without our certificate. macOS 27.0.1 opens one without a warning, also beside a Selancar that came as a notarized download, because the app is made on the Mac and was never downloaded. Other versions of macOS were not tried.
+- One that is opened while Selancar does not run starts it without a window. Quitting Selancar closes them too, and closing them leaves Selancar as it is.
+- A link to another site opens in Selancar. A link in Selancar to a site that is an app stays in Selancar.
+- They are listed in Settings > Tabs, and Undo or **Remove** takes out the app with everything it put on the Mac. What the site keeps stays in the profile.
+- The window is Chromium's, with a small menu at the right. It has none of our bars, no AI and no reading aloud.
+
+**The main text of a page for AI**
+- `read_page` gives the main text of an article. One line says what was left out, such as "menus, the footer with 41 links, 2 480 characters", and `"whole": true` gives all of it. The numbers of links, buttons and fields are the same in both.
+- The whole page comes when the main text is not clear: search results, lists, shops and everything with a buy button, forms with more than two fields, apps, a page with little text, and every page where AI pressed or filled in something. Also when less than a twentieth would be left out.
+- Never left out: the title, dates, warnings, dialogs, cookie questions, fields to sign in, and what lies over the page.
+- Measured on 28 public pages on 2026-12-29 with `make test ONLY=engine/readsizes`. It saves less than hoped. News, health and government pages: BBC 26%, WHO 20%, GOV.UK 28%, Mozilla 19%, the Rust blog 10%, Python's documentation 9%. MDN, Wikipedia, GitHub and long essays: 0 to 5%, because the text itself is long. Eleven pages stayed whole as they should: front pages, search results, a shop, a map, a form, a recipe, a standard and a book. Five sites showed a test, a consent page or an error instead of the page.
+- Everything that was left out was read by eye. A headline and two dates were missing at first and stay now, except one date at the WHO that stands loose among links to other languages. The line about what was left out covers that.
 
 ### Later, not in version 1
 - Intel Macs

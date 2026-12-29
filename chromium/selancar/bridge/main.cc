@@ -46,6 +46,8 @@ constexpr std::string_view kOn =
 // Parts that only work with Google's servers and that Selancar has no place for.
 constexpr std::string_view kOff =
     "AimEnabled,Glic,LensOverlay,MediaRouter,OptimizationHints,OptimizationTargetPrediction,AutofillServerCommunication,"
+    // A link stays in the browser, also when its site is an app here.
+    "PwaNavigationCapturing,"
     // The window of macOS for sharing cannot leave out private windows, and knows no tabs.
     "UseSCContentSharingPicker,"
     // A window of Chromium's own over the tab, which has no place here, instead of the page that says it is not encrypted.

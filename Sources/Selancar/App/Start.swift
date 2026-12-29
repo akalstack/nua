@@ -15,7 +15,9 @@ public func startSelancar() {
     }
     AppLanguage.start()
     // Not for the ones we try things with. Those are started by a script, and take options.
-    if !LaunchOptions.takesAll, !LaunchOptions.usesScratch, !LaunchOptions.has("--background"), !Background.willReturn() {
+    if !LaunchOptions.takesAll, !LaunchOptions.usesScratch, !LaunchOptions.has("--background"), !LaunchOptions.isForSiteApp,
+        !Background.willReturn()
+    {
         MoveToApplications.offerOnce()
     }
     // After an update in the background, and beside a person who works on the same Mac. At login macOS says so only later.

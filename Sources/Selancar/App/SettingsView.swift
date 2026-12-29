@@ -14,7 +14,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     init(_ place: SettingsPlace) {
         self =
             switch place {
-            case .tabs, .sidebar, .earlier, .glance, .sleep, .tabUse: .tabs
+            case .tabs, .sidebar, .earlier, .glance, .siteApps, .sleep, .tabUse: .tabs
             case .privacy, .permissions: .privacy
             case .passwords: .passwords
             case .extensions: .extensions
@@ -456,6 +456,7 @@ private struct TabSettings: View {
         }
         .settings(.earlier)
         if !shell.space.isPrivate { GlanceSettings(glances: shell.space.glances) }
+        if !shell.space.isPrivate, let apps = shell.space.engine.siteApps { SiteAppSettings(engine: apps) }
     }
 }
 

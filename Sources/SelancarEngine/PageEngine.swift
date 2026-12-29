@@ -192,6 +192,8 @@ public protocol PageEngine: AnyObject {
     func wholePicture() async -> CGImage?
     /// As it would be printed. Nil when the engine cannot.
     func pdf() async -> Data?
+    /// Its site gets a window and a Dock icon of its own. One that is there already comes back as it is. Nil when it cannot.
+    func installAsApp() async -> SiteApp?
     /// Ends the page for good. The engine may free everything it holds.
     func close()
 }
@@ -201,6 +203,7 @@ extension PageEngine {
     public func blockedCount() -> Int? { nil }
     public func wholePicture() async -> CGImage? { await snapshot() }
     public func pdf() async -> Data? { nil }
+    public func installAsApp() async -> SiteApp? { nil }
     public func topEdge() async -> CGImage? { await snapshot() }
     public var ground: NSColor? { nil }
     public var playsProtected: Bool { false }
@@ -398,6 +401,8 @@ public protocol BrowserEngine: AnyObject {
     var forms: (any FormEngine)? { get }
     /// The copy of the bookmarks that extensions see. Nil when the engine has none, as for a private window.
     var bookmarks: (any BookmarkEngine)? { get }
+    /// Sites with a window of their own. Nil when the engine cannot make any, as for a private window.
+    var siteApps: (any SiteAppEngine)? { get }
 
     /// What works on its pages. Shown where two engines stand beside each other.
     var abilities: Set<EngineAbility> { get }
@@ -491,6 +496,7 @@ extension BrowserEngine {
     public var blocking: (any BlockingEngine)? { nil }
     public var forms: (any FormEngine)? { nil }
     public var bookmarks: (any BookmarkEngine)? { nil }
+    public var siteApps: (any SiteAppEngine)? { nil }
     public func arrange(_ pages: [any PageEngine], pinnedCount: Int, active: (any PageEngine)?, in window: NSWindow) {}
     public func setGroups(_ groups: [EngineTabGroup], in window: NSWindow) {}
     public func attach(to window: NSWindow) {}

@@ -88,6 +88,7 @@ private final class HiddenPage: PageEngineDelegate, PageGuardian {
             case .heading(_, let text), .text(let text): text
             // What a link says is often the news. What stands in a field is the person's.
             case .element(let facts, _): facts.role == .link ? facts.label : nil
+            case .around: nil
             }
         }
         .map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }.filter { !$0.isEmpty }.joined(separator: "\n")

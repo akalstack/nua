@@ -92,9 +92,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Background.returns() || LaunchOptions.has("--background")
             || LoginItem.isLogin(NSAppleEventManager.shared().currentAppleEvent)
         NSApp.setActivationPolicy(behind || HandsOff.isOn ? .accessory : .regular)
-        if !behind { Front.come() }
+        let forSiteApp = !behind && LaunchOptions.isForSiteApp
+        if !behind, !forSiteApp { Front.come() }
         Task {
-            await center.start(behind: behind)
+            await center.start(behind: behind || forSiteApp)
+            if forSiteApp {
+                // As after the last window was closed: a click in the Dock opens what was there.
+                center.background.stayInDock(isStart: true)
+                isReady = true
+                open(waiting)
+                waiting = []
+                return
+            }
             if behind {
                 center.background.begin()
                 isReady = true

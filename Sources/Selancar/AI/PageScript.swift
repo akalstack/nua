@@ -295,6 +295,8 @@ enum PageScript {
           const skipped = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'META', 'LINK', 'OBJECT', 'EMBED']);
           const inline = new Set(['inline', 'inline-block', 'contents', 'inline-flex', 'ruby']);
 
+          \#(mainTools)
+
           const read = () => {
             remember();
             const parts = [];
@@ -305,8 +307,23 @@ enum PageScript {
               if (text) { size += text.length; parts.push({ text }); }
               if (size > 400000 || count > 3000) isFull = true;
             };
+            const main = mainOf(), above = new Set();
+            for (let up = main; up; up = up.parentElement || up.getRootNode().host) above.add(up);
+            // 'above' holds the main text and what lies around it.
+            let place = main ? 'above' : 'main';
+            const say = around => { flush(); parts.push({ around }); };
             const walk = node => {
               if (isFull) return;
+              if (!main || place === 'main' || node.nodeType !== 1 || skipped.has(node.tagName)) return look(node);
+              const before = place, isAround = place.startsWith('around');
+              place = node === main ? 'main' : above.has(node) ? 'above' : isShown(node) && isKept(node) ? 'main' : isAround ? place : 'around ' + kindAround(node);
+              const isNew = isAround !== place.startsWith('around');
+              if (isNew) say(isAround ? '' : place.slice(7));
+              look(node);
+              place = before;
+              if (isNew) say(isAround ? before.slice(7) : '');
+            };
+            const look = node => {
               if (node.nodeType === 3) { words += node.data; return; }
               if (node.nodeType !== 1 || skipped.has(node.tagName)) return;
               if (node.tagName === 'IFRAME' || node.tagName === 'FRAME') return frame(node);
@@ -354,6 +371,7 @@ enum PageScript {
             };
             if (document.body) walk(document.body);
             flush();
+            if (isFull && main) parts.push({ around: '' });
             if (isFull) parts.push({ text: '(The page is longer. The rest was left out.)' });
             return { url: hideIn(location.href), title: hide(document.title), parts, signsIn: signsIn() };
           };

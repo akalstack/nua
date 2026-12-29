@@ -1277,6 +1277,7 @@ final class ShellModel {
         case .reload: page != nil
         case .copyAddress: page?.url != nil
         case .makeQuickLink: canMakeQuickLink
+        case .installApp: canInstallApp
         case .showMacros: canUseMacros
         case .recordMacro: canRecord
         case .newMacro: !space.isPrivate
@@ -1411,6 +1412,7 @@ final class ShellModel {
         case .forward: goForward(from: origin)
         case .reload: store.activePage?.engine.reload()
         case .makeQuickLink: makeQuickLink()
+        case .installApp: installApp()
         case .showMacros: openMacros(!macroDesk.isOpen)
         case .recordMacro: startRecording()
         case .newMacro: newMacro()
