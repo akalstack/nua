@@ -28,6 +28,7 @@ public struct TabSlot: Equatable, Sendable {
 public struct TabList: Equatable, Sendable {
     private(set) var tree = TabTree() {
         didSet {
+            tree.keepHomes()
             tabs = tree.flat
             if !tree.aside.isEmpty || !aside.isEmpty { aside = tree.flatAside }
         }
@@ -38,6 +39,8 @@ public struct TabList: Equatable, Sendable {
     public private(set) var aside: [BrowserTab] = []
     /// Saved before tasks had tabs of their own: those may still lie in the list.
     public private(set) var isFromBeforeTasks = false
+    /// Saved while a pinned tab went when it was closed, and only an "App" stayed.
+    public private(set) var isFromBeforePins = false
     public private(set) var activeID: TabID?
     /// In the sidebar only the tab in view shows. Each window remembers it for itself, with its tabs.
     public var isListFolded = false
@@ -57,7 +60,7 @@ public struct TabList: Equatable, Sendable {
     public var active: BrowserTab? { activeID.flatMap { self[$0] } }
     public var pinned: [BrowserTab] { tabs.filter(\.isPinned) }
     public var regular: [BrowserTab] { tabs.filter { !$0.isPinned } }
-    public var canReopen: Bool { !recentlyClosed.isEmpty }
+    public var canReopen: Bool { recentlyClosed.contains { !isBack($0) } }
     public var groups: [TabGroup] { tree.groups }
 
     /// With the tabs of tasks.
@@ -101,22 +104,46 @@ public struct TabList: Equatable, Sendable {
     }
 
     /// - Parameter remembers: False for a tab that was never used, so reopening skips it.
-    public mutating func close(_ id: TabID, remembers: Bool = true) { close([id], remembers: remembers) }
+    public mutating func close(_ id: TabID, remembers: Bool = true, keepsPins: Bool = false) {
+        close([id], remembers: remembers, keepsPins: keepsPins)
+    }
 
     /// Closes several at once. They also come back together.
-    public mutating func close(_ ids: [TabID], remembers: Bool = true) {
-        let gone = Set(ids).intersection(all.map(\.id))
-        guard !gone.isEmpty else { return }
+    /// - Parameter keepsPins: Of a pinned tab only the page goes. Its place stays, with the address it was pinned with.
+    public mutating func close(_ ids: [TabID], remembers: Bool = true, keepsPins: Bool = false) {
+        let ids = Set(ids)
+        let resting = keepsPins ? Set(pinned.filter { ids.contains($0.id) && !$0.isClosed && $0.home != nil }.map(\.id)) : []
+        let gone = ids.intersection(all.map(\.id)).subtracting(keepsPins ? pinned.filter { $0.home != nil }.map(\.id) : [])
+        let closing = gone.union(resting)
+        guard !closing.isEmpty else { return }
         if remembers {
             recentlyClosed.append(
-                ClosedTabs(ids: all.map(\.id).filter(gone.contains), before: tree, active: activeID))
+                ClosedTabs(ids: all.map(\.id).filter(closing.contains), before: tree, active: activeID))
         }
         if recentlyClosed.count > Self.closedLimit { recentlyClosed.removeFirst() }
-        let next = activeID.map { gone.contains($0) ? neighbor(ofClosing: $0, gone) : $0 } ?? nil
+        let next = activeID.map { closing.contains($0) ? neighbor(ofClosing: $0, closing) : $0 } ?? nil
+        // The pages beside it stay together, without it.
+        for id in resting { takeOut(id) }
         tree.mapUnits { $0.without(gone) }
         tree.removeEmptyGroups()
+        for id in resting {
+            tree.update(id) {
+                // What an article was called says nothing about the site.
+                if $0.hasLeftHome { $0.title = "" }
+                $0.url = $0.home
+                $0.closed = true
+            }
+        }
         activeID = next
         if let next { show(next) }
+    }
+
+    /// A site that waits in its place and was never opened.
+    public mutating func addPinned(_ url: URL, title: String) -> TabID {
+        var tab = BrowserTab(id: TabID(), url: url, title: title)
+        tab.closed = true
+        tree.pinned.append(TabTree.Unit(tab))
+        return tab.id
     }
 
     /// What **Clear** may close: the tabs of the list, also those in groups. Pinned tabs stay, what is in Earlier is out of the
@@ -136,8 +163,10 @@ public struct TabList: Equatable, Sendable {
 
     /// Where to go when the tab in view closes: another page of its split view, Settings from the page for its rare things,
     /// the page that opened it, the next
-    /// tab in the list, or the one before.
-    private func neighbor(ofClosing id: TabID, _ gone: Set<TabID>) -> TabID? {
+    /// tab in the list, or the one before. After a pinned tab it is the tab used last. A closed pinned tab is never opened for
+    /// it: nil then, and also when there is no other.
+    private func neighbor(ofClosing id: TabID, _ closing: Set<TabID>) -> TabID? {
+        let gone = closing.union(pinned.filter(\.isClosed).map(\.id))
         if let unit = tree.unit(of: id) {
             let mates = unit.ids.filter { !gone.contains($0) }
             // A folded one opens only when there is no other.
@@ -150,7 +179,7 @@ public struct TabList: Equatable, Sendable {
         }
         if let opener = self[id]?.opener, self[opener] != nil, !gone.contains(opener) { return opener }
         // From the page of a task back to the person's own.
-        if self[id]?.task != nil { return lastOwn(without: gone) }
+        if self[id]?.task != nil || self[id]?.isPinned == true { return lastOwn(without: gone) }
         let visible = outline().tabs
         for order in [visible, tabs.map(\.id)] {
             guard let index = order.firstIndex(of: id) else { continue }
@@ -164,40 +193,51 @@ public struct TabList: Equatable, Sendable {
     }
 
     /// The person's tab that was in view last.
-    public var lastOwn: TabID? { lastOwn(without: []) }
+    public var lastOwn: TabID? { lastOwn(without: Set(pinned.filter(\.isClosed).map(\.id))) }
     private func lastOwn(without gone: Set<TabID>) -> TabID? {
         tabs.filter { !gone.contains($0.id) }.max { $0.lastUsed < $1.lastUsed }?.id
-    }
-
-    /// Goes to the tab that would come after closing this one. An App stays in the list.
-    public mutating func leave(_ id: TabID) {
-        guard id == activeID, let next = neighbor(ofClosing: id, [id]) else { return }
-        show(next)
     }
 
     /// Brings back what was closed last with the same identity, so a closing animation can turn around.
     @discardableResult
     public mutating func reopen() -> [TabID] {
-        guard let closed = recentlyClosed.popLast() else { return [] }
-        return reopen(closed)
+        while let closed = recentlyClosed.popLast() {
+            let back = reopen(closed)
+            if !back.isEmpty { return back }
+        }
+        return []
+    }
+
+    /// Also when a pinned tab was only clicked meanwhile.
+    private func isBack(_ closed: ClosedTabs) -> Bool {
+        closed.ids.allSatisfy { id in self[id].map { !$0.isClosed || closed.before.isClosed(id) } ?? false }
     }
 
     /// Brings back tabs that were closed together, also when others were closed since. The tab in view stays.
     public mutating func reopen(_ ids: Set<TabID>) -> [TabID] {
         guard let index = recentlyClosed.lastIndex(where: { !ids.isDisjoint(with: $0.ids) }) else { return [] }
-        var closed = recentlyClosed.remove(at: index)
-        let view = activeID
-        closed.active = nil
-        let back = reopen(closed)
-        activeID = view ?? activeID
-        return back
+        return reopen(recentlyClosed.remove(at: index), shows: activeID == nil)
     }
 
-    private mutating func reopen(_ closed: ClosedTabs) -> [TabID] {
-        for id in closed.ids where self[id] == nil { restore(id, from: closed.before) }
-        let ids = closed.ids.filter { self[$0] != nil }
+    private mutating func reopen(_ closed: ClosedTabs, shows: Bool = true) -> [TabID] {
+        var ids: [TabID] = []
+        for id in closed.ids {
+            if self[id] == nil {
+                restore(id, from: closed.before)
+            } else if self[id]?.isClosed == true, let was = closed.before.unit(of: id)?.tabs.first(where: { $0.id == id }),
+                !was.isClosed
+            {
+                // The pinned tab stayed. Its page is the one it had.
+                tree.update(id) { ($0.url, $0.title, $0.closed) = (was.url, was.title, nil) }
+            } else {
+                continue
+            }
+            if self[id] != nil { ids.append(id) }
+        }
         // Not for tabs that closed in the background: those come back there.
-        if let id = closed.active.flatMap({ ids.contains($0) ? $0 : nil }) ?? (ids.count == 1 ? ids[0] : nil) { show(id) }
+        if shows, let id = closed.active.flatMap({ ids.contains($0) ? $0 : nil }) ?? (ids.count == 1 ? ids[0] : nil) {
+            show(id)
+        }
         return ids
     }
 
@@ -256,6 +296,7 @@ public struct TabList: Equatable, Sendable {
             unit.split?.unfold(id)
             for index in unit.tabs.indices {
                 unit.tabs[index].isEarlier = false
+                unit.tabs[index].closed = nil
                 unit.tabs[index].lastUsed = now
             }
             return unit
@@ -376,9 +417,9 @@ public struct TabList: Equatable, Sendable {
         move(ids, to: TabSlot(isPinned: isPinned, index: isPinned ? pinned.count : 0))
     }
 
-    /// An App is pinned and has an address to go back to. Nil makes it an ordinary pinned tab.
-    public mutating func setHome(_ home: URL?, _ id: TabID) {
-        if home != nil { setPinned(true, id) }
+    /// The address a pinned tab goes back to.
+    public mutating func setHome(_ home: URL, _ id: TabID) {
+        guard self[id]?.isPinned == true else { return }
         tree.update(id) { $0.home = home }
     }
 
@@ -419,7 +460,7 @@ public struct TabList: Equatable, Sendable {
         var next = old.tree
         next.mapUnits { unit in
             var unit = unit
-            for index in unit.tabs.indices { unit.tabs[index] = now[unit.tabs[index].id] ?? unit.tabs[index] }
+            for index in unit.tabs.indices { unit.tabs[index] = unit.tabs[index].now(now) }
             return unit
         }
         // A task may have opened something meanwhile.
@@ -434,7 +475,7 @@ public struct TabList: Equatable, Sendable {
         var next = old.tree
         next.mapUnits { unit in
             guard var left = unit.without(Set(unit.ids.filter { now[$0] == nil })) else { return nil }
-            for index in left.tabs.indices { left.tabs[index] = now[left.tabs[index].id] ?? left.tabs[index] }
+            for index in left.tabs.indices { left.tabs[index] = left.tabs[index].now(now) }
             return left
         }
         next.removeEmptyGroups()
@@ -736,8 +777,8 @@ public struct TabList: Equatable, Sendable {
                 continue
             }
             tab.task = nil
-            tree.items.append(.unit(TabTree.Unit(tab)))
-            if isPinned { setPinned(true, tab.id) }
+            // Straight to its place, so it keeps the address of the pin.
+            if isPinned { tree.pinned.append(TabTree.Unit(tab)) } else { tree.items.append(.unit(TabTree.Unit(tab))) }
         }
         let ids = moved.map(\.id)
         if let split, Set(split.panes) == Set(ids) { join(ids, layout: split, at: first.id) }
@@ -746,12 +787,23 @@ public struct TabList: Equatable, Sendable {
 
     // MARK: Page updates
 
+    /// A closed tab has none, so it is open again.
     public mutating func update(_ id: TabID, url: URL?, title: String) {
-        guard let tab = self[id], tab.url != url || tab.title != title else { return }
+        guard let tab = self[id], tab.url != url || tab.title != title || tab.isClosed else { return }
         tree.update(id) {
             $0.url = url
             $0.title = title
+            $0.closed = nil
         }
+    }
+}
+
+extension BrowserTab {
+    /// What it is by now, still pinned to the address it had.
+    fileprivate func now(_ all: [TabID: BrowserTab]) -> BrowserTab {
+        guard var tab = all[id] else { return self }
+        if tab.home == nil { tab.home = home }
+        return tab
     }
 }
 
@@ -759,7 +811,7 @@ public struct TabList: Equatable, Sendable {
 
 /// What a restart needs. Stage 1B decides when it is written.
 extension TabList: Codable {
-    private enum CodingKeys: String, CodingKey { case tree, active, aside, isListFolded }
+    private enum CodingKeys: String, CodingKey { case tree, active, aside, isListFolded, pinsStay }
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -767,6 +819,9 @@ extension TabList: Codable {
         let aside = try values.decodeIfPresent([TabTree.Unit].self, forKey: .aside)
         isFromBeforeTasks = aside == nil
         tree.aside = aside ?? []
+        // Pinned tabs and Apps became one thing. An App keeps its address, and a pinned tab gets the one it shows.
+        isFromBeforePins = try values.decodeIfPresent(Bool.self, forKey: .pinsStay) != true && !tree.pinned.isEmpty
+        tree.keepHomes()
         tabs = tree.flat
         self.aside = tree.flatAside
         activeID = try values.decodeIfPresent(TabID.self, forKey: .active).flatMap { id in
@@ -780,6 +835,7 @@ extension TabList: Codable {
         try values.encode(tree, forKey: .tree)
         if !isFromBeforeTasks || !tree.aside.isEmpty { try values.encode(tree.aside, forKey: .aside) }
         try values.encodeIfPresent(activeID, forKey: .active)
+        try values.encode(true, forKey: .pinsStay)
         if isListFolded { try values.encode(true, forKey: .isListFolded) }
     }
 }

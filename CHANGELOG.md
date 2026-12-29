@@ -8,6 +8,7 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 
 **Browsing**
 - Tabs in the sidebar or on top, with groups, pinned tabs and up to four pages side by side
+- A pinned tab stays when you close it. Only its page goes, and a click opens it again
 - One input for addresses, searches and questions
 - Profiles, private windows, bookmarks, history, downloads and extensions from the Chrome Web Store
 - Extensions can work with your bookmarks, and you can undo it when one changes many

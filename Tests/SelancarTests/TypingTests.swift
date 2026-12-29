@@ -22,7 +22,7 @@ extension AppTests {
         /// Sleeping tabs with names, and one page in view.
         private func open(_ count: Int = 300) async {
             for index in 0..<count {
-                store.addSleeping(URL(string: "https://tab\(index).example/")!, title: "Wave report \(index)", asApp: false)
+                store.addSleeping(URL(string: "https://tab\(index).example/")!, title: "Wave report \(index)", isPinned: false)
             }
             store.open(URL(string: "https://here.example/")!, from: .keyboard)
             await window.rest()

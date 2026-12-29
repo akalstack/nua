@@ -48,7 +48,7 @@ final class Glance {
     func kind(of tab: TabID) -> Kind? {
         guard !shell.space.isPrivate, let pinned = shell.store.tabs[tab], pinned.isPinned else { return nil }
         if shell.media.items[tab] != nil { return .player }
-        switch GlanceSite(pinned.isApp ? pinned.home ?? pinned.url : pinned.url) {
+        switch GlanceSite(pinned.home ?? pinned.url) {
         case .calendar: return glances.state == nil ? nil : .calendar
         case .gitHub: return gitHubIsConnected ? .gitHub : nil
         case nil: return nil

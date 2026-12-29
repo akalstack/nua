@@ -128,14 +128,15 @@ final class Importer {
             return .done(ImportedData.summary(bookmarks: 0, history: result.history, tabs: 0))
         default:
             guard !data.tabs.isEmpty else { return .done(say("No open tabs there")) }
-            let apps = data.tabs.filter(\.isApp).map(\.title), count = store.add(data)
-            add((apps.isEmpty ? data.tabs.map(\.title) : apps), first: true)
+            let pins = data.tabs.filter(\.isFavorite).map(\.title), count = store.add(data)
+            add((pins.isEmpty ? data.tabs.map(\.title) : pins), first: true)
             guard count > 0 else { return .done(say("You already had the tabs")) }
             // Arc and Zen have other words for the same things.
             let words =
-                apps.isEmpty
+                pins.isEmpty
                 ? nil
-                : data.groups.isEmpty ? say("Favorites are Apps here") : say("Favorites are Apps here, and spaces are groups")
+                : data.groups.isEmpty
+                    ? say("Favorites are pinned tabs here") : say("Favorites are pinned tabs here, and spaces are groups")
             let text = ImportedData.summary(bookmarks: 0, history: 0, tabs: count)
             return .done([text, words].compactMap(\.self).joined(separator: ". "))
         }

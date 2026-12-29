@@ -48,7 +48,7 @@ An app you build yourself is not signed by a registered developer. Build it on t
 | Cmd+T | New tab |
 | Cmd+L | Edit the current address |
 | Cmd+Shift+P | Commands |
-| Cmd+W, Cmd+Shift+T | Close tab, reopen it |
+| Cmd+W, Cmd+Shift+T | Close tab, reopen it. A pinned tab only closes its page and stays |
 | Cmd+1 to Cmd+8, Cmd+9 | Go to a tab, go to the last one |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next, previous tab |
 | Shift+click, Cmd+click | Select several tabs |

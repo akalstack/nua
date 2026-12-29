@@ -595,8 +595,8 @@ final class EngineCheck {
 
     /// What the parts before this one left open.
     func leaveOneTab() {
-        // An App stays when it is closed.
-        for tab in store.tabs.tabs where tab.isApp { shell.toggleApp(tab.id, from: .keyboard) }
+        // A pinned tab stays when it is closed.
+        store.close(store.tabs.pinned.map(\.id), from: .keyboard, removesPins: true)
         while store.tabs.tabs.count > 1 { store.close(store.tabs.tabs.last!.id, from: .keyboard) }
     }
 

@@ -165,14 +165,14 @@ extension EngineCheck {
     }
 
     private func app(_ id: TabID) async {
-        shell.toggleApp(id, from: .keyboard)
+        store.setPinned(true, [id], from: .keyboard)
         let count = store.tabs.tabs.count
         await tap("far")
         check(
-            "in an App a click on a link to another site opens it over the App",
+            "in a pinned tab a click on a link to another site opens it over the tab",
             await wait { self.shell.peekPage?.url?.host() == "tides.localhost" } && store.tabs.tabs.count == count)
         shell.closePeek(from: .keyboard, always: true)
         await pause(0.2)
-        shell.toggleApp(id, from: .keyboard)
+        store.setPinned(false, [id], from: .keyboard)
     }
 }

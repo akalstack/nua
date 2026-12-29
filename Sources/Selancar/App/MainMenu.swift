@@ -156,7 +156,9 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
         add(say("Tabs"), to: main) { menu in
             for name in [BrowserCommand.nextTab, .previousTab, .focusTabs, .foldTabs] { command(name, in: menu) }
             menu.addItem(.separator())
-            for name in [BrowserCommand.togglePin, .toggleApp, .moveTabUp, .moveTabDown] { command(name, in: menu) }
+            for name in [BrowserCommand.togglePin, .backToPin, .pinThisPage, .removePin, .moveTabUp, .moveTabDown] {
+                command(name, in: menu)
+            }
             menu.addItem(.separator())
             for name in [BrowserCommand.groupTabs, .ungroupTabs, .nameGroup, .foldGroup] { command(name, in: menu) }
             if shell.ai.isOn(.tidy) { command(.tidyTabs, in: menu) }

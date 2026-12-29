@@ -465,7 +465,7 @@ extension AppTests {
         private func addTabs(_ titles: [String], site: String) -> [TabID] {
             titles.map { title in
                 let url = URL(string: "https://\(site)/secret-path?q=\(title.count)\(title.prefix(1))")!
-                shell.store.addSleeping(url, title: title, asApp: false)
+                shell.store.addSleeping(url, title: title, isPinned: false)
                 return shell.store.tabs.tabs.first { $0.url == url }!.id
             }
         }

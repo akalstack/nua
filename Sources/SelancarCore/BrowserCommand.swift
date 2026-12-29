@@ -3,7 +3,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
     case newTab, closeTab, closeOtherTabs, clearTabs, reopenTab, openAddress, openCommands
     case back, forward, reload, copyAddress, makeQuickLink
     case showMacros, recordMacro, newMacro
-    case nextTab, previousTab, focusTabs, foldTabs, togglePin, toggleApp, moveTabUp, moveTabDown
+    case nextTab, previousTab, focusTabs, foldTabs, togglePin, backToPin, pinThisPage, removePin, moveTabUp, moveTabDown
     case groupTabs, ungroupTabs, nameGroup, foldGroup, tidyTabs
     case splitView, separatePages, movePageLeft, movePageRight, movePageUp, movePageDown, widenPage, narrowPage, equalPages
     case foldPage, unfoldPages
@@ -53,7 +53,9 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
             (say("Go to Tab List"), "list.bullet", Shortcut("t", [.option, .command]), say(search: "select keyboard focus"))
         case .foldTabs: (say("Fold or Open Tab List"), "rectangle.compress.vertical", nil, say(search: "hide collapse tabs"))
         case .togglePin: (say("Pin or Unpin Tab"), "pin", Shortcut("d", [.shift, .command]), "")
-        case .toggleApp: (say("Keep Site as App"), "app.badge", nil, say(search: "pin remove app"))
+        case .backToPin: (say("Back to Pinned Page"), "arrow.uturn.left", nil, say(search: "pin home site"))
+        case .pinThisPage: (say("Use This Page for the Pin"), "pin.circle", nil, say(search: "pin address home change"))
+        case .removePin: (say("Remove Pinned Tab"), "pin.slash", nil, say(search: "unpin delete close"))
         case .moveTabUp: (say("Move Tab Up"), "arrow.up", Shortcut("up", [.control, .command]), "left")
         case .moveTabDown: (say("Move Tab Down"), "arrow.down", Shortcut("down", [.control, .command]), "right")
         case .groupTabs:
@@ -319,7 +321,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
     public var section: Section {
         switch self {
         case .newTab, .closeTab, .closeOtherTabs, .clearTabs, .reopenTab, .nextTab, .previousTab, .focusTabs, .foldTabs,
-            .togglePin, .toggleApp,
+            .togglePin, .backToPin, .pinThisPage, .removePin,
             .moveTabUp,
             .moveTabDown, .moveToNewWindow, .sleepTab, .sleepOtherTabs:
             .tabs

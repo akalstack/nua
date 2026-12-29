@@ -108,7 +108,7 @@ extension AppTests {
         @Test func `commands are for the page in front`() async throws {
             let (id, page) = try await below()
             _ = await look(from: page)
-            #expect(!shell.isAvailable(.toggleApp) && !shell.isAvailable(.togglePin))
+            #expect(!shell.isAvailable(.removePin) && !shell.isAvailable(.togglePin))
             shell.perform(.closeTab, from: .keyboard)
             try await until("it to go") { shell.peek == nil }
             #expect(store.tabs[id] != nil, "the tab below stays")

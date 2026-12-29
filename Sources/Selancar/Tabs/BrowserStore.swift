@@ -667,11 +667,10 @@ final class BrowserStore {
     var anyPage: (any PageEngine)? { (activePage ?? models.values.lazy.compactMap(\.page).first)?.engine }
 
     /// A pinned site that loads when it is first looked at.
-    func addSleeping(_ url: URL, title: String, asApp: Bool = true) {
+    func addSleeping(_ url: URL, title: String, isPinned: Bool = true) {
         guard !tabs.tabs.contains(where: { $0.url == url }) else { return }
         change(.neighbors, from: .pointer) {
-            let id = tabs.open(url: url, title: title, activate: false)
-            if asApp { tabs.setHome(url, id) }
+            let id = isPinned ? tabs.addPinned(url, title: title) : tabs.open(url: url, title: title, activate: false)
             models[id] = TabModel(id: id, place: .page)
         }
     }
@@ -714,7 +713,8 @@ final class BrowserStore {
             }
             models[tab.id] = model
         }
-        if tabs.activeID == nil, let first = tabs.tabs.first { tabs.select(first.id) }
+        // Closed pinned tabs stay closed.
+        if tabs.activeID == nil, let last = tabs.lastOwn { tabs.select(last) }
     }
 
     /// The window is closing for good.
@@ -788,7 +788,7 @@ final class BrowserStore {
         change(.neighbors, from: .keyboard) {
             tabs.close(ids, remembers: false)
             for id in ids { moving.models[id] = models.removeValue(forKey: id) }
-            if tabs.tabs.isEmpty {
+            if tabs.activeID == nil {
                 let next = tabs.open(url: nil)
                 models[next] = TabModel(id: next, place: .newTab)
             }
@@ -907,27 +907,29 @@ final class BrowserStore {
 
     func close(_ id: TabID, from origin: ActionOrigin) { close([id], from: origin) }
 
-    /// There is always a tab: closing the last one leaves an empty one. An App only lets go of its page and stays.
-    /// - Parameter remembers: They can be brought back.
-    func close(_ ids: [TabID], from origin: ActionOrigin, remembers: Bool = true) {
+    /// There is always a tab in view: closing the last one leaves an empty one. A pinned tab lets go of its page, and its
+    /// tile stays.
+    /// - Parameters:
+    ///   - remembers: They can be brought back.
+    ///   - removesPins: Pinned tabs go from their place too.
+    func close(_ ids: [TabID], from origin: ActionOrigin, remembers: Bool = true, removesPins: Bool = false) {
         if let peek, ids == [peek.id] { return endPeek(from: origin) }
-        let ids = ids.filter { models[$0] != nil }
-        let apps = ids.filter { tabs[$0]?.isApp == true }, gone = ids.filter { tabs[$0]?.isApp != true }
-        guard !ids.isEmpty else { return }
+        // One that is closed has nothing left to close.
+        let ids = ids.filter { models[$0] != nil && (removesPins || tabs[$0]?.isClosed != true) }
+        guard !ids.isEmpty, !isOnlyEmpty(ids) else { return }
+        let pins = removesPins ? [] : ids.filter { tabs[$0]?.isPinned == true && tabs[$0]?.home != nil }
+        let gone = ids.filter { !pins.contains($0) }
         let before = tabs.activeID
         // A new tab that was never used does not come back.
-        let used = gone.filter { models[$0]?.page != nil || tabs[$0]?.url != nil }
-        let pages = ids.compactMap { models[$0]?.page }, leaving = gone.compactMap { models[$0] }
+        let unused = gone.filter { models[$0]?.page == nil && tabs[$0]?.url == nil }
+        let pages = ids.compactMap { models[$0]?.page }, leaving = ids.compactMap { models[$0] }
         change(.neighbors, from: origin) {
-            for id in apps {
-                tabs.leave(id)
-                models[id]?.page = nil
-                if let tab = tabs[id] { tabs.update(id, url: tab.home, title: tab.title) }
-            }
-            tabs.close(gone.filter { !used.contains($0) }, remembers: false)
-            tabs.close(used, remembers: remembers)
-            for id in gone { (models[id], arrivals[id]) = (nil, nil) }
-            if tabs.tabs.isEmpty || tabs.activeID.map(apps.contains) ?? false {
+            tabs.close(unused, remembers: false)
+            tabs.close(ids.filter { !unused.contains($0) }, remembers: remembers, keepsPins: !removesPins)
+            for id in ids { (models[id], arrivals[id]) = (nil, nil) }
+            // Nothing of the page stays: no words, no chat and no mark.
+            for id in pins { models[id] = TabModel(id: id, place: .page) }
+            if tabs.activeID == nil {
                 let next = tabs.open(url: nil)
                 models[next] = TabModel(id: next, place: .newTab)
             }
@@ -938,11 +940,19 @@ final class BrowserStore {
         // Reopening one begins with its address. What it held is gone with it.
         for id in ids { states[id] = nil }
         Task { await space.archive.forget(ids) }
-        gone.forEach(didClose)
+        ids.forEach(didClose)
         leavePeek(of: ids)
         selection.keep(Set(tabs.tabs.map(\.id)), in: outline)
         if tabs.activeID != before { didChangeView() }
         refreshSuggestion()
+    }
+
+    /// The one new tab beside closed pinned ones. Another empty one would come in its place.
+    private func isOnlyEmpty(_ ids: [TabID]) -> Bool {
+        guard ids.count == 1, let id = ids.first, let tab = tabs[id], !tab.isPinned, tab.task == nil, tab.url == nil,
+            let model = models[id], model.page == nil, model.place == .newTab, model.input.text.isEmpty
+        else { return false }
+        return tabs.tabs.count > 1 && tabs.tabs.allSatisfy { $0.id == id || $0.isClosed }
     }
 
     /// Brings back what was closed last, also when that were several.
@@ -1008,8 +1018,11 @@ final class BrowserStore {
         refreshSuggestion()
     }
 
+    /// An unpinned tab is back in the list. A closed one has nothing to show there, so it goes.
     func setPinned(_ isPinned: Bool, _ ids: [TabID], from origin: ActionOrigin) {
-        arrange(from: origin) { $0.setPinned(isPinned, ids) }
+        let closed = isPinned ? [] : ids.filter { tabs[$0]?.isClosed == true }
+        if !closed.isEmpty { close(closed, from: origin, removesPins: true) }
+        arrange(from: origin) { $0.setPinned(isPinned, ids.filter { !closed.contains($0) }) }
     }
 
     /// Without animation: the pages move with Core Animation, and the list looks the same. So nobody is told either: a line
@@ -1423,15 +1436,13 @@ extension BrowserStore: PageEngineDelegate {
         if placement == .beside, !isBehind, let opener { openBeside(id, opener) }
     }
 
-    /// An App keeps to its own site. A sign-in that already led elsewhere goes on where it is.
     func page(_ page: any PageEngine, goesBeside newPage: any PageEngine) {
         if let opener = id(of: page), let new = id(of: newPage), !keepsBehind(opener) { openBeside(new, opener) }
     }
 
+    /// A pinned tab keeps to its own site. A sign-in that already led elsewhere goes on where it is.
     func page(_ page: any PageEngine, opensApart url: URL) -> Bool {
-        guard let id = id(of: page), let tab = tabs[id], let here = page.state.url else { return false }
-        // A pinned tab that is no App keeps to the site it shows.
-        guard let home = tab.home ?? (tab.isPinned ? here : nil) else { return false }
+        guard let id = id(of: page), let home = tabs[id]?.home, let here = page.state.url else { return false }
         return url.host() != nil && here.isSameSite(as: home) && !url.isSameSite(as: home)
     }
 

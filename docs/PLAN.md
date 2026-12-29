@@ -220,7 +220,7 @@ Several tabs side by side in one window, such as a document beside a video, or s
 Decided on 2026-12-23. Everyday help that works without AI and stays out of the way until it is used.
 
 **Peek**
-- Shift-click a link, or press firmly on it, to look at the page without opening a tab. It opens as a panel over the page, which stays visible around it. In a pinned tab or an App, a plain click on a link to another site opens it this way.
+- Shift-click a link, or press firmly on it, to look at the page without opening a tab. It opens as a panel over the page, which stays visible around it. In a pinned tab, a plain click on a link to another site opens it this way.
 - **Open as Tab** or Command-Return keeps it, without loading it again. Escape or a click beside it closes it. A page with typed text that was not sent asks first.
 - One Peek at a time, with the site's address always in view. It counts as a normal visit in the history.
 - Shift-click in the tab list still selects several tabs.
@@ -425,6 +425,12 @@ Decided on 2026-12-23. Work and personal use stay apart, and going from one to t
   - **The empty tile keeps its size** while a tab is dragged (decided 2026-12-25): it is exactly as large as the pin will be, so nothing jumps when the tab is let go. It does not grow with the tab or with its name.
   - **What takes the tab is larger than what is drawn:** the whole row, so nobody has to aim at a small box. Over it the edge gets the accent color, the dragged tab becomes the icon in tile size, and the hint says "Let go to pin". With pins there already, the empty tile stands at the place where the new one will be, and the others make room.
   - The hint and its close button are gone while a tab is dragged elsewhere in the list, so only the tile is left.
+- **Closing a pinned tab closes its page, and the tile stays,** as in Dia (decided by the owner on 2026-12-29).
+  - The tile of a closed one is a little quieter and takes no memory. A click opens it at the address it was pinned with.
+  - Then the tab used last comes into view, and a new tab only when there is no other. Command-W never removes a pin, however often it is pressed. Command-Shift-T brings the page back that was closed.
+  - **Removing is a step of its own,** in the menu of the tile, the Tabs menu and the command window: **Unpin** puts the tab back into the list, and a closed one goes. **Remove Pinned Tab** takes the tile away, with Undo.
+  - When the page went on to another address, the same places have **Back to Pinned Page** and **Use This Page for the Pin**.
+  - "Pinned" and "Keep Site as App" were almost the same and are one thing now, called a pinned tab. Both came along from older versions, and a copy of the old file stays beside the new one (`tabs-before-pins.json`).
 - **A group is one card,** from Dia: in the sidebar its name with the arrow and its tabs lie on one soft field, the tabs a little further in.
 - **New Tab is a row below the last tab** in the sidebar, from Chrome and Dia, and moves along with the list.
 - **A heading over the open tabs** in the sidebar, from Dia (2026-12-27, by the owner's wish). At rest it is the one quiet word "Tabs". With the pointer or the arrow keys on it, it gets brighter and shows an arrow and **Clear**; their room is always kept, so nothing moves.
@@ -943,11 +949,11 @@ AI can be off completely, or only in part. Every switch is on by default. The ch
 | By activity | Suggests only | When several tabs come from the same search or page, a small chip offers to group them |
 | By time | On | Tabs not used for 3 days move to a folded **Earlier** section. Nothing is closed |
 
-- **Tidy tabs** shows the result at once, with tabs gliding into groups, and offers **Undo** and **Adjust**. It never changes groups the person made, pinned tabs or Apps.
+- **Tidy tabs** shows the result at once, with tabs gliding into groups, and offers **Undo** and **Adjust**. It never changes groups the person made, or pinned tabs.
 - **What AI sees:** tab titles and site names only, not page content or full addresses. Private windows are never included.
 - **Without AI:** Tidy tabs groups by site and activity instead.
 - **Suggestions stay quiet:** one at a time, and dismissing a kind of suggestion a few times stops it.
-- **Earlier** never takes pinned tabs, Apps, playing media, calls, or pages with unsent text. Opening a tab brings it back to its place. The time can be 1, 3, 7 or 30 days, or off.
+- **Earlier** never takes pinned tabs, playing media, calls, or pages with unsent text. Opening a tab brings it back to its place. The time can be 1, 3, 7 or 30 days, or off.
 
 ### Sleeping tabs (memory saving)
 Like Chrome's Memory Saver, so many tabs can stay open. A tab that has not been used for a while is unloaded from memory but keeps its place, title and icon. Clicking it loads the page again.
@@ -959,7 +965,7 @@ Like Chrome's Memory Saver, so many tabs can stay open. A tab that has not been 
 
 - **Sooner when memory is short:** the tabs unused for longest sleep first.
 - **After a restart:** restored tabs start asleep and load only when clicked. Only the tab in view loads right away.
-- **Never sleeps by itself:** the page in view, playing media, calls, screen sharing, pages with unsent text, running downloads, pages the AI is working on, and pinned tabs and Apps.
+- **Never sleeps by itself:** the page in view, playing media, calls, screen sharing, pages with unsent text, running downloads, pages the AI is working on, and pinned tabs.
 - **Waking up:** a picture of the page shows at once while it loads, then it returns to the same scroll position where the site allows it.
 - **Clear but quiet:** the icon of a sleeping tab is slightly faded, its name is not, and pointing at it shows how much memory it saved.
 - **By hand:** **Sleep tab** and **Sleep other tabs** in the tab menu and command bar.

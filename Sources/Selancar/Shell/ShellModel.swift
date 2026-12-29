@@ -246,7 +246,7 @@ final class ShellModel {
         self.motion = motion
         self.ai = ai
         self.look = look
-        if store.tabs.tabs.isEmpty { store.openNewTab(from: .keyboard) }
+        if store.tabs.activeID == nil { store.openNewTab(from: .keyboard) }
         lastID = store.tabs.activeID
         // Weak: a page that still loads can keep the store for a moment longer than its window.
         store.viewChanged = { [weak self] in
@@ -1241,7 +1241,8 @@ final class ShellModel {
         if page?.url?.isOwnPage == true {
             switch command {
             case .find: return page?.url?.isReplay == false
-            case .reload, .copyAddress, .toggleApp, .findNext, .findPrevious, .printPage, .sharePage, .takePicture, .showSite:
+            case .reload, .copyAddress, .backToPin, .pinThisPage, .findNext, .findPrevious, .printPage, .sharePage, .takePicture,
+                .showSite:
                 return false
             default: break
             }
@@ -1277,7 +1278,8 @@ final class ShellModel {
         case .clearTabs: !clearableTabs.isEmpty
         case .foldTabs: look.tabs == .vertical
         case .nextTab, .previousTab: store.tabs.tabs.count > 1
-        case .toggleApp: tab?.page?.url != nil
+        case .backToPin, .pinThisPage: pinThatLeft(store.tabs.activeID) != nil
+        case .removePin: chosenTabs.contains { store.tabs[$0]?.isPinned == true }
         case .moveTabUp, .moveTabDown: !chosenTabs.isEmpty
         case .groupTabs: chosenTabs.contains { store.tabs[$0]?.url != nil }
         case .foldGroup: chosenGroup != nil && !store.isListFolded
@@ -1345,7 +1347,9 @@ final class ShellModel {
         case .togglePin:
             let ids = chosenTabs
             store.setPinned(!ids.allSatisfy { store.tabs[$0]?.isPinned == true }, ids, from: origin)
-        case .toggleApp: if let id = store.tabs.activeID { toggleApp(id, from: origin) }
+        case .backToPin: if let id = store.tabs.activeID { goBackToPin(id) }
+        case .pinThisPage: if let id = store.tabs.activeID { pinThisPage(id) }
+        case .removePin: removePins(chosenTabs, from: origin)
         case .moveTabUp, .moveTabDown:
             let ids = chosenTabs
             store.arrange(from: origin) { $0.shift(ids, by: command == .moveTabUp ? -1 : 1) }

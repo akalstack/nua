@@ -17,8 +17,10 @@ public struct BrowserTab: Identifiable, Equatable, Sendable, Codable {
     public var url: URL?
     public var title: String
     public internal(set) var isPinned = false
-    /// An App goes back to this address, and stays in its place when it is closed.
+    /// The address a pinned tab was made with. Every pinned tab with a page has one, and no other tab does.
     public internal(set) var home: URL?
+    /// Nil in files of older versions, and for every tab that was not closed.
+    var closed: Bool?
     public internal(set) var groupID: TabGroup.ID?
     /// Not used for a while. It waits in the Earlier section and keeps its place in the list.
     public internal(set) var isEarlier = false
@@ -30,10 +32,15 @@ public struct BrowserTab: Identifiable, Equatable, Sendable, Codable {
     /// The chat AI opened it for. It is listed there and not among the person's tabs. Nil for a tab of the person.
     public internal(set) var task: String?
 
-    public var isApp: Bool { home != nil }
+    /// A pinned tab that was closed: its place is there and its page is not. A click opens it at its address.
+    public var isClosed: Bool { closed == true }
+    /// The page went on from the address of the pin.
+    public var hasLeftHome: Bool { home != nil && url != nil && url != home }
 }
 
 extension BrowserTab {
+    /// What the tile is called while nothing is loaded in it.
+    public var pinnedName: String { home?.siteName ?? displayTitle }
     public var displayTitle: String { title.isEmpty ? (url?.siteName ?? say("New Tab")) : title }
 }
 
@@ -142,11 +149,37 @@ struct TabTree: Equatable, Sendable, Codable {
             var tab = $0
             tab.isPinned = false
             tab.groupID = nil
-            tab.home = nil
             tab.isEarlier = false
             return tab
         }
     }
+
+    /// Whatever made a tab a pinned one, it remembers its address from then on. Whatever ended that, it forgets it.
+    mutating func keepHomes() {
+        for unit in pinned.indices {
+            for index in pinned[unit].tabs.indices where pinned[unit].tabs[index].home == nil {
+                pinned[unit].tabs[index].home = pinned[unit].tabs[index].url
+            }
+        }
+        guard items.contains(where: { $0.units.contains(where: Self.knowsHome) }) || aside.contains(where: Self.knowsHome)
+        else { return }
+        func forget(_ unit: Unit) -> Unit {
+            var unit = unit
+            for index in unit.tabs.indices { (unit.tabs[index].home, unit.tabs[index].closed) = (nil, nil) }
+            return unit
+        }
+        aside = aside.map(forget)
+        items = items.map { item in
+            switch item {
+            case .unit(let unit): return .unit(forget(unit))
+            case .group(var group):
+                group.units = group.units.map(forget)
+                return .group(group)
+            }
+        }
+    }
+
+    private static func knowsHome(_ unit: Unit) -> Bool { unit.tabs.contains { $0.home != nil || $0.closed != nil } }
 
     /// Every tab of the person in the order of the list, with its section and group written on it.
     var flat: [BrowserTab] {
@@ -155,7 +188,6 @@ struct TabTree: Equatable, Sendable, Codable {
             for var tab in units.lazy.flatMap(\.tabs) {
                 tab.isPinned = isPinned
                 tab.groupID = group
-                if !isPinned { tab.home = nil }
                 if isPinned { tab.isEarlier = false }
                 tab.task = nil
                 result.append(tab)
@@ -179,6 +211,8 @@ struct TabTree: Equatable, Sendable, Codable {
         }
         return find(aside)
     }
+
+    func isClosed(_ id: TabID) -> Bool { unit(of: id)?.tabs.contains { $0.id == id && $0.isClosed } ?? false }
 
     /// Changes every unit in place. Nil takes it out.
     mutating func mapUnits(_ body: (Unit) -> Unit?) {

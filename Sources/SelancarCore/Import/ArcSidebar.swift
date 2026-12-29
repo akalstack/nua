@@ -3,7 +3,7 @@ import Foundation
 /// The sidebar of Arc, from the one file it keeps it in.
 ///
 /// Arc has no usual bookmarks: what is pinned in a space, often in folders, is both. So it comes twice here, as bookmarks
-/// with all folders, and as tabs. Favorites become Apps, and each space becomes a group. With a single space there is no
+/// with all folders, and as tabs. Favorites become pinned tabs, and each space becomes a group. With a single space there is no
 /// group: its pins are pinned tabs. Pages inside a folder only come as bookmarks, because there can be hundreds.
 struct ArcSidebar {
     private(set) var bookmarks: [Bookmark] = []
@@ -35,7 +35,7 @@ struct ArcSidebar {
 
         for (owner, list) in Self.pairs(container["topAppsContainerIDs"]) where Self.folder(of: owner) == profile {
             for (title, url) in Self.pages(in: list, of: items) {
-                tabs.append(.init(url: url, title: title, isPinned: true, isApp: true))
+                tabs.append(.init(url: url, title: title, isPinned: true, isFavorite: true))
             }
         }
         bookmarks = tabs.map { Bookmark($0.title, url: $0.url) }

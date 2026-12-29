@@ -20,7 +20,7 @@ public struct TidyPlan: Equatable, Sendable {
 
     public var count: Int { groups.map(\.tabs.count).reduce(0, +) }
 
-    /// The tabs it may move. Groups, pinned tabs, Apps, Earlier and split views belong to the person.
+    /// The tabs it may move. Groups, pinned tabs, Earlier and split views belong to the person.
     public static func loose(in list: TabList) -> [BrowserTab] {
         let splits = list.splitPanes
         return list.tabs.filter {

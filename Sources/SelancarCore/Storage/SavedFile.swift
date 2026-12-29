@@ -35,6 +35,18 @@ public final class SavedFile<Value: Codable & Sendable>: @unchecked Sendable {
         }
     }
 
+    /// The file as it is now, beside it under another name. One that is there already stays.
+    public func keepCopy(_ name: String) async {
+        await withCheckedContinuation { done in
+            queue.async { [self] in
+                if let url {
+                    try? FileManager.default.copyItem(at: url, to: url.deletingLastPathComponent().appending(path: name))
+                }
+                done.resume()
+            }
+        }
+    }
+
     public func save(_ value: Value) {
         guard url != nil else { return }
         queue.async { [self] in

@@ -230,13 +230,13 @@ struct FirefoxSession {
                     groups[number] = .init(name: spaces[space].name ?? "", isFolded: space > 0)
                     group = number
                 }
-                let isApp = tab.zenEssential == true
+                let isFavorite = tab.zenEssential == true
                 // Pins of one space of several stay with their space.
-                let isPinned = isApp || (tab.pinned == true && (group == nil || spaces.count < 2))
+                let isPinned = isFavorite || (tab.pinned == true && (group == nil || spaces.count < 2))
                 tabs.append(
                     .init(
                         url: url, title: entry.title ?? "", isPinned: isPinned, group: group,
-                        isActive: place + 1 == file.selectedWindow && index + 1 == window.selected, isApp: isApp))
+                        isActive: place + 1 == file.selectedWindow && index + 1 == window.selected, isFavorite: isFavorite))
             }
         }
     }

@@ -110,6 +110,7 @@ final class WindowCenter {
         AICenter.Home.removeLeftovers()
         if let saved = await profileFile.load() { profiles = saved } else { profileFile.save(profiles) }
         session = await sessionFile.load() ?? SavedSession()
+        if session.isFromBeforePins { await sessionFile.keepCopy("tabs-before-pins.json") }
         if !behind { await openSession() }
         // The others have routines too.
         for profile in profiles.all { _ = aiOf(profile) }
@@ -248,7 +249,7 @@ final class WindowCenter {
             store.restore(saved, states: states)
             for (id, files) in files { store.models[id]?.input.drafts = files }
         }
-        if opensNewTab || store.tabs.tabs.isEmpty { store.openNewTab(from: .keyboard) }
+        if opensNewTab || store.tabs.activeID == nil { store.openNewTab(from: .keyboard) }
         return open(store, ai: ai, profile: aiOf(profile ?? profiles.first), frame: saved?.frame, behindIn: window)
     }
 

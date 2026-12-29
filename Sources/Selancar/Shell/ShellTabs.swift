@@ -52,16 +52,15 @@ extension ShellModel {
     }
 
     func closeTabs(_ ids: [TabID], from origin: ActionOrigin) {
-        let before = store.tabs.tabs.count
+        let closed = ids.count { store.tabs[$0].map { !$0.isClosed } ?? false }
         store.close(ids, from: origin)
-        let closed = before - store.tabs.tabs.count
         guard ids.count > 1, closed > 1 else { return }
         notify(
             Notice(
                 text: say("Closed \(closed) tabs"), action: (say("Undo"), { [weak self] in self?.store.reopen(from: .pointer) })))
     }
 
-    /// The tabs around the one in view. Pinned tabs and Apps stay, as they do in other browsers.
+    /// The tabs around the one in view. Pinned tabs stay, as they do in other browsers.
     var otherTabs: [TabID] {
         let kept = store.selection.ids.union(store.tabs.split(of: store.tabs.activeID)?.panes ?? [])
         return store.tabs.regular.filter { $0.id != store.tabs.activeID && !kept.contains($0.id) && !$0.isEarlier }.map(\.id)
@@ -167,15 +166,46 @@ extension ShellModel {
         focusForView()
     }
 
-    // MARK: Apps
+    // MARK: Pinned tabs
 
-    func toggleApp(_ id: TabID, from origin: ActionOrigin) {
-        guard let tab = store.tabs[id] else { return }
-        store.arrange(from: origin) {
-            // Its own start page, not the article that happens to be open.
-            $0.setHome(tab.isApp ? nil : tab.url, id)
-        }
-        announce(tab.isApp ? say("\(tab.displayTitle) is an ordinary pinned tab") : say("\(tab.displayTitle) is kept as an App"))
+    /// A pinned tab whose page went on from its address.
+    func pinThatLeft(_ id: TabID?) -> BrowserTab? {
+        guard let id, let tab = store.tabs[id], tab.isPinned, tab.hasLeftHome, tab.url?.isOwnPage != true else { return nil }
+        return tab
+    }
+
+    func goBackToPin(_ id: TabID) {
+        guard let home = pinThatLeft(id)?.home else { return }
+        store.load(home, in: id)
+    }
+
+    /// The tile leads to the page it shows now.
+    func pinThisPage(_ id: TabID) {
+        guard let tab = pinThatLeft(id), let old = tab.home, let new = tab.url else { return }
+        store.arrange { $0.setHome(new, id) }
+        notify(
+            Notice(
+                text: say("The pinned tab now opens \(tab.displayTitle)"),
+                action: (say("Undo"), { [weak self] in self?.store.arrange { $0.setHome(old, id) } })))
+    }
+
+    /// Closing keeps the tile. This takes it away, also when it is closed.
+    func removePins(_ ids: [TabID], from origin: ActionOrigin) {
+        let pins = ids.filter { store.tabs[$0]?.isPinned == true }
+        guard let first = pins.first.flatMap({ store.tabs[$0] }) else { return }
+        store.close(pins, from: origin, removesPins: true)
+        let count = pins.count
+        notify(
+            Notice(
+                text: count == 1 ? say("Removed \(first.pinnedName)") : say("Removed \(count) pinned tabs"), lasts: 10,
+                action: (
+                    say("Undo"),
+                    { [weak self] in
+                        guard let self else { return }
+                        _ = store.reopen(Set(pins))
+                        closeNotice()
+                    }
+                )))
     }
 
     func copyAddress(of id: TabID) {

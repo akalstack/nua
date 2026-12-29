@@ -571,13 +571,66 @@ extension AppTests {
             #expect(abs(try #require(place(of: ids[40])) - before) < 1.5)
         }
 
-        @Test func `an App stays when it is closed`() async {
-            let ids = open(2)
-            shell.toggleApp(ids[0], from: .keyboard)
-            shell.closeTabs([ids[0]], from: .keyboard)
-            #expect(store.tabs[ids[0]]?.isApp == true && store.models[ids[0]]?.page == nil)
+        @Test func `closing a pinned tab closes only its page, and a click opens its address again`() async throws {
+            let ids = open(3), home = try #require(store.tabs[ids[0]]?.url), count = store.tabs.tabs.count
+            store.setPinned(true, [ids[0]], from: .keyboard)
+            store.select(ids[1], from: .keyboard)
             store.select(ids[0], from: .keyboard)
-            #expect(store.activePage?.engine.state.url == store.tabs[ids[0]]?.home, "it loads its own address again")
+            let away = try #require(URL(string: "https://away.example/article"))
+            store.load(away, in: ids[0])
+            try await until("the other address") { store.tabs[ids[0]]?.url == away }
+            shell.perform(.closeTab, from: .keyboard)
+            #expect(store.tabs[ids[0]]?.isClosed == true && store.models[ids[0]]?.page == nil)
+            #expect(store.activeID == ids[1] && store.tabs.tabs.count == count, "the tab used last comes, and no new one")
+            shell.closeTabs([ids[0]], from: .keyboard)
+            #expect(store.tabs[ids[0]]?.isPinned == true, "closing it again removes nothing")
+            store.select(ids[0], from: .keyboard)
+            #expect(store.activePage?.engine.state.url == home, "it loads its own address again")
+        }
+
+        @Test func `with only closed pinned tabs left there is one new tab, however often it is closed`() async throws {
+            let ids = open(2)
+            store.setPinned(true, ids, from: .keyboard)
+            for tab in store.tabs.tabs where !ids.contains(tab.id) { store.close(tab.id, from: .keyboard) }
+            shell.perform(.closeTab, from: .keyboard)
+            shell.perform(.closeTab, from: .keyboard)
+            let new = try #require(store.activeID)
+            #expect(!ids.contains(new) && store.tabs.pinned.map(\.id) == ids)
+            for _ in 0..<3 { shell.perform(.closeTab, from: .keyboard) }
+            #expect(store.activeID == new && store.tabs.tabs.count == 3)
+        }
+
+        @Test func `a pinned tab is removed only on purpose, and Undo brings it back`() async throws {
+            let ids = open(3)
+            store.setPinned(true, [ids[0], ids[1]], from: .keyboard)
+            store.close(ids[0], from: .keyboard)
+            shell.removePins([ids[0]], from: .keyboard)
+            #expect(store.tabs[ids[0]] == nil && store.models[ids[0]] == nil)
+            let undo = try #require(shell.notice?.action)
+            undo.run()
+            #expect(store.tabs.pinned.map(\.id) == [ids[0], ids[1]] && store.tabs[ids[0]]?.isClosed == true)
+            #expect(store.activeID == ids[2])
+            store.setPinned(false, [ids[0]], from: .keyboard)
+            #expect(store.tabs[ids[0]] == nil, "a closed one has nothing to show in the list")
+            store.setPinned(false, [ids[1]], from: .keyboard)
+            #expect(store.tabs[ids[1]]?.isPinned == false, "one with a page goes there")
+        }
+
+        @Test func `a pinned tab goes back to its address, or takes the page it shows`() async throws {
+            let id = open(1)[0], home = try #require(store.tabs[id]?.url)
+            store.setPinned(true, [id], from: .keyboard)
+            #expect(!shell.isAvailable(.backToPin) && !shell.isAvailable(.pinThisPage))
+            let away = try #require(URL(string: "https://away.example/article"))
+            store.load(away, in: id)
+            try await until("the other address") { shell.isAvailable(.backToPin) }
+            shell.perform(.backToPin, from: .keyboard)
+            try await until("its own address") { store.tabs[id]?.url == home }
+            store.load(away, in: id)
+            try await until("the other address again") { shell.isAvailable(.pinThisPage) }
+            shell.perform(.pinThisPage, from: .keyboard)
+            #expect(store.tabs[id]?.home == away && !shell.isAvailable(.pinThisPage))
+            shell.notice?.action?.run()
+            #expect(store.tabs[id]?.home == home)
         }
 
         @Test func `unused tabs go to Earlier, but not one that plays sound`() async {

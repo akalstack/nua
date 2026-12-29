@@ -74,6 +74,9 @@ public struct SavedSession: Equatable, Sendable, Codable {
 
     public init(windows: [SavedWindow] = []) { self.windows = windows }
 
+    /// Pinned tabs of an older version that did not stay when they were closed.
+    public var isFromBeforePins: Bool { windows.contains(where: \.tabs.isFromBeforePins) }
+
     /// What to open now. A page that crashes Selancar every time must not come into view again, so after two crashes in a
     /// row it stays asleep behind a new tab.
     public func start(_ choice: StartChoice) -> (windows: [SavedWindow], crashes: Int, opensNewTab: Bool) {

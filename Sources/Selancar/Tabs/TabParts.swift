@@ -287,8 +287,14 @@ struct TabMenu: View {
             Button(isPinned ? say("Unpin") : isOne ? say("Pin Tab") : say("Pin \(ids.count) Tabs")) {
                 store.setPinned(!isPinned, ids, from: .pointer)
             }
-            if isOne, let tab = tabs.first {
-                Button(tab.isApp ? say("Stop Keeping as App") : say("Keep Site as App")) { shell.toggleApp(id, from: .pointer) }
+            if isPinned {
+                if isOne, shell.pinThatLeft(id) != nil {
+                    Button(say("Back to Pinned Page")) { shell.goBackToPin(id) }
+                    Button(say("Use This Page for the Pin")) { shell.pinThisPage(id) }
+                }
+                Button(isOne ? say("Remove Pinned Tab") : say("Remove \(ids.count) Pinned Tabs")) {
+                    shell.removePins(ids, from: .pointer)
+                }
             }
             Divider()
             Button(isOne ? say("New Group with Tab") : say("New Group with \(ids.count) Tabs")) {
@@ -349,7 +355,10 @@ struct TabMenu: View {
             }
             Divider()
         }
-        Button(isOne ? say("Close Tab") : say("Close \(ids.count) Tabs")) { shell.closeTabs(ids, from: .pointer) }
+        // Of a closed pinned tab nothing is left to close.
+        if tabs.contains(where: { !$0.isClosed }) {
+            Button(isOne ? say("Close Tab") : say("Close \(ids.count) Tabs")) { shell.closeTabs(ids, from: .pointer) }
+        }
         if isOne, id == store.tabs.activeID { Button(say("Close Other Tabs")) { shell.perform(.closeOtherTabs, from: .pointer) } }
     }
 

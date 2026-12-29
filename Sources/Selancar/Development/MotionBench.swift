@@ -652,7 +652,7 @@ final class MotionBench {
     private func pickerScenes() async {
         for index in 0..<300 {
             store.addSleeping(
-                URL(string: "https://site\(index % 40).example/\(index)")!, title: "Tab number \(index)", asApp: false)
+                URL(string: "https://site\(index % 40).example/\(index)")!, title: "Tab number \(index)", isPinned: false)
         }
         store.openNewTab(from: .keyboard)
         await pause(1)

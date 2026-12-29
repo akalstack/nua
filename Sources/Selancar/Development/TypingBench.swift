@@ -106,7 +106,7 @@ final class TypingBench {
         for index in 0..<(isMuch ? 299 : 4) {
             store.addSleeping(
                 URL(string: "https://tab\(index).example/\(words[index % words.count])")!, title: Self.title(index * 11, words),
-                asApp: false)
+                isPinned: false)
         }
         for index in 0..<(isMuch ? 200 : 3) {
             var chat = Chat(question: Self.title(index * 5, words), at: Date(timeIntervalSinceNow: Double(-index * 4000)))

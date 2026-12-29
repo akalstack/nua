@@ -72,7 +72,7 @@ extension AppTests {
             let page = store.open(URL(string: "https://a.example/")!, from: .keyboard)
             shell.openSettings()
             let tab = try #require(store.activeID)
-            for command in [BrowserCommand.copyAddress, .printPage, .toggleBookmark, .showSite, .zoomIn, .reload, .toggleApp] {
+            for command in [BrowserCommand.copyAddress, .printPage, .toggleBookmark, .showSite, .zoomIn, .reload, .pinThisPage] {
                 #expect(!shell.isAvailable(command), "\(command)")
             }
             #expect(!shell.pageIsForAI && !shell.tabsForAI.contains { $0.id == tab })

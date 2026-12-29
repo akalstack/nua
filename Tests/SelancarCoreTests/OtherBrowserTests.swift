@@ -81,7 +81,7 @@ struct ArcImportTests {
         library.read(arc, .init(id: "Default", name: "Me"), [.bookmarks, .tabs])
     }
 
-    @Test func `favorites become Apps, and each space a group`() throws {
+    @Test func `favorites become pinned tabs, and each space a group`() throws {
         try write(spaces: [Self.work, Self.home, Self.foreign].joined(separator: ","))
         let data = read()
         #expect(data.problems.isEmpty)
@@ -107,7 +107,7 @@ struct ArcImportTests {
         var list = TabList()
         list.add(read())
         #expect(list.pinned.map(\.title) == ["Mail", "Wiki", "Left", "Right"] && list.groups.isEmpty)
-        #expect(list.pinned.map(\.isApp) == [true, false, false, false] && list.tabs.last?.title == "News")
+        #expect(list.pinned.count == 4 && list.pinned.allSatisfy(\.isClosed) && list.tabs.last?.title == "News")
     }
 
     @Test func `another file is refused in words`() throws {
@@ -222,7 +222,7 @@ struct FirefoxImportTests {
         #expect(list.pinned.map(\.title) == ["Mail"] && list.groups.map(\.color) == [.teal] && list.groups[0].isFolded)
     }
 
-    @Test func `spaces of Zen become groups, and its essentials Apps`() throws {
+    @Test func `spaces of Zen become groups, and its essentials pinned tabs`() throws {
         let json = #"""
             {"spaces":[{"uuid":"1","name":"Work"},{"uuid":"2","name":"Home"}],"tabs":[
             {"entries":[{"url":"https://mail.example/","title":"Mail"}],"pinned":true,"zenEssential":true,"zenWorkspace":null},
@@ -233,7 +233,7 @@ struct FirefoxImportTests {
         try library.write(Self.pack(json), "Application Support/zen/Profiles/z/zen-sessions.jsonlz4")
         var list = TabList()
         list.add(library.read(browser("Zen"), .init(id: "Profiles/z", name: "z"), [.tabs]))
-        #expect(list.pinned.map(\.isApp) == [true] && list.groups.map(\.name) == ["Work", "Home"])
+        #expect(list.pinned.map(\.isClosed) == [true] && list.groups.map(\.name) == ["Work", "Home"])
     }
 
     @Test func `packed text repeats itself, and a damaged file is no reason to crash`() {

@@ -11,17 +11,17 @@ public struct ImportedData: Equatable, Sendable {
         /// The one that was in view.
         public var isActive: Bool
         /// Pinned with an address to go back to, such as a favorite of Arc.
-        public var isApp: Bool
+        public var isFavorite: Bool
 
         public init(
-            url: URL, title: String, isPinned: Bool = false, group: Int? = nil, isActive: Bool = false, isApp: Bool = false
+            url: URL, title: String, isPinned: Bool = false, group: Int? = nil, isActive: Bool = false, isFavorite: Bool = false
         ) {
             self.url = url
             self.title = title
             self.isPinned = isPinned
             self.group = group
             self.isActive = isActive
-            self.isApp = isApp
+            self.isFavorite = isFavorite
         }
     }
 
@@ -84,20 +84,18 @@ extension TabList {
     @discardableResult
     public mutating func add(_ imported: ImportedData, at now: Date = .now) -> [TabID] {
         var known = Set(tabs.compactMap(\.url))
-        var ids: [TabID] = [], pinned: [TabID] = [], members: [Int: [TabID]] = [:]
-        var apps: [(TabID, URL)] = []
+        var ids: [TabID] = [], members: [Int: [TabID]] = [:]
         for tab in imported.tabs where known.insert(tab.url).inserted {
+            if tab.isFavorite || tab.isPinned {
+                ids.append(addPinned(tab.url, title: tab.title))
+                continue
+            }
             let id = open(url: tab.url, title: tab.title, activate: false, at: now)
             ids.append(id)
-            if tab.isApp { apps.append((id, tab.url)) }
-            if tab.isApp || tab.isPinned {
-                pinned.append(id)
-            } else if let group = tab.group {
+            if let group = tab.group {
                 members[group, default: []].append(id)
             }
         }
-        setPinned(true, pinned)
-        for (id, home) in apps { setHome(home, id) }
         for (number, tabs) in members.sorted(by: { $0.key < $1.key }) {
             let look = imported.groups[number]
             guard let id = group(tabs, name: look?.name ?? "", color: look?.color) else { continue }

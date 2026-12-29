@@ -162,21 +162,11 @@ struct TabGroupTests {
         let ids = open("abcdef")
         list.group([ids[1], ids[2]], name: "Work")
         list.openSideBySide([ids[3], ids[4]])
-        list.setHome(URL(string: "https://mail.example")!, ids[0])
+        list.update(ids[0], url: URL(string: "https://mail.example")!, title: "a")
+        list.setPinned(true, ids[0])
         let copy = try JSONDecoder().decode(TabList.self, from: JSONEncoder().encode(list))
         #expect(copy.tabs == list.tabs && copy.groups == list.groups && copy.activeID == list.activeID)
         #expect(copy.split(of: ids[3]) == list.split(of: ids[3]))
-    }
-
-    @Test mutating func `an App stays when it is left, a pinned tab does not become one by itself`() {
-        let ids = open("abc")
-        list.setHome(URL(string: "https://mail.example")!, ids[2])
-        #expect(list[ids[2]]?.isApp == true && titles == "cab")
-        list.select(ids[2])
-        list.leave(ids[2])
-        #expect(list.activeID == ids[0] && list.tabs.count == 3)
-        list.setPinned(false, ids[2])
-        #expect(list[ids[2]]?.isApp == false)
     }
 
     // MARK: Earlier

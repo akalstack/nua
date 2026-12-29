@@ -195,14 +195,14 @@ extension AppTests {
             }
         }
 
-        // MARK: Apps
+        // MARK: Pinned tabs
 
-        @Test func `an App keeps to its site, and a sign-in that led elsewhere goes on`() async throws {
+        @Test func `a pinned tab keeps to its site, and a sign-in that led elsewhere goes on`() async throws {
             let id = open(1, "mail")[0]
             await settle()
             let blank = try #require(page(id)), away = URL(string: "https://elsewhere.org/")!
             #expect(!store.page(blank, opensApart: away), "an ordinary tab goes there itself")
-            store.arrange { $0.setHome(URL(string: "https://mail0.example/"), id) }
+            store.setPinned(true, [id], from: .keyboard)
             #expect(store.page(blank, opensApart: away))
             #expect(!store.page(blank, opensApart: URL(string: "https://mail0.example/inbox")!))
             blank.load(URL(string: "https://login.org/")!)
@@ -260,7 +260,7 @@ extension AppTests {
             first.motion.override(.reduced)
             await first.start()
             let one = try #require(first.windows.first?.shell)
-            for n in 0..<4 { one.store.addSleeping(URL(string: "https://tab\(n).example/")!, title: "Tab \(n)", asApp: false) }
+            for n in 0..<4 { one.store.addSleeping(URL(string: "https://tab\(n).example/")!, title: "Tab \(n)", isPinned: false) }
             let ids = one.store.tabs.tabs.filter { $0.url != nil }.map(\.id)
             one.store.arrange { $0.group([ids[1], ids[2]], name: "Work") }
             one.tab?.input.text = "half a thought"

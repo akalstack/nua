@@ -425,7 +425,7 @@ enum Rehearsal {
                 next.load(base.deletingLastPathComponent().appending(path: "\(index)"))
                 shell.store.page(page, didOpen: next, placement: .background)
             }
-        case "app": for id in picked(numbers, shell) { shell.toggleApp(id, from: .keyboard) }
+        case "remove-pin": shell.removePins(picked(numbers, shell), from: .keyboard)
         case "rename": shell.store.renamedGroup = shell.store.tabs.groups.first?.id
         case "bar": shell.openBar(value == "commands" ? .commands : .address, from: .keyboard)
         case "options": shell.openSettings(SettingsPlace(rawValue: value))
@@ -470,7 +470,7 @@ enum Rehearsal {
                     start.duration(to: .now))
                 fflush(stdout)
             }
-        // Many Apps that sleep, with long and short names. "300", or "300 tabs"
+        // Many pinned tabs that are closed, with long and short names. "300", or "300 tabs"
         case "many":
             for index in 0..<(value.split(separator: " ").first.flatMap { Int($0) } ?? 30) {
                 let site = ["reef", "tides", "boards", "forecast", "travel"][index % 5]
@@ -479,7 +479,7 @@ enum Rehearsal {
                     title: index % 7 == 3
                         ? "Everything about \(site), number \(index), with a title that is much longer than any list has room for"
                         : "\(site.capitalized) \(index)",
-                    asApp: !value.hasSuffix("tabs"))
+                    isPinned: !value.hasSuffix("tabs"))
             }
         case "slow": shell.motion.isSlow = value != "off"
         case "setup": shell.openSetup()

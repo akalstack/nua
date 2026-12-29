@@ -108,7 +108,7 @@ extension AppTests {
         }
 
         @Test func `nothing typed marks nothing, and an arrow key does`() async throws {
-            shell.store.addSleeping(try #require(URL(string: "https://tides.example/")), title: "Tides", asApp: false)
+            shell.store.addSleeping(try #require(URL(string: "https://tides.example/")), title: "Tides", isPinned: false)
             await page()
             shell.openBar(.address, from: .keyboard)
             try await until("the rows") { shell.bar.search.isReady && !shell.barItems.isEmpty }
@@ -120,7 +120,7 @@ extension AppTests {
         @Test func `a pointer that lies still marks nothing, and one that moves takes the mark and Return along`() async throws {
             for name in ["Wave", "Wave two"] {
                 shell.store.addSleeping(
-                    try #require(URL(string: "https://\(name.count).example/")), title: name, asApp: false)
+                    try #require(URL(string: "https://\(name.count).example/")), title: name, isPinned: false)
             }
             await page()
             var place = CGPoint(x: 400, y: 400)

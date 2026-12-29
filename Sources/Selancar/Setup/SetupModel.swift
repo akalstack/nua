@@ -214,7 +214,7 @@ final class SetupModel {
     private func openPins() {
         guard !pins.isEmpty, shell.store.tabs.pinned.isEmpty else { return }
         var data = ImportedData()
-        data.tabs = pins.map { ImportedData.Tab(url: $0.url, title: $0.name, isPinned: true, isApp: true) }
+        data.tabs = pins.map { ImportedData.Tab(url: $0.url, title: $0.name, isPinned: true) }
         _ = shell.store.add(data)
         pins = []
     }

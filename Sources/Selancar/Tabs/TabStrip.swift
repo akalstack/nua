@@ -1151,6 +1151,9 @@ private struct TabCell: View {
         .accessibilityAction(named: isPinned ? say("Unpin tab") : say("Pin tab")) {
             shell.store.setPinned(!isPinned, [model.id], from: .keyboard)
         }
+        .accessibilityActions {
+            if isPinned { Button(say("Remove pinned tab")) { shell.removePins([model.id], from: .keyboard) } }
+        }
         .accessibilityAction(named: isMuted ? say("Turn on sound") : say("Mute tab")) { shell.store.setMuted(!isMuted, model.id) }
         .accessibilityAction(named: isSelected ? say("Remove from selection") : say("Add to selection")) {
             guard let row = shell.store.outline.row(of: model.id) else { return }
@@ -1204,7 +1207,7 @@ private struct TabCell: View {
         var facts: [String] = []
         if let driver = page?.driver, driver.state == .began { facts.append(say("\(driver.name) is controlling this tab")) }
         if let mark { facts.append(mark.label) }
-        if tab.isApp { facts.append(say("App")) } else if isPinned { facts.append(say("Pinned")) }
+        if isPinned { facts.append(say("Pinned")) }
         if let group { facts.append(say("In group \(group)")) }
         if isPart { facts.append(say("Side by side")) }
         if tab.isEarlier { facts.append(say("Earlier")) }
@@ -1222,9 +1225,10 @@ private struct TabCell: View {
 
     private var isProtected: Bool { showsPage && shell.space.playback != nil && page?.engine.playsProtected == true }
 
-    /// An App rests most of the time, so there it means nothing.
-    private var isFaded: Bool { isAsleep && !tab.isApp }
+    /// Nothing of it is loaded.
+    private var isFaded: Bool { isAsleep }
     private var sleeping: String {
+        if tab.isClosed { return say("Closed") }
         if let saved = model.saved, saved > 0 { return say("Sleeping, saves \(saved.bytes) of memory") }
         return say("Sleeping")
     }
@@ -1259,7 +1263,7 @@ private struct TabCell: View {
         return CGRect(x: sidebar.minX, y: place.minY, width: sidebar.width, height: place.height)
     }
 
-    private var isCalendar: Bool { isPinned && GlanceSite(tab.isApp ? tab.home ?? tab.url : tab.url) == .calendar }
+    private var isCalendar: Bool { isPinned && GlanceSite(tab.home ?? tab.url) == .calendar }
     /// Only asked for tiles, so the other tabs are not drawn again at every arrow key.
     private var hasCursor: Bool {
         isPinned && shell.store.showsCursor && shell.store.selection.cursor == .unit(model.id)
@@ -1302,9 +1306,8 @@ private struct TabCell: View {
 
     private var title: String {
         if model.place.view == .chat, let chat { return chat.title }
-        // An App keeps its name while its page changes.
-        if tab.isApp, isPinned { return tab.home?.siteName ?? tab.displayTitle }
         if showsPage { return page?.displayTitle ?? "" }
+        if tab.isClosed { return tab.pinnedName }
         return isAsleep ? tab.title : say("New Tab")
     }
 

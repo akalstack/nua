@@ -25,7 +25,7 @@ extension AppTests {
             let store = shell.store
             for number in 0..<count {
                 store.addSleeping(
-                    try #require(URL(string: "https://site\(number).example/")), title: "Site \(number)", asApp: false)
+                    try #require(URL(string: "https://site\(number).example/")), title: "Site \(number)", isPinned: false)
             }
             func round() {
                 for number in [1, 2] {
@@ -65,7 +65,7 @@ extension AppTests {
                 }
             }
             #expect(watch() == [false, false, true])
-            store.addSleeping(try #require(URL(string: "https://more.example/")), title: "More", asApp: false)
+            store.addSleeping(try #require(URL(string: "https://more.example/")), title: "More", isPinned: false)
             #expect(!isTold)
             store.select(ids[0], from: .keyboard)
             #expect(isTold && watch() == [true, false, false])
