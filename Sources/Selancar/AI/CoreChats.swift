@@ -329,11 +329,19 @@ final class CoreChats {
             if !question.connectors.isEmpty { try await engine.setConnectors(chat: core, ids: question.connectors) }
             if !question.fullAccess.isEmpty { try await engine.giveFullAccess(chat: core, sites: question.fullAccess) }
         }
-        hands.begin(core, in: tab, from: shell, watches: tab.map { host.model($0)?.place.view != .page } ?? false)
+        let asks = BrowserHands.Asks(
+            toSee: PageWish.asksToSee(question.text) || question.skill != nil && question.opens != nil,
+            isAboutOwnPage: PageWish.isAboutThisPage(question.text), isAnswer: question.card != nil)
+        hands.begin(
+            core, in: tab, from: shell, watches: tab.map { host.model($0)?.place.view != .page } ?? false, asks: asks)
 
         var tabs = question.tabs
         // It becomes the page the task begins with, before the person's own.
-        if let url = question.opens { tabs.insert(try await hands.openPage(url, for: core), at: 0) }
+        if let url = question.opens {
+            let page = try await hands.openPage(url, for: core)
+            controller.follow(core, to: page, for: .looks)
+            tabs.insert(page, at: 0)
+        }
         var shared: [TabFacts] = []
         for tab in tabs { if let facts = try? await hands.tabFacts(tab) { shared.append(facts) } }
         var attachments: [Attachment] = []
@@ -361,7 +369,9 @@ final class CoreChats {
         guard let core = coreIDs[id] else { return say("This chat is not there any more") }
         do {
             let engine = try await center.open()
-            hands.begin(core, in: tab, from: shell, watches: tab.map { host.model($0)?.place.view != .page } ?? false)
+            hands.begin(
+                core, in: tab, from: shell, watches: tab.map { host.model($0)?.place.view != .page } ?? false,
+                asks: BrowserHands.Asks(isAnswer: true))
             _ = try await engine.pressInCard(
                 chat: core, card: card, button: UInt32(clamping: button), changes: UInt32(clamping: changes),
                 inputs: entered.map { MadeInput(key: $0.key, values: $0.value) })

@@ -118,6 +118,12 @@ extension ShellModel {
         showPagePanel(from: origin)
     }
 
+    /// The dot on a tab says that AI needs an answer, so a click on that tab leads to the question.
+    func showQuestion(in id: TabID, from origin: ActionOrigin) {
+        guard id == store.activeID, chats?.marks[id] == .needsAnswer, view == .page else { return }
+        showPagePanel(from: origin)
+    }
+
     /// The chat of the page itself. Beside a page of AI that is its task.
     func showPagePanel(from origin: ActionOrigin) {
         guard chats != nil, view == .page, let tab else { return }

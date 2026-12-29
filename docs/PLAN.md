@@ -545,7 +545,7 @@ A chat is one task. It belongs to the tab it started in and to the tabs AI opens
 **From chat to page**
 1. On Enter, the input glides from the center to the bottom and the transcript fills the tab.
 2. While AI only looks things up, the transcript stays, and pages it reads appear as small cards.
-3. When AI opens a page for the person or acts on one, and the person is watching, the page slides in and the same transcript becomes the side panel.
+3. When AI is about to click, type, choose or fill in on a page, or the person asked to open or see one, that page slides in and the same transcript becomes the side panel. See "Watch the AI, or keep browsing".
 4. One button brings the full transcript back.
 
 - It never switches while the person is typing, selecting text or scrolling back. A **Show page** button appears instead.
@@ -825,7 +825,7 @@ AI works in its own tabs without getting in the way. The person can watch at any
 | Task started from | Default |
 |---|---|
 | Beside a page, from the side panel | In the background. The page stays in view |
-| A new tab | Watching, because the task is all that tab shows. Leaving the tab puts it in the background |
+| A new tab | The chat stays full with the live picture. A page comes in by itself as described below |
 | A routine | Always in the background |
 
 | | In the background | Watching |
@@ -833,6 +833,19 @@ AI works in its own tabs without getting in the way. The person can watch at any
 | View | Stays on the person's own tab | Moves with the AI: its tab, scrolling and pointer |
 | AI's tabs | Open behind, listed in the task | Come to the front as AI uses them |
 | Progress | The moving mark on the AI button, and steps in the chat | The page itself, with each target highlighted before a click |
+
+**When a page of AI comes into view by itself,** in a task from a new tab (the owner, 2026-12-28). Selancar decides it from the steps, the same for every AI, and not from what the AI says:
+
+| What happens | The view |
+|---|---|
+| AI opens and reads pages, searches, scrolls, follows links, answers a cookie notice | The chat stays. A click on the live picture shows the page |
+| AI is about to click, type, choose or fill in | The page slides in before the first such step is seen, once in a task |
+| The person asked to open or see something, or a skill opens its site | The page comes in right away. When it is not clear, the chat stays |
+| AI needs the person | The chat says so. The page does not jump in |
+
+After the person goes back to the full chat or to another tab, nothing comes in by itself again in this task. It still waits while they type, select or read further up.
+
+**The person's own page stays.** AI never loads another address in a tab of the person to look something up, whatever tab it names: it opens in a tab of the task, and AI is told so. It goes on in the person's tab only when they asked for that there ("go to the next page"), or when the task already types or clicks on that page.
 
 - **Stop watching:** switch to another tab, or scroll. AI keeps working. No question is asked.
 - **Watch again:** a click on the live picture of the task. Only where there is no room for the picture, a quiet **Watch** stands at the top right of the chat, where the picture would be, and never above the input (the owner, 2026-12-24). The view goes straight to where AI is now.

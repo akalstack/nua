@@ -191,6 +191,33 @@ extension AppTests {
             await finish()
         }
 
+        /// Seen by a person: a skill about their page, a question answered, and then a list that AI only read took the
+        /// place of the chat.
+        @Test func `after an answer to a skill's question, a page that is only read stays behind the chat`() async throws {
+            try await begin()
+            let skill = try await add("Answer a board", "Ask what to comment on, then draft it.", sites: [site])
+            try await open("page/1")
+            let mine = try #require(shell.store.activeID)
+            shell.store.openNewTab(from: .keyboard)
+            let home = try #require(shell.store.activeID)
+            shell.input?.follow(skill.item)
+            try await ai.will(
+                .call("read_page", [:]),
+                .call("ask_person", ["question": "Which one?", "options": ["One waiting for me", "Another"]]),
+                .call("open_page", ["url": ai.pages.appending(path: "page/2").absoluteString]), .call("read_page", [:]),
+                .call("ask_person", ["question": "Which of these?"]))
+            shell.submitInput()
+            try await until("the question") { chat.needsAnswer }
+            shell.chats?.answer("One waiting for me", for: chat.id)
+            try await until("the next question") {
+                if case .request(let card) = chat.entries.last?.content { card.text == "Which of these?" } else { false }
+            }
+            #expect(shell.view == .chat && shell.store.activeID == home, "the chat is still what the person sees")
+            #expect(shell.store.tabs[mine]?.url?.path() == "/page/1")
+            #expect(shell.chats?.marks[home] == .needsAnswer, "the dot is on the tab with the question")
+            await finish()
+        }
+
         @Test func `without a tab of its site a skill opens one, when it is sent and not before`() async throws {
             try await begin()
             let skill = try await add("Look around", "Look around here", sites: [site])

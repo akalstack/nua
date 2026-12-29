@@ -29,7 +29,10 @@ extension ChatController {
     /// The view goes where AI is now, and stays with it.
     func watch(_ id: ChatID) {
         guard let chat = core?.core(id), let hands else { return }
-        hands.change(chat) { $0.isWatched = true }
+        hands.change(chat) {
+            $0.isWatched = true
+            $0.view.didCome()
+        }
         watchedID = id
         if let tab = hands.works[chat]?.current ?? hands.works[chat]?.home { go(to: tab) }
     }
@@ -40,14 +43,23 @@ extension ChatController {
         hands?.stopWatching()
     }
 
-    /// AI goes on in this tab. The view follows only while someone watches and does nothing else.
-    func follow(_ chat: String, to tab: TabID) {
+    /// AI goes on in this tab. The view follows only while someone watches and does nothing else, and a page that AI only
+    /// reads stays behind the chat.
+    func follow(_ chat: String, to tab: TabID, for step: AIPageView.Step) {
         guard let hands, hands.works[chat]?.isWatched == true else { return }
         // With several pages at once the view stays where the person is. The small icons lead to the others.
         if hands.takesOneOfSeveral(tab, of: chat) { return }
         guard let shell = host.shell(of: tab) else { return }
+        guard hands.works[chat]?.view.comes(for: step, isOnTaskPage: isOnPage(of: chat, in: shell)) == true else { return }
+        hands.change(chat) { $0.view.didCome() }
         if tab == shell.store.tabs.activeID { return shell.showPageForAI(in: tab) }
         if shell.allowsSwitch { go(to: tab) } else { shell.store.models[tab]?.isPageWaiting = true }
+    }
+
+    /// A page of this task is in view now, not its chat.
+    private func isOnPage(of chat: String, in shell: ShellModel) -> Bool {
+        guard shell.view == .page, let tab = shell.store.tabs.activeID, let work = hands?.works[chat] else { return false }
+        return tab == work.home || work.opened.contains(tab)
     }
 
     private func go(to tab: TabID) {

@@ -53,6 +53,12 @@ struct AgentWork {
     var current: TabID?
     /// The view follows AI.
     var isWatched = false
+    /// Whether its page comes into view by itself.
+    var view = AIPageView()
+    /// The person asked for something on the page they have in front of them.
+    var isAboutOwnPage = false
+    /// Tabs AI clicked or typed in, beyond following a link.
+    var worked: Set<TabID> = []
     var lastAction = Date.distantPast
     /// Every page of the answer under way, and what goes on there.
     var pages = TaskPages()
@@ -216,8 +222,16 @@ final class BrowserHands {
         body(&works[chat, default: AgentWork(home: chats?.home(of: chat))])
     }
 
+    /// What the words of the person say about pages.
+    struct Asks {
+        var toSee = false
+        var isAboutOwnPage = false
+        /// It answers a question of the task, and begins nothing new.
+        var isAnswer = false
+    }
+
     /// A question was asked in this tab, or in the panel of a window, for a task that has no tab.
-    func begin(_ chat: String, in tab: TabID?, from shell: ShellModel?, watches: Bool) {
+    func begin(_ chat: String, in tab: TabID?, from shell: ShellModel?, watches: Bool, asks: Asks) {
         change(chat) { work in
             if let tab {
                 if work.home == nil || !work.opened.contains(tab) { work.home = tab }
@@ -225,6 +239,10 @@ final class BrowserHands {
             }
             work.asked = tab
             work.isWatched = watches
+            let goesOn = asks.isAnswer || chats?.isWorking(chat) == true
+            work.view.begins(isAskedFor: asks.toSee, goesOn: goesOn)
+            work.isAboutOwnPage = asks.isAboutOwnPage || goesOn && work.isAboutOwnPage
+            if !goesOn { work.worked = [] }
             work.touched = []
             // A message that joins a running answer changes nothing about its pages.
             if chats?.isWorking(chat) != true {
@@ -578,9 +596,20 @@ final class BrowserHands {
     func perform(_ chat: String, _ action: BrowserAction, _ expected: Facts) async throws -> Outcome {
         // The first step of a run may come before the first word about it.
         await chats?.core?.meet(chat)
+        if let instead = elsewhere(chat, action, expected) {
+            var outcome = try await perform(chat, instead, expected)
+            let why = "The tab you named is the person's own page and stays as it is, so this opened in a new tab of yours."
+            outcome.note = [why, outcome.note].compactMap { $0 }.joined(separator: " ")
+            return outcome
+        }
         let place = Self.page(of: action)
         if let place, let page = host.model(place.tab)?.page?.engine { try leaveToExtension(page) }
         if let place { begin(place.tab, place.doing, chat) }
+        if let place, place.doing == .acting, !Self.onlyLooks(action, expected) {
+            change(chat) { $0.worked.insert(place.tab) }
+            // Before the first such step is seen.
+            chats?.follow(chat, to: place.tab, for: .acts)
+        }
         defer {
             if let place { end(place.tab, chat) }
             chats?.showPlace(of: chat)
@@ -646,6 +675,55 @@ final class BrowserHands {
                 chat)
         default: return try await operate(chat, action, expected)
         }
+    }
+
+    /// A click or some typing that changes nothing, so nobody has to watch it: following a link, searching, and the
+    /// answer to a cookie notice.
+    static func onlyLooks(_ action: BrowserAction, _ expected: Facts) -> Bool {
+        guard let element = expected.elements.first else { return false }
+        switch action {
+        case .click:
+            if element.submits { return element.form?.isGet == true && element.form?.fields.count == 1 }
+            return followed(element) != nil || CookieNotice.isAnswer(element.label, in: element.context)
+        case .typeText:
+            return element.role == .searchField
+        default: return false
+        }
+    }
+
+    /// Where a plain link leads.
+    private static func followed(_ element: ElementFacts) -> URL? {
+        guard element.role == .link, !element.submits, !element.downloads, let url = element.href.flatMap(URL.init(string:)),
+            url.scheme == "https" || url.scheme == "http"
+        else { return nil }
+        return url
+    }
+
+    /// The same step in a tab of its own, when it would take the person's own page away only to look something up.
+    /// Not when they asked for it on that page, or when the task already works there.
+    private func elsewhere(_ chat: String, _ action: BrowserAction, _ expected: Facts) -> BrowserAction? {
+        let named: String
+        var url = expected.targetUrl
+        switch action {
+        case .openAddress(.some(let tab), _), .search(.some(let tab), _), .goBack(let tab): named = tab
+        case .click(let tab, _):
+            guard let link = expected.elements.first.flatMap(Self.followed),
+                let now = expected.tab.flatMap({ URL(string: $0.url) }),
+                link.absoluteString.prefix(while: { $0 != "#" }) != now.absoluteString.prefix(while: { $0 != "#" })
+            else { return nil }
+            (named, url) = (tab, link.absoluteString)
+        default: return nil
+        }
+        guard let tab = TabID(text: named), let url, let work = works[chat], isOwn(tab, in: work), !work.isAboutOwnPage,
+            !work.worked.contains(tab)
+        else { return nil }
+        return .openAddress(tab: nil, url: url)
+    }
+
+    /// A page the person had before the task, and not one that AI opened or that the chat brought.
+    private func isOwn(_ tab: TabID, in work: AgentWork) -> Bool {
+        guard host.tab(tab)?.task == nil, !work.opened.contains(tab) else { return false }
+        return host.model(tab)?.place.isFromChat != true
     }
 
     /// The page a step is about, and whether AI does more there than reading.
@@ -872,7 +950,7 @@ final class BrowserHands {
         try await Task.sleep(for: .milliseconds(60))
         let (page, watch) = try await enter(tab, chat)
         // What slides into view is not empty.
-        chats?.follow(chat, to: tab)
+        chats?.follow(chat, to: tab, for: .looks)
         await settle(page, quiet: 150, limit: 800)
         let outcome = try await outcome(tab, watch, note: watch.isAsking ? "The page waits for the person's answer." : nil)
         return watch.isAsking ? outcome : await lookAround(page, outcome, isNew: true)
@@ -1022,7 +1100,7 @@ final class BrowserHands {
             if let watch = works[chat]?.watches[opened] { try? await waitUntilLoaded(opened, watch) }
             outcome.opened = try? await tabFacts(opened)
             change(chat) { $0.current = opened }
-            chats?.follow(chat, to: opened)
+            chats?.follow(chat, to: opened, for: .looks)
         }
         if !watch.isAsking { outcome = await lookAround(page, outcome, isNew: page.documentURL != before) }
         return outcome

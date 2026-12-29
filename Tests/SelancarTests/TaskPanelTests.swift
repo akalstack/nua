@@ -326,11 +326,12 @@ extension AppTests {
                 .call("open_page", ["url": ai.pages.appending(path: "page/2").absoluteString]), .call("read_page", [:]), .endless)
             shell.ask("Look at \(ai.pages.appending(path: "page/2").absoluteString)")
             let chat = try #require(shell.chat), picture = try #require(stage.picture)
+            // AI only reads, so its page stays behind the chat. The person looks when they want to.
             try await until("the picture") { picture.isLive && !picture.isHidden && chat.isRunning }
-            // AI shows its page by itself when nobody is in the text. The person goes back to it.
-            try await until("the page") { shell.view == .page }
-            shell.showFullChat(from: .pointer)
-            try await until("the picture again") { picture.isLive && !picture.isHidden }
+            try await until("it read the page") {
+                guard let title = store.models[home]?.page?.engine.state.title, !title.isEmpty else { return false }
+                return (try? await ai.seen())?.contains(title) == true
+            }
             #expect(shell.view == .chat && picture.tab == home && store.activeID == home && chat.isRunning)
             try click(picture)
             #expect(shell.view == .page && store.activeID == home && shell.isAssistantOpen && shell.chatID == chat.id)
@@ -341,6 +342,91 @@ extension AppTests {
             #expect(shell.view == .chat)
             shell.showPage(ofTask: home, from: .keyboard)
             #expect(shell.view == .page && shell.isAssistantOpen)
+            await finish()
+        }
+
+        /// Starts a task on a new tab, where nothing is but the chat.
+        private func beginOnNewTab(_ text: String, _ steps: PretendAI.Step...) async throws -> (chat: ChatModel, home: TabID) {
+            store.openNewTab(from: .keyboard)
+            try await ai.will(steps)
+            shell.ask(text)
+            return (try #require(shell.chat), try #require(store.activeID))
+        }
+
+        @Test func `a page comes in before AI types there, and only once`() async throws {
+            let form = ai.pages.appending(path: "form").absoluteString
+            let type = PretendAI.Step.call("type_text", ["element": "City", "text": "Uluwatu"])
+            let question = PretendAI.Step.call("ask_person", ["question": "Which day?"])
+            let (chat, home) = try await beginOnNewTab(
+                "Book a course at \(form)", .call("open_page", ["url": form]), .call("read_page", [:]), question, type, question,
+                .call("read_page", [:]), type, question)
+            try await until("the first question") { chat.needsAnswer }
+            #expect(shell.view == .chat && store.activeID == home, "it only read")
+            chats.answer("Monday", for: chat.id)
+            try await until("the page") { shell.view == .page }
+            #expect(store.activeID == home && shell.isAssistantOpen && shell.chatID == chat.id)
+            try await until("the second question") { chat.needsAnswer }
+            shell.showFullChat(from: .pointer)
+            chats.answer("Friday", for: chat.id)
+            try await until("the third question") { chat.needsAnswer }
+            #expect(shell.view == .chat, "the person went back to the chat, and AI typed again")
+            await finish()
+        }
+
+        @Test func `a page the person asked to open comes in as soon as it is there`() async throws {
+            let url = ai.pages.appending(path: "page/2").absoluteString
+            let (_, home) = try await beginOnNewTab("Open \(url)", .call("open_page", ["url": url]), .endless)
+            try await until("the page") { shell.view == .page }
+            #expect(store.activeID == home && shell.isAssistantOpen)
+            await finish()
+        }
+
+        /// Beside a page of the person, where AI names that page for something it only looks up.
+        @Test(arguments: ["open_page", "click"])
+        func `the person's own page is never replaced to look something up`(tool: String) async throws {
+            let mine = try await open("links"), address = try #require(store.tabs[mine]?.url)
+            let step = PretendAI.Step.call(
+                tool,
+                tool == "click"
+                    ? ["element": "Same tab"] : ["url": ai.pages.appending(path: "page/1").absoluteString, "tab": 1])
+            try await ai.will(.call("read_page", [:]), step, .say("Done."))
+            shell.toggleAssistant(from: .keyboard)
+            shell.ask("Look around")
+            let chat = try #require(shell.chat)
+            try await until("the end") {
+                if chat.needsAnswer { chats.answer("Allow", for: chat.id) }
+                return !chat.isRunning
+            }
+            #expect(store.tabs[mine]?.url == address && store.activeID == mine)
+            #expect(chats.openedTabs(of: chat.id).compactMap { store.tabs[$0]?.url?.path() } == ["/page/1"])
+            #expect(try await ai.seen().contains("stays as it is, so this opened in a new tab"))
+            await finish()
+        }
+
+        @Test func `the person's own page goes on when they asked for it there`() async throws {
+            let mine = try await open("links")
+            try await ai.will(.call("read_page", [:]), .call("click", ["element": "Same tab"]), .say("Done."))
+            shell.toggleAssistant(from: .keyboard)
+            shell.ask("Click the first link")
+            let chat = try #require(shell.chat)
+            try await until("the end") { !chat.isRunning }
+            #expect(store.tabs[mine]?.url?.path() == "/page/1" && chats.openedTabs(of: chat.id).isEmpty)
+            await finish()
+        }
+
+        @Test func `a click on a tab with the dot leads to the question`() async throws {
+            let mine = try await open("page/1")
+            shell.toggleAssistant(from: .keyboard)
+            try await ai.will(.call("ask_person", ["question": "Which day?"]), .say("Done."))
+            shell.ask("Book a course")
+            let chat = try #require(shell.chat)
+            try await until("the question") { chat.needsAnswer }
+            shell.closePanel(from: .keyboard)
+            _ = try await open("page/3")
+            #expect(chats.marks[mine] == .needsAnswer && AgentMark.needsAnswer.label == say("AI needs an answer"))
+            store.select(mine, from: .pointer)
+            shell.showQuestion(in: mine, from: .pointer)
+            #expect(shell.isAssistantOpen && shell.chatID == chat.id && !shell.isListOpen)
             await finish()
         }
 

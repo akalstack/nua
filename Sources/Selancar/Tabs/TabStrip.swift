@@ -460,6 +460,7 @@ struct TabStrip: View {
             store.selection.clear()
             // Clicking pages side by side goes to the one that is clicked.
             store.select(id, from: .pointer)
+            shell.showQuestion(in: id, from: .pointer)
             guard unit.count > 1 else { return }
             // Held still first, only this page comes along.
             aim.wait {
@@ -1146,7 +1147,10 @@ private struct TabCell: View {
         .accessibilityLabel(title)
         .accessibilityValue(facts)
         .accessibilityAddTraits(isActive || isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction(.default) { shell.store.select(model.id, from: .keyboard) }
+        .accessibilityAction(.default) {
+            shell.store.select(model.id, from: .keyboard)
+            shell.showQuestion(in: model.id, from: .keyboard)
+        }
         .accessibilityAction(named: "Close tab", close)
         .accessibilityAction(named: isPinned ? say("Unpin tab") : say("Pin tab")) {
             shell.store.setPinned(!isPinned, [model.id], from: .keyboard)
@@ -1242,6 +1246,10 @@ private struct TabCell: View {
         let room =
             size.width - around - 20 - (isPart ? 6 : 8) - max(8, closeRoom(in: size.width) + (showsSound ? RowButton.size : 0))
         let isCut = isPinned || size.width <= 72 || TabTitle.width(title, in: shell.space.look.style.font) > room
+        // What the dot on the icon means is said here, because nobody finds a label of its own on something so small.
+        if let mark, mark != .working {
+            return HoverLabels.Label(text: isCut ? title : mark.label, detail: isCut ? mark.label : nil)
+        }
         guard isCut || isFaded else { return nil }
         let site = showsPage ? page?.url?.siteName : nil
         return HoverLabels.Label(text: title, detail: isFaded ? sleeping : site == title ? nil : site)
