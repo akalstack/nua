@@ -49,7 +49,7 @@ The commit has to be clean. The app and the dmg go to Apple's notary service and
 
 - [ ] The app contains **no player of its own for H.264, AAC and HEVC**: `scripts/chromium/codecs.sh` passes for each built Chromium
 - [ ] The newest **Chromium security release** is in it (see below)
-- [ ] The build did **not** say that it cannot warn of dangerous sites, and Google's test pages are stopped: `make test ONLY=engine/dangerous` with a build that has the key. A new folder needs about 100 seconds until it has the list
+- [ ] The build did **not** say that it cannot warn of dangerous sites, and Google's test pages are stopped: `make test ONLY=engine/dangerous` with a build for this Mac that has the key. The one that `scripts/release.sh` leaves in `build/` takes no orders from a check. A new folder needs about 100 seconds until it has the list
 - [ ] `make build`, `make test-all FORCE=1`, the whole engine check and `make try-update` pass **on a Mac of ours**, on exactly the commit of the release. A green mark on GitHub does not count: nothing there runs on a Mac by itself
 - [ ] CHANGELOG names the version and says what changed in plain words
 - [ ] `docs/DEFERRED.md` and "What does not work yet" on the website are still true

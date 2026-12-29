@@ -24,6 +24,7 @@ import glob
 import hashlib
 import json
 import os
+import plistlib
 import re
 import shutil
 import signal
@@ -1092,6 +1093,12 @@ def run_engine(tests_map, app, wanted=None):
     return results
 
 
+def takes_options(app):
+    """A build that is signed for people does not, see Sources/Selancar/Development/LaunchOptions.swift."""
+    with open(os.path.join(app, "Contents/Info.plist"), "rb") as file:
+        return plistlib.load(file).get("SelancarTakesOptions") is True
+
+
 def run_named(tests_map, named):
     name = named[0]
     if name == "updates":
@@ -1101,6 +1108,8 @@ def run_named(tests_map, named):
         app = asked or next((a for a in ("build/chromium-arm64/Selancar.app", "build/Selancar.app") if os.path.isdir(os.path.join(ROOT, a))), None)
         if not app:
             raise Problem("The engine is checked in a built app. Run make build first.")
+        if not takes_options(os.path.join(ROOT, app)):
+            raise Problem(f"{app} is made for a release and takes no orders from a check. Make one for this Mac: make build && scripts/chromium/bundle.sh arm64")
         built = datetime.datetime.fromtimestamp(os.path.getmtime(os.path.join(ROOT, app, "Contents/MacOS/Selancar")))
         say(f"Checks {app} as it was built on {built:%Y-%m-%d at %H:%M}")
         check_mac()
