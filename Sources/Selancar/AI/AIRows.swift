@@ -7,7 +7,7 @@ struct AIRows: View {
     @Environment(MotionSettings.self) private var motion
 
     static let width: CGFloat = 372
-    private static let row: CGFloat = 32
+    fileprivate static let row: CGFloat = 32
     private static let heading: CGFloat = 34
     private static let choices: CGFloat = 40
     private static let maxList: CGFloat = 352
@@ -62,53 +62,11 @@ struct AIRows: View {
     @ViewBuilder private func line(_ row: AIList.Row, _ index: Int) -> some View {
         switch row.kind {
         case .model(let model):
-            let isChosen = shell.isChosen(row)
-            let isFavorite = shell.isFavorite(row)
-            PickerRow(shell: shell, index: index, height: Self.row) {
-                if row.isFavorite, let source = row.source { ProviderIcon(provider: source.provider, size: 14).frame(width: 16) }
-                Text(model.flatMap { model in row.source.map { $0.title(of: model) } } ?? row.source?.name ?? "")
-                    .words(13).foregroundStyle(Theme.ink).lineLimit(1)
-                    .padding(.leading, row.isFavorite ? 0 : 26)
-                if row.isFavorite, let name = row.source?.name { note(name) }
-                if let refusal = shell.refusal(model) {
-                    note(refusal)
-                } else if let model, !model.canAct {
-                    note(say("Reads only"))
-                }
-            } trailing: {
-                HStack(spacing: 0) {
-                    if isChosen { PickerCheck() }
-                    Color.clear.frame(width: 24)
-                }
-            }
-            .opacity(shell.refusal(model) == nil ? 1 : 0.55)
-            .accessibilityLabel(
-                [row.source?.name, model?.name, isFavorite ? "favorite" : nil, shell.refusal(model)].compactMap { $0 }
-                    .joined(separator: ", ")
-            )
-            .accessibilityAddTraits(isChosen ? .isSelected : [])
-            .accessibilityAction(named: isFavorite ? say("Remove from Favorites") : say("Add to Favorites")) {
-                shell.toggleFavorite(row)
-            }
-            // Beside the row and not in it: a button inside a button gets no clicks.
-            .overlay(alignment: .trailing) {
-                Button {
-                    withAnimation(motion.fade) { shell.toggleFavorite(row) }
-                } label: {
-                    Sign(isFavorite ? "star.fill" : "star").font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(isFavorite ? Theme.accent : Theme.symbol)
-                        .frame(width: 28, height: Self.row).contentShape(Rectangle())
-                }
-                .buttonStyle(PressStyle(scale: 0.9))
-                .opacity(isFavorite || shell.picker.selection == index ? 1 : 0)
-                .padding(.trailing, 4)
-                .help(isFavorite ? say("Remove from Favorites") : say("Add to Favorites"))
-                .accessibilityHidden(true)
-            }
+            ModelRow(shell: shell, row: row, model: model, index: index)
         case .sameAsChats(let name):
             PickerRow(shell: shell, index: index, height: Self.row) {
                 Text(say("Same as chats")).words(13).foregroundStyle(Theme.ink)
-                note(name)
+                RowNote(text: name)
             } trailing: {
                 if shell.isChosen(row) { PickerCheck() }
             }
@@ -139,10 +97,6 @@ struct AIRows: View {
         }
     }
 
-    private func note(_ text: String) -> some View {
-        Text(text).words(11).foregroundStyle(Theme.quiet).fixedSize()
-    }
-
     /// Only for a model that has them.
     @ViewBuilder private var choices: some View {
         Color.clear.frame(height: 1)
@@ -152,8 +106,9 @@ struct AIRows: View {
                     Text(say("Effort")).words(12).foregroundStyle(Theme.quiet).fixedSize()
                     Spacer(minLength: 0)
                     SmallChoice(
-                        values: model.efforts.map(Optional.some), chosen: shell.pickedAI?.effort ?? model.defaultEffort,
-                        title: { $0.map(AIModels.effortTitle) ?? "" }
+                        // An AI that does not say what is usual for a model decides it by itself.
+                        values: (model.defaultEffort == nil ? [nil] : []) + model.efforts.map(Optional.some),
+                        chosen: model.effort(shell.pickedAI?.effort), title: { $0.map(AIModels.effortTitle) ?? say("Auto") }
                     ) { effort in
                         // The usual one, or the chosen one once more, leaves it to the AI again.
                         let isUsual = effort == model.defaultEffort || effort == shell.pickedAI?.effort
@@ -179,6 +134,81 @@ struct AIRows: View {
             }
         }
     }
+}
+
+/// A model. At the end of its row is what the row is: chosen, or a favorite. Under the pointer the star to change that comes
+/// to the same place.
+private struct ModelRow: View {
+    let shell: ShellModel
+    let row: AIList.Row
+    let model: AISource.Model?
+    let index: Int
+    @State private var isHovering = false
+    @Environment(MotionSettings.self) private var motion
+
+    var body: some View {
+        let isChosen = shell.isChosen(row), isFavorite = shell.isFavorite(row), refusal = shell.refusal(model)
+        PickerRow(shell: shell, index: index, height: AIRows.row) {
+            if row.isFavorite, let source = row.source { ProviderIcon(provider: source.provider, size: 14).frame(width: 16) }
+            Text(model.flatMap { model in row.source.map { $0.title(of: model) } } ?? row.source?.name ?? "")
+                // Also while the star stands where the check was.
+                .words(13, isChosen ? .semibold : .regular).foregroundStyle(Theme.ink).lineLimit(1)
+                .padding(.leading, row.isFavorite ? 0 : 26)
+            if row.isFavorite, let name = row.source?.name { RowNote(text: name) }
+            if let refusal {
+                RowNote(text: refusal)
+            } else if let model, !model.canAct {
+                RowNote(text: say("Reads only"))
+            }
+        } trailing: {
+            Color.clear.frame(width: 16, height: 1)
+        }
+        .opacity(refusal == nil ? 1 : 0.55)
+        .accessibilityLabel(
+            [row.source?.name, model?.name, isFavorite ? "favorite" : nil, refusal].compactMap { $0 }.joined(separator: ", ")
+        )
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+        .accessibilityAction(named: isFavorite ? say("Remove from Favorites") : say("Add to Favorites")) {
+            shell.toggleFavorite(row)
+        }
+        // Beside the row and not in it: a button inside a button gets no clicks.
+        .overlay(alignment: .trailing) {
+            ZStack {
+                if isHovering, shell.picker.selection == index {
+                    star(isFavorite).transition(.opacity)
+                } else if isChosen {
+                    PickerCheck().allowsHitTesting(false)
+                } else if isFavorite {
+                    symbol(true).allowsHitTesting(false).transition(.opacity)
+                }
+            }
+            .frame(width: 28, height: AIRows.row).padding(.trailing, 4)
+            .accessibilityHidden(true)
+        }
+        .onHover { isHovering = $0 }
+        .animation(motion.fade, value: isHovering)
+    }
+
+    private func symbol(_ isFavorite: Bool) -> some View {
+        Sign(isFavorite ? "star.fill" : "star").font(.system(size: 11, weight: .medium))
+            .foregroundStyle(isFavorite ? Theme.accent : Theme.symbol)
+    }
+
+    private func star(_ isFavorite: Bool) -> some View {
+        Button {
+            withAnimation(motion.fade) { shell.toggleFavorite(row) }
+        } label: {
+            symbol(isFavorite).frame(width: 28, height: AIRows.row).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle(scale: 0.9))
+        .help(isFavorite ? say("Remove from Favorites") : say("Add to Favorites"))
+    }
+}
+
+/// Small words behind the name of a row.
+private struct RowNote: View {
+    let text: String
+    var body: some View { Text(text).words(11).foregroundStyle(Theme.quiet).fixedSize() }
 }
 
 private struct FavoritesHeading: View {
@@ -223,21 +253,30 @@ struct SmallChoice<Value: Hashable>: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(values, id: \.self) { value in
-                Button {
-                    choose(value)
-                } label: {
-                    Text(title(value)).words(12, value == chosen ? .medium : .regular)
-                        .foregroundStyle(value == chosen ? Theme.ink : Theme.quiet)
-                        .lineLimit(1).fixedSize()
-                        .padding(.horizontal, 6).frame(height: 24)
-                        .background(
-                            Rounded(6).fill(value == chosen ? Theme.field : .clear)
-                        )
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressStyle(scale: 0.97))
-                .accessibilityAddTraits(value == chosen ? .isSelected : [])
+                One(title: title(value), isChosen: value == chosen) { choose(value) }
             }
+        }
+    }
+
+    private struct One: View {
+        let title: String
+        let isChosen: Bool
+        let action: () -> Void
+        @State private var isHovering = false
+
+        var body: some View {
+            Button(action: action) {
+                Text(title).words(12, isChosen ? .medium : .regular)
+                    .foregroundStyle(isChosen || isHovering ? Theme.ink : Theme.quiet)
+                    .lineLimit(1).fixedSize()
+                    .padding(.horizontal, 6).frame(height: 24)
+                    // Under the pointer weaker than the chosen one.
+                    .background(Rounded(6).fill(isChosen ? Theme.selected : isHovering ? Theme.hover.opacity(0.6) : .clear))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle(scale: 0.97))
+            .onHover { isHovering = $0 }
+            .accessibilityAddTraits(isChosen ? .isSelected : [])
         }
     }
 }

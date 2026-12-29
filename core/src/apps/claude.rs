@@ -385,15 +385,37 @@ fn readable(id: &str) -> String {
     name + long
 }
 
+/// How long Claude Code lets a model think when nobody chose. Its list does not say it, but its documentation does:
+/// https://code.claude.com/docs/en/model-config, read on 2026-12-29.
+fn usual_effort(id: &str) -> Option<&'static str> {
+    let mut parts = id.strip_prefix("claude-")?.split('-');
+    let family = parts.next()?;
+    // The last part can be a date, and that is no version.
+    let mut number = || parts.next().and_then(|p| p.trim_end_matches("[1m]").parse::<u32>().ok()).filter(|n| *n < 1000).unwrap_or(0);
+    let version = (number(), number());
+    let calm_since = match family {
+        "fable" => (5, 2),
+        "opus" | "sonnet" | "haiku" => (5, 5),
+        _ => return None,
+    };
+    Some(match (family, version) {
+        _ if version >= calm_since => "medium",
+        ("opus", (4, 7)) => "xhigh",
+        _ => "high",
+    })
+}
+
 fn model(value: &Value) -> Option<ModelInfo> {
     let name = value["displayName"].as_str()?;
     // Without its extra traffic Claude Code only says "Opus". Which one that is stands beside it.
     let full = value["resolvedModel"].as_str().map(readable).filter(|full| full.strip_prefix(name).is_some_and(|rest| rest.starts_with(' ')));
+    let efforts: Vec<String> = value["supportedEffortLevels"].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(str::to_owned)).collect();
+    let usual = value["defaultEffortLevel"].as_str().or_else(|| usual_effort(value["resolvedModel"].as_str()?));
     Some(ModelInfo {
         id: value["value"].as_str()?.into(),
         name: full.unwrap_or_else(|| name.into()),
-        efforts: value["supportedEffortLevels"].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(str::to_owned)).collect(),
-        default_effort: value["defaultEffortLevel"].as_str().map(str::to_owned),
+        default_effort: usual.map(str::to_owned).filter(|e| efforts.contains(e)),
+        efforts,
         fast: value["supportsFastMode"] == true,
         reads_pictures: true,
         can_act: true,
@@ -450,6 +472,23 @@ mod tests {
             json!([entry("default", "claude-opus-6-1-20270101", "Default (recommended)", false), entry("haiku", "claude-haiku-5-5", "Haiku 5.5", false)]);
         assert_eq!(shown(list), [row("claude-opus-6-1-20270101", "Opus 6.1", true), row("haiku", "Haiku 5.5", false)]);
         assert_eq!(readable("claude-sonnet-5-6[1m]"), "Sonnet 5.6 (1M)");
+    }
+
+    #[test]
+    fn each_model_has_its_own_usual_effort() {
+        let list = |id: &str, efforts: &[&str]| model(&json!({"value": "x", "displayName": "X", "resolvedModel": id, "supportedEffortLevels": efforts}));
+        let usual = |id| list(id, &["low", "medium", "high", "xhigh", "max"]).unwrap().default_effort;
+        for id in ["claude-opus-5-6", "claude-opus-5-5-20260801", "claude-sonnet-5-6[1m]", "claude-haiku-5-5", "claude-fable-5-2", "claude-opus-6-20270101"] {
+            assert_eq!(usual(id).as_deref(), Some("medium"), "{id}");
+        }
+        for id in ["claude-sonnet-5", "claude-fable-5-1", "claude-opus-4-8", "claude-opus-5-20260301"] {
+            assert_eq!(usual(id).as_deref(), Some("high"), "{id}");
+        }
+        assert_eq!(usual("claude-opus-4-7").as_deref(), Some("xhigh"));
+        assert_eq!(usual("something-else"), None);
+        assert_eq!(list("claude-haiku-4-5-20251001", &[]).unwrap().default_effort, None, "a model without efforts has no usual one");
+        let said = json!({"value": "x", "displayName": "X", "resolvedModel": "claude-opus-5-6", "supportedEffortLevels": ["low", "high"], "defaultEffortLevel": "low"});
+        assert_eq!(model(&said).unwrap().default_effort.as_deref(), Some("low"), "what Claude Code says itself counts more");
     }
 
     #[test]

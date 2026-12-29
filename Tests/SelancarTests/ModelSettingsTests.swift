@@ -90,6 +90,24 @@ extension AppTests {
             #expect(shell.refusal(source.models[0]) == nil, "quick jobs only need text")
         }
 
+        /// The owner on 2026-12-29: "it should selected the default effort for each model".
+        @Test func `each model begins with its own usual effort`() throws {
+            func model(_ id: String, _ usual: String?) -> AISource.Model {
+                AISource.Model(id: id, name: id, efforts: ["low", "medium", "high"], defaultEffort: usual)
+            }
+            let calm = model("calm", "medium"), deep = model("deep", "high")
+            #expect(calm.effort(nil) == "medium" && calm.effort("low") == "low" && calm.effort("max") == "medium")
+            #expect(model("quiet", nil).effort(nil) == nil, "its AI does not say")
+            var picked = try other("calm")
+            picked.effort = "low"
+            shell.choose(picked)
+            var source = try #require(center.source(of: picked))
+            source.models = [calm, deep]
+            shell.pick(AIList.Row(id: "deep", source: source, kind: .model(deep)))
+            let now = try #require(shell.pickedAI)
+            #expect(now.model == "deep" && now.effort == nil && deep.effort(now.effort) == "high")
+        }
+
         @Test func `Settings shows one row, or three, first on the AI page`() async throws {
             func words() async -> AccessibilityTree {
                 await AccessibilityTree.checkWindow(

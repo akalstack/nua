@@ -456,7 +456,8 @@ impl House {
         let Some(models) = self.offered(ai) else { return (AiChoice { model: picked.map(str::to_owned), ..ai.clone() }, false) };
         let found = picked.and_then(|id| models.iter().find(|m| m.id == id));
         let model = found.or(models.iter().find(|m| m.is_default)).unwrap_or(&models[0]);
-        let effort = ai.effort.clone().filter(|e| model.efforts.contains(e));
+        // The usual one is said as well, so an AI program never thinks longer than the list of models shows.
+        let effort = ai.effort.clone().filter(|e| model.efforts.contains(e)).or_else(|| model.default_effort.clone());
         (AiChoice { model: Some(model.id.clone()), effort, ..ai.clone() }, picked.is_some() && found.is_none())
     }
 

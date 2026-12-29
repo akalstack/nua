@@ -69,11 +69,9 @@ extension ShellModel {
                 return closePicker()
             }
             var choice = center.choice(for: source, model: model)
-            // What was chosen for one model stays, where the next one has it too.
-            if let old = pickedAI, let model {
-                choice.effort = old.effort.flatMap { model.efforts.contains($0) ? $0 : nil }
-                choice.fast = old.fast && model.fast
-            }
+            // Each model begins with its own usual effort. The owner on 2026-12-29: "it should selected the default effort for each
+            // model". Fast mode stays, where the next one has it too.
+            if let old = pickedAI, let model { choice.fast = old.fast && model.fast }
             choose(choice, triesAgain: picker.triesAgain)
             closePicker()
         }

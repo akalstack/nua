@@ -17,6 +17,9 @@ nonisolated struct AISource: Codable, Identifiable, Equatable, Sendable {
         var isDefault = false
         /// Behind More models.
         var isOlder = false
+
+        /// How long it thinks with this choice. Nil when its AI decides that and does not say.
+        func effort(_ chosen: String?) -> String? { chosen.flatMap { efforts.contains($0) ? $0 : nil } ?? defaultEffort }
     }
 
     struct Usage: Codable, Equatable, Sendable {

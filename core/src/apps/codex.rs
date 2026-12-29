@@ -197,7 +197,7 @@ impl Backend for Codex {
 }
 
 async fn talk(codex: &mut Connection, thread: &str, input: &Input, text: &str, work: &mut Work) -> Result<Ending, Problem> {
-    // Without a choice, "medium": the person's own setting is made for writing code and can use up a plan fast.
+    // Without a choice and without its list, "medium": the person's own setting is made for writing code and can use up a plan fast.
     let effort = input.ai.effort.as_deref().unwrap_or("medium");
     let start = |input: Value| json!({"threadId": thread, "input": input, "effort": effort, "environments": []});
     let mut started = codex.post("turn/start", start(person(text, &input.files, work))).await?;

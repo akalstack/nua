@@ -276,10 +276,9 @@ private struct TabRow: View {
             TabIcon(shell: shell, id: row.id, name: row.address.isEmpty ? title : row.address, size: 16)
                 .frame(width: 18, height: 18)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).words(13).foregroundStyle(Theme.ink)
-                Text(row.address).words(11).foregroundStyle(Theme.quiet)
+                Text(title).words(13).foregroundStyle(Theme.ink).fadesOut()
+                Text(row.address).words(11).foregroundStyle(Theme.quiet).lineLimit(1).truncationMode(.tail)
             }
-            .lineLimit(1).truncationMode(.tail)
         } trailing: {
             if isShared { PickerCheck() }
         }
@@ -292,7 +291,8 @@ private struct TabRow: View {
 struct PickerCheck: View {
     var body: some View {
         Sign("checkmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.accent)
-            .transition(.opacity)
+            // In every list at the same place, and in the one of the models where the star comes.
+            .frame(width: 16).transition(.opacity)
     }
 }
 

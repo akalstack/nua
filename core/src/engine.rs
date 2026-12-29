@@ -1060,7 +1060,7 @@ impl Inner {
             return;
         }
         if record.ai == *chosen {
-            record.ai = AiChoice { model: None, effort: real.effort.clone(), ..chosen.clone() };
+            record.ai = AiChoice { model: None, effort: chosen.effort.clone().filter(|e| real.effort.as_ref() == Some(e)), ..chosen.clone() };
         }
         drop(record);
         session.state.add_part(MessagePart::Notice { notice: Notice::ModelGone { ai: chosen.clone(), now: real.clone() } });
