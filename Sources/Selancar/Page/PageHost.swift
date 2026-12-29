@@ -141,7 +141,8 @@ final class PageHostView: SurfaceView {
             edge.stop()
             followEdge()
         }
-        showTint()
+        // The color of a page that nobody saw, as the one behind a full chat, does not stay until the next one is known.
+        showTint(waits: !isNew || wasSeen)
     }
 
     // MARK: Until the page has its new size
