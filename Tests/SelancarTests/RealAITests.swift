@@ -423,6 +423,42 @@ extension AppTests {
             await finish()
         }
 
+        enum End: CaseIterable { case done, stopped, failed, deleted, closed }
+
+        /// The owner on 2026-12-29: "is it intended the AI focus still there even the chat is done?" AI worked in a pinned tab
+        /// that belonged to another chat by then, so nobody took its line, its mark and its pointer away.
+        @Test(arguments: End.allCases, [true, false])
+        func `nothing of AI stays on a tab when its task is over`(_ end: End, _ getsOtherChat: Bool) async throws {
+            let neighbour = try await open("page/1"), tab = try await open("waves")
+            shell.store.setPinned(true, [tab], from: .keyboard)
+            shell.store.select(tab, from: .keyboard)
+            let chats = try #require(shell.chats), other = Chat(question: "Another task", at: .now)
+            chats.put(other)
+            chats.setMarks([neighbour: .needsAnswer], of: other.id)
+            // Scrolling makes the page AI's. What it finds there is where its pointer goes.
+            let steps =
+                [PretendAI.Step.call("scroll", ["to": "bottom"])]
+                + Array(repeating: .call("find_in_page", ["text": "wave"]), count: 6)
+            let last: PretendAI.Step = end == .done ? .say("Done.") : end == .failed ? .breaks("Half") : .endless
+            try await ai.will(steps + [last, last, last, last])
+            try await ask("Look for waves")
+            let task = try #require(shell.chat?.id)
+            try await until("AI is there") { chats.marks[tab] == .working && chats.presences[tab] != nil }
+            // In the middle of the task the tab gets another chat, or none.
+            chats.release(tab)
+            if getsOtherChat { chats.attach(tab, to: other.id) }
+            #expect(chats.marks[tab] == .working && chats.presences[tab] != nil, "it still works there")
+            switch end {
+            case .done, .failed: break
+            case .stopped: chats.stop(task)
+            case .deleted: chats.delete(task)
+            case .closed: shell.store.setPinned(false, [tab], from: .keyboard); shell.closeTabs([tab], from: .keyboard)
+            }
+            try await until("the end") { chats.models[task]?.isRunning != true || end == .closed }
+            try await until("it is gone", seconds: 1) { chats.marks == [neighbour: .needsAnswer] && chats.presences.isEmpty }
+            await finish()
+        }
+
         // MARK: Tidy tabs
 
         /// Tabs that were never loaded. Tidy only looks at their names.

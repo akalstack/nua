@@ -92,7 +92,7 @@ extension ChatController {
         // A page that is only read stays as it is. Where the chat is, a question shows as well.
         let current = work?.current.flatMap { work?.touched.contains($0) == true ? $0 : nil }
         let question = core.question(of: id), asks = question?.tab.flatMap(TabID.init(text:))
-        var next = marks.filter { owners[$0.key] != id }
+        var next: [TabID: AgentMark] = [:]
         if core.isWorking(chat), let work {
             // What goes on beside the page that is in front.
             for page in work.pages.all where work.touched.contains(page.id) && page.doing != .done {
@@ -109,7 +109,7 @@ extension ChatController {
             next[current] = core.isPaused(chat) || work?.paused.contains(current) == true ? .paused : .working
         }
         showPages(of: chat, id, asks: asks)
-        if next != marks { withAnimation(host.motion.fade) { marks = next } }
+        setMarks(next, of: id)
     }
 
     /// The pages of the answer, for the small icons, and the one that the live picture shows.
@@ -152,7 +152,7 @@ extension ChatController {
 
     /// Where AI is in this chat, when that is a page of its own.
     func place(of id: ChatID) -> TabID? {
-        marks.first { owners[$0.key] == id && host.model($0.key)?.page != nil }?.key
+        marks(of: id).first { host.model($0.key)?.page != nil }?.key
     }
 
     /// Tabs the person kept or looks at are not among them.
@@ -171,8 +171,11 @@ extension ChatController {
         shell.chatID.flatMap { models[$0] }?.setNews(false)
     }
 
-    func aim(at box: CGRect, in tab: TabID, presses: Bool) async {
+    func aim(at box: CGRect, in tab: TabID, of chat: String, presses: Bool) async {
+        // Finding the place took a moment, and the task may be over by now.
+        guard isWorking(chat) else { return }
         let presence = presence(of: tab), motion = host.motion
+        presence.chat = core?.app(chat)
         withAnimation(presence.pointer == nil ? motion.fade : motion.move(.agentPointer)) {
             presence.pointer = CGPoint(x: box.midX, y: box.midY)
         }
@@ -186,8 +189,10 @@ extension ChatController {
     }
 
     /// What was found lights up, and the pointer rests beside it.
-    func point(at box: CGRect, in tab: TabID) {
+    func point(at box: CGRect, in tab: TabID, of chat: String) {
+        guard isWorking(chat) else { return }
         let presence = presence(of: tab)
+        presence.chat = core?.app(chat)
         withAnimation(presence.pointer == nil ? host.motion.fade : host.motion.move(.agentPointer)) {
             presence.pointer = CGPoint(x: box.minX + min(box.width, 220) + 14, y: box.midY)
             presence.target = nil

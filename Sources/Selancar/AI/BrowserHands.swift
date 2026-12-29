@@ -251,6 +251,7 @@ final class BrowserHands {
         shownPlaces = shownPlaces.filter { $0.value.tab != tab }
         shooting[tab] = nil
         waitsFor[tab] = nil
+        chats?.forgetPlace(tab)
         for chat in works.keys {
             works[chat]?.opened.removeAll { $0 == tab }
             works[chat]?.watches[tab] = nil
@@ -792,7 +793,9 @@ final class BrowserHands {
         let isCalm = !isInView(tab) || host.motion.effects == .reduced
         let json = try? await page.run(PageScript.find, ["text": text, "isCalm": isCalm])
         guard let found = PageReader.decode(PageReader.Found.self, json) else { throw BrowserError.PageChanged }
-        if let box = found.box.flatMap(PageReader.rect), isInView(tab) { chats?.point(at: box.scaled(by: page.zoom), in: tab) }
+        if let box = found.box.flatMap(PageReader.rect), isInView(tab) {
+            chats?.point(at: box.scaled(by: page.zoom), in: tab, of: chat)
+        }
         return try await finding(text, found.count, found.near, in: tab, expected, watch)
     }
 
@@ -831,7 +834,7 @@ final class BrowserHands {
         case .bottom: place = "bottom"
         case .element(let element):
             guard let box = await reveal(element, in: tab, page, isCalm: isCalm) else { throw BrowserError.PageChanged }
-            if isInView(tab) { chats?.point(at: box, in: tab) }
+            if isInView(tab) { chats?.point(at: box, in: tab, of: chat) }
             return try await outcome(tab, watch)
         }
         func turn() async -> PageReader.Scrolled? {
@@ -963,7 +966,7 @@ final class BrowserHands {
         guard isInView(tab) else { return }
         let isCalm = host.motion.effects == .reduced
         guard let box = await reveal(element, in: tab, page, isCalm: isCalm) else { return }
-        await chats?.aim(at: box, in: tab, presses: presses)
+        await chats?.aim(at: box, in: tab, of: chat, presses: presses)
         try check(chat, tab)
     }
 

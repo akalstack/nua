@@ -205,6 +205,8 @@ final class AgentPresence {
     var pointer: CGPoint?
     var target: CGRect?
     var isPressing = false
+    /// The chat whose AI shows it.
+    @ObservationIgnored var chat: ChatID?
 }
 
 /// All chats of a profile while AI chat is on, for every window of it. There are none of these while it is off.
@@ -217,7 +219,10 @@ final class ChatController {
     private(set) var presences: [TabID: AgentPresence] = [:]
 
     /// What AI does with each tab.
-    var marks: [TabID: AgentMark] = [:]
+    private(set) var marks: [TabID: AgentMark] = [:]
+    /// Which chat set which mark. A tab AI works in may belong to another chat or to none, such as a pinned one, and may get
+    /// another chat meanwhile. So a mark goes with the chat that set it, and never with the owner of the tab.
+    @ObservationIgnored private var marksOf: [ChatID: [TabID: AgentMark]] = [:]
 
     @ObservationIgnored private(set) var book: ChatBook
     @ObservationIgnored unowned let host: ProfileAI
@@ -285,7 +290,8 @@ final class ChatController {
     func detach(_ tab: TabID) {
         guard let chat = book.chatID(of: tab) else { return }
         book.detach(tab)
-        presences[tab] = nil
+        // A task that works there without owning it keeps its pointer.
+        if presences[tab]?.chat == nil || presences[tab]?.chat == chat { presences[tab] = nil }
         // A routine or another app goes on, as nobody has to look at it.
         if book.tabs(of: chat).isEmpty, !worksAlone(chat) { stop(chat) }
         takeOverOwners()
@@ -553,6 +559,8 @@ final class ChatController {
         book.remove(id)
         models[id] = nil
         places[id] = nil
+        setMarks([:], of: id)
+        hidePointers(of: id)
         taskPages[id] = nil
         looking.removeValue(forKey: id)?.cancel()
         for shell in host.visible { shell.chatIsGone(id) }
@@ -676,7 +684,28 @@ final class ChatController {
     }
 
     func hidePointers(of chat: ChatID) {
-        for tab in book.tabs(of: chat) where presences[tab] != nil { presences[tab] = nil }
+        let own = Set(book.tabs(of: chat))
+        for (tab, presence) in presences where presence.chat == chat || presence.chat == nil && own.contains(tab) {
+            presences[tab] = nil
+        }
+    }
+
+    // MARK: Marks
+
+    /// All marks of one task, in place of those it had. The marks of others stay.
+    func setMarks(_ marks: [TabID: AgentMark], of chat: ChatID) {
+        marksOf[chat] = marks.isEmpty ? nil : marks
+        var all: [TabID: AgentMark] = [:]
+        for own in marksOf.values { all.merge(own) { $0.weight >= $1.weight ? $0 : $1 } }
+        if all != self.marks { withAnimation(host.motion.fade) { self.marks = all } }
+    }
+
+    func marks(of chat: ChatID) -> [TabID: AgentMark] { marksOf[chat] ?? [:] }
+
+    /// The tab is closed, and nobody points at anything there any more.
+    func forgetPlace(_ tab: TabID) {
+        for (chat, marks) in marksOf where marks[tab] != nil { setMarks(marks.filter { $0.key != tab }, of: chat) }
+        if presences[tab] != nil { presences[tab] = nil }
     }
 }
 

@@ -122,7 +122,7 @@ private struct TurnView: View, Equatable {
                         .layoutValue(key: RowID.self, value: RowID.card)
                 }
             }
-            if turn.answer != nil || (isNewest && chat.isRunning) {
+            if turn.answer != nil || (isNewest && (chat.isRunning || chats.closedPage(of: chat.id) != nil)) {
                 WaysOn(shell: shell, chats: chats, chat: chat, turn: turn, isNewest: isNewest)
             }
             if isNewest, chat.isRunning {
@@ -180,6 +180,11 @@ private struct WaysOn: View {
                     .transition(.opacity)
             }
             Spacer(minLength: 0)
+            // At the end, where the text does not run below it.
+            if isNewest, isOver, let page = chats.closedPage(of: chat.id) {
+                ChoiceButton(title: say("Open page again"), isMain: false) { shell.reopenPage(of: chat.id, from: .pointer) }
+                    .help(say("Open \(page.siteName) again")).transition(.opacity)
+            }
             // Below a stopped answer the same stands beside "Go on".
             if isNewest, isOver, turn.entries.last?.content != .stopped || turn.entries.stepsDone == 0, shell.canReplay(chat) {
                 ChoiceButton(title: say("Replay"), isMain: false) { shell.replay(chat) }.transition(.opacity)
