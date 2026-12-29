@@ -49,6 +49,13 @@ public struct PaletteMaker: Sendable {
     private let isCalm: Bool
     /// The first one says what is active. The others are only seen in the frame and the mark.
     private var color: SeenColor { colors[0] }
+    /// The colors of the frame. One loud color among quiet ones is only for the marks: a red that is made pale is pink.
+    private var ofFrame: [SeenColor] {
+        guard let next = colors.dropFirst().max(by: { $0.strength < $1.strength }), color.strength > next.strength * 3 else {
+            return colors
+        }
+        return [colors[1]] + colors.dropFirst()
+    }
 
     private init(palette: Palette, side: Side, colors: [SeenColor], amount: Double, isCalm: Bool) {
         (self.palette, self.side, self.colors, self.amount, self.isCalm) = (palette, side, colors, amount, isCalm)
@@ -107,11 +114,11 @@ public struct PaletteMaker: Sendable {
             color.strength *= (0.12 + 0.88 * share) * (0.4 + 0.6 * part * part)
             return color.shade(luminance: luminance)
         }
-        let stops = colors.map { tone($0, light) }
+        let ofFrame = ofFrame, stops = ofFrame.map { tone($0, light) }
         for (index, stop) in stops.enumerated() { palette.stops[index][side] = stop }
         /// What floats has no place in the gradient. It gets the middle of all of it.
         func middle(_ luminance: Double) -> Shade {
-            let all = colors.map { tone($0, luminance) }, count = Double(all.count)
+            let all = ofFrame.map { tone($0, luminance) }, count = Double(all.count)
             return Shade(
                 red: all.map(\.red).reduce(0, +) / count, green: all.map(\.green).reduce(0, +) / count,
                 blue: all.map(\.blue).reduce(0, +) / count)

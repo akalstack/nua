@@ -346,7 +346,7 @@ extension AppTests {
         }
 
         @Test(arguments: ThemeScene.allCases)
-        func `a ready theme has a painting for each place, by day and by night, and says that AI made it`(scene: ThemeScene)
+        func `a ready theme has a painting for each place, by day and by night, and says how it was made`(scene: ThemeScene)
             throws
         {
             for place in ThemeScene.places {
@@ -361,7 +361,7 @@ extension AppTests {
                     let mark = CGImageSourceCopyMetadataAtIndex(source, 0, nil).flatMap {
                         CGImageMetadataCopyStringValueWithPath($0, nil, "Iptc4xmpExt:DigitalSourceType" as CFString) as String?
                     }
-                    #expect(mark?.hasSuffix("trainedAlgorithmicMedia") == true)
+                    #expect(mark?.hasSuffix(scene.isCalculated ? "/algorithmicMedia" : "/trainedAlgorithmicMedia") == true)
                     #expect((try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? .max) < 1_600_000)
                 }
             }

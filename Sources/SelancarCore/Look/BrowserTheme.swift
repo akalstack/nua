@@ -194,6 +194,10 @@ extension ThemeScene {
         case .arcade: say("Arcade")
         case .paper: say("Paper")
         case .deepSea: say("Deep Sea")
+        case .carbon: say("Carbon")
+        case .nightDrive: say("Night Drive")
+        case .orbit: say("Orbit")
+        case .summit: say("Summit")
         }
     }
 
@@ -205,6 +209,10 @@ extension ThemeScene {
         case .arcade: say("Pixels, neon and a low sun")
         case .paper: say("Warm paper and quiet lines")
         case .deepSea: say("Coral, small fish and soft light")
+        case .carbon: say("Carbon with a red line")
+        case .nightDrive: say("A fast car on a mountain road")
+        case .orbit: say("A planet and a waiting rocket")
+        case .summit: say("Sharp peaks in storm and sun")
         }
     }
 
@@ -217,6 +225,10 @@ extension ThemeScene {
         case .arcade: [0xA13BC4, 0x5F48C8]
         case .paper: [0xB4532C, 0x8E7448, 0x86734F]
         case .deepSea: [0x0E7C86, 0x1F6FA6]
+        case .carbon: [0xC4202A, 0x6A6E75, 0x5C6068]
+        case .nightDrive: [0xB8472A, 0x4C647C]
+        case .orbit: [0x3A6EA5, 0x5C6F82]
+        case .summit: [0x2B74B0, 0x5B7894]
         }
     }
 
@@ -228,6 +240,10 @@ extension ThemeScene {
         case .arcade: LookStyle(font: .family("Pixelify Sans"), icons: .pixel, corners: 0.15)
         case .paper: LookStyle(font: .serif, corners: 0.6)
         case .deepSea: LookStyle(font: .system, corners: 1.25)
+        case .carbon: LookStyle(font: .system, corners: 0.5)
+        case .nightDrive: LookStyle(font: .system, corners: 0.8)
+        case .orbit: LookStyle(font: .family("Space Grotesk"), corners: 0.7)
+        case .summit: LookStyle(font: .system, corners: 0.4)
         }
     }
 
@@ -245,7 +261,11 @@ extension ThemeScene {
         for (place, picture) in pictures { look.setPicture(picture, at: place) }
         return BrowserTheme(
             id: "selancar-" + rawValue, name: name, maker: "Selancar", line: line, look: look,
-            credits: painters.map { .init(title: name, maker: $0, license: say("painted with AI for Selancar")) })
+            credits: painters.map {
+                .init(
+                    title: name, maker: $0,
+                    license: isCalculated ? say("drawn for Selancar") : say("painted with AI for Selancar"))
+            })
     }
 
     /// The shape of a picture for a place, in points, for an AI that draws or paints one.

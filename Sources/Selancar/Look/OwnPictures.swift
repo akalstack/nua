@@ -184,7 +184,7 @@ nonisolated struct OwnPictures: Sendable {
 
     /// A copy lies beside the others and stays, so a look is whole without the app. The number goes up when a painting changes.
     static func name(_ scene: ThemeScene, _ place: PicturePlace, isDark: Bool) -> String {
-        "scene-\(scene.painting(place, isDark: isDark))-2.heic"
+        "scene-\(scene.painting(place, isDark: isDark))-\(scene == .arcade && !isDark ? 3 : 2).heic"
     }
 
     /// The ready theme that had this picture before it was painted. Its pictures were drawn from shapes then.

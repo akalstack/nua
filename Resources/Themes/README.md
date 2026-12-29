@@ -10,9 +10,17 @@ Each theme has the same scene four times: tall for the sidebar and wide for the 
 | Night City | Antigravity | Antigravity | Antigravity | Antigravity |
 | Cherry Blossom | Antigravity | Antigravity | Antigravity | Antigravity |
 | Rainy Day | Antigravity | Antigravity | Klein | Antigravity |
-| Arcade | Antigravity | Antigravity | Klein | Antigravity |
+| Arcade | Klein, own colors | Antigravity | Klein, own colors | Antigravity |
 | Paper | Antigravity | Antigravity | Antigravity | Klein |
 | Deep Sea | Klein | Antigravity | Klein | Klein |
+| Carbon | Calculated | Calculated | Calculated | Calculated |
+| Night Drive | Klein | Klein | Klein | Klein |
+| Orbit | Klein | Klein | Klein | Klein |
+| Summit | Klein | Klein | Klein | Klein |
+
+- **Carbon is not painted.** It is only exact shapes, a weave, a brushed metal and one line, so a small program worked out every pixel. Its files say `algorithmicMedia`.
+- **Arcade by day** has the shapes of the painting and a scale of orange and yellow of our own. An orange that is only made lighter turns into peach, so each brightness has its own color.
+- **The car, the rocket and the space station are made up.** What looked like a badge or a plate was taken out by hand.
 
 - **Nothing known in them:** no characters, brands, words or signatures, and no artist was named when they were asked for.
 - **The calm part belongs to the text.** The tall ones are quiet from the top down to the last third, behind the tabs. The wide ones are quiet in the middle, behind the input.

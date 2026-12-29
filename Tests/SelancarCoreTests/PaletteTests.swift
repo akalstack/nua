@@ -37,6 +37,19 @@ import Testing
         }
     }
 
+    @Test func `one loud color among quiet ones is for the marks, and the frame takes the quiet ones`() {
+        let red = Shade(0xC4202A), greys = [Shade(0x6A6E75), Shade(0x5C6068)]
+        func strongest(_ colors: [Shade], _ side: Side) -> Double {
+            let palette = PaletteMaker.make(from: Blend(colors), amount: 0.6).palette
+            return (palette.stops + [palette[.chrome], palette[.panel]]).map { SeenColor($0[side]).strength }.max() ?? 1
+        }
+        for side in [Side(isDark: false), Side(isDark: true)] {
+            #expect(strongest([red] + greys, side) < 0.012, "no pink by day and no brown by night")
+            #expect(strongest([red], side) > 0.02, "alone it colors everything")
+            #expect(SeenColor(PaletteMaker.make(from: Blend([red] + greys), amount: 0.6).palette[.accent][side]).strength > 0.1)
+        }
+    }
+
     @Test func `a color that can be read stays, and one that cannot is moved and says so`() {
         let blue = PaletteMaker.make(from: Blend(Shade(0x1F57B8)))
         #expect(
