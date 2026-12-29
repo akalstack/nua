@@ -337,29 +337,34 @@ private struct ReplaySteps: View {
     @State private var opened: Set<String> = []
     /// The list stays where the person looks at it.
     @State private var isPointed = false
+    @State private var walked = 0
     @Environment(MotionSettings.self) private var motion
 
     var body: some View {
         ScrollViewReader { scroll in
             FadingScroll {
-                LazyVStack(alignment: .leading, spacing: 2) {
+                // No gaps: between two rows a click goes to one of them.
+                LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(model.story.parts) { part in
                         if let site = part.site {
                             HStack(spacing: 8) {
                                 SiteIcon(site: site, size: 14, store: shell.store)
                                 Text(site).words(12, .medium).foregroundStyle(Theme.quiet).lineLimit(1).truncationMode(.head)
                             }
-                            .padding(.horizontal, 8).padding(.top, 12).padding(.bottom, 2)
+                            .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 3)
                             .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                         }
                         ForEach(part.lines) { line in row(line).id(line.id) }
                     }
                 }
-                .padding(.horizontal, 10).padding(.vertical, 12)
+                .padding(.vertical, 12)
             }
             .pointed { isPointed = $0 }
             .onChange(of: model.index) {
-                guard !(isPointed && model.isPlaying), let line = model.story.line(of: model.index) else { return }
+                // Nothing moves below a hand that is about to click, unless it walks from step to step.
+                let walks = model.walks != walked
+                walked = model.walks
+                guard !isPointed || walks, let line = model.story.line(of: model.index) else { return }
                 withAnimation(motion.move(.keyboard)) { scroll.scrollTo(line) }
             }
         }
@@ -370,13 +375,20 @@ private struct ReplaySteps: View {
         case .question(let text):
             Text(text).words(13).foregroundStyle(Theme.ink).lineLimit(4)
                 .padding(.horizontal, 12).padding(.vertical, 8).background(Rounded(14).fill(Theme.bubble))
-                .padding(.vertical, 6).accessibilityLabel(say("You asked: \(text)"))
+                .padding(.vertical, 7).padding(.horizontal, 10).accessibilityLabel(say("You asked: \(text)"))
         case .answer(let text):
-            Text(text).words(13).foregroundStyle(Theme.ink).lineLimit(6).padding(.horizontal, 8).padding(.vertical, 10)
+            Text(text).words(13).foregroundStyle(Theme.ink).lineLimit(6).padding(.horizontal, 18).padding(.vertical, 11)
                 .accessibilityLabel(say("AI answered: \(text)"))
+        case .card(let index, let card):
+            if model.frames.indices.contains(index), model.frames[index].cards.indices.contains(card) {
+                question(model.frames[index].cards[card], isHere: model.index == index && model.player.card == card) {
+                    model.go(toCard: card, of: index)
+                }
+            }
         case .step(let steps):
             if let first = steps.first, model.frames.indices.contains(first) {
-                let isHere = line.steps?.contains(model.index) == true, isOpen = opened.contains(line.id)
+                let isHere = line.steps?.contains(model.index) == true && model.player.card == nil
+                let isOpen = opened.contains(line.id)
                 step(model.frames[first], count: steps.count, isHere: isHere && !isOpen, isOpen: isOpen) {
                     if steps.count > 1 {
                         withAnimation(motion.morph(.entry)) { opened.formSymmetricDifference([line.id]) }
@@ -390,11 +402,10 @@ private struct ReplaySteps: View {
                         } label: {
                             Text(time(of: step)).words(12).monospacedDigit().foregroundStyle(Theme.ink)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.leading, 32).padding(.vertical, 5)
-                                .background(Rounded(8).fill(step == model.index ? Theme.highlight : ThemeColor.clear))
-                                .contentShape(.rect)
+                                .padding(.leading, 24)
                         }
-                        .buttonStyle(.plain).accessibilityAddTraits(step == model.index ? .isSelected : [])
+                        .buttonStyle(MomentStyle(isHere: step == model.index)).accessibilityAddTraits(
+                            step == model.index ? .isSelected : [])
                     }
                 }
             }
@@ -411,36 +422,57 @@ private struct ReplaySteps: View {
         _ frame: ReplayFrame, count: Int, isHere: Bool, isOpen: Bool, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(frame.cards.enumerated()), id: \.offset) { _, card in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(card.question).foregroundStyle(Theme.ink).lineLimit(3)
-                        Text(say("You: \(card.answer)")).foregroundStyle(Theme.quiet).lineLimit(3)
-                    }
-                    .words(12).padding(.leading, 24)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(say("Selancar asked: \(card.question) You answered: \(card.answer)"))
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Sign(frame.isOk ? frame.kind.symbol : "exclamationmark").words(11, .medium)
+                    .foregroundStyle(frame.isOk ? Theme.symbol : Theme.warning).frame(width: 16)
+                Text(count > 1 ? say("\(frame.title), \(count) times") : frame.title)
+                    .words(13, isHere ? .medium : .regular).foregroundStyle(Theme.ink).lineLimit(2)
+                Spacer(minLength: 0)
+                if frame.kept?.note != nil {
+                    Sign("note.text").words(11).foregroundStyle(Theme.symbol).accessibilityLabel(say("With your words"))
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Sign(frame.isOk ? frame.kind.symbol : "exclamationmark").words(11, .medium)
-                        .foregroundStyle(frame.isOk ? Theme.symbol : Theme.warning).frame(width: 16)
-                    Text(count > 1 ? say("\(frame.title), \(count) times") : frame.title)
-                        .words(13, isHere ? .medium : .regular).foregroundStyle(Theme.ink).lineLimit(2)
-                    Spacer(minLength: 0)
-                    if frame.kept?.note != nil {
-                        Sign("note.text").words(11).foregroundStyle(Theme.symbol).accessibilityLabel(say("With your words"))
-                    }
-                    if count > 1 {
-                        Sign("chevron.right").words(9, .bold).foregroundStyle(Theme.symbol)
-                            .rotationEffect(.degrees(isOpen ? 90 : 0)).accessibilityHidden(true)
-                    }
+                if count > 1 {
+                    Sign("chevron.right").words(9, .bold).foregroundStyle(Theme.symbol)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0)).accessibilityHidden(true)
                 }
             }
             .multilineTextAlignment(.leading)
-            .padding(.horizontal, 8).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Rounded(8).fill(isHere ? Theme.highlight : ThemeColor.clear)).contentShape(.rect)
         }
-        .buttonStyle(.plain).accessibilityAddTraits(isHere ? .isSelected : [])
+        .buttonStyle(MomentStyle(isHere: isHere)).accessibilityAddTraits(isHere ? .isSelected : [])
+    }
+
+    /// What Selancar asked, and the answer. It leads to the moment when it was asked.
+    private func question(_ card: ReplayFrame.Card, isHere: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Sign("questionmark").words(11, .medium).foregroundStyle(Theme.accent).frame(width: 16)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(card.question).foregroundStyle(Theme.ink).lineLimit(3)
+                    Text(say("You: \(card.answer)")).foregroundStyle(Theme.quiet).lineLimit(3)
+                }
+                .words(12)
+            }
+            .multilineTextAlignment(.leading)
+        }
+        .buttonStyle(MomentStyle(isHere: isHere)).accessibilityAddTraits(isHere ? .isSelected : [])
+        .accessibilityLabel(say("Selancar asked: \(card.question) You answered: \(card.answer)"))
+    }
+}
+
+/// A row that leads to a moment of the film. It reacts on its whole width, up to the next one.
+private struct MomentStyle: ButtonStyle {
+    let isHere: Bool
+    @State private var isHovering = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 8).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                Rounded(8).fill(
+                    isHere ? Theme.highlight : configuration.isPressed ? Theme.selected : isHovering ? Theme.hover : .clear)
+            )
+            .padding(.horizontal, 10).padding(.vertical, 1).contentShape(.rect)
+            .pointed { isHovering = $0 }
     }
 }
 

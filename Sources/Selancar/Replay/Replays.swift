@@ -121,7 +121,8 @@ struct ReplayFrame: Identifiable, Equatable {
             }
             let line = said.trimmed
             guard !line.isEmpty else { continue }
-            events.append(message.author == .person ? .question(id: message.id, line) : .answer(id: message.id, line))
+            events.append(
+                message.author == .person ? .question(id: message.id, line) : .answer(id: message.id, line.withoutMarkdown))
         }
         // A card that ended everything.
         if !cards.isEmpty, !frames.isEmpty { frames[frames.count - 1].cards += cards }
@@ -192,6 +193,8 @@ final class ReplayModel {
     var index: Int { player.index }
     var frame: ReplayFrame? { player.frame }
     var isPlaying: Bool { player.isPlaying }
+    /// Goes up when somebody walks with the arrow keys or the buttons. Then the list goes along, also below the pointer.
+    private(set) var walks = 0
     var canMakeMacro: Bool { macro != nil }
     var macro: Macro? { ReplayFrame.macro(frames, named: title) }
 
@@ -230,6 +233,11 @@ final class ReplayModel {
         player.go(to: index)
     }
 
+    func go(toCard card: Int, of index: Int) {
+        keepDraft()
+        player.go(toCard: card, of: index)
+    }
+
     /// From a step in the chat.
     func go(toStep id: String) {
         if let index = frames.firstIndex(where: { $0.id == id }) { go(to: index) } else { wanted = id }
@@ -237,6 +245,7 @@ final class ReplayModel {
 
     func step(_ by: Int) {
         guard frames.indices.contains(index + by) else { return }
+        walks += 1
         go(to: index + by)
     }
 

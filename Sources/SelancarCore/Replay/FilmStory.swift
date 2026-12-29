@@ -8,6 +8,8 @@ public struct FilmStory: Equatable, Sendable {
             case answer(String)
             /// The steps with these numbers, all with the same words. More than one when AI did it several times.
             case step([Int])
+            /// A question that stopped AI before this step: the number of the step, and which of its questions.
+            case card(Int, Int)
         }
         public var id: String
         public var content: Content
@@ -49,6 +51,10 @@ public struct FilmStory: Equatable, Sendable {
                 }
                 let first = passed ?? index
                 passed = nil
+                // Each is a line of its own, because it is a moment of its own in the film.
+                for card in step.cards.indices {
+                    add(Line(id: "\(step.id).card.\(card)", content: .card(index, card)), site: step.site)
+                }
                 if let last = parts.last?.lines.last, parts.last?.site == step.site, case .step(let before) = last.content,
                     case .step(_, let same)? = events[safe: place - 1], same == title, step.cards.isEmpty
                 {
@@ -63,8 +69,8 @@ public struct FilmStory: Equatable, Sendable {
     }
 
     private mutating func add(_ line: Line, site: String?) {
-        let isStep = if case .step = line.content { true } else { false }
-        if let last = parts.last, last.site == site, isStep, case .step? = last.lines.last?.content {
+        let isStep = line.content.isMoment
+        if let last = parts.last, last.site == site, isStep, last.lines.last?.content.isMoment == true {
             parts[parts.count - 1].lines.append(line)
         } else {
             parts.append(Part(id: line.id, site: isStep ? site : nil, lines: [line]))
@@ -75,6 +81,16 @@ public struct FilmStory: Equatable, Sendable {
     public func line(of step: Int) -> String? {
         for part in parts { for line in part.lines where line.steps?.contains(step) == true { return line.id } }
         return nil
+    }
+}
+
+extension FilmStory.Line.Content {
+    /// The film has a moment for it. What was asked and answered in the chat is only read.
+    public var isMoment: Bool {
+        switch self {
+        case .question, .answer: false
+        case .step, .card: true
+        }
     }
 }
 

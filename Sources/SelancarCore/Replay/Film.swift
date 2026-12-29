@@ -175,6 +175,18 @@ public struct Film: Equatable, Sendable {
         return scene.start + max(0, last - 0.01)
     }
 
+    /// Where a question of a step stands there, with its answer.
+    public func place(ofCard card: Int, in step: Int) -> Double {
+        guard scenes.indices.contains(step), scenes[step].card.indices.contains(card) else { return rest(of: step) }
+        return scenes[step].start + max(scenes[step].card[card].lowerBound, scenes[step].card[card].upperBound - 0.01)
+    }
+
+    /// The question that stands there at that time.
+    public func card(at time: Double) -> Int? {
+        guard let scene = scene(at: time) else { return nil }
+        return scene.card.firstIndex { $0.contains(time - scene.start) }
+    }
+
     // MARK: One moment
 
     /// - Parameter isCalm: Each step stands there finished, for Reduce Motion, and then the page it led to.

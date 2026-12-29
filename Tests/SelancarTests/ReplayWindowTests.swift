@@ -133,6 +133,52 @@ extension AppTests {
 
         // MARK: Its buttons
 
+        /// The person on 2026-12-29: "sometime its hard to click the list of the replay on the right side".
+        @Test func `one click on any point of a row leads to its step, also while the film plays`() async throws {
+            let shell = try await start(), (_, model) = try await replay(in: shell), window = try window(of: shell)
+            window.setContentSize(CGSize(width: 1280, height: 820))
+            window.pretendsToBeActive = true
+            if window.stage.layout.isAssistantOpen { shell.toggleAssistant(from: .keyboard) }
+            await window.rest()
+            let page = window.stage.layout.page, x = page.maxX - min(320, page.width * 0.32) / 2
+            func click(_ y: CGFloat) async throws {
+                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    let place = CGPoint(x: x, y: window.contentView!.bounds.height - y)
+                    let event = NSEvent.mouseEvent(
+                        with: type, location: place, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                        windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+                    window.sendEvent(try #require(event))
+                }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            let last = model.frames.count - 1
+            try #require(last > 0)
+            for plays in [false, true] {
+                /// Which step each point leads to. Asked from both ends, because a click on the step in view changes nothing. A
+                /// film that plays stops for it, and would end by itself from the last one.
+                var leads: [Int?] = []
+                for y in stride(from: page.minY + 4, to: page.minY + 230, by: 6) {
+                    var found: Int?
+                    for from in plays ? [0] : [0, last] where found == nil {
+                        model.go(to: from)
+                        if plays { model.togglePlay() }
+                        try await click(y)
+                        // A click that meets a row also ends the playing.
+                        if plays ? !model.isPlaying : model.index != from { found = model.index }
+                    }
+                    leads.append(found)
+                }
+                model.pause()
+                let first = try #require(leads.firstIndex { $0 != nil }), end = try #require(leads.lastIndex { $0 != nil })
+                let rows = leads[first...end]
+                #expect(!rows.contains(nil), "no dead points between the rows: \(leads)")
+                #expect(
+                    rows.compactMap(\.self) == rows.compactMap(\.self).sorted() && Set(rows).count == model.frames.count,
+                    "plays \(plays): \(leads)")
+            }
+            await end()
+        }
+
         @Test func `Open Page goes to the tab that still has the page, and closing it leads back to the step`() async throws {
             let shell = try await start(), (_, model) = try await replay(in: shell)
             let url = try #require(model.frames.compactMap(\.url).first), before = shell.store.tabs.all.count

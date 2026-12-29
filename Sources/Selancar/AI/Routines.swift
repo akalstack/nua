@@ -320,7 +320,7 @@ extension Run {
         switch state {
         case .waiting: say("Waits for another run to end")
         case .running: say("Running…")
-        case .done: result.isEmpty ? say("Done") : Self.plain(result)
+        case .done: result.isEmpty ? say("Done") : result.withoutMarkdown
         case .stopped: say("Stopped by you")
         case .failed(let reason): reason
         // How far a macro came is not known.
@@ -328,12 +328,6 @@ extension Run {
         case .interrupted:
             say("Cut off when Selancar closed, after it had already done something. It was not run again by itself.")
         }
-    }
-
-    /// Without the signs of Markdown.
-    private static func plain(_ text: String) -> String {
-        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            .map { String($0.characters) } ?? text
     }
 
     var whyWords: String? {

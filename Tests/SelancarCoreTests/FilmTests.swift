@@ -159,6 +159,28 @@ struct FilmTests {
         #expect(story.parts[1].lines.map(\.content) == [.step([0]), .step([1])])
     }
 
+    @Test func `a question is a line of its own, and leads to the moment it was asked`() throws {
+        let steps = [
+            step("a", .read, "one") { $0.site = "a.example" },
+            step("b", .clicked, "two") { ($0.site, $0.cards) = ("a.example", ["Post it? Yes", "As you? Yes"]) },
+        ]
+        let story = FilmStory([.step(0, title: "Read"), .step(1, title: "Clicked Post")], steps), film = Film(steps)
+        #expect(story.parts.map(\.site) == ["a.example"])
+        #expect(story.parts[0].lines.map(\.content) == [.step([0]), .card(1, 0), .card(1, 1), .step([1])])
+        #expect(Set(story.parts[0].lines.map(\.id)).count == 4 && story.line(of: 1) == "b")
+        for card in [0, 1] {
+            let place = film.place(ofCard: card, in: 1)
+            #expect(film.card(at: place) == card && film.scene(at: place)?.step == 1)
+            #expect(film.moment(at: place).card == card)
+        }
+        #expect(film.card(at: film.rest(of: 1)) == nil)
+    }
+
+    @Test func `an answer is read without the signs of Markdown`() {
+        let answer = "## Done\n**It hasn't been sent.** See [notes #24](https://a.example/24)."
+        #expect(answer.withoutMarkdown == "Done\nIt hasn't been sent. See notes #24.")
+    }
+
     @Test func `the same step several times is one line`() {
         let story = story([
             (.read, "Read Terms", "a.example"), (.read, "Read Terms", "a.example"), (.read, "Read Terms", "a.example"),

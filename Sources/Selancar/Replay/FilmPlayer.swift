@@ -112,6 +112,8 @@ final class FilmPlayer {
     private(set) var time = 0.0
     /// Of the step in view. It changes much less often than the time.
     private(set) var index = 0
+    /// The question of that step that stands there now.
+    private(set) var card: Int?
     private(set) var isPlaying = false
     private(set) var speed = 1.0
     static let speeds = [1.0, 2, 4]
@@ -175,10 +177,18 @@ final class FilmPlayer {
         move(to: film.rest(of: min(max(0, step), film.scenes.count - 1)))
     }
 
+    func go(toCard card: Int, of step: Int) {
+        guard !film.scenes.isEmpty else { return }
+        pause()
+        move(to: film.place(ofCard: card, in: step))
+    }
+
     private func move(to place: Double) {
         time = min(max(0, place), film.length)
         let step = film.scene(at: time)?.step ?? 0
         if step != index { index = step }
+        let card = film.card(at: time)
+        if card != self.card { self.card = card }
         let near = reel.frames.indices.clamped(to: max(0, step - 1)..<step + 3)
         pictures.keepLarge(Set(reel.frames[near].flatMap { $0.kept?.pictures ?? [] }))
         draw()
