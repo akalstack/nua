@@ -29,14 +29,16 @@ final class PickerModel {
     fileprivate(set) var rows: [TabPicker.Row] = []
     fileprivate(set) var models: [AIList.Row] = []
     fileprivate(set) var additions: [Addition] = []
-    fileprivate(set) var skills: [SkillItem.Row] = []
+    /// Behind "/": what Selancar does, and skills.
+    fileprivate(set) var slash: [SlashRow] = []
+    var skills: [SkillItem.Row] { slash.compactMap(\.skillRow) }
     /// The list of skills was opened without a "/".
     fileprivate(set) var searchesSkills = false
     /// What was looked for in the skills. Without a match, the list says so.
     fileprivate(set) var lookedFor = ""
     /// Not while it closes: it still fades then, and its rows are gone already.
     var hasNoTab: Bool { kind != nil && rows.isEmpty }
-    var hasNoSkill: Bool { kind == .skills && skills.isEmpty && !lookedFor.isEmpty }
+    var hasNoSkill: Bool { kind == .skills && slash.isEmpty && !lookedFor.isEmpty }
     fileprivate(set) var connectors: [ConnectorChoice] = []
     /// The sites for Full access, while the person confirms them.
     var fullAccess: FullAccessDraft?
@@ -46,11 +48,13 @@ final class PickerModel {
     struct Question: Equatable {
         var kind: Kind
         var query: String
+        /// Typed, so it can be a command.
+        var hasCommands = false
     }
     nonisolated struct Rows: Equatable, Sendable {
         var tabs: [TabPicker.Row] = []
         var models: [AIList.Row] = []
-        var skills: [SkillItem.Row] = []
+        var slash: [SlashRow] = []
     }
     var selection = 0
     /// The keyboard moved the selection, so the list has to follow it. The pointer is already there.
@@ -70,7 +74,7 @@ final class PickerModel {
         // The last row adds one.
         case .connectors: connectors.count + 1
         // The last row leads to all of them and the Gallery.
-        case .skills: skills.count + 1
+        case .skills: slash.count + 1
         case .tabs, .mention, nil: rows.count
         }
     }
@@ -92,7 +96,7 @@ final class PickerModel {
         search.stop()
         rows = []
         models = []
-        skills = []
+        slash = []
         fullAccess = nil
         triesAgain = false
         query = ""
@@ -146,7 +150,7 @@ extension ShellModel {
             // Without a "/" there was nothing that could have been found already.
             if picker.search.asked?.kind != .skills {
                 picker.searchesSkills = true
-                picker.skills = SkillItem.rows(usableSkills, on: pageInView, recent: recentSkills)
+                picker.slash = SlashRow.rows(commands: [], skills: usableSkills, on: pageInView, recent: recentSkills)
             }
         case .providers:
             // From Settings no input has the keyboard, so the search field takes it.
@@ -198,10 +202,11 @@ extension ShellModel {
         }
     }
 
-    private func findSkills(_ query: String) {
-        picker.search.ask(.init(kind: .skills, query: query)) { [self] in
+    private func findSkills(_ query: String, hasCommands: Bool = false) {
+        picker.search.ask(.init(kind: .skills, query: query, hasCommands: hasCommands)) { [self] in
             let (all, page, recent) = (usableSkills, pageInView, recentSkills)
-            return { .init(skills: SkillItem.rows(all, on: page, recent: recent, query: query)) }
+            let commands = hasCommands ? chatCommands : []
+            return { .init(slash: SlashRow.rows(commands: commands, skills: all, on: page, recent: recent, query: query)) }
         }
     }
 
@@ -216,7 +221,7 @@ extension ShellModel {
         case .skills:
             // So is "/", but a list that goes without a word looks broken. It says that nothing matches, and Return still
             // sends what was typed.
-            picker.skills = found.skills
+            picker.slash = found.slash
             picker.lookedFor = question.query
             if picker.kind != .skills { openPicker(.skills, from: .keyboard) }
             if picker.hasNoSkill { return picker.point(at: -1) }
@@ -258,7 +263,7 @@ extension ShellModel {
 
     /// Follows an "@" or a "/" while it is typed.
     func mention(_ mention: Mention?) {
-        let canList = mention?.kind == .skill ? skills != nil && chats?.core != nil : hasPages
+        let canList = mention?.kind == .skill ? chats?.core != nil : hasPages
         guard let mention, ai.isOn(.chat), canList, mention.range.lowerBound != picker.refused else {
             if mention == nil { picker.refused = nil }
             if picker.kind == .mention || picker.kind == .skills && !picker.searchesSkills { picker.close() }
@@ -266,7 +271,11 @@ extension ShellModel {
             return
         }
         picker.search.didFind = { [weak self] rows in self?.show(rows) }
-        if mention.kind == .skill { findSkills(mention.query) } else { findTabs(.mention, mention.query) }
+        if mention.kind == .skill {
+            findSkills(mention.query, hasCommands: mention.isTyped)
+        } else {
+            findTabs(.mention, mention.query)
+        }
     }
 
     /// Escape.
@@ -303,10 +312,11 @@ extension ShellModel {
             stage?.removeMention()
         case .skills:
             guard index >= 0 else { return }
-            let skill = picker.skills.indices.contains(index) ? picker.skills[index].skill : nil
+            let row = picker.slash.indices.contains(index) ? picker.slash[index] : nil, skill = row?.skill
             let (hadSearch, foundNothing) = (picker.searchesSkills, picker.hasNoSkill)
             picker.close()
             if hadSearch { stage?.focusInput(selectingAll: false) } else { stage?.removeMention() }
+            if let command = row?.command { return run(command) }
             guard let skill else { return openGallery(.part(foundNothing ? .discover : .added)) }
             // With words, files or tabs beside it there is more to say.
             if skill.startsAtOnce, !addsWords, let input, input.isBlank { return ask("", following: skill) }

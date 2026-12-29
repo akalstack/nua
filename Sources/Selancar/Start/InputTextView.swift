@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The text of the one input. AppKit, so it has the keyboard in the same moment it is asked to, and keeps it
 /// while the input travels.
-final class InputTextView: NSTextView {
+final class InputTextView: NSTextView, NSTextStorageDelegate {
     var placeholder = "" { didSet { if placeholder != oldValue { needsDisplay = true } } }
     var changed: () -> Void = {}
     /// Also after every letter.
@@ -53,6 +53,7 @@ final class InputTextView: NSTextView {
         view.maxSize = CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
         view.autoresizingMask = [.width]
         view.textContainer?.widthTracksTextView = true
+        view.textStorage?.delegate = view
         return view
     }
 
@@ -94,6 +95,39 @@ final class InputTextView: NSTextView {
         didSet {
             hasText = !string.isEmpty
             needsDisplay = true
+        }
+    }
+
+    // MARK: What came from the keyboard
+
+    /// On every character that nobody typed here: pasted, dropped, brought back by Undo or put there by the app.
+    private static let notTyped = NSAttributedString.Key("selancar.notTyped")
+    private var isTyping = false
+
+    override func insertText(_ string: Any, replacementRange: NSRange) {
+        isTyping = true
+        defer { isTyping = false }
+        super.insertText(string, replacementRange: replacementRange)
+    }
+
+    func isTyped(_ range: NSRange) -> Bool {
+        guard let textStorage, range.upperBound <= textStorage.length else { return false }
+        var isTyped = true
+        textStorage.enumerateAttribute(Self.notTyped, in: range) { value, _, stop in
+            if value != nil { (isTyped, stop.pointee) = (false, true) }
+        }
+        return isTyped
+    }
+
+    /// The text says itself what changed, so nothing that writes into it is forgotten.
+    func textStorage(
+        _ storage: NSTextStorage, didProcessEditing actions: NSTextStorageEditActions, range: NSRange, changeInLength delta: Int
+    ) {
+        guard actions.contains(.editedCharacters), range.length > 0 else { return }
+        if isTyping {
+            storage.removeAttribute(Self.notTyped, range: range)
+        } else {
+            storage.addAttribute(Self.notTyped, value: true, range: range)
         }
     }
 

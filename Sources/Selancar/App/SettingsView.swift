@@ -477,6 +477,16 @@ private struct ShortcutSettings: View {
         ForEach(sections, id: \.self) { section in
             Section(section.title) { ForEach(commands(section), id: \.self) { row($0) } }
         }
+        if shell.ai.isOn(.chat) {
+            Section(say("Type / in a chat")) {
+                ForEach(ChatCommand.allCases, id: \.self) { command in
+                    SettingRow(command.names.map { "/" + $0 }.joined(separator: ", ")) {
+                        Text(command.about).words(12).foregroundStyle(Theme.quiet)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
     }
 
     private var sections: [BrowserCommand.Section] { BrowserCommand.Section.allCases.filter { !commands($0).isEmpty } }

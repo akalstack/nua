@@ -56,6 +56,8 @@ public struct Mention: Equatable, Sendable {
     /// Counted as text views count, in UTF-16.
     public var range: Range<Int>
     public var query: String
+    /// Every character of it came from the keyboard. Only then it can be a command: pasted words never are.
+    public var isTyped = false
 
     /// - Parameter cursor: Where the text cursor is.
     public init?(in text: String, cursor: Int) {

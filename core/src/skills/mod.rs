@@ -24,6 +24,10 @@ use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Mutex;
 
+/// The app's own commands behind "/", see `ChatCommand.swift`. A new skill gets another name.
+pub const RESERVED: [&str; 16] =
+    ["clear", "new", "stop", "continue", "model", "mode", "tabs", "copy", "replay", "rename", "close", "full", "delete", "skills", "settings", "help"];
+
 /// More than anyone reads through before adding it.
 pub const LONGEST: usize = 40_000;
 const LONGEST_FILE: usize = 100_000;
@@ -272,7 +276,7 @@ impl Skills {
 
     fn free_name(&self, state: &State, title: &str) -> String {
         let wanted = slug(title);
-        let taken = |name: &str| state.book.skills.iter().any(|s| s.name == name) || self.folder(name).exists();
+        let taken = |name: &str| RESERVED.contains(&name) || state.book.skills.iter().any(|s| s.name == name) || self.folder(name).exists();
         (1..).map(|n| if n == 1 { wanted.clone() } else { format!("{}-{n}", wanted.trim_end_matches('-')) }).find(|n| !taken(n)).expect("numbers do not end")
     }
 

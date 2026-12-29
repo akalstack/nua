@@ -242,6 +242,15 @@ fn what_cannot_be_a_skill_is_refused_in_plain_words() {
 }
 
 #[test]
+fn a_new_skill_never_gets_the_name_of_a_command() {
+    let dir = tempfile::tempdir().unwrap();
+    let skills = Skills::open(dir.path());
+    let clear = skills.add(own(skill("Clear", "x", &[]))).unwrap();
+    assert_eq!((clear.name.as_str(), clear.skill.title.as_str()), ("clear-2", "Clear"));
+    assert!(skills.find("one", "/clear-2").is_some());
+}
+
+#[test]
 fn names_that_only_look_alike_are_noticed() {
     let dir = tempfile::tempdir().unwrap();
     let skills = Skills::open(dir.path());

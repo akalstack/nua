@@ -139,7 +139,7 @@ private struct SkillRows: View {
     private static let last: CGFloat = 38, nothing: CGFloat = 32
 
     static func size(_ picker: PickerModel) -> CGSize {
-        let shown = picker.skills.prefix(7), headings = CGFloat(shown.count { $0.heading != nil }) * PickerView.heading
+        let shown = picker.slash.prefix(7), headings = CGFloat(shown.count { $0.heading != nil }) * PickerView.heading
         let list = shown.isEmpty ? 0 : CGFloat(shown.count) * row + headings + PickerView.padding * 2
         let above = picker.searchesSkills ? PickerView.search : 0
         // With a search field the list keeps its height, or it would jump with every letter.
@@ -155,14 +155,17 @@ private struct SkillRows: View {
                 PickerSearch(shell: shell, prompt: say("Search skills")).frame(height: PickerView.search)
             }
             if picker.hasNoSkill {
-                Text(say("No skill matches “\(picker.lookedFor)”")).words(12).foregroundStyle(Theme.quiet).lineLimit(1)
+                Text(
+                    picker.searchesSkills
+                        ? say("No skill matches “\(picker.lookedFor)”") : say("No command or skill matches “\(picker.lookedFor)”")
+                ).words(12).foregroundStyle(Theme.quiet).lineLimit(1)
                     .padding(.horizontal, 16).frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: Self.nothing, alignment: .bottom)
                 Spacer(minLength: 0)
             } else {
                 list
             }
-            PickerRow(shell: shell, index: picker.skills.count, height: Self.last) {
+            PickerRow(shell: shell, index: picker.slash.count, height: Self.last) {
                 Sign(picker.hasNoSkill ? "magnifyingglass" : "ellipsis").font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.symbol).frame(width: 18)
                 Text(picker.hasNoSkill ? say("Look in the Gallery") : say("Skills and Gallery")).words(13)
@@ -178,10 +181,13 @@ private struct SkillRows: View {
         return ScrollViewReader { scroll in
             FadingScroll {
                 LazyVStack(spacing: 0) {
-                    ForEach(Array(picker.skills.enumerated()), id: \.element.id) { index, row in
+                    ForEach(Array(picker.slash.enumerated()), id: \.element.id) { index, row in
                         VStack(spacing: 0) {
                             if let heading = row.heading { PickerHeading(text: heading) }
-                            SkillRow(shell: shell, skill: row.skill, index: index)
+                            switch row.item {
+                            case .command(let command): CommandRow(shell: shell, command: command, index: index)
+                            case .skill(let skill): SkillRow(shell: shell, skill: skill, index: index, hasTwin: row.hasTwin)
+                            }
                         }
                     }
                 }
@@ -189,11 +195,33 @@ private struct SkillRows: View {
             }
             .onChange(of: picker.selection) { old, new in
                 if picker.followsSelection {
-                    scroll.follow(new, from: old) { picker.skills.indices.contains($0) ? picker.skills[$0].id : nil }
+                    scroll.follow(new, from: old) { picker.slash.indices.contains($0) ? picker.slash[$0].id : nil }
                 }
             }
-            .onChange(of: picker.skills.first?.id) { _, first in if let first { scroll.scrollTo(first, anchor: .top) } }
+            .onChange(of: picker.slash.first?.id) { _, first in if let first { scroll.scrollTo(first, anchor: .top) } }
         }
+    }
+}
+
+/// What Selancar does itself. Its keys stand there too.
+private struct CommandRow: View {
+    let shell: ShellModel
+    let command: ChatCommand
+    let index: Int
+
+    var body: some View {
+        let keys = command.twin.flatMap(shell.keys)
+        PickerRow(shell: shell, index: index, height: SkillRows.row) {
+            Sign(command.symbol).font(.system(size: 13)).foregroundStyle(Theme.symbol).frame(width: 18)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "/" + command.name).words(13).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(command.about).words(11).foregroundStyle(Theme.quiet).lineLimit(1)
+            }
+        } trailing: {
+            if let keys { Text(keys).words(11).foregroundStyle(Theme.quiet) }
+        }
+        .accessibilityLabel(say("Command \(command.name), \(command.about)"))
+        .accessibilityValue(keys ?? "")
     }
 }
 
@@ -201,6 +229,8 @@ private struct SkillRow: View {
     let shell: ShellModel
     let skill: SkillItem
     let index: Int
+    /// A command is called the same.
+    let hasTwin: Bool
 
     var body: some View {
         PickerRow(shell: shell, index: index, height: SkillRows.row) {
@@ -211,9 +241,12 @@ private struct SkillRow: View {
             }
         } trailing: {
             // The icon already says for which site it is.
+            if hasTwin { Text(say("Skill")).words(11).foregroundStyle(Theme.quiet) }
         }
         .help(skill.sites.isEmpty ? "" : say("For \(say(all: skill.sites))"))
-        .accessibilityLabel(([skill.title, skill.about] + skill.sites.map { say("for \($0)") }).joined(separator: ", "))
+        .accessibilityLabel(
+            ((hasTwin ? [say("Skill")] : []) + [skill.title, skill.about] + skill.sites.map { say("for \($0)") }).joined(
+                separator: ", "))
     }
 }
 

@@ -84,17 +84,14 @@ struct ChatMenuButton: View {
     let shell: ShellModel
     let chats: ChatController
     let chat: ChatModel
-    @State private var isNaming = false
     @State private var name = ""
-    @State private var isDeleting = false
     @State private var showsActivity = false
     @State private var steps: [CoreStep] = []
 
     var body: some View {
         Menu {
             Button(say("Rename…")) {
-                name = chat.title
-                isNaming = true
+                shell.asks = ChatAsk(what: .name, chat: chat.id)
             }
             Button(say("What AI Did…")) {
                 // It opens at its final size, so what it shows is there first.
@@ -134,7 +131,7 @@ struct ChatMenuButton: View {
             }
             Divider()
             Button(chat.isRunning ? say("Delete Chat…") : say("Delete Chat"), role: .destructive) {
-                if chat.isRunning { isDeleting = true } else { shell.deleteChat(chat.id) }
+                shell.askToDelete(chat)
             }
         } label: {
             Label(say("More for this chat"), sign: "ellipsis").labelStyle(.iconOnly).words(12, .semibold)
@@ -142,7 +139,7 @@ struct ChatMenuButton: View {
                 .frame(width: 24, height: 24).contentShape(Rectangle())
         }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-        .alert(say("Rename chat"), isPresented: $isNaming) {
+        .alert(say("Rename chat"), isPresented: asks(.name)) {
             TextField(say("Name"), text: $name)
             Button(say("Rename")) {
                 let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -150,11 +147,13 @@ struct ChatMenuButton: View {
             }
             Button(say("Cancel"), role: .cancel) {}
         }
-        .confirmationDialog(say("Delete this chat?"), isPresented: $isDeleting) {
+        .confirmationDialog(say("Delete this chat?"), isPresented: asks(.delete)) {
             Button(say("Delete Chat"), role: .destructive) { shell.deleteChat(chat.id) }
         } message: {
             Text(say("AI still works on it and stops then."))
         }
+        .onChange(of: shell.asks) { _, asks in if asks?.what == .name { name = chat.title } }
+        .onDisappear { if shell.asks?.chat == chat.id { shell.asks = nil } }
         .popover(isPresented: $showsActivity, arrowEdge: .bottom) {
             ActivityList(steps: steps) { step in
                 chats.core?.undo(step.id, in: chat.id)
@@ -165,6 +164,16 @@ struct ChatMenuButton: View {
             }
             // Also while it works.
             .task(id: chat.entries.count) { steps = await chats.core?.activity(chat.id) ?? [] }
+        }
+    }
+
+    /// The menu and a command both ask here.
+    private func asks(_ what: ChatAsk.What) -> Binding<Bool> {
+        let ask = ChatAsk(what: what, chat: chat.id)
+        return Binding {
+            shell.asks == ask
+        } set: {
+            if !$0, shell.asks == ask { shell.asks = nil }
         }
     }
 }

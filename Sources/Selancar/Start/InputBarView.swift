@@ -180,7 +180,9 @@ final class InputBarView: SurfaceView, ShapesPointer {
     private var mention: Mention? {
         let selected = text.selectedRange()
         guard selected.length == 0, !text.hasMarkedText(), window?.firstResponder === text else { return nil }
-        return Mention(in: text.string, cursor: selected.location)
+        var mention = Mention(in: text.string, cursor: selected.location)
+        if let range = mention?.range { mention?.isTyped = text.isTyped(NSRange(range)) }
+        return mention
     }
 
     func insert(_ added: String) {

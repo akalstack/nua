@@ -82,14 +82,17 @@ public struct SkillItem: Identifiable, Hashable, Sendable {
     /// The best match first, and of equal ones the one for the page in view.
     public static func search(_ all: [SkillItem], on url: URL? = nil, query: String) -> [SkillItem] {
         let query = query.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return all }
+        return query.isEmpty ? all : scored(all, on: url, query: query).map(\.skill)
+    }
+
+    static func scored(_ all: [SkillItem], on url: URL?, query: String) -> [(score: Int, skill: SkillItem)] {
         SearchCount.began("skills")
         return all.enumerated()
-            .compactMap { index, skill -> (place: Int, score: Int, skill: SkillItem)? in
-                skill.score(query).map { ($0, skill.isMade(for: url)) }.map { (index, $0.0 * 2 + ($0.1 ? 1 : 0), skill) }
+            .compactMap { index, skill -> (place: Int, score: Int, isHere: Bool, skill: SkillItem)? in
+                skill.score(query).map { (index, $0, skill.isMade(for: url), skill) }
             }
-            .sorted { $0.score != $1.score ? $0.score > $1.score : $0.place < $1.place }
-            .map(\.skill)
+            .sorted { ($0.score, $0.isHere ? 1 : 0, $1.place) > ($1.score, $1.isHere ? 1 : 0, $0.place) }
+            .map { ($0.score, $0.skill) }
     }
 
     /// What it is called counts most. In what it does and in its sites the letters must be there as they were typed, or

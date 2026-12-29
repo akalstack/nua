@@ -136,6 +136,8 @@ final class ShellModel {
     var startRoom = ShellModel.mostStartRows
     /// The list of tabs or of AIs beside the input.
     let picker = PickerModel()
+    /// A command asks what the menu of the chat asks too.
+    var asks: ChatAsk?
     let tidy = Tidy()
 
     /// The sidebar has its own place beside the page.
@@ -778,7 +780,8 @@ final class ShellModel {
             if view == .page, let id = store.activeID { chats.release(id) }
             showPagePanel(from: .keyboard)
             arrangePanel(from: .keyboard)
-        case .chat where !tab.place.isFromChat: chats.detach(tab.id)
+        // What it had goes on without it, as beside the page.
+        case .chat where !tab.place.isFromChat: chats.release(tab.id)
         case .start, .chat: return beginInNewTab()
         }
         beginToAsk()

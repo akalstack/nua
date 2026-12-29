@@ -894,6 +894,11 @@ Chosen by the owner on 2026-12-23. One place for all of AI's work, on the right,
 - **The list is the start, with the input below it** (the owner, 2026-12-24). There is no empty chat of its own beside a page any more, with "Continue" and a few recent chats.
   - The input stays at the bottom and has the keyboard at once. Sending starts a new chat about the page in view, and the list slides aside for it.
   - Right above the input stands one quiet row with up to three skills that fit this site, or "Summarize this page". The others are behind "/". The switch **Suggestions** hides the row.
+  - **Commands behind "/"** (the owner, 2026-12-29). The same list has a few commands of Selancar above the skills: /clear or /new, /stop, /continue, /model, /mode, /tabs, /copy, /replay, /rename, /close, /full, /delete, /skills, /settings and /help.
+    - Each one only leads to what a button or a menu does. One that makes no sense now is not in the list. Return or a click runs it at once, also while AI works, and nothing of it goes to AI or stands in the chat. What else is typed stays.
+    - Only what the person types or chooses counts. Every character of the word has to come from the keyboard, so pasted or dropped words never are a command. AI, pages, skills, routines and other apps have no way to them.
+    - A word with a typo runs nothing. Indonesian words find the commands too. A skill of the person with the same name stays in the list and says "Skill", and a new one cannot get such a name.
+    - /compact is left out: not every AI app has a real way for it.
   - Search is a small button at the top, and the field opens when it is needed.
   - On the first day, without any chat, there is only this row and the input.
 - **The list:** needs an answer first, then working, then done and other past chats, with search. It is the chat history too, so there is only one list. An order made by dragging stays for running tasks.
