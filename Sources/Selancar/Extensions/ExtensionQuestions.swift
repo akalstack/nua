@@ -38,7 +38,7 @@ extension ShellModel {
                 notify(
                     Notice(
                         text: say(count, "An extension changed 1 bookmark", "An extension changed \(count) bookmarks"),
-                        kind: "bookmarks", lasts: 20, action: (say("Undo"), undo)))
+                        kind: "bookmarks", action: (say("Undo"), undo)))
             case nil: break
             }
         }
@@ -57,7 +57,7 @@ extension ShellModel {
         // Two places that both ask to save would only confuse.
         notify(
             Notice(
-                text: say("\(name) is installed. Let it keep your passwords, and turn off Selancar’s?"), lasts: 20,
+                text: say("\(name) is installed. Let it keep your passwords, and turn off Selancar’s?"), length: .important,
                 action: (say("Turn Off"), { [unowned self] in space.passwords.choose(.off) })))
     }
 }

@@ -124,7 +124,7 @@ extension ShellModel {
             guard await News.mayNotify() == false else { return }
             notify(
                 Notice(
-                    text: say("macOS does not let Selancar show notifications"), kind: "notifications", lasts: 12,
+                    text: say("macOS does not let Selancar show notifications"), kind: "notifications", length: .important,
                     action: (say("Open System Settings"), { News.openSystemSettings() })))
         }
     }

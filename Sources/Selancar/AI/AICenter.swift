@@ -283,6 +283,7 @@ final class AICenter {
         switch error {
         case EngineError.AiIsOff: say("AI is off in Settings.")
         case EngineError.NoSuchChat: say("This chat is no longer there.")
+        case EngineError.Unreadable(let reason): say("Its file could not be read: \(reason)")
         case EngineError.Busy: say("AI is still working. Wait, or stop it first.")
         case EngineError.CouldNotSave(let reason): say("The chat could not be saved: \(reason)")
         case EngineError.Problem(let problem): problem.text

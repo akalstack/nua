@@ -93,7 +93,7 @@ extension AppTests {
             #expect(shell.isListOpen && stage.layout.assistantButton.width == ShellLayout.button)
             shell.pressAssistantButton()
             #expect(!shell.hasPanel)
-            chats.deleteAll()
+            shell.deleteAllChats()
             #expect(shell.sign == .rest && !running.isEmpty)
             shell.pressAssistantButton()
             #expect(shell.isListOpen, "a page without a chat begins with the list")
@@ -111,7 +111,7 @@ extension AppTests {
             #expect(shell.isListOpen && moving() == [false, true, false], "the list")
             shell.openChat(task, from: .keyboard)
             #expect(shell.chatID == task && moving() == [false, false, false], "its chat is read")
-            shell.chats?.deleteAll()
+            shell.deleteAllChats()
         }
 
         @Test func `a task that ended has a quiet dot until it is opened`() async throws {
@@ -588,7 +588,8 @@ extension AppTests {
             let (_, page) = try await beginTask()
             shell.ai.set(.none)
             #expect(!shell.hasPanel && stage.list == nil && stage.picture == nil)
-            #expect(store.tabs.tabs.contains { $0.id == page } && store.tabs.aside.isEmpty)
+            // It waits with its task. Until 2026-12-29 it came into the list, where it looked like the person's own.
+            #expect(!store.tabs.tabs.contains { $0.id == page } && store.tabs.aside.map(\.id) == [page])
             #expect(!shell.isAvailable(.showTasks))
             await shell.profile.closing?.value
             await finish()

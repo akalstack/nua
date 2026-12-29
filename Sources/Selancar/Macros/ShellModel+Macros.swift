@@ -181,7 +181,7 @@ extension ShellModel {
                 try await Task.sleep(for: .seconds(1))
                 notify(
                     Notice(
-                        text: say("“\(macro.name)” is running"), kind: "macro", lasts: .infinity,
+                        text: say("“\(macro.name)” is running"), kind: "macro", length: .untilOver,
                         action: (say("Stop"), { run.stop() })))
             }
             var end: MacroStop?
@@ -198,7 +198,7 @@ extension ShellModel {
             if let given = run.given, !given.isEmpty {
                 return notify(
                     Notice(
-                        text: String(given.prefix(200)), kind: "macro", lasts: 20,
+                        text: String(given.prefix(200)), kind: "macro", length: .important,
                         action: (
                             say("Copy"),
                             {
@@ -207,14 +207,14 @@ extension ShellModel {
                             }
                         )))
             }
-            return notify(Notice(text: say("“\(name)” is done"), kind: "macro", lasts: 2.5))
+            return notify(Notice(text: say("“\(name)” is done"), kind: "macro"))
         }
-        guard end.kind != .cancelled else { return notify(Notice(text: say("“\(name)” was stopped"), kind: "macro", lasts: 2.5)) }
+        guard end.kind != .cancelled else { return notify(Notice(text: say("“\(name)” was stopped"), kind: "macro")) }
         let text = say("“\(name)” stopped at step \(run.index + 1). \(end.text)")
         let repairs = end.kind == .missing && canRepairMacros
         notify(
             Notice(
-                text: text, kind: "macro", lasts: 12,
+                text: text, kind: "macro", length: .important,
                 action: repairs
                     ? (say("Ask AI"), { [weak self] in self?.askAboutMacro(run.macro, end, at: run.index) })
                     : (say("Edit…"), { [weak self] in self?.editMacro(run.macro) })))
@@ -372,7 +372,7 @@ extension ShellModel {
             macros.save(macro, isOn: true)
             notify(
                 Notice(
-                    text: say("“\(target.title.prefix(40))” is pressed on \(site) whenever it appears"), kind: "macro", lasts: 8,
+                    text: say("“\(target.title.prefix(40))” is pressed on \(site) whenever it appears"), kind: "macro",
                     action: (say("Undo"), { [weak self] in _ = self?.macros.remove(macro) }),
                     other: (say("Edit…"), { [weak self] in self?.editMacro(macro) })))
         }
@@ -414,7 +414,7 @@ extension ShellModel {
         guard view != .page else { return }
         notify(
             Notice(
-                text: say("“\(repair.old.name)” can be repaired"), kind: "macro", lasts: 20,
+                text: say("“\(repair.old.name)” can be repaired"), kind: "macro", length: .important,
                 action: (
                     say("See the Change"),
                     { [weak self] in
@@ -447,7 +447,7 @@ extension ShellModel {
             Notice(
                 text: say("AI did these \(macro.steps.count) steps \(MacroHabits.enough) times. They can be a macro"),
                 kind: "macro",
-                lasts: 25,
+                length: .important,
                 action: (
                     say("See the Steps"),
                     { [weak self] in

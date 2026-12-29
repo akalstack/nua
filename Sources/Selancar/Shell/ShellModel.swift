@@ -169,7 +169,8 @@ final class ShellModel {
     /// Tabs on top keep it while they are closed one after the other.
     var keptTabWidth: CGFloat?
     var notice: Notice?
-    @ObservationIgnored var notices = 0
+    @ObservationIgnored let noticeTimer = NoticeTimer()
+    @ObservationIgnored var noticeWidth: CGFloat = 0
     var isReaderPanelOpen = false
     var isTranslationOpen = false
     let macroDesk = MacroDesk()
@@ -367,6 +368,8 @@ final class ShellModel {
     /// The window closes. Nothing may keep a page or a question alive.
     /// - Parameter keepsUnsent: What waits in the inputs goes back to its chats, unless it is kept elsewhere.
     func shutDown(keepsUnsent: Bool = true) {
+        noticeTimer.stop()
+        notice?.removal?.finish()
         tidy.work?.cancel()
         tidying?.cancel()
         sleeping?.cancel()

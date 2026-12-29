@@ -131,7 +131,7 @@ struct TaskList: View {
         ) { item in
             Button(say("Delete Chat"), role: .destructive) { shell.deleteChat(item.id) }
         } message: { _ in
-            Text(say("Its tabs stay open. This cannot be undone."))
+            Text(say("AI still works on it and stops then."))
         }
     }
 
@@ -203,7 +203,10 @@ struct TaskList: View {
             Button(say("Add Page in View")) { shell.give([id], to: item.id) }
         }
         Divider()
-        Button(say("Delete Chat…"), role: .destructive) { deleted = item }
+        // It comes back with Undo. Only work that would end is asked about.
+        Button(item.state.isRunning ? say("Delete Chat…") : say("Delete Chat"), role: .destructive) {
+            if item.state.isRunning { deleted = item } else { shell.deleteChat(item.id) }
+        }
     }
 
     /// Running tasks change their order under the hand. Escape puts them back.

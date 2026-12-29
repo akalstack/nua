@@ -39,6 +39,8 @@ public struct TabList: Equatable, Sendable {
     public private(set) var aside: [BrowserTab] = []
     /// Saved before tasks had tabs of their own: those may still lie in the list.
     public private(set) var isFromBeforeTasks = false
+    /// Saved while tabs of tasks could still get into the list by themselves.
+    public private(set) var mayHaveLeaked = false
     /// Saved while a pinned tab went when it was closed, and only an "App" stayed.
     public private(set) var isFromBeforePins = false
     public private(set) var activeID: TabID?
@@ -502,7 +504,7 @@ public struct TabList: Equatable, Sendable {
         next.mapUnits { unit in
             guard !moving.isDisjoint(with: unit.ids) else { return unit }
             var unit = unit
-            for index in unit.tabs.indices { unit.tabs[index].task = task }
+            for index in unit.tabs.indices { (unit.tabs[index].task, unit.tabs[index].isEarlier) = (task, false) }
             units.append(unit)
             return nil
         }
@@ -511,12 +513,45 @@ public struct TabList: Equatable, Sendable {
         if next != tree { tree = next }
     }
 
+    /// Tabs of tasks go on with another one.
+    public mutating func give(_ ids: [TabID], to task: String) {
+        let moving = Set(ids)
+        var next = tree
+        next.aside = tree.aside.map { unit in
+            var unit = unit
+            for index in unit.tabs.indices where moving.contains(unit.tabs[index].id) { unit.tabs[index].task = task }
+            return unit
+        }
+        if next != tree { tree = next }
+    }
+
+    /// Before 2026-12-29, turning AI off or deleting a chat put the tabs of a task into the list, as one group with the name of
+    /// the chat, and there they grew old like the person's own. These are the ones that still lie so, untouched.
+    /// - Parameters:
+    ///   - opened: What AI opened in this chat, as the chat knows it.
+    ///   - title: Of the chat. The group has its beginning as its name.
+    ///   - end: When the chat was last used. What was looked at later is the person's.
+    public func leaked(opened: Set<TabID>, title: String, before end: Date) -> [TabID] {
+        groups.filter { !$0.name.isEmpty && title.hasPrefix($0.name) }.flatMap { group -> [TabID] in
+            let ids = tabs(in: group.id)
+            // One of the person's among them: they made the group, or moved something into it.
+            guard !ids.isEmpty, opened.isSuperset(of: ids) else { return [] }
+            return ids.filter { id in
+                id != activeID && self[id].map { !$0.isPinned && $0.lastUsed <= end } == true
+                    && tree.unit(of: id)?.split == nil
+            }
+        }
+    }
+
+    /// Nothing brings these back any more: what they belonged to is gone.
+    public mutating func forgetClosed(_ ids: Set<TabID>) { recentlyClosed.removeAll { ids.isSuperset(of: $0.ids) } }
+
     /// The person wants to have them. They come beside the tab they were opened from, or at the end.
     public mutating func keep(_ ids: [TabID]) {
         let moving = Set(ids)
         for var unit in tree.aside where !moving.isDisjoint(with: unit.ids) {
             tree.aside.removeAll { $0.ids == unit.ids }
-            for index in unit.tabs.indices { unit.tabs[index].task = nil }
+            for index in unit.tabs.indices { (unit.tabs[index].task, unit.tabs[index].isEarlier) = (nil, false) }
             insert(unit, nextTo: unit.tabs.lazy.compactMap(\.opener).first)
         }
     }
@@ -534,7 +569,7 @@ public struct TabList: Equatable, Sendable {
     }
 
     /// Every task of an older version has its tabs now.
-    public mutating func didMoveTasks() { isFromBeforeTasks = false }
+    public mutating func didMoveTasks() { (isFromBeforeTasks, mayHaveLeaked) = (false, false) }
 
     // MARK: Groups
 
@@ -740,6 +775,8 @@ public struct TabList: Equatable, Sendable {
     public mutating func sweep(olderThan age: TimeInterval?, now: Date = .now, keeping: Set<TabID> = []) {
         var next = tree
         next.mapUnits { unit in
+            // Those of tasks never grow old here.
+            guard unit.tabs.allSatisfy({ $0.task == nil }) else { return unit }
             var unit = unit
             let isOld =
                 age.map { age in unit.tabs.allSatisfy { now.timeIntervalSince($0.lastUsed) >= age } } ?? false
@@ -811,7 +848,7 @@ extension BrowserTab {
 
 /// What a restart needs. Stage 1B decides when it is written.
 extension TabList: Codable {
-    private enum CodingKeys: String, CodingKey { case tree, active, aside, isListFolded, pinsStay }
+    private enum CodingKeys: String, CodingKey { case tree, active, aside, isListFolded, pinsStay, tasksStay }
 
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -822,6 +859,7 @@ extension TabList: Codable {
         // Pinned tabs and Apps became one thing. An App keeps its address, and a pinned tab gets the one it shows.
         isFromBeforePins = try values.decodeIfPresent(Bool.self, forKey: .pinsStay) != true && !tree.pinned.isEmpty
         tree.keepHomes()
+        mayHaveLeaked = try values.decodeIfPresent(Bool.self, forKey: .tasksStay) != true && !tree.items.isEmpty
         tabs = tree.flat
         self.aside = tree.flatAside
         activeID = try values.decodeIfPresent(TabID.self, forKey: .active).flatMap { id in
@@ -836,6 +874,7 @@ extension TabList: Codable {
         if !isFromBeforeTasks || !tree.aside.isEmpty { try values.encode(tree.aside, forKey: .aside) }
         try values.encodeIfPresent(activeID, forKey: .active)
         try values.encode(true, forKey: .pinsStay)
+        if !mayHaveLeaked { try values.encode(true, forKey: .tasksStay) }
         if isListFolded { try values.encode(true, forKey: .isListFolded) }
     }
 }

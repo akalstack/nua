@@ -39,7 +39,7 @@ extension ShellModel {
         if !isQuiet {
             notify(
                 Notice(
-                    text: say("Tidying \(tabs.count) tabs…"), kind: "tidy", lasts: .infinity,
+                    text: say("Tidying \(tabs.count) tabs…"), kind: "tidy", length: .untilOver,
                     action: (say("Stop"), { [weak self] in self?.stopTidying() })))
         }
         tidy.work = Task { [weak self] in
@@ -57,7 +57,7 @@ extension ShellModel {
     func stopTidying() {
         tidy.work?.cancel()
         tidy.isWorking = false
-        if notice?.kind == "tidy" { closeNotice() }
+        closeNotice(ofKind: "tidy")
     }
 
     private func finishTidying(_ plan: TidyPlan, _ tabs: [BrowserTab], bySite: Bool = false, isInstead: Bool = false) {
@@ -88,7 +88,7 @@ extension ShellModel {
         }
         notify(
             Notice(
-                text: isInstead ? say("AI did not answer. \(result), by site") : result, kind: "tidy", lasts: 14,
+                text: isInstead ? say("AI did not answer. \(result), by site") : result, kind: "tidy",
                 choices: choices,
                 action: (say("Undo"), { [weak self] in self?.undoTidy() })))
     }

@@ -134,7 +134,9 @@ struct ChatMenuButton: View {
                 }
             }
             Divider()
-            Button(say("Delete Chat…"), role: .destructive) { isDeleting = true }
+            Button(chat.isRunning ? say("Delete Chat…") : say("Delete Chat"), role: .destructive) {
+                if chat.isRunning { isDeleting = true } else { shell.deleteChat(chat.id) }
+            }
         } label: {
             Label(say("More for this chat"), sign: "ellipsis").labelStyle(.iconOnly).words(12, .semibold)
                 .foregroundStyle(Theme.quiet)
@@ -152,7 +154,7 @@ struct ChatMenuButton: View {
         .confirmationDialog(say("Delete this chat?"), isPresented: $isDeleting) {
             Button(say("Delete Chat"), role: .destructive) { shell.deleteChat(chat.id) }
         } message: {
-            Text(say("Its tabs stay open. This cannot be undone."))
+            Text(say("AI still works on it and stops then."))
         }
         .popover(isPresented: $showsActivity, arrowEdge: .bottom) {
             ActivityList(steps: steps) { step in

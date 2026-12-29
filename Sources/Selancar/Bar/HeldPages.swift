@@ -33,7 +33,7 @@ extension ShellModel {
                     ? say("Stopped \(count) pages from opening")
                     : last.url == nil
                         ? say("Stopped an empty window from opening") : say("Stopped a page from opening: \(last.shownName)"),
-                kind: Self.heldKind, lasts: 10, action: action ?? allow, other: action == nil ? nil : allow,
+                kind: Self.heldKind, action: action ?? allow, other: action == nil ? nil : allow,
                 isOtherElsewhere: true))
     }
 
@@ -52,7 +52,7 @@ extension ShellModel {
 
     private func openHeld(_ held: StoppedPage, from tab: TabID) {
         guard let url = held.url, let page = store.models[tab]?.page else { return }
-        if notice?.kind == Self.heldKind { closeNotice() }
+        closeNotice(ofKind: Self.heldKind)
         page.engine.personLeads()
         if held.isWindow { store.open(url, opener: tab, from: .pointer) } else { page.engine.load(url) }
     }

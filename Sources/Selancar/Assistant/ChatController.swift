@@ -5,6 +5,11 @@ import SelancarEngine
 import QuartzCore
 import SwiftUI
 
+extension ChatID {
+    /// The entry for pages AI opened whose chats are gone.
+    static let fromAI = ChatID("from-ai")
+}
+
 /// What the interface shows about one chat. Separate values, so new words redraw only the last answer.
 @Observable
 final class ChatModel: Identifiable {
@@ -357,13 +362,17 @@ final class ChatController {
     }
 
     /// Tabs came or went in one of the windows.
-    func tabsChanged() { takeOverOwners() }
+    func tabsChanged() {
+        if models[.fromAI] != nil { followLost() }
+        takeOverOwners()
+    }
 
     // MARK: Tabs of tasks
 
     /// What a tab says that it belongs to: the name the chat has on the disk.
     func task(of chat: ChatID) -> String { core?.core(chat) ?? chat.rawValue }
     func chat(ofTask task: String) -> ChatID? {
+        if task == ChatID.fromAI.rawValue { return models[.fromAI] == nil ? nil : .fromAI }
         if let core { return core.app(task) }
         let id = ChatID(task)
         return models[id] == nil ? nil : id
@@ -384,27 +393,51 @@ final class ChatController {
         return host.allTabs.contains { owners[$0.id] == chat && ($0.task != nil || $0.url == page) } ? nil : page
     }
 
-    /// After a start, tabs of tasks find their chats again. Without its chat nothing would list a tab, so it becomes the
-    /// person's.
+    /// After a start, or when AI is on again, tabs of tasks find their chats. Those whose chat is gone are in one entry of the
+    /// list of tasks, and never among the tabs of the person.
     func takeTabs(in shell: ShellModel) {
         guard core?.hasLoaded != false, !shell.store.tabs.aside.isEmpty else { return }
+        let lost = shell.store.tabs.aside.filter { tab in
+            // Those of a macro in a routine belong to no chat.
+            tab.task.map { !RoutineMacros.isRun($0) && $0 != ChatID.fromAI.rawValue && chat(ofTask: $0) == nil } ?? true
+        }
+        if !lost.isEmpty { shell.store.arrange { $0.give(lost.map(\.id), to: ChatID.fromAI.rawValue) } }
+        followLost()
         for tab in shell.store.tabs.aside {
             if let id = tab.task.flatMap(chat(ofTask:)), owners[tab.id] == nil { book.attach(tab.id, to: id) }
         }
-        keepLost(in: shell) { self.chat(ofTask: $0) == nil }
         takeOverOwners()
     }
 
-    /// AI chat goes away, and its lists with it. No tab gets lost.
-    func leaveTabs(in shell: ShellModel) { keepLost(in: shell) { _ in true } }
-
-    private func keepLost(in shell: ShellModel, _ isLostChat: @escaping (String) -> Bool) {
-        // Those of a macro in a routine belong to no chat.
-        let isLost: (String) -> Bool = { !RoutineMacros.isRun($0) && isLostChat($0) }
-        guard shell.store.tabs.aside.contains(where: { $0.task.map(isLost) ?? true }) else { return }
-        shell.store.arrange { list in
-            list.keepAll(where: isLost) { task in self.chat(ofTask: task).map(self.shortName) ?? say("From AI") }
+    /// The entry for pages without a chat is there as long as there are some.
+    private func followLost() {
+        let lost = host.allTabs.filter { $0.task == ChatID.fromAI.rawValue }
+        if lost.isEmpty {
+            if models[.fromAI] != nil { forget(.fromAI) }
+        } else if models[.fromAI] == nil {
+            let last = lost.map(\.lastUsed).max() ?? .now
+            put(
+                Chat(
+                    id: .fromAI, title: say("From AI"),
+                    entries: [
+                        ChatEntry(
+                            id: 0,
+                            content: .notice(say("AI opened these pages in chats that are gone. Keep what you still need.")))
+                    ], startedAt: last, updatedAt: last))
         }
+    }
+
+    /// Before AI is off: its tabs stay with their tasks, out of sight and asleep. What the person looks at, hears or still
+    /// waits for is theirs from now on.
+    /// - Returns: The ones that wait, and what to call their groups in case the person wants them in the list.
+    func putAway(in shell: ShellModel) -> (tabs: [TabID], names: [String: String]) {
+        let store = shell.store, all = store.tabs.aside.filter { $0.task.map { !RoutineMacros.isRun($0) } ?? true }
+        let used = all.filter { $0.id == store.tabs.activeID || shell.isUsedByPerson($0.id) }.map(\.id)
+        if !used.isEmpty { store.arrange { $0.keep(used) } }
+        let waiting = all.filter { !used.contains($0.id) }
+        let tasks = Set(waiting.compactMap(\.task))
+        let names = tasks.map { task in (task, chat(ofTask: task).map(shortName) ?? say("From AI")) }
+        return (waiting.map(\.id), Dictionary(uniqueKeysWithValues: names))
     }
 
     /// The person has it from now on. Its chat stays with it.
@@ -429,7 +462,7 @@ final class ChatController {
 
     // MARK: What was typed and not sent
 
-    private struct Left {
+    fileprivate struct Left {
         var text: String
         var drafts: [Draft]
     }
@@ -543,19 +576,45 @@ final class ChatController {
         takeOverRecent()
     }
 
-    func delete(_ id: ChatID) {
-        stop(id)
-        let task = task(of: id)
-        for shell in host.shells { keepLost(in: shell) { $0 == task } }
-        core?.delete(id)
-        forget(id)
+    /// What is needed to bring back a chat that was deleted.
+    struct Deleted {
+        fileprivate var chat: Chat
+        fileprivate var owners: Set<TabID>
+        fileprivate var left: Left?
+        fileprivate var isOfRoutine: Bool
+        fileprivate var outside: OfOutside?
+        fileprivate var core: CoreChats.Deleted?
+        var id: ChatID { chat.id }
     }
+
+    /// Out of sight at once, and gone only after `finish`. Its tabs are for whoever asks for it.
+    func delete(_ id: ChatID) -> Deleted? {
+        guard let chat = book[id] else { return nil }
+        stop(id)
+        for shell in host.visible { if let input = shell.taskInputs[id] { keepUnsent(input, of: id) } }
+        let deleted = Deleted(
+            chat: chat, owners: book.tabs(of: id), left: unsent[id], isOfRoutine: isOfRoutine(id), outside: outside[id],
+            core: core?.hide(id))
+        forget(id)
+        return deleted
+    }
+
+    func bringBack(_ deleted: Deleted) {
+        let id = deleted.id
+        if deleted.isOfRoutine { keepApart(id) }
+        if let app = deleted.outside { setOutside(id, app) }
+        put(deleted.chat)
+        for tab in deleted.owners where host.model(tab) != nil { book.attach(tab, to: id) }
+        unsent[id] = deleted.left
+        if let known = deleted.core { core?.bringBack(known) }
+        for shell in host.shells { takeTabs(in: shell) }
+        takeOverOwners()
+    }
+
+    func finish(_ deleted: Deleted) { if let known = deleted.core { core?.finish(known) } }
 
     /// Nothing here knows it any more.
     func forget(_ id: ChatID) {
-        // Its tabs stay open.
-        let task = task(of: id)
-        for shell in host.shells { keepLost(in: shell) { $0 == task } }
         book.remove(id)
         models[id] = nil
         places[id] = nil
@@ -568,8 +627,6 @@ final class ChatController {
         ofRoutines.remove(id)
         takeOverOwners()
     }
-
-    func deleteAll() { for id in Array(models.keys) { delete(id) } }
 
     private func end(_ id: ChatID) {
         runs[id]?.cancel()

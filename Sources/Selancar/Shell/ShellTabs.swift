@@ -2,28 +2,6 @@ import AppKit
 import SelancarCore
 import SwiftUI
 
-/// A short message at the bottom of the window. It goes away by itself.
-struct Notice: Identifiable {
-    let id = UUID()
-    var text: String
-    /// One of the same kind changes its words in place instead of coming again.
-    var kind: String?
-    /// In seconds. Usually a little longer when there is something to press.
-    var lasts: Double?
-    /// More to do about it, in a menu called Adjust.
-    var choices: [Choice] = []
-    var action: (title: String, run: () -> Void)?
-    /// What else can be answered, before the action.
-    var other: (title: String, run: () -> Void)?
-    /// Then it goes where there is no room for it, and the words stay whole.
-    var isOtherElsewhere = false
-
-    struct Choice {
-        let title: String
-        let run: () -> Void
-    }
-}
-
 /// What can be done with one tab or with several.
 extension ShellModel {
     // MARK: Coming forward
@@ -70,8 +48,12 @@ extension ShellModel {
 
     /// Somebody still needs it: it plays, records or loads a file, AI works on it, or words for AI wait in it.
     private func isNeeded(_ id: TabID) -> Bool {
-        store.isInUse(id) || store.needsPage(id) || chats?.marks[id] != nil || isShared(id)
-            || store.models[id]?.input.text.trimmed.isEmpty == false
+        isUsedByPerson(id) || store.needsPage(id) || chats?.marks[id] != nil
+    }
+
+    /// It plays, records, shares or loads a file, or words for AI wait in it.
+    func isUsedByPerson(_ id: TabID) -> Bool {
+        store.isInUse(id) || isShared(id) || store.models[id]?.input.text.trimmed.isEmpty == false
     }
 
     /// What **Clear** would close, before the pages are asked whether they hold words that were not sent.
@@ -97,7 +79,7 @@ extension ShellModel {
         if left > 0 { text += ". " + say(left, "1 is still in use", "\(left) are still in use") }
         notify(
             Notice(
-                text: text, lasts: 10,
+                text: text,
                 action: comesBack
                     ? (
                         say("Undo"),
@@ -197,7 +179,7 @@ extension ShellModel {
         let count = pins.count
         notify(
             Notice(
-                text: count == 1 ? say("Removed \(first.pinnedName)") : say("Removed \(count) pinned tabs"), lasts: 10,
+                text: count == 1 ? say("Removed \(first.pinnedName)") : say("Removed \(count) pinned tabs"),
                 action: (
                     say("Undo"),
                     { [weak self] in
@@ -251,26 +233,4 @@ extension ShellModel {
 
     // MARK: Telling
 
-    func notify(_ next: Notice) {
-        // The next one of its kind changes the words in place. Its card would grow or shrink on the way.
-        let isSame = next.kind != nil && notice?.kind == next.kind
-        withAnimation(isSame ? nil : motion.morph(.entry)) { notice = next }
-        notices += 1
-        let number = notices
-        announce(next.text)
-        Task { [weak self] in
-            let time = next.lasts ?? (next.action == nil ? 4 : 7)
-            guard time < .infinity else { return }
-            try? await Task.sleep(for: .seconds(time))
-            guard let self, notices == number else { return }
-            closeNotice()
-        }
-    }
-
-    func closeNotice() { withAnimation(motion.morph(.entry)) { notice = nil } }
-
-    func announce(_ text: String) {
-        didAnnounce(text)
-        AccessibilityNotification.Announcement(text).post()
-    }
 }

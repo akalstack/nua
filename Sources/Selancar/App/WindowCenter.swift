@@ -101,7 +101,8 @@ final class WindowCenter {
         guard engine != nil, !Preferences.store.bool(forKey: "toldAboutSignIns") else { return }
         Preferences.store.set(true, forKey: "toldAboutSignIns")
         guard wasUsed else { return }
-        front?.notify(Notice(text: say("Selancar now runs on Chromium. You will need to sign in to sites again"), lasts: 20))
+        front?.notify(
+            Notice(text: say("Selancar now runs on Chromium. You will need to sign in to sites again"), length: .important))
     }
 
     /// Reads everything first, then opens what was open.
@@ -119,7 +120,8 @@ final class WindowCenter {
         if LaunchOptions.wasStartedByAScript {
             front?.notify(
                 Notice(
-                    text: say("Started by a script, so without your data. Open Selancar in the Finder to see yours"), lasts: 30))
+                    text: say("Started by a script, so without your data. Open Selancar in the Finder to see yours"),
+                    length: .important))
         }
         follower.start()
         updates.start()
@@ -508,7 +510,7 @@ final class WindowCenter {
         guard let opensHere else { return }
         target.shell.notify(
             Notice(
-                text: say("Opened in \(profile.displayName)"), lasts: 8,
+                text: say("Opened in \(profile.displayName)"),
                 action: (
                     say("Open Here"),
                     { [weak self, weak shell, weak target] in

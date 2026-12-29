@@ -96,7 +96,7 @@ extension ShellModel {
         search.change { $0.suggest(true) }
         notify(
             Notice(
-                text: say("\(engine.name) now suggests searches, so it gets your words while you type"), lasts: 10,
+                text: say("\(engine.name) now suggests searches, so it gets your words while you type"), length: .important,
                 action: (say("Turn Off"), { search.change { $0.suggest(false) } })))
         return nil
     }

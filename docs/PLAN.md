@@ -900,6 +900,10 @@ Chosen by the owner on 2026-12-23. One place for all of AI's work, on the right,
   - **Where there is no room for both,** the list lies over the chat and closes with the choice. Beside a page the panel has room for one of them, so the chat takes its place as today. **All tasks** at the top leads back with one click, to the same place in the list.
   - When the page was closed meanwhile, the chat still opens and offers **Open page again**.
 - **Tabs of a task:** a line such as "3 tabs" in its chat lists them, so nothing AI opened is hidden. **Keep as tab,** or dragging one to the tab list, makes it the person's own. Taking over a page keeps it too.
+- **A tab of a task never gets into the list or Earlier by itself.** It becomes the person's by **Keep as tab**, by dragging it into the list, by pinning it, or by taking the page over.
+- **Deleting a chat** happens at once, with the tabs AI opened for it, and one Undo brings back both (2026-12-29). A tab the person sees, hears or wrote something in goes into the list instead. Selancar only asks before when AI is still working.
+- **Pages whose chat is gone** are together in one entry of the list of tasks, **From AI**.
+- **A chat that cannot be read** says why, with **Try Again**. Its file is never removed or written over because of that.
 - **Give AI a tab:** drag it onto the panel or a task, the same as with `@`. It shows first that AI will be able to read it.
 - **Room:** the panel can be made wider, up to the full transcript. In a narrow window it lies over the page. Its width is remembered.
 - It covers the profile in view with all its windows. Private windows are never listed. Every drag has a menu item, a keyboard way and a VoiceOver action.
@@ -940,6 +944,7 @@ AI can be off completely, or only in part. Every switch is on by default. The ch
 - **All off means off:** no AI process starts, Selancar does not look for AI apps or local models, and nothing asks to turn AI on again.
 - Turning a part off removes its buttons at once, with the space closing smoothly. No greyed-out icons stay behind.
 - Running AI tasks stop first. Old chats stay until the person deletes them.
+- **The tabs AI opened wait with their tasks** (the owner, 2026-12-29: "is it intended the tabs from AI go here?"), out of sight and asleep, and are there again when AI is on. One line says how many, with **Show** to put them into the list. Only what the person sees, hears or wrote something in becomes theirs. Before, all of them went into the list and from there into Earlier; those still untouched go back into their tasks once.
 
 ### Tab organizing
 | Way | Default | What it does |
@@ -1087,6 +1092,7 @@ Asked for by the owner on 2026-12-25: a site with many ads opens a new tab, or c
 - **Signs, not guesses.** It is held back only when at least one strong sign is there: the script or frame belongs to an ad (Chromium marks these), the address is on the lists, an invisible layer took the click, or one click wanted two things. Another site alone is never enough.
 - **Never held back:** a link whose address the person could see, Command-click and the menu, sending a form, sign-in and payment windows, a site the person allowed, and what AI or a macro opens under its own rules.
 - **What the person sees:** the page stays where it is and nothing comes to the front. A short line at the bottom of the window, where Selancar says everything of this kind, reads "Stopped a page from opening: example.com" with **Open** and **Always Allow on This Site**, and leaves by itself. Several in a row are one line with a number. The menu of the site keeps them until the page is left.
+- **How long such a line stays** (the owner, 2026-12-29: "fix it"): 3 to 5 seconds when it only says something, 6 with a button, 10 when it is a problem or a question that counts, and until it is over for something that still runs. The same thing again does not start the time anew. The time stands still under the pointer and the keyboard, with at least 2 seconds left after. With VoiceOver, one with a button stays. All but the short ones have a cross; closing one never stops what it is about.
 - **When one got through:** if a page was swapped all the same, Back leads to the page the person was on in one step, past every page in between that sent them on. A tab that an ad opened and that the person closes leads back to the page it came from.
 - **It closes nothing for the person** and clicks on no ad. Ads inside the page are the work of the lists.
 - **On this Mac.** Nothing about it is sent, and no list of what was stopped is kept after the page is left.

@@ -60,7 +60,7 @@ extension ShellModel {
             model.playbackNote = nil
             notify(
                 Notice(
-                    text: say("Opened with Protected playback so it can play here"), kind: "playback", lasts: 10,
+                    text: say("Opened with Protected playback so it can play here"), kind: "playback",
                     action: (say("Open Normally"), { [weak self] in self?.setPlayback(false, host, in: id) })))
         }
         guard !page.engine.playsProtected, let url = page.url, playback.mayOffer(url) else {

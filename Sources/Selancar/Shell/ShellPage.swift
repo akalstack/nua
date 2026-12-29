@@ -308,13 +308,13 @@ extension ShellModel {
     /// Said for the page in view, for as long as it does not answer.
     func pageMayHang() {
         guard let page = store.activePage, page.isHanging else {
-            if notice?.kind == "hanging" { closeNotice() }
+            closeNotice(ofKind: "hanging")
             return
         }
         guard notice?.kind != "hanging" else { return }
         notify(
             Notice(
-                text: say("\(page.displayTitle) does not answer"), kind: "hanging", lasts: .infinity,
+                text: say("\(page.displayTitle) does not answer"), kind: "hanging", length: .untilOver,
                 action: (say("Stop Page"), { page.engine.end() }), other: (say("Wait"), { page.engine.waitLonger() })))
     }
 
@@ -325,7 +325,7 @@ extension ShellModel {
         guard windows == nil || windows?.front === self, let download = space.downloads.list.held.first else { return }
         notify(
             Notice(
-                text: say("\(download.name) was held back"), lasts: 12,
+                text: say("\(download.name) was held back"), length: .important,
                 action: (say("Look"), { [weak self] in self?.showLibrary(.downloads) })))
     }
 

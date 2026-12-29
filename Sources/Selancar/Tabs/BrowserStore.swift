@@ -978,6 +978,8 @@ final class BrowserStore {
         return !back.isEmpty
     }
 
+    func forgetClosed(_ ids: Set<TabID>) { tabs.forgetClosed(ids) }
+
     // MARK: Selecting and moving
 
     /// From the keyboard the switch is instant.

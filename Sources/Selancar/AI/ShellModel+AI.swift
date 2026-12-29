@@ -173,17 +173,78 @@ extension ShellModel {
         choose(choice)
     }
 
-    func deleteChat(_ id: ChatID) {
+    /// They go at once, with the tabs AI opened for them, and one Undo brings everything back.
+    func deleteChats(_ ids: [ChatID], from origin: ActionOrigin = .pointer) {
         guard let chats else { return }
-        let tabs = chats.owners.filter { $0.value == id }.map(\.key)
-        chats.delete(id)
-        withAnimation(motion.morph(.slide)) {
-            for tab in tabs {
-                chats.detach(tab)
-                store.models[tab]?.place.removeChat()
-            }
+        let opened = ids.flatMap(chats.openedTabs)
+        let placed = profile.shells.flatMap { shell in
+            chats.owners.filter { ids.contains($0.value) && shell.store.models[$0.key] != nil }
+                .map { (shell, $0.key, shell.store.models[$0.key]!.place) }
         }
-        stage?.arrange(motion.panelSpring())
+        let title = ids.first.flatMap { chats.models[$0]?.title } ?? ""
+        let deleted = ids.compactMap(chats.delete)
+        guard !deleted.isEmpty else { return }
+        withAnimation(motion.morph(.slide)) {
+            for (shell, tab, _) in placed where shell.store.tabs[tab]?.task == nil { shell.store.models[tab]?.place.removeChat() }
+        }
+        for shell in profile.visible { shell.stage?.arrange(motion.panelSpring()) }
+        let closing = Task { await profile.closeOpened(opened, from: origin) }
+        offerUndo(
+            deleted.count == 1 ? say("Deleted “\(title)”") : say("Deleted \(deleted.count) chats"),
+            undo: { [weak self, profile] in
+                Task {
+                    defer { keep(profile) }
+                    // The pages were still asked whether they can go.
+                    await closing.value
+                    for shell in profile.shells { _ = shell.store.reopen(Set(opened)) }
+                    guard let chats = profile.chats else { return }
+                    for one in deleted { chats.bringBack(one) }
+                    for (shell, tab, place) in placed where shell.store.models[tab]?.place.view == .start && place.isFromChat {
+                        shell.store.models[tab]?.place = place
+                    }
+                    self?.stage?.arrange(self?.motion.panelSpring())
+                }
+            },
+            finish: { [weak chats, profile] in
+                for one in deleted { chats?.finish(one) }
+                Task {
+                    defer { keep(profile) }
+                    await closing.value
+                    for shell in profile.shells { shell.store.forgetClosed(Set(opened)) }
+                }
+            })
+    }
+
+    func deleteChat(_ id: ChatID) { deleteChats([id]) }
+
+    func deleteAllChats() {
+        guard let chats else { return }
+        let opened = Array(chats.models.keys).flatMap(chats.openedTabs)
+        for tab in chats.owners.keys { profile.model(tab)?.place.removeChat() }
+        for id in Array(chats.models.keys) { if let one = chats.delete(id) { chats.finish(one) } }
+        for shell in profile.visible { shell.stage?.arrange(motion.panelSpring()) }
+        Task {
+            await profile.closeOpened(opened, from: .pointer)
+            for shell in profile.shells { shell.store.forgetClosed(Set(opened)) }
+        }
+    }
+
+    /// AI is off, and the tabs of its tasks wait for it.
+    func didPutAway(_ tabs: [TabID], names: [String: String]) {
+        guard !tabs.isEmpty else { return }
+        Task { [store] in _ = await store.sleep(tabs) }
+        notify(
+            Notice(
+                text: say(
+                    tabs.count, "1 page of AI waits until AI is on again", "\(tabs.count) pages of AI wait until AI is on again"),
+                action: (
+                    say("Show"),
+                    { [weak self] in
+                        self?.store.arrange { list in
+                            list.keepAll(where: { names[$0] != nil }) { names[$0] ?? say("From AI") }
+                        }
+                    }
+                )))
     }
 
     /// The tab whose page this view belongs to.

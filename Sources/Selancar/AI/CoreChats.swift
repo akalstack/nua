@@ -119,18 +119,23 @@ final class CoreChats {
         controller.put(chats)
         for (id, ai) in ais { controller.models[id]?.ai = ai }
         hasLoaded = true
+        for core in early { if let id = appIDs[core] { open(id) } else { _ = adopt(core) } }
+        early = []
+        await moveOldTabs(engine, all.map(\.id))
         for shell in host.visible {
             controller.takeTabs(in: shell)
             returnUnsent(in: shell)
         }
-        await moveOldTabs(engine, all.map(\.id))
     }
     private(set) var hasLoaded = false
+    /// Chats with news from before that.
+    private var early: Set<String> = []
 
-    /// Before tasks had tabs of their own, what AI opened lay in the list, in a group. The chats still know which these
-    /// were. One the person pinned or looks at stays theirs.
+    /// Before tasks had tabs of their own, what AI opened lay in the list, in a group. Later it still got there when AI was
+    /// turned off or its chat was gone. The chats know which these were, so each file is put right once. One the person
+    /// pinned, looked at or moved stays theirs, and so does what is not clear.
     private func moveOldTabs(_ engine: Engine, _ chats: [String]) async {
-        let old = host.visible.filter { $0.store.tabs.isFromBeforeTasks }
+        let old = host.visible.filter { $0.store.tabs.isFromBeforeTasks || $0.store.tabs.mayHaveLeaked }
         guard !old.isEmpty else { return }
         for core in chats {
             // Nothing is left to look for.
@@ -140,20 +145,22 @@ final class CoreChats {
             guard !ids.isEmpty else { continue }
             for shell in old {
                 let store = shell.store
-                let mine = store.tabs.regular.filter { ids.contains($0.id) && $0.id != store.tabs.activeID }
+                let mine =
+                    store.tabs.isFromBeforeTasks
+                    ? store.tabs.regular.filter { ids.contains($0.id) && $0.id != store.tabs.activeID }.map(\.id)
+                    // The answer was still written while the last page was looked at.
+                    : store.tabs.leaked(
+                        opened: ids, title: chat.title, before: Self.date(chat.updatedAt).addingTimeInterval(60))
                 guard !mine.isEmpty else { continue }
-                let groups = Set(mine.compactMap(\.groupID))
+                let groups = Set(mine.compactMap { store.tabs[$0]?.groupID })
                 store.arrange(from: .keyboard) { list in
-                    list.setAside(mine.map(\.id), for: core)
+                    list.setAside(mine, for: core)
                     // A group of one tab was only there because of the task.
                     for group in groups where list.tabs(in: group).count == 1 { list.ungroup(group) }
                 }
             }
         }
-        for shell in old {
-            shell.store.arrange(from: .keyboard) { $0.didMoveTasks() }
-            controller.takeTabs(in: shell)
-        }
+        for shell in old { shell.store.arrange(from: .keyboard) { $0.didMoveTasks() } }
     }
 
     /// After a restart, a message that was not sent goes back to its chat.
@@ -208,17 +215,34 @@ final class CoreChats {
         return id
     }
 
+    /// Chats that could not be read. They say so, and are tried again whenever they are opened.
+    private var unread: Set<ChatID> = []
+    private var reading: Set<ChatID> = []
+
     /// Reads a chat when it comes into view for the first time.
     func open(_ id: ChatID) {
-        guard transcripts[id] == nil, let core = coreIDs[id] else { return }
+        guard transcripts[id] == nil || unread.contains(id), let core = coreIDs[id], reading.insert(id).inserted else { return }
         Task { [host, controller] in
             defer { keep(host, controller) }
-            guard let engine = try? await center.open(), let chat = try? await engine.chat(chat: core) else { return }
-            let transcript = await Self.read(chat)
-            // Something may have been asked meanwhile.
-            guard transcripts[id] == nil else { return }
-            transcripts[id] = transcript
-            take(chat, for: id)
+            defer { reading.remove(id) }
+            do {
+                let chat = try await center.open().chat(chat: core)
+                let transcript = await Self.read(chat)
+                // Something may have been asked meanwhile, or it was deleted.
+                guard coreIDs[id] == core, transcripts[id] == nil || unread.contains(id) else { return }
+                unread.remove(id)
+                transcripts[id] = transcript
+                take(chat, for: id)
+            } catch {
+                guard coreIDs[id] == core, transcripts[id] == nil || unread.contains(id), !(error is CancellationError) else {
+                    return
+                }
+                var transcript = Transcript()
+                transcript.fail(.failed(say("This chat could not be opened. \(AICenter.words(error))")), [.tryAgain])
+                unread.insert(id)
+                transcripts[id] = transcript
+                show(id)
+            }
         }
     }
 
@@ -233,7 +257,7 @@ final class CoreChats {
     func ask(_ question: Question, in tab: TabID?, of chat: ChatID? = nil, from shell: ShellModel? = nil) -> ChatID {
         var known = chat ?? tab.flatMap { controller.owners[$0] }
         // Nobody can write to another app here. The person's own AI answers, in a chat of its own.
-        if let theirs = known, controller.outside[theirs] != nil {
+        if let theirs = known, controller.outside[theirs] != nil || theirs == .fromAI {
             known = nil
             if let tab { controller.release(tab) }
         }
@@ -484,6 +508,7 @@ final class CoreChats {
     // MARK: Again
 
     func tryAgain(_ id: ChatID, with ai: AiChoice? = nil) {
+        if unread.contains(id) { return open(id) }
         guard let core = coreIDs[id], let question = transcripts[id]?.lastQuestion else {
             // It never got to the core, so it is asked anew.
             guard
@@ -584,21 +609,51 @@ final class CoreChats {
         controller.forget(id)
     }
 
-    func delete(_ id: ChatID) {
+    struct Deleted {
+        fileprivate var id: ChatID
+        fileprivate var core: String
+    }
+    /// Deleted by the person, and still there in case they want it back. The disk forgets them at the latest when AI ends.
+    private var deleted: Set<String> = []
+
+    func hide(_ id: ChatID) -> Deleted? {
         sending[id]?.cancel()
         sending[id] = nil
         changing[id] = nil
         transcripts[id] = nil
         infos[id] = nil
-        guard let core = coreIDs.removeValue(forKey: id) else { return }
+        unread.remove(id)
+        guard let core = coreIDs.removeValue(forKey: id) else { return nil }
         appIDs[core] = nil
         gone.insert(core)
-        hands.forget(core)
-        center.shared.replays.forget(core, in: host.id)
+        deleted.insert(core)
+        return Deleted(id: id, core: core)
+    }
+
+    func bringBack(_ chat: Deleted) {
+        guard deleted.remove(chat.core) != nil else { return }
+        gone.remove(chat.core)
+        connect(chat.id, chat.core)
+        // It was stopped, so how it looks now is read from the core.
+        open(chat.id)
+    }
+
+    func finish(_ chat: Deleted) {
+        guard deleted.contains(chat.core) else { return }
         Task { [host, controller] in
             defer { keep(host, controller) }
-            try? await center.engine?.deleteChat(chat: core)
+            await finish(chat.core)
         }
+    }
+
+    /// Before the core ends.
+    func finishDeleting() async { for core in deleted { await finish(core) } }
+
+    private func finish(_ core: String) async {
+        guard deleted.remove(core) != nil else { return }
+        hands.forget(core)
+        center.shared.replays.forget(core, in: host.id)
+        try? await center.engine?.deleteChat(chat: core)
     }
 
     func activity(_ id: ChatID) async -> [CoreStep] {
@@ -681,6 +736,11 @@ final class CoreChats {
     private static func announce(_ words: String) { AccessibilityNotification.Announcement(words).post() }
 
     private func heard(_ core: String, _ events: [ChatEvent]) {
+        // Until the list is read nobody knows whose chat it is, and taking it for a new one would leave it without its words.
+        if !hasLoaded, appIDs[core] == nil {
+            early.insert(core)
+            return
+        }
         guard let id = appIDs[core] ?? adopt(core), transcripts[id] != nil else { return }
         var needsReading = false, isOver = false, isDone = false
         for event in events {
@@ -726,7 +786,10 @@ final class CoreChats {
 
     /// The title, the AI and the permissions. After an answer also the words, in case one was missed.
     func refresh(_ id: ChatID) async {
-        guard let core = coreIDs[id], let engine = center.engine, let chat = try? await engine.chat(chat: core) else { return }
+        guard let core = coreIDs[id], let engine = try? await center.open(), let chat = try? await engine.chat(chat: core) else {
+            return
+        }
+        guard coreIDs[id] == core else { return }
         take(chat, for: id)
     }
 

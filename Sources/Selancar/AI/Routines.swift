@@ -376,7 +376,7 @@ extension ShellModel {
     func openRun(_ chat: String) {
         if RoutineMacros.isRun(chat) { return profile.routines?.macros.open(chat) ?? () }
         guard let chats, let id = chats.core?.chatOfRun(chat) else { return }
-        if notice?.kind == Routines.noticeKind { withAnimation(motion.fade) { notice = nil } }
+        closeNotice(ofKind: Routines.noticeKind)
         (stage as? NSView)?.window?.makeKeyAndOrderFront(nil)
         if !store.tabs.tabs.contains(where: { chats.owners[$0.id] == id }), view != .start || tab?.input.text.isEmpty == false {
             store.openNewTab(from: .pointer)

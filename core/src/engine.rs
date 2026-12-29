@@ -56,6 +56,10 @@ pub enum EngineError {
     /// AI chat is off in Settings. Nothing is started and nothing is looked for.
     AiIsOff,
     NoSuchChat,
+    /// Its file is there. Nothing writes over it or removes it.
+    Unreadable {
+        reason: String,
+    },
     /// Wait for the answer to end, or stop it.
     Busy,
     CouldNotSave {
@@ -71,6 +75,7 @@ impl std::fmt::Display for EngineError {
         match self {
             Self::AiIsOff => f.write_str(&say!("AI is turned off.")),
             Self::NoSuchChat => f.write_str(&say!("This chat no longer exists.")),
+            Self::Unreadable { reason } => f.write_str(&say!("Its file could not be read: {reason}", reason)),
             Self::Busy => f.write_str(&say!("The AI is still working.")),
             Self::CouldNotSave { reason } => f.write_str(&say!("Could not be saved: {reason}", reason)),
             Self::Problem { problem } => write!(f, "{problem}"),
@@ -1034,7 +1039,10 @@ impl Inner {
         if let Some(session) = lock(&self.sessions).get(chat) {
             return Ok(session.clone());
         }
-        let mut record = self.shared.store.load(chat).map_err(|_| EngineError::NoSuchChat)?;
+        let mut record =
+            self.shared.store.load(chat).map_err(|e| {
+                if e.kind() == std::io::ErrorKind::NotFound { EngineError::NoSuchChat } else { EngineError::Unreadable { reason: e.to_string() } }
+            })?;
         // An answer that was cut off when Selancar ended.
         for message in &mut record.messages {
             message.unread = false;

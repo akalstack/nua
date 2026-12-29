@@ -197,7 +197,7 @@ private struct Permissions: View {
             }
         }
         .confirmationDialog(say("Delete all chats?"), isPresented: $isDeleting) {
-            Button(say("Delete All Chats"), role: .destructive) { shell.chats?.deleteAll() }
+            Button(say("Delete All Chats"), role: .destructive) { shell.deleteAllChats() }
         } message: {
             Text(say("This cannot be undone."))
         }

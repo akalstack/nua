@@ -111,6 +111,14 @@ struct TaskTabTests {
         #expect(!old.isFromBeforeTasks && old.tabs(ofTask: "one") == [own[1]])
     }
 
+    @Test mutating func `a tab of a task never grows old, so it is not in Earlier when the person keeps it`() {
+        _ = open("a")
+        let pages = work("xy")
+        list.sweep(olderThan: 60, now: .now.addingTimeInterval(1000))
+        list.keep([pages[0]])
+        #expect(list[pages[0]]?.isEarlier == false && list.outline().tabs.contains(pages[0]))
+    }
+
     @Test mutating func `a window that holds only tabs of tasks is saved too`() {
         let own = open("a")
         _ = work("x")
@@ -139,5 +147,67 @@ struct TaskTabTests {
         let pages = work("x")
         let later = Date.now.addingTimeInterval(7200)
         #expect(SleepPlan.tabs(in: list, loaded: Set(pages), saving: .balanced, now: later) == [pages])
+    }
+}
+
+/// Until 2026-12-29 tabs of tasks got into the list when AI was turned off, and from there into Earlier.
+@Suite struct LeakedTabTests {
+    private var list = TabList()
+    private let end = Date(timeIntervalSince1970: 1_000_000)
+
+    private mutating func open(_ names: String, group: String? = nil) -> [TabID] {
+        let ids = names.map { list.open(url: URL(string: "https://\($0).example"), title: String($0), at: end) }
+        if let group { list.group(ids, name: group) }
+        return ids
+    }
+
+    private func leaked(_ ids: [TabID], title: String = "Summarize my open pull requests") -> [TabID] {
+        list.leaked(opened: Set(ids), title: title, before: end)
+    }
+
+    @Test mutating func `a group with the name of its chat goes back, also from Earlier`() {
+        let pages = open("ab", group: "Summarize my open")
+        _ = open("m")
+        #expect(leaked(pages) == pages)
+        list.sweep(olderThan: 60, now: end.addingTimeInterval(100))
+        #expect(list[pages[0]]?.isEarlier == true && leaked(pages) == pages)
+        list.setAside(pages, for: "one")
+        #expect(list.tabs(ofTask: "one") == pages && list.tabs.map(\.title) == ["m"])
+        #expect(list.aside.allSatisfy { !$0.isEarlier } && list.groups.isEmpty)
+    }
+
+    @Test mutating func `what the person looked at, pinned or moved stays theirs`() {
+        let pages = open("abcd", group: "Summarize my open")
+        _ = open("m")
+        list.select(pages[0], at: end.addingTimeInterval(500))
+        list.select(pages[3], at: end.addingTimeInterval(600))
+        list.setPinned(true, [pages[1]])
+        #expect(leaked(pages) == [pages[2]])
+    }
+
+    @Test mutating func `what is not clear stays`() {
+        let pages = open("ab", group: "Work")
+        #expect(leaked(pages).isEmpty, "the person gave it a name")
+        let more = open("cd", group: "Summarize my open")
+        _ = open("m")
+        #expect(leaked([more[0]]).isEmpty, "one of the person's is among them")
+        let alone = open("e")
+        _ = open("n")
+        #expect(leaked(alone).isEmpty, "Keep as Tab leaves one like this too")
+    }
+
+    @Test func `it is looked for once in each file`() throws {
+        var old = TabList()
+        old.open(url: URL(string: "https://a.example"))
+        #expect(!old.mayHaveLeaked)
+        var file = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as? [String: Any])
+        file["tasksStay"] = nil
+        old = try JSONDecoder().decode(TabList.self, from: JSONSerialization.data(withJSONObject: file))
+        #expect(old.mayHaveLeaked)
+        old = try JSONDecoder().decode(TabList.self, from: JSONEncoder().encode(old))
+        #expect(old.mayHaveLeaked, "nobody looked yet")
+        old.didMoveTasks()
+        old = try JSONDecoder().decode(TabList.self, from: JSONEncoder().encode(old))
+        #expect(!old.mayHaveLeaked)
     }
 }

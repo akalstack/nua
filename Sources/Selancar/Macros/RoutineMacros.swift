@@ -121,7 +121,7 @@ final class RoutineMacros {
         guard has(name), let run = jobs[String(name.dropFirst(Self.mark.count))], host.window() != nil,
             let shell = host.shell(of: run.tab)
         else { return }
-        if shell.notice?.kind == Routines.noticeKind { shell.notice = nil }
+        shell.closeNotice(ofKind: Routines.noticeKind)
         shell.store.arrange(from: .pointer) { $0.keep([run.tab]) }
         shell.showPage(ofTask: run.tab, from: .pointer)
         (shell.stage as? NSView)?.window?.makeKeyAndOrderFront(nil)

@@ -133,11 +133,12 @@ final class AICore {
 
     /// AI was turned off. Everything ends as if the person had stopped it.
     func turnOff() async {
-        guard let core else { return }
+        // It may be on again: each profile closes in its own time, and all of them share this.
+        guard let core, !ai.isOn(.chat) else { return }
         // In line with the other changes, or one that began before could turn it on again.
         let task = Task { [last = settingsWork] in
             await last?.value
-            guard var fresh = try? await core.settings(), fresh.aiOn else { return }
+            guard var fresh = try? await core.settings(), fresh.aiOn, !ai.isOn(.chat) else { return }
             fresh.aiOn = false
             try? await core.changeSettings(new: fresh)
             if self.core != nil { settings = fresh }

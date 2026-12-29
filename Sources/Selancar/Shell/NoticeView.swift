@@ -5,13 +5,16 @@ import SwiftUI
 /// they have no sidebar with room for it.
 struct NoticeArea: View {
     let shell: ShellModel
+    @FocusState private var hasKeyboard: Bool
     private static let height: CGFloat = 44
 
     static func frame(in layout: ShellLayout, shell: ShellModel) -> CGRect {
         guard shell.notice != nil || shell.shareText != nil || shell.agentBar != nil || showsSuggestion(shell) else {
             return .zero
         }
-        let area = area(in: layout), width = min(440, area.width - 32)
+        // As wide as the card is, so what lies beside it can be clicked, and a long one can be pressed at its end.
+        let area = area(in: layout)
+        let width = min(shell.notice == nil || shell.noticeWidth == 0 ? 440 : shell.noticeWidth, area.width - 32)
         return CGRect(x: area.midX - width / 2, y: bottom(in: layout, shell) - height, width: width, height: height)
     }
 
@@ -53,17 +56,23 @@ struct NoticeArea: View {
         NoticeCard(text: notice.text) {
             if !notice.choices.isEmpty { AdjustMenu(choices: notice.choices) }
             if withOther, let other = notice.other {
-                NoticeButton(title: other.title, isMain: false) {
-                    shell.closeNotice()
-                    other.run()
-                }
+                NoticeButton(title: other.title, isMain: false) { shell.answerNotice(other.run) }
             }
             if let action = notice.action {
-                NoticeButton(title: action.title, isMain: true) {
-                    shell.closeNotice()
-                    action.run()
-                }
+                NoticeButton(title: action.title, isMain: true) { shell.answerNotice(action.run) }
             }
+            if notice.canBeClosed {
+                IconButton(symbol: "xmark", label: say("Close"), iconSize: 10) { shell.closeNoticeByHand() }
+            }
+        }
+        .focused($hasKeyboard)
+        .onChange(of: hasKeyboard) { shell.holdNotice(.keyboard, hasKeyboard) }
+        .onHover { shell.holdNotice(.pointer, $0) }
+        .onExitCommand { shell.closeNoticeByHand() }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            shell.noticeWidth = $0
         }
     }
 

@@ -173,6 +173,19 @@ final class ProfileAI {
         hidden.shutDown()
     }
 
+    /// Tabs AI opened close when nobody needs them. One the person sees, hears or wrote something in goes into the list.
+    func closeOpened(_ tabs: [TabID], from origin: ActionOrigin) async {
+        for shell in shells {
+            let mine = tabs.filter { shell.store.tabs[$0]?.task != nil }
+            guard !mine.isEmpty else { continue }
+            let busy = await shell.store.busy(among: mine)
+            let kept = mine.filter { busy.contains($0) || shell.store.tabs.activeID == $0 || shell.isUsedByPerson($0) }
+            if !kept.isEmpty { shell.store.arrange(from: origin) { $0.keep(kept) } }
+            let gone = mine.filter { !kept.contains($0) && shell.store.tabs[$0]?.task != nil }
+            if !gone.isEmpty { shell.store.close(gone, from: origin) }
+        }
+    }
+
     // MARK: Telling the person
 
     /// In the window in front. When that belongs to another profile, the line says which one it is about.
@@ -217,7 +230,7 @@ final class ProfileAI {
         } else if !ai.isOn(.chat), let chats {
             for shell in visible { shell.picker.close() }
             chats.stopAll()
-            for shell in shells { chats.leaveTabs(in: shell) }
+            let away = shells.map { ($0, chats.putAway(in: $0)) }
             for tab in allTabs { chats.detach(tab.id) }
             keptChats = chats.core == nil ? chats.book : ChatBook()
             if let center {
@@ -226,6 +239,7 @@ final class ProfileAI {
                 closing = Task {
                     defer { keep(self, chats) }
                     await before?.value
+                    await chats.core?.finishDeleting()
                     await center.close(turnsOff: true)
                 }
             }
@@ -237,6 +251,7 @@ final class ProfileAI {
                 behind = nil
                 hidden.shutDown()
             }
+            for (shell, waiting) in away where shell !== behind { shell.didPutAway(waiting.tabs, names: waiting.names) }
         }
         if !ai.isOn(.chat) { followRest() }
         shared?.featuresChanged()
@@ -260,6 +275,7 @@ final class ProfileAI {
         await closing?.value
         let center = center
         chats?.stopAll()
+        await chats?.core?.finishDeleting()
         await center?.close(turnsOff: false)
         await resting?.close(turnsOff: false)
         (self.center, resting) = (nil, nil)
