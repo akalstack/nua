@@ -66,7 +66,7 @@ Do not make the lower drop's tail darker on navy. The first sketch used `#2A78E4
 
 | File | Use |
 | --- | --- |
-| `final/Selancar.icon` | Icon Composer source: background, lower drop and upper drop |
+| `final/Selancar.icon` | Icon Composer source: background, and for each drop its face and its side |
 | `final/Assets.car` | Compiled from it with `actool`, for macOS 26 and later |
 | `final/Selancar.icns` | Fallback for older macOS, including Intel Macs |
 
@@ -81,7 +81,9 @@ xcrun actool Selancar.icon --compile out --app-icon Selancar --platform macosx \
 
 The layers hold the two shapes with their gradients and nothing else. The gradients are inside the layer SVGs, because the gradient setting in `icon.json` is measured from each drop's own edges and squeezes the blend. macOS adds the glass edges, highlights and rounded corners.
 
-**A clean S:** nothing sits in the gap, so the S is only the icon's background. The drops have no shadow, because it fell into the gap and made the S look dirty. A colored layer behind the drops was tried and removed for the same reason.
+**Raised:** the drops stand out from the background. The owner chose this on 29 December 2026, from three strengths. Each drop is 14 of 1024 units thick: its side is a second glass layer with the same shape, `#1F57BD` under the lower drop and `#6F97D1` under the upper one. The face is moved up by 7 units and the side down by 7, so the mark stays in the middle. The light on the edges ("specular", inside) and the soft shadow under the sides are those of macOS. Without the sides, macOS's shadow alone hardly shows on navy. At twice the thickness, the S got narrow and the tail of the upper drop looked doubled.
+
+**A clean S:** only the background and the soft shadow are in the gap. A colored layer behind both drops was tried and removed, because it made the S look dirty.
 
 **Translucency:** off. With translucent drops, the lower one turned muddy and the white one faded.
 
@@ -102,7 +104,9 @@ Renders of all six looks are in `final/looks/`. They come from Apple's `ictool`.
 | Menu bar | `final/small/MenuBarTemplate.png`, `MenuBarTemplate@2x.png`, `MenuBarTemplate.svg` |
 | Motion | `animation/selancar-settle.svg` |
 
-The flat logo has no glass effects. Use it on websites, in documents and on other systems.
+The flat logo has no glass effects. Use it on websites, in documents and on other systems, and in the app wherever it is small and on a new tab. Only the large logo on the first page of setup is raised as the icon is: `LogoView(isRaised: true)` draws it.
+
+To make the pictures again after a change: `ictool` draws `looks/` at 512 and, for `icon-1024*.png` and `Selancar.icns`, the tile at 824 of 1024 in the middle. The 16 and 32 pixel pictures in the `.icns` are the flat drawings with the larger mark.
 
 ## Clear space and smallest size
 
@@ -125,7 +129,7 @@ Use it for rare moments such as first launch or an About window, not each time a
 - Make the background a bright blue, aqua or blue-green. That moves it towards Sogou Explorer, Safari and Microsoft Edge.
 - Make the S white, or put a ring around the drops. That is Sogou Explorer's icon.
 - Put the color mark on a photo or busy background. Use black or white.
-- Put a color, line, shadow or glow in the gap.
+- Put a color, line or glow in the gap, or a shadow other than the one macOS gives the icon.
 - Add your own shadow, gloss or rounded corners to the icon layers.
 - Retype the name in another typeface.
 

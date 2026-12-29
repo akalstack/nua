@@ -145,6 +145,11 @@ nonisolated enum AppIconDrawing {
                 context.translateBy(x: 96, y: 96)
                 context.scaleBy(x: -1, y: -1)
             }
+            // Its side lies below it, 14 of the icon's 1024 points thick. How much darker it is comes with the glass.
+            let lift: CGFloat = isUpper ? -0.93 : 0.93
+            context.translateBy(x: 0, y: lift)
+            fill(LogoLayerView.drop, from: .zero, tail, to: CGPoint(x: 96, y: 96), tail, context)
+            context.translateBy(x: 0, y: -2 * lift)
             fill(LogoLayerView.drop, from: CGPoint(x: 17.7, y: 26.8), tail, to: CGPoint(x: 60, y: 88), head, context)
             context.restoreGState()
         }
