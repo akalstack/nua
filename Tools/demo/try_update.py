@@ -165,8 +165,9 @@ def first_day():
     library = work / "library"
     run(sys.executable, "Tools/demo/browsers.py", library)
     arc = f"wait:1.6;{picture('day-1-welcome.png')}enter;wait:1.2;bring:Arc;wait:0.8;{picture('day-2-arc.png')}"
-    # Bring, AI, apps, and the search engine, which is the one step that needs an answer. Then look and ready.
-    steps = ["enter"] * 4 + ["searchEngine:DuckDuckGo;enter", "enter"]
+    # Bring, AI, apps, and the search engine, which is the one step that needs an answer. Then look and ready. With our own
+    # Chromium there is one more after the first: where passwords are kept.
+    steps = ["enter"] * (5 if has_chromium else 4) + ["searchEngine:DuckDuckGo;enter", "enter"]
     rest = "".join(f"{step};wait:1.2;{picture(f'day-{3 + n}-setup.png')}" for n, step in enumerate(steps))
     look = f"enter;wait:1.5;{picture('day-9-window.png')}open:{address}/page/first;wait:1.5;{picture('day-10-page.png')}"
     said = play(arc + rest + look + f"updateWait:40;wait:0.8;{picture('day-11-update.png')}updateNow;wait:20", 120,
@@ -246,7 +247,7 @@ try:
     feed = (site / "appcast.xml").read_bytes()
     check("the feed is signed", b"sparkle-signatures" in feed or b"edSignature" in feed)
 
-    if not has_chromium and not only_routines:
+    if only_first_day or not has_chromium and not only_routines:
         first_day()
     if only_first_day:
         raise Done

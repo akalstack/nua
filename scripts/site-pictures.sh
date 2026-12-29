@@ -39,6 +39,10 @@ import sys
 from PIL import Image
 
 work, to = map(pathlib.Path, sys.argv[1:])
+PHONE = {
+    "ask": (848, 8, 1192, 222), "work": (848, 300, 1192, 650), "card": (848, 165, 1178, 600), "done": (848, 165, 1178, 425),
+    "replay": (242, 425, 590, 742),
+}
 for file in sorted(work.glob("*.png")):
     picture = Image.open(file).convert("RGB")
     scale = picture.width // 1200  # 2 on a Retina screen, which gives sharper pictures.
@@ -47,9 +51,10 @@ for file in sorted(work.glob("*.png")):
         part.save(to / f"{name}.webp", quality=86, method=6)
     # Of the setup only the left side, so its words stay readable in a small picture.
     save((8, 62, 412, 482) if file.stem.startswith("ai-") else None, file.stem)
-    # On a phone only the side of the window where the task is.
+    # A phone gets only what each step is about, at the size it has in the app. index.html has the same sizes.
+    step = file.stem.split("-")[1]
     if file.stem.startswith("task-"):
-        save((630, 0, 1200, 768), file.stem + "-phone")
+        save(PHONE[step], file.stem + "-phone")
     # For the preview of a link. Not every app shows WebP there.
     if file.stem == "window-light":
         picture.resize((1200, 768)).save(to / "share.jpg", quality=86)

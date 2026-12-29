@@ -90,15 +90,16 @@ a:hover { text-decoration-thickness: 2px; }
 .top a:not(.name) { color: var(--quiet); text-decoration: none; padding-block: 10px; font-size: 1rem; }
 .top a:not(.name):hover { color: var(--ink); }
 
-/* The first page has its bar in front of everything. */
+/* The first page has its bar in front of everything. The large name is right below it, so the bar has only the mark. On a
+   phone it stays at the top of the page: there it would cover what is read. */
 
 .bar {
   position: fixed; z-index: 10; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px;
-  padding: 5px 8px 5px 14px; border-radius: 18px; background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 14px 34px -18px rgb(4 20 60 / 0.6);
+  padding: 5px 8px; border-radius: 18px; background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 14px 34px -18px rgb(4 20 60 / 0.6);
 }
-.bar .name { margin-right: 10px; }
-.bar a:not(.name) { color: var(--ink); text-decoration: none; padding: 10px 12px; border-radius: 12px; line-height: 1.5; }
-.bar a:not(.name):hover { background: var(--frame); }
+.bar .mark { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; }
+.bar a:not(.mark) { white-space: nowrap; color: var(--ink); text-decoration: none; padding: 10px 12px; border-radius: 12px; line-height: 1.5; }
+.bar a:hover { background: var(--frame); }
 
 /* Buttons */
 
@@ -233,16 +234,22 @@ figure img { display: block; width: 100%; height: auto; }
     .moves .word { inset: 31svh 0 auto; transform: translateY(calc(var(--tide) * 34svh)); }
     .moves .word span { will-change: transform; }
     .moves .ship {
-      --w: min(100vw - 40px, 1120px, (100svh - 150px) * 1.5625); left: 50%; width: var(--w); margin: 0; will-change: transform;
-      top: calc(56svh + (50svh + 34px - var(--w) * 0.32 - 56svh) * var(--rise));
+      --w: min(100vw - 40px, 1120px, (100svh - 150px) * 1.5625); --dock: 56svh; left: 50%; width: var(--w); margin: 0; will-change: transform;
+      top: calc(var(--dock) + (50svh + 34px - var(--w) * 0.32 - var(--dock)) * var(--rise));
       transform: translate(-50%, var(--ride, 0px)) rotate(var(--lean, 0deg)) scale(calc(0.86 + 0.14 * var(--rise)));
       transform-origin: 50% 0;
     }
     .moves .hero .get { inset: auto 24px 4.5svh; margin: 0; transform: translateY(calc(var(--tide) * 40svh)); }
     .moves .hero .get p { font-size: 1rem; }
     @media (max-width: 760px) {
-      .moves .word { top: max(31svh, 262px); }
-      .moves .hero .get { bottom: 72px; }
+      /* The window is too small to lie behind the button: it waits below it, half under water, and comes up when they go. */
+      .moves .word { top: max(30svh, 250px); }
+      .moves .hero .get {
+        /* The letters come up through this place first. */
+        animation: gone 500ms 900ms backwards reverse;
+        inset: calc(max(30svh, 250px) + 21vw + 32px) 24px auto; opacity: calc(1 - var(--tide) * 3); transform: translateY(calc(var(--tide) * -90svh));
+      }
+      .moves .ship { --dock: max(71svh, 250px + 21vw + 204px); }
     }
   }
   .moves .still {
@@ -368,10 +375,10 @@ footer a { color: inherit; padding-block: 10px; }
 .text ul { padding-left: 1.2em; }
 .text li + li { margin-top: 8px; }
 
+@media (max-width: 760px) { .bar { position: absolute; } }
+/* The pictures for phones are small parts of the window, and would only get blurred. */
+@media (max-width: 700px) { .task figure { max-width: 440px; } }
 @media (max-width: 480px) {
-  .bar { max-width: calc(100vw - 16px); }
-  .bar .name { margin-right: 0; }
-  .bar a { white-space: nowrap; }
   .top { gap: 16px; }
   .top a { white-space: nowrap; }
   .button { width: 100%; }
@@ -380,8 +387,6 @@ footer a { color: inherit; padding-block: 10px; }
 
 /* The smallest phones have no room for the name and both links in one line. */
 @media (max-width: 360px) {
-  /* It is also at the end of the page. */
-  .bar a:nth-child(2) { display: none; }
   .top { flex-wrap: wrap; gap: 0 24px; padding-block: 12px; }
   .name { width: 100%; }
 }
