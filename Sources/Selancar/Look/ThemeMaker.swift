@@ -96,10 +96,10 @@ final class ThemeMaker {
                         painter: .ai(.antigravity, connection: source.connection, model: nil), name: source.name,
                         note: say("With your Google plan")))
             case .other:
-                for model in source.models where makesPictures(model: model.id) {
+                for model in source.models where makesPictures(model: model.id) && !model.isHidden {
                     offers.append(
                         .init(
-                            painter: .ai(.other, connection: source.connection, model: model.id), name: model.name,
+                            painter: .ai(.other, connection: source.connection, model: model.id), name: source.title(of: model),
                             note: source.hasKey == true ? say("Costs money with your key") : source.place ?? source.name))
                 }
             default: break

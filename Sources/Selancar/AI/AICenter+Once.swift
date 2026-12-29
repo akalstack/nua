@@ -8,6 +8,10 @@ final class PassingChat {
     private var text = ""
     private var result: Result<String, any Error>?
     private var waiting: CheckedContinuation<String, any Error>?
+    /// The person waits for the reason when it fails. A quick job is simply left undone.
+    private let saysWhy: Bool
+
+    init(saysWhy: Bool = false) { self.saysWhy = saysWhy }
 
     func answer() async throws -> String {
         if let result { return try result.get() }
@@ -19,6 +23,7 @@ final class PassingChat {
             switch event {
             case .text(_, let more): text += more
             case .ended(_, .done): end(.success(text))
+            case .ended(_, .failed(let problem)) where saysWhy: end(.failure(EngineError.Problem(problem: problem)))
             case .ended: end(.failure(CancellationError()))
             default: break
             }
@@ -46,7 +51,9 @@ extension AICenter {
     func answerOnce(_ question: String) async throws -> String { try await answerOnce(question, by: nil, within: .seconds(60)) }
 
     /// - Parameter chosen: Nil takes the one for quick jobs.
-    func answerOnce(_ question: String, by chosen: AiChoice?, within time: Duration) async throws -> String {
+    func answerOnce(_ question: String, by chosen: AiChoice?, within time: Duration, saysWhy: Bool = false) async throws
+        -> String
+    {
         let engine = try await open()
         if (chosen ?? choice(for: .quickJobs)).flatMap(source)?.isReady != true { await look() }
         guard var ai = chosen ?? choice(for: .quickJobs) else { throw CancellationError() }
@@ -56,7 +63,7 @@ extension AICenter {
         if !isChosen, let efforts = model(of: ai)?.efforts, efforts.contains("low") { ai.effort = "low" }
         try Task.checkCancellation()
         let id = try await engine.newChat(ai: ai, mode: .readOnly)
-        let chat = PassingChat()
+        let chat = PassingChat(saysWhy: saysWhy)
         shared.passing[id] = chat
         host.chats?.core?.leaveOut(id)
         rememberPassing()

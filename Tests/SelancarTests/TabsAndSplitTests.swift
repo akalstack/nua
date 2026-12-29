@@ -636,7 +636,7 @@ extension AppTests {
         @Test func `unused tabs go to Earlier, but not one that plays sound`() async {
             let ids = open(3)
             (store.models[ids[0]]?.page?.engine as? BlankPage)?.activityNow.isPlayingMedia = true
-            await store.sweep(days: 3, now: .now.addingTimeInterval(4 * 86_400))
+            await store.sweep(hours: 72, now: .now.addingTimeInterval(4 * 86_400))
             #expect(store.tabs[ids[0]]?.isEarlier == false && store.tabs[ids[1]]?.isEarlier == true)
             #expect(store.tabs[ids[2]]?.isEarlier == false, "the one in view stays")
         }

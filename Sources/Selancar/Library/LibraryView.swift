@@ -124,7 +124,7 @@ private struct SiteRow: View {
 
 extension View {
     /// Rows without lines, and room between the list and the edge of the sheet.
-    fileprivate func calmList() -> some View {
+    func calmList() -> some View {
         scrollContentBackground(.hidden).environment(\.defaultMinListRowHeight, 34).slimScrollBar()
     }
 }

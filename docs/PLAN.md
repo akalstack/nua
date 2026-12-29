@@ -560,6 +560,13 @@ The input stays simple: **+**, the AI button, the permission button, and Send. W
 - **The check mark** of the chosen model is at the right edge of the row, in one line with the text at the right of the headings. The star for favorites is to its left and only takes room when it shows.
 - The list comes from what is installed and signed in, so new models appear without a Selancar update. An AI that is not ready shows one line on how to fix it.
 - Each model shows what matters here: reads pictures, can browse, runs on this Mac.
+- **Which models are listed is the person's choice** (the owner, 2026-12-29: "add also option to modify listed models on AI"). **Models…** at each AI, login and connection in Settings > AI, **Edit Models…** at the end of the list, and **Hide** in a row's menu change the same thing.
+  - A switch for each, Show All and Hide All, search in a long list, and an order by dragging, by Option with an arrow, or from the menu. One order is used everywhere.
+  - A model may have a name of its own. Its real name and ID stay below it in Settings, and a chat records the real one.
+  - **By its exact ID** one can be added that the AI takes but does not name. It is asked to say hello first, and when the AI refuses, its own reason stands there. Only such a model can be removed. One the AI names can only be hidden.
+  - New models still appear, behind the one they follow in the list of their AI, unless the person hid them all. A hidden one is in no list, search finds it, marked "Hidden", and it goes on wherever it is used.
+  - The one new chats begin with cannot be hidden. Hiding a favorite takes its star, with Undo.
+  - Kept in Selancar's own settings under the ID of the AI, so nothing is lost while it is signed out or its list cannot be loaded. The rule is `ModelChoices`.
 - **No entry called "Default",** decided on 2026-12-23. The real model is always shown by name, such as "Claude · Opus 5.6", in the button, the list, the chat and Settings.
   - Until the person picks one, Selancar takes the model that the AI itself names as the default for this login. So it can be Sonnet on one Claude plan and Opus on another. The same goes for Codex and OpenCode. Selancar has no list of plans of its own.
   - It is chosen already and stands first. When the plan or the AI changes its default, a person who never picked a model follows it. A picked model stays.
@@ -994,7 +1001,8 @@ AI can be off completely, or only in part. Every switch is on by default. The ch
 - **What AI sees:** tab titles and site names only, not page content or full addresses. Private windows are never included.
 - **Without AI:** Tidy tabs groups by site and activity instead.
 - **Suggestions stay quiet:** one at a time, and dismissing a kind of suggestion a few times stops it.
-- **Earlier** never takes pinned tabs, playing media, calls, or pages with unsent text. Opening a tab brings it back to its place. The time can be 1, 3, 7 or 30 days, or off.
+- **Earlier** never takes pinned tabs, playing media, calls, or pages with unsent text. Opening a tab brings it back to its place. The time can be 12 hours, 1, 3, 7 or 30 days, or off.
+- **Clear on the Earlier heading** closes what waits there, like Clear on the open tabs: without a question, by the same rules for what stays, and one Undo brings all of it back to Earlier in the same order and groups. Clear Earlier is a command too, also with tabs on top. Each Clear leaves the tabs of the other alone, and nothing in Earlier is closed by itself.
 
 ### Sleeping tabs (memory saving)
 Like Chrome's Memory Saver, so many tabs can stay open. A tab that has not been used for a while is unloaded from memory but keeps its place, title and icon. Clicking it loads the page again.

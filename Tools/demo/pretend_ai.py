@@ -295,7 +295,9 @@ class Handler(BaseHTTPRequestHandler):
 
     @staticmethod
     def trial(body):
-        """Settings tries out whether a model can use tools."""
+        """Settings tries out whether a model can use tools, and whether one exists that was typed by its ID."""
+        if str(body.get("model")).startswith("wrong"):
+            return {"status": 404, "words": "The model 'wrong' does not exist."}
         tools = body.get("tools")
         if not tools:
             return {"text": "Hi."}

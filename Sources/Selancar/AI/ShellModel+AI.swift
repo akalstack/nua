@@ -44,6 +44,8 @@ extension ShellModel {
             center.favorites.removeAll { AIList.keys(source, model).contains($0) }
         } else {
             center.favorites.append(AIList.key(source, model))
+            // A favorite is listed.
+            if let model, model.isHidden { center.shared.setHidden(false, model, of: source) }
         }
     }
 
@@ -53,6 +55,7 @@ extension ShellModel {
         case .addModel, .problem:
             closePicker(returnsKeyboard: false)
             openSettings(.ai)
+        case .editModels: editModels(of: pickedAI.flatMap(center.source(of:)))
         case .looking: break
         case .sameAsChats:
             if let work = picker.setting?.work { set(nil, for: work) }

@@ -129,8 +129,8 @@ final class LookSettings {
     /// There was a pinned tab once, or the hint about them was closed.
     private(set) var knowsPins: Bool
     private(set) var shortcuts: ShortcutMap
-    /// Days until an unused tab goes to Earlier. 0 is never.
-    private(set) var earlierDays: Int
+    /// Hours until an unused tab goes to Earlier. 0 is never.
+    private(set) var earlierHours: Int
     private(set) var suggestsGroups: Bool
     /// A video goes on in a small window when its tab is left.
     private(set) var floatsVideos: Bool
@@ -148,7 +148,15 @@ final class LookSettings {
     /// In a chat. Then Command-Return sends.
     private(set) var returnMakesNewLine: Bool
 
-    static let earlierChoices = [1, 3, 7, 30, 0]
+    static let earlierChoices = [12, 24, 72, 168, 720, 0]
+
+    /// How such a time is said in Settings. 0 is never.
+    static func after(hours: Int) -> String {
+        if hours == 0 { return say("Never") }
+        let days = hours / 24
+        return hours % 24 == 0
+            ? say(days, "After 1 day", "After \(days) days") : say(hours, "After 1 hour", "After \(hours) hours")
+    }
 
     // Every window listens to these.
     @ObservationIgnored let didChangeTabs = Signal()
@@ -177,7 +185,8 @@ final class LookSettings {
         knowsPins = store.bool(forKey: "knowsPins")
         toolbar = store.stringArray(forKey: "toolbar").map { Set($0.compactMap(ToolbarButton.init)) } ?? ToolbarButton.defaults
         shortcuts = ShortcutMap(saved: store.dictionary(forKey: "shortcuts") as? [String: String] ?? [:])
-        earlierDays = store.object(forKey: "earlierDays") as? Int ?? 3
+        // Before there were 12 hours, it was saved in days.
+        earlierHours = store.object(forKey: "earlierHours") as? Int ?? (store.object(forKey: "earlierDays") as? Int ?? 3) * 24
         tidiesItself = store.bool(forKey: "tidiesItself")
         suggestsGroups = store.object(forKey: "suggestsGroups") as? Bool ?? true
         floatsVideos = store.object(forKey: "floatsVideos") as? Bool ?? true
@@ -288,9 +297,9 @@ final class LookSettings {
         didChangeShortcuts()
     }
 
-    func setEarlierDays(_ days: Int) {
-        earlierDays = days
-        Preferences.store.set(days, forKey: "earlierDays")
+    func setEarlierHours(_ hours: Int) {
+        earlierHours = hours
+        Preferences.store.set(hours, forKey: "earlierHours")
         didChangeEarlier()
     }
 

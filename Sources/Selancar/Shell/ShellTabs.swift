@@ -66,21 +66,23 @@ extension ShellModel {
     }
 
     /// What **Clear** would close, before the pages are asked whether they hold words that were not sent.
-    var clearableTabs: [TabID] {
-        let all = store.tabs.clearable()
-        return all.isEmpty ? [] : store.tabs.clearable(keeping: Set(all.filter(isNeeded)))
+    func clearableTabs(inEarlier: Bool) -> [TabID] {
+        let all = store.tabs.clearable(inEarlier: inEarlier)
+        return all.isEmpty ? [] : store.tabs.clearable(keeping: Set(all.filter(isNeeded)), inEarlier: inEarlier)
     }
 
-    /// Closes the tabs nobody uses now. Nothing is asked before, because one Undo brings all of them back.
-    func clearTabs(from origin: ActionOrigin) async {
+    /// Closes the tabs nobody uses now, in the list or in Earlier. Nothing is asked before, because one Undo brings all of
+    /// them back.
+    func clearTabs(inEarlier: Bool = false, from origin: ActionOrigin) async {
         guard !isClearing else { return }
         isClearing = true
         defer { isClearing = false }
-        let busy = await store.busy(among: clearableTabs)
+        let busy = await store.busy(among: clearableTabs(inEarlier: inEarlier))
         // The person may have gone to another tab meanwhile, or AI may have begun.
-        let ids = store.tabs.clearable(keeping: busy.union(store.tabs.clearable().filter(isNeeded)))
+        let all = store.tabs.clearable(inEarlier: inEarlier)
+        let ids = store.tabs.clearable(keeping: busy.union(all.filter(isNeeded)), inEarlier: inEarlier)
         guard !ids.isEmpty else { return notify(Notice(text: say("These tabs are still in use, so they stay open"))) }
-        let count = ids.count, left = store.tabs.clearable().count - count
+        let count = ids.count, left = all.count - count
         // A new tab that was never used has nothing to bring back.
         let comesBack = ids.contains { store.models[$0]?.page != nil || store.tabs[$0]?.url != nil }
         store.close(ids, from: origin)

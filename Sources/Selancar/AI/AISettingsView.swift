@@ -6,8 +6,21 @@ import SwiftUI
 struct AISettingsView: View {
     let shell: ShellModel
 
+    /// Of which AI the models are open. The list of models in a chat opens it too.
+    private var models: Binding<OpenModels?> {
+        Binding(
+            get: { shell.settingsTab?.model.models.map(OpenModels.init) },
+            set: { shell.settingsTab?.model.models = $0?.id })
+    }
+
+    private func editModels(_ id: AISource.ID) { shell.settingsTab?.model.models = id }
+
     var body: some View {
-        if let center = shell.center { ModelSettings(shell: shell, center: center) }
+        if let center = shell.center {
+            ModelSettings(shell: shell, center: center).sheet(item: models) { open in
+                ModelsSheet(center: center, id: open.id) { shell.settingsTab?.model.models = nil }.asSheet()
+            }
+        }
         // The one place where AI is still named when it is off: here it can be turned on again.
         Section {
             AISwitches(ai: shell.ai, explains: true)
@@ -17,7 +30,7 @@ struct AISettingsView: View {
         if shell.ai.isOn(.chat) { WritingSettings(look: shell.look) }
         if let center = shell.center {
             if shell.ai.isOn(.chat) { ThemePicturesSetting(center: center) }
-            WhoAnswers(center: center).environment(\.openPage) { shell.store.open($0, from: .pointer) }
+            WhoAnswers(center: center, editModels: editModels).environment(\.openPage) { shell.store.open($0, from: .pointer) }
             if center.shared.otherApps.isAvailable, !shell.space.isPrivate {
                 OtherAppsSettings(shell: shell, apps: center.shared.otherApps)
             }
@@ -65,15 +78,18 @@ private struct WritingSettings: View {
     }
 }
 
+private struct OpenModels: Identifiable { let id: AISource.ID }
+
 private struct WhoAnswers: View {
     let center: AICenter
+    let editModels: (AISource.ID) -> Void
     @Environment(\.openPage) private var openPage
     @State private var isAdding = false
     @State private var new: [AIProvider] = []
 
     var body: some View {
         Section {
-            ForEach(AICore.apps) { AIAppRow(center: center, provider: $0) }
+            ForEach(AICore.apps) { AIAppRow(center: center, provider: $0, editModels: editModels) }
             if let failure = center.failure { Text(failure).foregroundStyle(Theme.warning) }
         } header: {
             HStack {
@@ -108,6 +124,7 @@ private struct WhoAnswers: View {
             ForEach(center.sources.filter { $0.provider == .other }) { source in
                 LabeledContent {
                     HStack(spacing: 10) {
+                        Button(say("Models…")) { editModels(source.id) }.accessibilityLabel(say("Models of \(source.name)"))
                         Button(say("Remove")) { if let id = source.connection { Task { await center.removeAPI(id) } } }
                         SwitchButton(title: source.name, isOn: !source.isOff) { isOn in
                             if let id = source.connection { Task { await center.setOn(isOn, api: id) } }

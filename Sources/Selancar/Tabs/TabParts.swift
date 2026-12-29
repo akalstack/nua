@@ -103,13 +103,16 @@ private struct NameField: View {
     }
 }
 
-/// Tabs that were not used for a while. Nothing is closed: they wait here.
+/// Tabs that were not used for a while. Nothing is closed: they wait here. In the sidebar it can clear them, like the
+/// heading over the open tabs, and the room for that is always there.
 struct EarlierHeading: View {
     @Environment(\.tabCorner) private var corner
+    let shell: ShellModel
     let count: Int
     let isOpen: Bool
     let isRow: Bool
     let reach: EdgeReach
+    let hasCursor: Bool
     let toggle: () -> Void
     @Environment(MotionSettings.self) private var motion
     @Environment(\.profileColor) private var profileColor
@@ -117,15 +120,18 @@ struct EarlierHeading: View {
 
     var body: some View {
         let _ = WorkCount.built("EarlierHeading")
+        let isAwake = isHovering || hasCursor, canClear = shell.isAvailable(.clearEarlier)
         Button(action: toggle) {
             HStack(spacing: 8) {
                 Sign("clock").font(.system(size: 12, weight: .medium)).frame(width: isRow ? 20 : 14)
                 Text(say("Earlier")).words(13).lineLimit(1).fixedSize()
                 if isRow { Spacer(minLength: 0) }
-                Text("\(count)").words(11, .medium).monospacedDigit()
+                Text("\(count)").words(11, .medium).monospacedDigit().frame(
+                    minWidth: isRow ? Self.number : 0, alignment: .trailing)
                 if isRow {
                     Sign("chevron.right").font(.system(size: 9, weight: .semibold))
-                        .rotationEffect(.degrees(isOpen ? 90 : 0)).animation(motion.move(.toggle), value: isOpen).frame(width: 14)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0)).animation(motion.move(.toggle), value: isOpen)
+                        .frame(width: Self.arrow)
                 }
             }
             .foregroundStyle(Theme.ink)
@@ -138,10 +144,55 @@ struct EarlierHeading: View {
             .contentShape(Reaching(reach))
         }
         .buttonStyle(PressStyle(scale: 1))
-        .pointed { isHovering = $0 }
         .accessibilityLabel(say("Earlier"))
         .accessibilityValue(
-            isOpen ? say(count, "1 tab, open", "\(count) tabs, open") : say(count, "1 tab, folded", "\(count) tabs, folded"))
+            isOpen ? say(count, "1 tab, open", "\(count) tabs, open") : say(count, "1 tab, folded", "\(count) tabs, folded")
+        )
+        // Beside the button and not in it: a button inside a button gets no clicks.
+        .overlay(alignment: .trailing) {
+            if isRow, canClear {
+                ClearButton(shell: shell, command: .clearEarlier, isAwake: isAwake)
+                    .padding(.trailing, 10 + Self.arrow + 8 + Self.number + 2)
+            }
+        }
+        .pointed { isHovering = $0 }
+        .animation(motion.fade, value: isAwake)
+        .contextMenu {
+            Button(say("Clear Earlier")) { shell.perform(.clearEarlier, from: .pointer) }.disabled(!canClear)
+        }
+    }
+
+    /// Room for three digits.
+    private static let number: CGFloat = 22
+    private static let arrow: CGFloat = 14
+}
+
+/// The word **Clear** on a heading. Only the word fades. The button is always there for VoiceOver and the keyboard.
+private struct ClearButton: View {
+    let shell: ShellModel
+    let command: BrowserCommand
+    let isAwake: Bool
+    @Environment(MotionSettings.self) private var motion
+    @Environment(\.profileColor) private var profileColor
+    @State private var isOver = false
+
+    var body: some View {
+        Button {
+            shell.perform(command, from: .pointer)
+        } label: {
+            Text(say("Clear", meaning: "the open tabs")).words(12, .medium).lineLimit(1).fixedSize()
+                .foregroundStyle(isOver ? Theme.ink : Theme.quiet)
+                .opacity(isAwake ? 1 : 0)
+                .padding(.horizontal, 7).frame(height: 20)
+                .background(Rounded(6).fill(isOver ? Theme.hover(of: profileColor) : .clear))
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle(scale: 0.96))
+        .pointed { isOver = $0 }
+        .animation(motion.fade, value: isOver)
+        .hoverLabel(say("Close tabs you are not using"), keys: shell.keys(command))
+        .accessibilityLabel(command.title)
     }
 }
 
@@ -156,7 +207,6 @@ struct TabsHeading: View {
     @Environment(MotionSettings.self) private var motion
     @Environment(\.profileColor) private var profileColor
     @State private var isHovering = false
-    @State private var isOverClear = false
 
     var body: some View {
         let _ = WorkCount.built("TabsHeading")
@@ -182,25 +232,7 @@ struct TabsHeading: View {
             .accessibilityValue(
                 isFolded ? say(count, "1 tab, folded", "\(count) tabs, folded") : say(count, "1 tab, open", "\(count) tabs, open")
             )
-            if canClear {
-                Button {
-                    shell.perform(.clearTabs, from: .pointer)
-                } label: {
-                    // Only the word fades. The button is always there for VoiceOver and the keyboard.
-                    Text(say("Clear", meaning: "the open tabs")).words(12, .medium).lineLimit(1).fixedSize()
-                        .foregroundStyle(isOverClear ? Theme.ink : Theme.quiet)
-                        .opacity(isAwake ? 1 : 0)
-                        .padding(.horizontal, 7).frame(height: 20)
-                        .background(Rounded(6).fill(isOverClear ? Theme.hover(of: profileColor) : .clear))
-                        .frame(maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressStyle(scale: 0.96))
-                .pointed { isOverClear = $0 }
-                .hoverLabel(say("Close tabs you are not using"), keys: shell.keys(.clearTabs))
-                .accessibilityLabel(say("Clear Tabs"))
-                .onDisappear { isOverClear = false }
-            }
+            if canClear { ClearButton(shell: shell, command: .clearTabs, isAwake: isAwake) }
             if isFolded {
                 RowButton(symbol: "plus", label: say("New Tab")) { shell.perform(.newTab, from: .pointer) }
                     .transition(.opacity)
@@ -210,7 +242,6 @@ struct TabsHeading: View {
         .contentShape(Rectangle())
         .pointed { isHovering = $0 }
         .animation(motion.fade, value: isAwake)
-        .animation(motion.fade, value: isOverClear)
         .contextMenu {
             Button(isFolded ? say("Show All Tabs") : say("Fold Tabs")) { shell.foldTabs(from: .pointer) }
             Button(say("Clear Tabs")) { shell.perform(.clearTabs, from: .pointer) }.disabled(!canClear)

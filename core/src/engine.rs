@@ -40,7 +40,9 @@ mod skills;
 mod waiting;
 
 use core::House;
-pub use core::{AiSettings, AiWork, Core, ProfileRules, ProgramState, SignInPage, ai_for, download_size, sign_in_command, starts_sign_in, takes_key};
+pub use core::{
+    AddedModel, AiSettings, AiWork, Core, ProfileRules, ProgramState, SignInPage, ai_for, download_size, sign_in_command, starts_sign_in, takes_key,
+};
 
 /// Where API keys live. On the Mac the app answers from the Keychain.
 #[uniffi::export(with_foreign)]

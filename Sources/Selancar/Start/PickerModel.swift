@@ -177,16 +177,22 @@ extension ShellModel {
 
     private var needsModelSearch: Bool { AIList.count(center?.sources ?? []) > 12 }
 
+    private var chosenKey: String? {
+        guard let choice = pickedAI, let source = center?.source(of: choice) else { return nil }
+        return AIList.key(source, center?.model(of: choice))
+    }
+
     private func findRows() {
         switch picker.kind {
         case .tabs, .mention: findTabs(picker.kind!, picker.query)
         case .skills: findSkills(picker.query)
         case .providers:
             picker.search.ask(.init(kind: .providers, query: picker.query)) {
-                [center, older = picker.showsOlder, query = picker.query, same = sameAsChats] in
+                [center, chosenKey, older = picker.showsOlder, query = picker.query, same = sameAsChats] in
                 let (sources, looking) = (center?.sources ?? [], center?.looking ?? []), favorites = center?.favorites ?? []
                 return {
-                    let rows = AIList.rows(sources, isLooking: looking, favorites: favorites, older: older, query: query)
+                    let rows = AIList.rows(
+                        sources, isLooking: looking, favorites: favorites, older: older, chosen: chosenKey, query: query)
                     return .init(models: (same.map { [$0] } ?? []) + rows)
                 }
             }
@@ -238,7 +244,7 @@ extension ShellModel {
             (sameAsChats.map { [$0] } ?? [])
             + AIList.rows(
                 center?.sources ?? [], isLooking: center?.looking ?? [], favorites: center?.favorites ?? [],
-                older: picker.showsOlder, query: picker.query)
+                older: picker.showsOlder, chosen: chosenKey, query: picker.query)
         // They may arrive while the list is open.
         if picker.kind == .providers, !picker.searchesModels, needsModelSearch {
             withAnimation(motion.fade) { picker.searchesModels = true }

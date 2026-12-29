@@ -20,6 +20,8 @@ final class SettingsModel {
     @ObservationIgnored private var seeking: Task<Void, Never>?
     /// Comes into view once the page is there.
     var place: SettingsPlace?
+    /// The AI whose models are open, by its ID.
+    var models: AISource.ID?
     /// Counts up when the search should have the keyboard.
     fileprivate(set) var searches = 0
     @ObservationIgnored fileprivate var show: (SettingsPage) -> Void = { _ in }

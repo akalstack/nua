@@ -1085,8 +1085,8 @@ final class BrowserStore {
     }
 
     /// Moves unused tabs to Earlier, after asking their pages whether they are busy.
-    func sweep(days: Int, now: Date = .now) async {
-        let age: TimeInterval? = days > 0 ? Double(days) * 86_400 : nil
+    func sweep(hours: Int, now: Date = .now) async {
+        let age: TimeInterval? = hours > 0 ? Double(hours) * 3600 : nil
         var busy: Set<TabID> = []
         if let age {
             for id in tabs.old(olderThan: age, now: now) {

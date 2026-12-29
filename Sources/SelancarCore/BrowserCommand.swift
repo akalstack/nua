@@ -1,6 +1,6 @@
 /// Everything Selancar can do on request: from the menus, the command bar, a shortcut or a button.
 public enum BrowserCommand: String, CaseIterable, Sendable {
-    case newTab, closeTab, closeOtherTabs, clearTabs, reopenTab, openAddress, openCommands
+    case newTab, closeTab, closeOtherTabs, clearTabs, clearEarlier, reopenTab, openAddress, openCommands
     case back, forward, reload, copyAddress, makeQuickLink
     case showMacros, recordMacro, newMacro
     case nextTab, previousTab, focusTabs, foldTabs, togglePin, backToPin, pinThisPage, removePin, moveTabUp, moveTabDown
@@ -35,6 +35,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
         case .closeTab: (say("Close Tab"), "xmark", Shortcut("w"), "")
         case .closeOtherTabs: (say("Close Other Tabs"), "xmark.square", Shortcut("w", [.option, .command]), "")
         case .clearTabs: (say("Clear Tabs"), "xmark.square.fill", nil, say(search: "close all tabs clean"))
+        case .clearEarlier: (say("Clear Earlier"), "clock.badge.xmark", nil, say(search: "close all old unused tabs clean"))
         case .reopenTab:
             (say("Reopen Closed Tabs"), "arrow.uturn.backward", Shortcut("t", [.shift, .command]), say(search: "undo restore"))
         case .openAddress: (say("Open Address…"), "character.cursor.ibeam", Shortcut("l"), say(search: "url search go"))
@@ -327,7 +328,8 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
 
     public var section: Section {
         switch self {
-        case .newTab, .closeTab, .closeOtherTabs, .clearTabs, .reopenTab, .nextTab, .previousTab, .focusTabs, .foldTabs,
+        case .newTab, .closeTab, .closeOtherTabs, .clearTabs, .clearEarlier, .reopenTab, .nextTab, .previousTab, .focusTabs,
+            .foldTabs,
             .togglePin, .backToPin, .pinThisPage, .removePin,
             .moveTabUp,
             .moveTabDown, .moveToNewWindow, .sleepTab, .sleepOtherTabs:

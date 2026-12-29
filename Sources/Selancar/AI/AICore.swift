@@ -27,7 +27,9 @@ final class AICore {
     @ObservationIgnored var passing: [String: PassingChat] = [:]
 
     /// Who can answer, in the order of the list. Remembered from the last time, so the list is there at once.
-    private(set) var sources: [AISource]
+    private(set) var sources: [AISource] = []
+    /// The same, as each AI says it. Without what the person chose.
+    @ObservationIgnored var reported: [AISource] { didSet { arrange() } }
     /// The program of each is looked at right now.
     private(set) var looking: Set<String> = []
     private(set) var hasLooked = false
@@ -51,9 +53,10 @@ final class AICore {
         self.hasRoutines = hasRoutines
         replays = Replays(home: home)
         macroProfiles = home.isTemporary ? [] : Set(Preferences.load("macroRoutines", [String]()))
-        sources = home.isTemporary ? [] : Self.offered(Preferences.load("aiSources", [AISource]()), of: offeredApps())
+        reported = home.isTemporary ? [] : Self.offered(Preferences.load("aiSources", [AISource]()), of: offeredApps())
         skills = Skills(shared: self)
         otherApps = OtherApps(shared: self)
+        arrange()
         for provider in Self.known where downloadSize(kind: AIModels.kind(of: provider)) != nil {
             programs[provider] = ProgramHelper(provider, shared: self)
         }
@@ -161,6 +164,7 @@ final class AICore {
         try await core.changeSettings(new: settings)
         // Nothing of AI is looked for, not even whether it is there.
         guard settings.aiOn else { return self.settings = settings }
+        tellAddedModels(core)
         // The pretend model needs no program beside it.
         if home.api != nil { core.useLoop() }
         if let api = home.api, try await core.apis().isEmpty {
@@ -218,6 +222,15 @@ final class AICore {
 
     /// Models the person wants first in the list, by `AIList.key`.
     var favorites: [String] = Preferences.load("favoriteModels", []) { didSet { Preferences.save(favorites, "favoriteModels") } }
+    /// Which models are listed, how, and which were added by their ID.
+    var modelLists: ModelLists = Preferences.load(modelListsKey, [:]) {
+        didSet {
+            Preferences.save(modelLists, Self.modelListsKey)
+            arrange()
+            if let core { tellAddedModels(core) }
+        }
+    }
+    private static let modelListsKey = "modelLists"
 
     /// Who answers in a new chat.
     var defaultChoice: AiChoice? {
@@ -231,8 +244,9 @@ final class AICore {
     }
 
     func choice(for source: AISource, model: AISource.Model? = nil) -> AiChoice {
-        // An AI app has a default model of its own. An API has none.
-        let model = model ?? (source.provider == .other ? source.models.first : nil)
+        // An AI app has a default model of its own. An API has none, and a hidden one is for nobody who did not ask for it.
+        let needsOne = source.provider == .other || source.defaultModel?.isHidden == true
+        let model = model ?? (needsOne ? source.models.first { !$0.isHidden } ?? source.models.first : nil)
         return AiChoice(kind: source.kind, connection: source.connection, model: model?.id, effort: nil, fast: false)
     }
 
@@ -255,6 +269,11 @@ final class AICore {
     }
 
     // MARK: Looking who is there
+
+    private func arrange() {
+        let next = reported.map(arranged)
+        if next != sources { sources = next }
+    }
 
     /// Those that are offered. One that was withdrawn is in no list, see `WITHDRAWN` in the core.
     static let apps = offered(offeredApps())
@@ -314,12 +333,17 @@ final class AICore {
                     id: $0.id, name: $0.name, efforts: $0.efforts, defaultEffort: $0.defaultEffort, fast: $0.fast,
                     readsPictures: $0.readsPictures, canAct: $0.canAct, isDefault: $0.isDefault, isOlder: $0.isOlder)
             }
-            if source.isReady { lostPick = dropPicks(from: source) ?? lostPick }
+            // It could not be asked. What it offered the last time is still known.
+            if !source.isReady, source.models.isEmpty, let last = reported.first(where: { $0.id == source.id }) {
+                source.models = last.models
+            }
+            if source.isReady { lostPick = dropPicks(from: arranged(source)) ?? lostPick }
             source.take(info.usage)
             // An extra login is always a login.
             source.way = login == nil ? way(of: provider) : .signIn
             source.hasKey = login == nil && use(of: provider)?.keyEnd != nil
         } else {
+            source.models = reported.first { $0.id == source.id }?.models ?? []
             source.problem = say("Could not be checked")
         }
         put(source)
@@ -333,28 +357,29 @@ final class AICore {
 
     /// How much of a plan is used, as the last answer said.
     func take(_ usage: PlanUsage, for choice: AiChoice) {
-        guard var source = source(of: choice), !source.isByKey, !source.isOff else { return }
+        guard let id = source(of: choice)?.id, var source = reported.first(where: { $0.id == id }), !source.isByKey, !source.isOff
+        else { return }
         source.take(usage)
         put(source)
     }
 
     private func put(_ source: AISource) {
-        if let index = sources.firstIndex(where: { $0.id == source.id }) {
-            if sources[index] != source { sources[index] = source }
+        if let index = reported.firstIndex(where: { $0.id == source.id }) {
+            if reported[index] != source { reported[index] = source }
         } else {
-            sources.append(source)
+            reported.append(source)
         }
         sort()
     }
 
     private func sort() {
         let order = Self.known + [.other, .demo]
-        let sorted = sources.enumerated().sorted {
+        let sorted = reported.enumerated().sorted {
             let (a, b) = (order.firstIndex(of: $0.element.provider)!, order.firstIndex(of: $1.element.provider)!)
             return a != b ? a < b : $0.offset < $1.offset
         }.map(\.element)
-        if sorted != sources { sources = sorted }
-        if !home.isTemporary { Preferences.save(sources, "aiSources") }
+        if sorted != reported { reported = sorted }
+        if !home.isTemporary { Preferences.save(reported, "aiSources") }
     }
 
     // MARK: Plan, key or off
@@ -371,7 +396,7 @@ final class AICore {
 
     /// Its models stay remembered, so old chats keep the names.
     private func markOff(_ provider: AIProvider) {
-        var known = sources.filter { $0.provider == provider }
+        var known = reported.filter { $0.provider == provider }
         if !known.contains(where: { $0.connection == nil }) { known.append(AISource(provider: provider, name: provider.title)) }
         for var source in known {
             (source.way, source.isReady, source.isUsedUp, source.usage, source.problem) = (.off, false, false, [], nil)
@@ -476,7 +501,7 @@ final class AICore {
 
     private func refreshAPIs(_ core: Core) async {
         apis = (try? await core.apis()) ?? []
-        sources.removeAll { source in source.provider == .other && !apis.contains { $0.id == source.connection } }
+        reported.removeAll { source in source.provider == .other && !apis.contains { $0.id == source.connection } }
         for api in apis {
             var source = AISource(provider: .other, connection: api.id, name: api.name, isReady: !api.models.isEmpty)
             source.place = Self.place(of: api.address)
@@ -524,6 +549,7 @@ final class AICore {
         let wasNear = sources.first { $0.connection == id }.map(Self.isNear) ?? true
         try? await core.removeApi(id: id)
         await refreshAPIs(core)
+        modelLists = modelLists.filter { !$0.key.hasSuffix(":" + id) }
         // One on this Mac stays the choice for work in the background, which then says that it is gone. Else that work would go
         // online with the next run.
         if settings?.defaultAi?.connection == id, !wasNear { changeSettings { $0.defaultAi = nil } }
@@ -540,7 +566,8 @@ final class AICore {
         guard let core else { return }
         try? await core.removeLogin(id: id)
         logins = (try? await core.logins()) ?? []
-        sources.removeAll { $0.connection == id }
+        reported.removeAll { $0.connection == id }
+        modelLists = modelLists.filter { !$0.key.hasSuffix(":" + id) }
         sort()
     }
 }

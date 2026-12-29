@@ -134,7 +134,8 @@ struct TabStrip: View {
                 let frame = frames.rows[.earlier]
             {
                 EarlierHeading(
-                    count: count, isOpen: isOpen, isRow: shell.look.tabs == .vertical, reach: frames.reach(of: .earlier)
+                    shell: shell, count: count, isOpen: isOpen, isRow: shell.look.tabs == .vertical,
+                    reach: frames.reach(of: .earlier), hasCursor: store.showsCursor && store.selection.cursor == .earlier
                 ) {
                     store.toggleEarlier(from: .pointer)
                 }

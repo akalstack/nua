@@ -9,6 +9,8 @@ struct AIAppRow: View {
     let center: AICenter
     let provider: AIProvider
     var isShort = false
+    /// Opens the models of one of its logins.
+    var editModels: (AISource.ID) -> Void = { _ in }
 
     @State private var isOpen = false
     @State private var isEntering = false
@@ -185,11 +187,13 @@ struct AIAppRow: View {
                             .foregroundStyle(Theme.quiet)
                     }
                     Spacer()
+                    models(of: login)
                     Button(say("Remove")) { if let id = login.connection { Task { await center.removeLogin(id) } } }
                         .accessibilityLabel(say("Remove \(login.name)"))
                 }
             }
             HStack {
+                if let source { models(of: source) }
                 if provider == .grokBuild {
                     if way == .signIn, source?.isReady == true {
                         Button(say("Sign Out")) { Task { await center.signOut(provider) } }
@@ -200,6 +204,13 @@ struct AIAppRow: View {
                 Spacer()
                 if let version = source?.version { Text(say("Version \(version)")).words(12).foregroundStyle(Theme.quiet) }
             }
+        }
+    }
+
+    /// Also while it is signed out: what it offered the last time is still known.
+    @ViewBuilder private func models(of source: AISource) -> some View {
+        if !source.models.isEmpty {
+            Button(say("Models…")) { editModels(source.id) }.accessibilityLabel(say("Models of \(source.name)"))
         }
     }
 

@@ -94,6 +94,13 @@ struct AIRows: View {
                 Text(say("Add a model…")).words(13).foregroundStyle(Theme.ink)
             } trailing: {
             }
+        case .editModels:
+            PickerRow(shell: shell, index: index, height: Self.row) {
+                Sign("slider.horizontal.3").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.symbol)
+                    .frame(width: 16)
+                Text(say("Edit Models…")).words(13).foregroundStyle(Theme.ink)
+            } trailing: {
+            }
         }
     }
 
@@ -155,6 +162,7 @@ private struct ModelRow: View {
                 .words(13, isChosen ? .semibold : .regular).foregroundStyle(Theme.ink).lineLimit(1)
                 .padding(.leading, row.isFavorite ? 0 : 26)
             if row.isFavorite, let name = row.source?.name { RowNote(text: name) }
+            if model?.isHidden == true { RowNote(text: say("Hidden")) }
             if let refusal {
                 RowNote(text: refusal)
             } else if let model, !model.canAct {
@@ -165,12 +173,22 @@ private struct ModelRow: View {
         }
         .opacity(refusal == nil ? 1 : 0.55)
         .accessibilityLabel(
-            [row.source?.name, model?.name, isFavorite ? "favorite" : nil, refusal].compactMap { $0 }.joined(separator: ", ")
+            [
+                row.source?.name, model.flatMap { model in row.source?.title(of: model) }, isFavorite ? say("favorite") : nil,
+                model?.isHidden == true ? say("Hidden") : nil, refusal,
+            ].compactMap { $0 }.joined(separator: ", ")
         )
         .accessibilityAddTraits(isChosen ? .isSelected : [])
         .accessibilityAction(named: isFavorite ? say("Remove from Favorites") : say("Add to Favorites")) {
             shell.toggleFavorite(row)
         }
+        .contextMenu {
+            Button(isFavorite ? say("Remove from Favorites") : say("Add to Favorites")) { shell.toggleFavorite(row) }
+            hide
+            Divider()
+            Button(say("Edit Models…")) { shell.editModels(of: row.source) }
+        }
+        .accessibilityActions { hide }
         // Beside the row and not in it: a button inside a button gets no clicks.
         .overlay(alignment: .trailing) {
             ZStack {
@@ -187,6 +205,18 @@ private struct ModelRow: View {
         }
         .pointed { isHovering = $0 }
         .animation(motion.fade, value: isHovering)
+    }
+
+    @ViewBuilder private var hide: some View {
+        if let model, let source = row.source, let shared = shell.center?.shared {
+            if model.isHidden {
+                Button(say("Show in Lists")) { shell.setHidden(false, row) }
+            } else if shared.isForNewChats(model, of: source) {
+                Button(say("Hide (new chats begin with it)")) {}.disabled(true)
+            } else {
+                Button(say("Hide")) { shell.setHidden(true, row) }
+            }
+        }
     }
 
     private func symbol(_ isFavorite: Bool) -> some View {

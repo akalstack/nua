@@ -153,6 +153,45 @@ extension AppTests {
             #expect(store.activeID == ids[7])
         }
 
+        @Test func `Clear Earlier closes what waits there, and one Undo brings all of it back there`() async throws {
+            let ids = open(6)
+            store.close(store.tabs.tabs.filter { $0.url == nil }.map(\.id), from: .keyboard)
+            store.arrange { $0.group([ids[0], ids[1]], name: "Trip") }
+            #expect(!shell.isAvailable(.clearEarlier))
+            // The window looks at its tabs once by itself.
+            await window.rest()
+            await store.sweep(hours: 72, now: .now.addingTimeInterval(4 * 86_400))
+            // It began to play after it had been moved there.
+            try page(ids[3]).activityNow.isPlayingMedia = true
+            store.toggleEarlier(from: .keyboard)
+            let new = store.open(URL(string: "https://new.example/")!, from: .keyboard)
+            let before = store.outline, order = store.tabs.tabs.map(\.id)
+            press(try await button("Clear Earlier"))
+            try await until("the notice") { shell.notice != nil }
+            #expect(Set(store.tabs.tabs.map(\.id)) == [ids[3], ids[5], new])
+            #expect(shell.notice?.text.hasSuffix("1 is still in use") == true, "\(shell.notice?.text ?? "")")
+            try #require(shell.notice?.action).run()
+            #expect(store.tabs.tabs.map(\.id) == order && store.outline == before)
+            #expect(store.tabs.tabs.filter(\.isEarlier).map(\.id) == Array(ids[0...4]))
+            // The other Clear leaves them alone.
+            await shell.clearTabs(from: .keyboard)
+            #expect(store.tabs.tabs.count(where: \.isEarlier) == 5)
+        }
+
+        @Test func `12 hours can be chosen, and what was saved in days is still read`() {
+            let store = Preferences.store
+            defer { ["earlierDays", "earlierHours"].forEach(store.removeObject) }
+            store.removeObject(forKey: "earlierHours")
+            #expect(LookSettings().earlierHours == 72)
+            for (days, hours) in [(7, 168), (0, 0), (1, 24)] {
+                store.set(days, forKey: "earlierDays")
+                #expect(LookSettings().earlierHours == hours)
+            }
+            LookSettings().setEarlierHours(12)
+            #expect(LookSettings().earlierHours == 12)
+            #expect(LookSettings.earlierChoices.map(LookSettings.after).prefix(2) == ["After 12 hours", "After 1 day"])
+        }
+
         @Test func `Clear leaves tabs with words for AI and tabs that are part of a question`() async throws {
             let ids = open(4)
             try #require(store.models[ids[0]]).input.text = "Which of these is "

@@ -415,7 +415,7 @@ enum Rehearsal {
         case "split": shell.openSideBySide(picked(numbers, shell), from: .pointer)
         // As if everything else had not been used for a week.
         case "earlier":
-            await shell.store.sweep(days: 3, now: .now.addingTimeInterval(7 * 86_400))
+            await shell.store.sweep(hours: 72, now: .now.addingTimeInterval(7 * 86_400))
             if value == "open" { shell.store.toggleEarlier(from: .pointer) }
         // Opens links of the page in view in new tabs: "links:4"
         case "links":

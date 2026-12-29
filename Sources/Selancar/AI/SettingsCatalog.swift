@@ -21,6 +21,7 @@ struct SettingsCatalog {
     init(shell: ShellModel) {
         let look = shell.look, motion = shell.motion
         func isOn(_ value: Bool) -> String { value ? "on" : "off" }
+        func days(_ hours: Int) -> String { hours == 0 ? "never" : hours == 12 ? "0.5" : String(hours / 24) }
         var items = [
             Item(
                 key: "tab-layout", title: say("Tab layout"), words: say(search: "tabs top sidebar vertical horizontal"),
@@ -46,9 +47,9 @@ struct SettingsCatalog {
             Item(
                 key: "earlier-days", title: say("Days until an unused tab goes to Earlier"),
                 words: say(search: "unused old tidy never"),
-                place: .earlier, values: LookSettings.earlierChoices.map { $0 == 0 ? "never" : String($0) },
-                get: { look.earlierDays == 0 ? "never" : String(look.earlierDays) },
-                set: { look.setEarlierDays(Int($0) ?? 0) }),
+                place: .earlier, values: LookSettings.earlierChoices.map(days),
+                get: { days(look.earlierHours) },
+                set: { value in look.setEarlierHours(LookSettings.earlierChoices.first { days($0) == value } ?? 0) }),
             Item(
                 key: "sidebar-side", title: say("Side of the sidebar"), words: say("left right"), place: .sidebar,
                 values: SidebarSide.allCases.map(\.rawValue), get: { look.side.rawValue },

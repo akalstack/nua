@@ -493,13 +493,13 @@ final class ShellModel {
     /// Unused tabs go to Earlier at the start, once an hour, and when the choice in Settings changes.
     private func tidyUp() {
         store.suggests = look.suggestsGroups
-        Task { await store.sweep(days: look.earlierDays) }
+        Task { await store.sweep(hours: look.earlierHours) }
         tidying?.cancel()
         tidying = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(3600), tolerance: .seconds(300))
                 guard !Task.isCancelled, let self else { return }
-                await store.sweep(days: look.earlierDays)
+                await store.sweep(hours: look.earlierHours)
             }
         }
     }
@@ -1286,7 +1286,8 @@ final class ShellModel {
         case .translatePage: canTranslate
         case .explainSelection, .rewriteSelection: canUseSelection
         case .closeOtherTabs: !otherTabs.isEmpty
-        case .clearTabs: !clearableTabs.isEmpty
+        case .clearTabs: !clearableTabs(inEarlier: false).isEmpty
+        case .clearEarlier: !clearableTabs(inEarlier: true).isEmpty
         case .foldTabs: look.tabs == .vertical
         case .nextTab, .previousTab: store.tabs.tabs.count > 1
         case .backToPin, .pinThisPage: pinThatLeft(store.tabs.activeID) != nil
@@ -1347,6 +1348,7 @@ final class ShellModel {
             }
         case .closeOtherTabs: closeTabs(otherTabs, from: origin)
         case .clearTabs: Task { await clearTabs(from: origin) }
+        case .clearEarlier: Task { await clearTabs(inEarlier: true, from: origin) }
         case .foldTabs:
             showSidebarForKeyboard()
             foldTabs(from: origin)

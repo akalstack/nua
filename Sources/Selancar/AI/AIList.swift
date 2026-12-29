@@ -15,6 +15,8 @@ nonisolated enum AIList {
             case looking
             /// Settings, to add a model.
             case addModel
+            /// Settings, to choose which ones are listed.
+            case editModels
             /// Not a model of its own, with the name of the one that is.
             case sameAsChats(String)
         }
@@ -39,9 +41,11 @@ nonisolated enum AIList {
     }
 
     /// - Parameter older: The AIs whose older models are shown.
+    /// - Parameter chosen: The key of the one that is used now. It is listed also when it is hidden.
     /// - Parameter favorites: By their keys, in the order they were chosen. They stand on top while nothing is searched.
     static func rows(
-        _ sources: [AISource], isLooking: Set<String>, favorites: [String] = [], older: Set<String> = [], query: String
+        _ sources: [AISource], isLooking: Set<String>, favorites: [String] = [], older: Set<String> = [],
+        chosen: String? = nil, query: String
     )
         -> [Row]
     {
@@ -52,7 +56,9 @@ nonisolated enum AIList {
         let words = query.lowercased().split(separator: " ")
         if !words.isEmpty { SearchCount.began("models") }
         func fits(_ source: AISource, _ model: AISource.Model) -> Bool {
-            let text = "\(source.name) \(model.name) \(model.id)".lowercased()
+            // A hidden one is out of the way, and still found.
+            if words.isEmpty, model.isHidden { return key(source, model) == chosen }
+            let text = "\(source.name) \(model.ownName ?? "") \(model.name) \(model.id)".lowercased()
             return words.allSatisfy { text.contains($0) }
         }
         var rows: [Row] = []
@@ -82,8 +88,11 @@ nonisolated enum AIList {
                 own = source.models.filter { $0.id != "default" && fits(source, $0) && !($0.isOlder && hidesOlder) }.map {
                     Row(id: source.id + " " + $0.id, source: source, kind: .model($0))
                 }
-                if own.isEmpty, words.isEmpty { own = [Row(id: source.id, source: source, kind: .model(nil))] }
-                if hidesOlder, source.models.contains(where: \.isOlder) {
+                // When all of them are hidden, the AI is out of the way too.
+                if own.isEmpty, words.isEmpty, !source.models.contains(where: \.isHidden) {
+                    own = [Row(id: source.id, source: source, kind: .model(nil))]
+                }
+                if hidesOlder, source.models.contains(where: { $0.isOlder && !$0.isHidden }) {
                     own.append(Row(id: source.id + " more", source: source, kind: .more))
                 }
             }
@@ -91,7 +100,10 @@ nonisolated enum AIList {
             rows += own
         }
         if sources.isEmpty, !isLooking.isEmpty { rows.append(Row(id: "looking", kind: .looking)) }
-        if words.isEmpty { rows.append(Row(id: "add", kind: .addModel)) }
+        if words.isEmpty {
+            rows.append(Row(id: "add", kind: .addModel))
+            if sources.contains(where: { !$0.models.isEmpty }) { rows.append(Row(id: "edit", kind: .editModels)) }
+        }
         return rows
     }
 

@@ -418,10 +418,10 @@ private struct TabSettings: View {
         Section {
             SettingPicker(
                 say("Move unused tabs to Earlier"),
-                selection: Binding(get: { look.earlierDays }, set: { look.setEarlierDays($0) })
+                selection: Binding(get: { look.earlierHours }, set: { look.setEarlierHours($0) })
             ) {
-                ForEach(LookSettings.earlierChoices, id: \.self) { days in
-                    Text(days == 0 ? say("Never") : say(days, "After 1 day", "After \(days) days")).tag(days)
+                ForEach(LookSettings.earlierChoices, id: \.self) { hours in
+                    Text(LookSettings.after(hours: hours)).tag(hours)
                 }
             }
             SwitchRow(

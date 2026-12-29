@@ -156,10 +156,12 @@ public struct TabList: Equatable, Sendable {
 
     /// What **Clear** may close: the tabs of the list, also those in groups. Pinned tabs stay, what is in Earlier is out of the
     /// way already, and pages side by side are one item: with one of them in view or in use, all of them stay.
-    /// - Parameter used: Tabs that somebody still needs.
-    public func clearable(keeping used: Set<TabID> = []) -> [TabID] {
+    /// - Parameters:
+    ///   - used: Tabs that somebody still needs.
+    ///   - inEarlier: Those in Earlier instead, by the same rules.
+    public func clearable(keeping used: Set<TabID> = [], inEarlier: Bool = false) -> [TabID] {
         tree.items.flatMap(\.units).filter { unit in
-            unit.isVisible && !unit.ids.contains { $0 == activeID || used.contains($0) }
+            unit.isVisible != inEarlier && !unit.ids.contains { $0 == activeID || used.contains($0) }
         }.flatMap(\.tabs).filter { $0.task == nil }.map(\.id)
     }
 

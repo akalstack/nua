@@ -71,7 +71,7 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
             menu.addItem(.separator())
             for name in [BrowserCommand.openAddress, .openCommands] { command(name, in: menu) }
             menu.addItem(.separator())
-            for name in [BrowserCommand.closeTab, .closeOtherTabs, .clearTabs, .reopenTab, .closeWindow] {
+            for name in [BrowserCommand.closeTab, .closeOtherTabs, .clearTabs, .clearEarlier, .reopenTab, .closeWindow] {
                 command(name, in: menu)
             }
             menu.addItem(.separator())

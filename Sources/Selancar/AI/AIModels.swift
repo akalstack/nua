@@ -18,6 +18,16 @@ nonisolated struct AISource: Codable, Identifiable, Equatable, Sendable {
         /// Behind More models.
         var isOlder = false
 
+        // What the person chose for it, see `ModelChoices`. Never saved here.
+        var ownName: String?
+        var isHidden = false
+        /// By its ID. Its AI does not name it.
+        var isAdded = false
+
+        private enum CodingKeys: String, CodingKey {
+            case id, name, efforts, defaultEffort, fast, readsPictures, canAct, isDefault, isOlder
+        }
+
         /// How long it thinks with this choice. Nil when its AI decides that and does not say.
         func effort(_ chosen: String?) -> String? { chosen.flatMap { efforts.contains($0) ? $0 : nil } ?? defaultEffort }
     }
@@ -62,8 +72,11 @@ nonisolated struct AISource: Codable, Identifiable, Equatable, Sendable {
 
     var defaultModel: Model? { models.first(where: \.isDefault) }
 
+    /// What the person calls it, or its real name.
+    func title(of model: Model) -> String { model.ownName ?? realTitle(of: model) }
+
     /// The names the core uses are short already, but they repeat the name of the AI.
-    func title(of model: Model) -> String {
+    func realTitle(of model: Model) -> String {
         model.name.hasPrefix(name + " ") ? String(model.name.dropFirst(name.count + 1)) : model.name
     }
 }

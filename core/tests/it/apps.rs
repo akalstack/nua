@@ -10,6 +10,7 @@ use selancar_ai::apps::{Launch, claude::Claude, probe, process};
 use selancar_ai::backend::{Backend, Input, Work};
 use selancar_ai::broker::Stop;
 use selancar_ai::chat::*;
+use selancar_ai::engine::AddedModel;
 use selancar_ai::gate::{Choice, Mode};
 use selancar_ai::httpd::{self, Outgoing};
 use selancar_ai::store::ApiStyle;
@@ -341,4 +342,14 @@ esac; done"#,
     let read = world.read(&chat).await;
     let said = read.messages.iter().flat_map(|m| &m.parts).filter(|p| matches!(p, MessagePart::Notice { notice: Notice::ModelGone { .. } })).count();
     assert_eq!((said, read.ai.model), (1, None));
+
+    // The person added it by its ID, so it is no longer gone.
+    core.set_added_models(vec![AddedModel { kind: AiKind::ClaudeCode, connection: None, model: "haiku".into() }]);
+    let picked = AiChoice { model: Some("haiku".into()), ..AiChoice::app(AiKind::ClaudeCode) };
+    let chat = world.engine.new_chat(Some(picked), None).await.unwrap();
+    world.send(&chat, "Hi").await;
+    world.ended(&chat).await;
+    let read = world.read(&chat).await;
+    assert_eq!((sent().as_str(), read.ai.model.as_deref()), ("haiku", Some("haiku")));
+    assert_eq!(read.messages[1].ai.as_ref().unwrap().model.as_deref(), Some("haiku"), "the answer keeps its real name");
 }

@@ -206,6 +206,8 @@ pub(super) struct House {
     changes: Mutex<HashMap<AiKind, u64>>,
     /// What each login of an app offered when it was last looked at.
     pub offers: Mutex<HashMap<(AiKind, Option<String>), Offer>>,
+    /// Models the person added by their ID. An app takes them and does not name them, so they are never gone.
+    pub added: Mutex<Vec<AddedModel>>,
     /// Sessions in OpenCode from before this start.
     pub stale: tokio::sync::Mutex<Vec<Leftover>>,
     /// Held by whoever looks for routines that are due.
@@ -455,10 +457,18 @@ impl House {
         let picked = ai.model.as_deref().filter(|m| ai.kind == AiKind::Api || *m != apps::claude::DEFAULT);
         let Some(models) = self.offered(ai) else { return (AiChoice { model: picked.map(str::to_owned), ..ai.clone() }, false) };
         let found = picked.and_then(|id| models.iter().find(|m| m.id == id));
+        if let Some(id) = picked.filter(|id| found.is_none() && self.is_added(ai, id)) {
+            // Nobody says how long it may think.
+            return (AiChoice { model: Some(id.to_owned()), effort: None, ..ai.clone() }, false);
+        }
         let model = found.or(models.iter().find(|m| m.is_default)).unwrap_or(&models[0]);
         // The usual one is said as well, so an AI program never thinks longer than the list of models shows.
         let effort = ai.effort.clone().filter(|e| model.efforts.contains(e)).or_else(|| model.default_effort.clone());
         (AiChoice { model: Some(model.id.clone()), effort, ..ai.clone() }, picked.is_some() && found.is_none())
+    }
+
+    fn is_added(&self, ai: &AiChoice, id: &str) -> bool {
+        lock(&self.added).iter().any(|a| a.kind == ai.kind && a.connection == ai.connection && a.model == id)
     }
 
     pub fn profiles(&self) -> Vec<Arc<Inner>> {
@@ -512,6 +522,14 @@ fn needs_open_code() -> Problem {
     Problem::new(ProblemKind::NeedsOpenCode, say!("This AI works through OpenCode, a free program that is not here yet."))
 }
 
+/// A model an app takes but does not name.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct AddedModel {
+    pub kind: AiKind,
+    pub connection: Option<String>,
+    pub model: String,
+}
+
 #[derive(uniffi::Object)]
 pub struct Core {
     pub(super) house: Arc<House>,
@@ -554,6 +572,7 @@ impl Core {
             services: Mutex::default(),
             changes: Mutex::default(),
             offers: Mutex::default(),
+            added: Mutex::default(),
             stale,
             turn: Mutex::default(),
             profiles: Mutex::default(),
@@ -757,6 +776,23 @@ impl Core {
             Ok(last.expect("at least one style was tried"))
         })
         .await
+    }
+
+    /// Tries one model of a connection that is saved, by its ID.
+    pub async fn try_api_model(&self, connection: String, model: String) -> Result<TestReport> {
+        let house = self.house.clone();
+        self.on_core(async move {
+            house.must_be_on()?;
+            let api = house.common.settings().apis.into_iter().find(|a| a.id == connection);
+            let api = api.ok_or_else(|| Problem::new(ProblemKind::ModelMissing, say!("This connection was removed. Choose another AI.")))?;
+            Ok(discover::test(&house.endpoint(&api).await?, Some(&model)).await)
+        })
+        .await
+    }
+
+    /// Those the person added to an app by their ID. Selancar keeps them, and says it at the start and after each change.
+    pub fn set_added_models(&self, models: Vec<AddedModel>) {
+        *lock(&self.house.added) = models;
     }
 
     /// Saves a connection. The key goes to the key storage and nowhere else.
