@@ -74,6 +74,8 @@ enum Theme {
     /// Too small for a gradient.
     static let logoLowerFlat = ThemeColor(.logoLower)
     static let logoUpperFlat = ThemeColor(.logoUpper)
+    /// On the edges of the large logo. Light on glass is white in every theme, as in the app's icon.
+    static let logoLight = fixed(0xFFFFFF, 0xFFFFFF)
 
     /// The window buttons in the small picture of setup, in the colors macOS gives them.
     static let windowButtons = [

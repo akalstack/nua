@@ -63,7 +63,9 @@ final class LogoLayerView: SeenView {
         {
             drop.colors = (isSmall ? [flat, flat] : tones).map { $0.cg(in: self) }
         }
-        for (part, tones) in zip(raised, [Theme.logoLower, Theme.logoUpper]) { part.color(tones.map { $0.cg(in: self) }) }
+        for (part, tones) in zip(raised, [Theme.logoLower, Theme.logoUpper]) {
+            part.color(tones.map { $0.cg(in: self) }, light: Theme.logoLight.cg(in: self))
+        }
         CATransaction.commit()
     }
 
@@ -232,11 +234,9 @@ private final class RaisedDrop {
         // It falls down also from the drop that is turned by half a circle.
         shadow.shadowOffset = CGSize(width: 0, height: isTurned ? -1.6 : 1.6)
         if isTurned { for part in [shadow, side] { part.transform = CATransform3DMakeRotation(.pi, 0, 0, 1) } }
-        light.colors = [0.5, 0, 0, 0.6].map { CGColor(gray: 1, alpha: $0) }
         light.locations = [0.03, 0.3, 0.62, 0.97]
         edge.path = LogoLayerView.drop
         edge.fillColor = nil
-        edge.strokeColor = CGColor(gray: 0, alpha: 1)
         // The drop cuts off the outer half.
         edge.lineWidth = 1.2
         light.mask = edge
@@ -251,7 +251,10 @@ private final class RaisedDrop {
         for part in [shadow, light] { part.opacity = Float(height) }
     }
 
-    func color(_ tones: [CGColor]) {
+    func color(_ tones: [CGColor], light white: CGColor) {
+        light.colors = [0.5, 0, 0, 0.6].map { white.copy(alpha: $0) ?? white }
+        // In a mask only how solid it is counts.
+        edge.strokeColor = white
         guard let tail = tones.first.flatMap(NSColor.init(cgColor:)), let head = tones.last.flatMap(NSColor.init(cgColor:)) else {
             return
         }
