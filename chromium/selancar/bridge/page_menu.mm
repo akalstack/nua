@@ -5,16 +5,27 @@
 
 #import <AppKit/AppKit.h>
 
+#include <algorithm>
+#include <vector>
+
 #include "base/containers/fixed_flat_set.h"
+#include "base/functional/bind.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "content/public/browser/context_menu_params.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "selancar/bridge/engine.h"
+#include "selancar/bridge/image.h"
 #include "selancar/bridge/page.h"
-#include "ui/base/models/menu_model.h"
+#include "third_party/blink/public/mojom/context_menu/context_menu.mojom.h"
+#include "third_party/skia/include/core/SkBitmap.h"
+#include "ui/menus/simple_menu_model.h"
+#include "url/gurl.h"
 
 namespace selancar {
 namespace {
+
+constexpr int kLargestPicture = 8000;
 
 bool IsForUs(int command) {
   static constexpr auto kNot = base::MakeFixedFlatSet<int>({
@@ -71,14 +82,17 @@ void HideNeedlessLines(NSMenu* menu) {
 
 }  // namespace
 
-void MenuOpens(content::WebContents* contents,
+void MenuOpens(content::RenderFrameHost* frame,
                const content::ContextMenuParams& params,
-               ui::MenuModel* model,
+               ui::SimpleMenuModel* model,
                void* pointer) {
-  Page* page = Engine::Get().Find(contents);
+  Page* page = Engine::Get().Find(content::WebContents::FromRenderFrameHost(frame));
   if (!page) {
     return;
   }
+  const bool has_picture = params.has_image_contents && params.src_url.is_valid() &&
+                           params.media_type == blink::mojom::ContextMenuDataMediaType::kImage;
+  page->set_menu_picture(has_picture ? frame->GetGlobalId() : content::GlobalRenderFrameHostId(), params.src_url);
   NSMenu* menu = (__bridge NSMenu*)pointer;
   NSMenuItem* link = nil;
   NSMenuItem* copy = nil;
@@ -89,6 +103,8 @@ void MenuOpens(content::WebContents* contents,
     }
     const int command = model->GetCommandIdAt(i);
     if (!IsForUs(command)) {
+      // In both: before it shows a line, the menu asks the model once more.
+      model->SetVisibleAt(i, false);
       item.hidden = YES;
     } else if (command == IDC_CONTENT_CONTEXT_OPENLINKNEWTAB ||
                command == IDC_CONTENT_CONTEXT_OPENLINKSPLITVIEW) {
@@ -100,7 +116,23 @@ void MenuOpens(content::WebContents* contents,
   HideNeedlessLines(menu);
   const SelancarClient& client = Engine::Get().client();
   client.menu_opens(client.context, page->id(), pointer, params.link_url.spec().c_str(),
-                    (__bridge void*)link, (__bridge void*)copy);
+                    (__bridge void*)link, (__bridge void*)copy, has_picture);
+}
+
+void TakeMenuPicture(content::RenderFrameHost* frame, const GURL& address, SelancarImageDone done, void* context) {
+  if (!frame) {
+    return done(context, nullptr);
+  }
+  // From the frame that shows it, so its cookies and its memory count. It is read in the process of the page.
+  content::WebContents::FromRenderFrameHost(frame)->DownloadImageInFrame(
+      frame->GetGlobalId(), address, /*is_favicon=*/false, gfx::Size(), kLargestPicture, /*bypass_cache=*/false,
+      base::BindOnce(
+          [](SelancarImageDone done, void* context, int, int, const GURL&, const std::vector<SkBitmap>& pictures,
+             const std::vector<gfx::Size>&) {
+            const auto largest = std::ranges::max_element(pictures, {}, [](const SkBitmap& one) { return one.width(); });
+            done(context, largest == pictures.end() ? nullptr : SharedImage(*largest).get());
+          },
+          done, base::UnsafeDanglingUntriaged(context)));
 }
 
 }  // namespace selancar

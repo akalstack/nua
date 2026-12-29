@@ -698,14 +698,14 @@ private final class Session {
                 page.delegate?.page(page, goesBeside: new)
             }
         }
-        client.menu_opens = { context, id, menu, link, linkItem, copyItem in
+        client.menu_opens = { context, id, menu, link, linkItem, copyItem, hasPicture in
             guard let menu else { return }
             let item = { (pointer: UnsafeMutableRawPointer) in Unmanaged<NSMenuItem>.fromOpaque(pointer).takeUnretainedValue() }
             let url = link.flatMap { URL(string: String(cString: $0)) }
             Session.page(context, id) {
                 $0.menuOpens(
                     Unmanaged<NSMenu>.fromOpaque(menu).takeUnretainedValue(), link: url, after: linkItem.map(item),
-                    copy: copyItem.map(item))
+                    copy: copyItem.map(item), hasPicture: hasPicture)
             }
         }
         client.page_tools_changed = { context, id, tools, place, hides, side in
@@ -788,6 +788,10 @@ private final class Session {
         }
         client.floating_changed = { context, id, now in
             Session.page(context, id) { $0.floatingChanged(now?.pointee) }
+        }
+        client.page_sound = { context, id, samples, count, rate in
+            let samples = samples.map { Array(UnsafeBufferPointer(start: $0, count: count)) } ?? []
+            Session.page(context, id) { $0.hears?(samples, Double(rate)) }
         }
         client.page_captions_changed = { context, id, canHave, isOn, words in
             let words = words.map { String(cString: $0) } ?? ""

@@ -371,6 +371,7 @@ final class BrowserStore {
     /// AI works in the tab that opens another one. The new one then stays behind.
     @ObservationIgnored var selectionMenu: () -> [NSMenuItem] = { [] }
     @ObservationIgnored var pageMenu: () -> [NSMenuItem] = { [] }
+    @ObservationIgnored var pictureMenu: (@escaping () async -> CGImage?) -> [NSMenuItem] = { _ in [] }
     /// A page has another address or title. The last one says whether it is another page.
     @ObservationIgnored var arrived: (TabID, PageModel, Bool) -> Void = { _, _, _ in }
     /// A page is there, for a Quick Link that waits for it.
@@ -1481,6 +1482,10 @@ extension BrowserStore: PageEngineDelegate {
     func placesForLink(in page: any PageEngine) -> [(title: String, open: (URL) -> Void)] { placesForLink() }
 
     func menuForPage(_ page: any PageEngine) -> [NSMenuItem] { id(of: page) == tabs.activeID ? pageMenu() : [] }
+
+    func menuForPicture(in page: any PageEngine, picture: @escaping () async -> CGImage?) -> [NSMenuItem] {
+        id(of: page) == tabs.activeID ? pictureMenu(picture) : []
+    }
 
     func menuForSelection(in page: any PageEngine) -> [NSMenuItem] {
         id(of: page) == tabs.activeID ? selectionMenu() : []

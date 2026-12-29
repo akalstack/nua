@@ -11,7 +11,8 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
     case toggleSidebar, switchSidebarSide, widenSidebar, narrowSidebar, toggleTabLayout, toggleTabSize
     case newWindow, newPrivateWindow, closeWindow, toggleFullScreen
     case toggleBookmark, showBookmarks, showHistory, showDownloads
-    case find, findNext, findPrevious, readerView, translatePage, showPlayer, floatVideo, zoomIn, zoomOut, actualSize, printPage,
+    case find, findNext, findPrevious, readerView, readAloud, translatePage, showPlayer, floatVideo, liveCaptions,
+        zoomIn, zoomOut, actualSize, printPage,
         sharePage,
         takePicture,
         developerTools, openConsole, chooseElement, toolsRight, toolsBottom, toolsLeft, toolsWindow, pageSource
@@ -157,6 +158,16 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
             (
                 say("Reader View"), "text.page", Shortcut("r", [.shift, .command]),
                 say(search: "article read text only distraction calm serif")
+            )
+        case .readAloud:
+            (
+                say("Read Aloud"), "speaker.wave.2.bubble", nil,
+                say(search: "listen voice speak article text to speech stop reading")
+            )
+        case .liveCaptions:
+            (
+                say("Live Captions"), "captions.bubble", nil,
+                say(search: "subtitles transcript speech to text video call hearing deaf")
             )
         case .translatePage:
             (
@@ -339,8 +350,8 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
             .widenPage, .narrowPage, .equalPages, .foldPage, .unfoldPages:
             .split
         case .openAddress, .back, .forward, .reload, .copyAddress, .makeQuickLink, .showMacros, .recordMacro, .newMacro,
-            .toggleBookmark, .readerView, .translatePage,
-            .showPlayer, .floatVideo,
+            .toggleBookmark, .readerView, .readAloud, .translatePage,
+            .showPlayer, .floatVideo, .liveCaptions,
             .find, .findNext,
             .findPrevious, .zoomIn,
             .zoomOut,

@@ -1,8 +1,8 @@
 diff --git a/media/filters/mac/audio_toolbox_audio_decoder.cc b/media/filters/mac/audio_toolbox_audio_decoder.cc
-index 03c8cf1b0e..067bf9da4f 100644
+index 03c8cf1b0e..8c5c0040b1 100644
 --- a/media/filters/mac/audio_toolbox_audio_decoder.cc
 +++ b/media/filters/mac/audio_toolbox_audio_decoder.cc
-@@ -40,13 +40,62 @@ bool CanUseAudioToolbox(const AudioDecoderConfig& config) {
+@@ -40,13 +40,61 @@ bool CanUseAudioToolbox(const AudioDecoderConfig& config) {
      return true;
    }
  #endif
@@ -26,9 +26,9 @@ index 03c8cf1b0e..067bf9da4f 100644
 +  return length == data.size() && length > header ? header : 0;
 +}
 +
-+// What the description of a stream says about AAC. HE-AAC is also used for a
-+// low sample rate that does not announce it, because such streams often do not
-+// say so. The Mac's decoder then plays plain AAC as well.
++// What the description of a stream says about AAC. When the stream plays at twice
++// the described rate, it is HE-AAC that does not say so. A low rate alone says
++// nothing: voices are often plain AAC at 22 or 24 kHz.
 +bool DescribeAac(const AudioDecoderConfig& config,
 +                 const std::vector<uint8_t>& magic_cookie,
 +                 AudioStreamBasicDescription* format) {
@@ -52,8 +52,7 @@ index 03c8cf1b0e..067bf9da4f 100644
 +  }
 +  if (format->mFormatID == kAudioFormatMPEG4AAC &&
 +      format->mFramesPerPacket == 1024 && format->mChannelsPerFrame <= 2 &&
-+      (format->mSampleRate <= 24000 ||
-+       config.samples_per_second() == 2 * format->mSampleRate)) {
++      config.samples_per_second() == 2 * format->mSampleRate) {
 +    format->mFormatID = kAudioFormatMPEG4AAC_HE;
 +    format->mSampleRate *= 2;
 +    format->mFramesPerPacket = 2048;
@@ -68,7 +67,7 @@ index 03c8cf1b0e..067bf9da4f 100644
    AudioStreamPacketDescription packet = {};
  };
  
-@@ -67,11 +116,13 @@ OSStatus ProvideInputCallback(AudioConverterRef decoder,
+@@ -67,11 +115,13 @@ OSStatus ProvideInputCallback(AudioConverterRef decoder,
  
    *num_packets = buffer_list->mNumberBuffers = 1;
    buffer_list->mBuffers[0].mNumberChannels = 0;
@@ -84,7 +83,7 @@ index 03c8cf1b0e..067bf9da4f 100644
  
    if (packets)
      *packets = &input_data->packet;
-@@ -116,7 +167,7 @@ void AudioToolboxAudioDecoder::Initialize(const AudioDecoderConfig& config,
+@@ -116,7 +166,7 @@ void AudioToolboxAudioDecoder::Initialize(const AudioDecoderConfig& config,
                                            const WaitingCB& waiting_cb) {
    if (!CanUseAudioToolbox(config)) {
      DLOG(WARNING)
@@ -93,7 +92,7 @@ index 03c8cf1b0e..067bf9da4f 100644
      std::move(init_cb).Run(DecoderStatus::Codes::kUnsupportedCodec);
      return;
    }
-@@ -171,7 +222,10 @@ void AudioToolboxAudioDecoder::Decode(scoped_refptr<DecoderBuffer> buffer,
+@@ -171,7 +221,10 @@ void AudioToolboxAudioDecoder::Decode(scoped_refptr<DecoderBuffer> buffer,
        return;
      }
      last_input_timestamp_ = buffer->timestamp();
@@ -105,7 +104,7 @@ index 03c8cf1b0e..067bf9da4f 100644
    }
  
    // Must be filled in each time in case AudioConverterFillComplexBuffer()
-@@ -261,19 +315,29 @@ void AudioToolboxAudioDecoder::Reset(base::OnceClosure reset_cb) {
+@@ -261,19 +314,29 @@ void AudioToolboxAudioDecoder::Reset(base::OnceClosure reset_cb) {
  }
  
  bool AudioToolboxAudioDecoder::NeedsBitstreamConversion() const {
@@ -138,7 +137,7 @@ index 03c8cf1b0e..067bf9da4f 100644
        input_format.mFormatID = kAudioFormatMPEGD_USAC;
        magic_cookie = mp4::ESDescriptor::CreateEsds(config.extra_data());
  
-@@ -414,7 +478,7 @@ bool AudioToolboxAudioDecoder::CreateDecoder(const AudioDecoderConfig& config) {
+@@ -414,7 +477,7 @@ bool AudioToolboxAudioDecoder::CreateDecoder(const AudioDecoderConfig& config) {
      return false;
    }
  
@@ -147,7 +146,7 @@ index 03c8cf1b0e..067bf9da4f 100644
      // Instill the magic!
      result = AudioConverterSetProperty(
          decoder_.get(), kAudioConverterDecompressionMagicCookie,
-@@ -424,7 +488,9 @@ bool AudioToolboxAudioDecoder::CreateDecoder(const AudioDecoderConfig& config) {
+@@ -424,7 +487,9 @@ bool AudioToolboxAudioDecoder::CreateDecoder(const AudioDecoderConfig& config) {
            << "AudioConverterSetProperty() failed";
        return false;
      }

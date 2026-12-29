@@ -1613,9 +1613,9 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 - [x] **Block cookies from other sites,** off at first, with sites where they stay allowed. A site inside a page can still ask, as before.
 - [x] **Ask sites not to sell my data** (Global Privacy Control), off at first, in requests and for scripts.
 - [x] **Energy Saver:** off, when the battery is low (as it begins), or always on battery. Pages are drawn 30 times a second then.
-- [ ] **Read aloud** with the Mac's voices
-- [ ] **Copy Text** from a picture, read on the Mac
-- [ ] **Live captions,** made on the Mac
+- [x] **Read aloud** with the Mac's voices. It reads what is selected or the whole article, marks where it is, and has pause, a paragraph back and on, speed and voice. Without a selection it reads what the reading view would show. It ends when the page goes
+- [x] **Copy Text from Picture,** in the menu of a right click. Live Text of macOS reads it on the Mac, in about a fifth of a second. The other way of macOS took half a minute the first time, so it is only for Macs without Live Text
+- [x] **Live captions,** made on the Mac, for macOS 26 and newer. The sound comes from Chromium's own copy of what one page plays, so macOS asks for nothing and no other app is heard. English knows long talk; Indonesian uses the recognition made for dictation. macOS may load a language from Apple, only after a click. The words are not kept, also not in a private window
 - [ ] **Cast.** Before anybody has it: what it connects to, and whether it needs parts of Google
 - [ ] **Sites as apps** in the Dock. First whether macOS opens them without a warning
 

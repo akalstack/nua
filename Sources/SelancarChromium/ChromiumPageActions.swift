@@ -77,7 +77,7 @@ extension ChromiumPage: PageActions {
         return true
     }
 
-    func menuOpens(_ menu: NSMenu, link: URL?, after linkItem: NSMenuItem?, copy: NSMenuItem?) {
+    func menuOpens(_ menu: NSMenu, link: URL?, after linkItem: NSMenuItem?, copy: NSMenuItem?, hasPicture: Bool) {
         func put(_ items: [NSMenuItem], after known: NSMenuItem) {
             for (index, item) in items.enumerated() {
                 item.tag = Int(SELANCAR_MENU_TAG)
@@ -91,6 +91,11 @@ extension ChromiumPage: PageActions {
         if let copy, let items = delegate?.menuForSelection(in: self), !items.isEmpty { put([.separator()] + items, after: copy) }
         if link == nil, copy == nil, let last = menu.items.last(where: { !$0.isHidden }),
             let items = delegate?.menuForPage(self), !items.isEmpty
+        {
+            put([.separator()] + items, after: last)
+        }
+        if hasPicture, let last = menu.items.last(where: { !$0.isHidden }),
+            let items = delegate?.menuForPicture(in: self, picture: { [weak self] in await self?.menuPicture() }), !items.isEmpty
         {
             put([.separator()] + items, after: last)
         }

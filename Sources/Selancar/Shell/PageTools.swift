@@ -15,7 +15,7 @@ struct PageTools: View {
 
     /// Where it takes clicks.
     static func frames(in layout: ShellLayout, shell: ShellModel) -> [CGRect] {
-        [frame(in: layout, shell: shell)]
+        [frame(in: layout, shell: shell), captionsFrame(in: layout, shell: shell)]
             + shell.siteAsks.filter { !shell.isCovered($0) }.map { siteFrame($0, in: layout, shell: shell) }
     }
 
@@ -35,7 +35,8 @@ struct PageTools: View {
         let height = max(0, area.height - 24)
         let heights =
             [
-                hasFind ? findHeight : nil, shell.showsReaderPanel ? ReaderCard.height : nil,
+                hasFind ? findHeight : nil, showsAloud(shell) ? ReadAloudCard.height : nil,
+                shell.showsReaderPanel ? ReaderCard.height : nil,
                 shell.showsTranslation ? min(TranslationCard.height(shell), height) : nil,
                 shell.selectedTranslation.map { min(SelectedTranslationCard.height($0), height) },
                 asked.map(PasswordCard.height),
@@ -48,6 +49,18 @@ struct PageTools: View {
         let sum = heights.reduce(0, +) + CGFloat(heights.count - 1) * 8
         let place = place(in: area, layout)
         return CGRect(x: place.right - place.width, y: area.minY + 12, width: place.width, height: min(sum, height))
+    }
+
+    /// It stays in view with other tabs, because it goes on being heard.
+    private static func showsAloud(_ shell: ShellModel) -> Bool { shell.aloud.isOn && shell.view == .page }
+
+    /// Captions stand at the lower edge of their page, as in a film.
+    static func captionsFrame(in layout: ShellLayout, shell: ShellModel) -> CGRect {
+        guard shell.showsCaptions else { return .zero }
+        let area = shell.pageForTools(layout, shell.store.activeID)
+        let width = min(LiveCaptionsCard.size.width, max(area.width - 48, 0))
+        let height = min(LiveCaptionsCard.size.height, max(area.height - 48, 0))
+        return CGRect(x: area.midX - width / 2, y: area.maxY - 24 - height, width: width, height: height)
     }
 
     var body: some View {
@@ -67,9 +80,19 @@ struct PageTools: View {
                     .offset(x: place.minX, y: place.minY)
                     .transaction(value: shell.store.activeID) { $0.animation = nil }
             }
+            if shell.showsCaptions {
+                let place = Self.captionsFrame(in: layout, shell: shell)
+                LiveCaptionsCard(shell: shell, captions: shell.liveCaptions)
+                    .frame(width: place.width, height: place.height)
+                    .offset(x: place.minX, y: place.minY)
+                    .transition(.opacity)
+            }
             VStack(spacing: 8) {
                 if shell.find.isOpen, shell.view == .page {
                     FindBar(shell: shell).frame(height: Self.findHeight).transition(enters)
+                }
+                if Self.showsAloud(shell) {
+                    ReadAloudCard(shell: shell).frame(height: ReadAloudCard.height).transition(enters)
                 }
                 if shell.showsReaderPanel {
                     ReaderCard(shell: shell).frame(height: ReaderCard.height).transition(enters)

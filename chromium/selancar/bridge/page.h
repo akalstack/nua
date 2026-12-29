@@ -24,6 +24,7 @@
 #include "selancar/bridge/offers.h"
 #include "selancar/bridge/page_control.h"
 #include "selancar/bridge/page_tools.h"
+#include "selancar/bridge/tab_sound.h"
 #include "selancar/bridge/warnings.h"
 #include "selancar/public/selancar_bridge.h"
 #include "third_party/blink/public/mojom/devtools/console_message.mojom-shared.h"
@@ -77,6 +78,15 @@ class Page : public content::WebContentsObserver, public favicon::FaviconDriverO
   void SetControlled(bool on);
   // Nothing before the page has played something.
   PageMedia* media() { return media_.get(); }
+  // What it plays goes to the interface too.
+  void Listen(bool on);
+  // Where the last menu was opened on a picture.
+  void set_menu_picture(content::GlobalRenderFrameHostId frame, const GURL& address) {
+    menu_frame_ = frame;
+    menu_picture_ = address;
+  }
+  content::GlobalRenderFrameHostId menu_frame() const { return menu_frame_; }
+  const GURL& menu_picture() const { return menu_picture_; }
   page_control::Control* control() { return control_.get(); }
   Offers* offers();
   void StopOffer(bool tells_page);
@@ -162,6 +172,9 @@ class Page : public content::WebContentsObserver, public favicon::FaviconDriverO
   std::unique_ptr<page_control::Control> control_;
   std::unique_ptr<Offers> offers_;
   std::unique_ptr<PageMedia> media_;
+  std::unique_ptr<TabSound> sound_;
+  content::GlobalRenderFrameHostId menu_frame_;
+  GURL menu_picture_;
   PageFinder finder_;
   base::ScopedObservation<zoom::ZoomController, zoom::ZoomObserver> zoom_{this};
   base::ScopedObservation<favicon::FaviconDriver, favicon::FaviconDriverObserver> icons_{this};

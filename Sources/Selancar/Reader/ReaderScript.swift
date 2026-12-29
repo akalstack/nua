@@ -31,6 +31,67 @@ nonisolated enum ReaderScript {
     static let fill = shower + "\nreturn await show(JSON.parse(article), JSON.parse(look));"
     static let restyle = shower + "\nrestyle(JSON.parse(look)); return '';"
 
+    /// What a voice says of the article, as JSON: its title, its language and its blocks. In the reader and on the page the
+    /// blocks are counted the same, so a block can be marked by its number.
+    static let spokenHere =
+        speaker + """
+
+            const main = document.querySelector('main[data-selancar-reader] > div');
+            if (!main) return '';
+            return tell(document.title, document.documentElement.lang, main);
+            """
+    static let spokenOnPage =
+        rules + Readability.finder + taker + speaker + """
+
+            const found = isArticlePlace() ? take() : '';
+            if (!found) return '';
+            const article = JSON.parse(found), body = new DOMParser().parseFromString(article.html, 'text/html').body;
+            const same = text => text.replace(/\\s+/g, ' ').trim().toLowerCase(), first = body.querySelector('h1, h2');
+            if (first && same(first.textContent) === same(article.title)) first.remove();
+            return tell(article.title, article.language, body);
+            """
+    /// Marks the block that is read now, and brings it into view. No number takes the mark away.
+    static let markSpoken =
+        speaker + """
+
+            CSS.highlights.delete('selancar-spoken');
+            const main = document.querySelector('main[data-selancar-reader] > div'), nodes = main && spoken(main)[block]?.nodes;
+            if (!nodes) return '';
+            const range = new Range();
+            range.setStart(nodes[0], 0);
+            range.setEnd(nodes.at(-1), nodes.at(-1).data.length);
+            CSS.highlights.set('selancar-spoken', new Highlight(range));
+            const box = range.getBoundingClientRect();
+            if (box.top < 40 || box.bottom > innerHeight - 40) {
+              const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+              scrollBy({top: box.top - innerHeight * .3, behavior: still ? 'instant' : 'smooth'});
+            }
+            return 'yes';
+            """
+
+    struct Spoken: Codable {
+        var title: String
+        var language: String
+        var blocks: [String]
+    }
+
+    /// Code, formulas and the numbers of footnotes are nothing to listen to.
+    private static let speaker = #"""
+
+        const spoken = root => {
+          const block = 'p,h1,h2,h3,h4,h5,h6,li,dt,dd,blockquote,figcaption,caption,td,th,summary,div,section,body', out = [];
+          const walk = root.ownerDocument.createTreeWalker(root, 4);
+          for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+            if (node.parentElement.closest('pre, rt, rp, sup a, math')) continue;
+            const home = node.parentElement.closest(block), last = out.at(-1);
+            if (last?.home === home) last.nodes.push(node); else out.push({home, nodes: [node]});
+          }
+          return out;
+        };
+        const tell = (title, language, root) =>
+          JSON.stringify({title, language, blocks: spoken(root).map(b => b.nodes.map(n => n.data).join(''))});
+        """#
+
     /// Shops, lists, mail and the front page of a site can read like an article and are none.
     private static let rules = #"""
         const facts = () => {
@@ -296,7 +357,7 @@ nonisolated enum ReaderScript {
         <meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title></title>
         <style>
         :root { color-scheme: light dark; background: var(--ground); color: var(--ink); scroll-padding-top: 24px }
-        ::selection { background: var(--selection) }
+        ::selection, ::highlight(selancar-spoken) { background: var(--selection) }
         body { margin: 0; font: var(--size)/1.65 var(--font); overflow-wrap: break-word; -webkit-font-smoothing: antialiased }
         main { max-width: var(--width); margin: 0 auto; padding: 56px 28px 96px }
         header { margin-bottom: 2em }

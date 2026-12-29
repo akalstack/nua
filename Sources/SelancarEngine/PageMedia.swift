@@ -119,6 +119,13 @@ public protocol PageMediaSource: PageEngine {
     func floatingMoves(_ moves: Bool)
 }
 
+/// An engine that gives away what a page plays, for its captions. The person goes on hearing it.
+public protocol PageSoundSource: PageEngine {
+    /// One channel, about ten times a second, until this is nil again. Nothing in it: the page cannot be heard.
+    /// - Parameter heard: The samples, and how many there are in a second.
+    func listen(_ heard: (([Float], Double) -> Void)?)
+}
+
 extension PageMediaSource {
     public var floating: PageFloating? { nil }
     public var captions: PageCaptions? { nil }

@@ -47,8 +47,8 @@ case " $* " in *bitwarden*) if [ -d "$bitwarden" ]; then
 fi ;; esac
 # Chromium stops drawing a window that others cover, which happens to a check behind a locked screen.
 set -- --disable-backgrounding-occluded-windows "$@"
-# Nobody has to hear the songs of a check.
-set -- --mute-audio "$@"
+# Nobody has to hear the songs of a check. Captions have to, so for them the sound is real and goes to no speaker.
+case " $* " in *words*) set -- --disable-audio-output "$@" ;; *) set -- --mute-audio "$@" ;; esac
 # Pretend devices, so the real camera and microphone are never used.
 set -- --use-fake-device-for-media-stream=device-count=2 "$@"
 # The call of that page is with itself. It has no name on the network, which macOS would have to allow.

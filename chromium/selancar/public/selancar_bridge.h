@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 // Change it with every change to this file. The engine refuses an interface with another version.
-#define SELANCAR_BRIDGE_VERSION 29
+#define SELANCAR_BRIDGE_VERSION 30
 
 // The same number that extensions see as the tab's id. 0 is no page.
 typedef int32_t SelancarPageID;
@@ -376,7 +376,9 @@ typedef struct SelancarClient {
   // not to be seen. `place` is the one the tools have, as in `page_tools_place`.
   void (*page_tools_changed)(void* context, SelancarPageID id, void* view, SelancarRect page, bool hides,
                              const char* place);
-  void (*menu_opens)(void* context, SelancarPageID id, void* menu, const char* link, void* link_item, void* copy_item);
+  // `has_picture`: it was opened on a picture, see `page_menu_picture`.
+  void (*menu_opens)(void* context, SelancarPageID id, void* menu, const char* link, void* link_item, void* copy_item,
+                     bool has_picture);
   // The engine closed a page. Its view is gone after this call.
   void (*page_closed)(void* context, SelancarPageID page);
   // An extension or script chose, moved or pinned a page.
@@ -428,6 +430,9 @@ typedef struct SelancarClient {
   void (*page_captions_changed)(void* context, SelancarPageID page, bool can_have, bool is_on, const char* text);
   // The cover, or NULL when there is none. With is_video it is the video itself, for page_media_watch.
   void (*page_media_picture)(void* context, SelancarPageID page, bool is_video, const SelancarImage* picture);
+
+  // What the page plays, after `page_listen`: one channel, about ten times a second. Null when it cannot be heard.
+  void (*page_sound)(void* context, SelancarPageID page, const float* samples, size_t count, int rate);
 
   // Passwords. None of these comes for a page that is guarded or controlled.
   // A list belongs under `field`. Again for the same page: the list has changed.
@@ -624,6 +629,10 @@ typedef struct SelancarEngine {
   void (*page_print)(SelancarPageID page);
   void (*page_mute)(SelancarPageID page, bool on);
   void (*page_media)(SelancarPageID page, SelancarMediaAction action, double value);
+  // What the page plays comes to `page_sound` until this is off again. The person goes on hearing it.
+  void (*page_listen)(SelancarPageID page, bool on);
+  // The picture the last menu of the page was opened on.
+  void (*page_menu_picture)(SelancarPageID page, SelancarImageDone done, void* context);
   // Turns the subtitles of its floating video on or off, in the page itself.
   void (*page_captions)(SelancarPageID page, bool on);
   void (*floating_do)(SelancarPageID page, SelancarFloatingAction action);
@@ -650,6 +659,8 @@ typedef struct SelancarEngine {
   int (*page_process)(SelancarPageID page);
   // The page from its top to its end as a PNG in base64, for the person alone.
   void (*page_whole_picture)(SelancarPageID page, SelancarTextDone done, void* context);
+  // The page as it would be printed, as a PDF in base64.
+  void (*page_pdf)(SelancarPageID page, SelancarTextDone done, void* context);
 
   // What sites may use: {"https://meet.example": {"camera": true}}. What was never answered is not in it. The names:
   // camera, cameraMovement, microphone, location, notifications, clipboard, downloads, localNetwork, thisMac, screens,

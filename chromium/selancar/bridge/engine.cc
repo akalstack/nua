@@ -73,6 +73,7 @@
 #include "selancar/bridge/offers.h"
 #include "selancar/bridge/page.h"
 #include "selancar/bridge/page_control.h"
+#include "selancar/bridge/page_menu.h"
 #include "selancar/bridge/page_tools.h"
 #include "selancar/bridge/paper.h"
 #include "selancar/bridge/passkeys.h"
@@ -263,6 +264,13 @@ const SelancarEngine kTable = {
             }
           });
         },
+    .page_listen = [](SelancarPageID id, bool on) { WithPage(id, [&](Page& page) { page.Listen(on); }); },
+    .page_menu_picture =
+        [](SelancarPageID id, SelancarImageDone done, void* context) {
+          Page* page = Engine::Get().Find(id);
+          TakeMenuPicture(page ? content::RenderFrameHost::FromID(page->menu_frame()) : nullptr,
+                          page ? page->menu_picture() : GURL(), done, context);
+        },
     .page_media_watch =
         [](SelancarPageID id, bool on) {
           WithPage(id, [&](Page& page) {
@@ -318,6 +326,15 @@ const SelancarEngine kTable = {
           Page* page = Engine::Get().Find(id);
           if (page && !page->HasWarning()) {
             TakeWholePicture(page->contents(), done, context);
+          } else {
+            done(context, false, "The page cannot be drawn.");
+          }
+        },
+    .page_pdf =
+        [](SelancarPageID id, SelancarTextDone done, void* context) {
+          Page* page = Engine::Get().Find(id);
+          if (page && !page->HasWarning()) {
+            MakePDF(page->contents(), done, context);
           } else {
             done(context, false, "The page cannot be drawn.");
           }

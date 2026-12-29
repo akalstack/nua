@@ -34,8 +34,8 @@ constexpr double kMostPixels = 16000;
 // Asks Chromium's own tools once and goes away.
 class WholePicture : public content::DevToolsAgentHostClient {
  public:
-  WholePicture(content::WebContents* contents, SelancarTextDone done, void* context)
-      : host_(content::DevToolsAgentHost::GetOrCreateFor(contents)), done_(done), context_(context) {
+  WholePicture(content::WebContents* contents, bool is_paper, SelancarTextDone done, void* context)
+      : is_paper_(is_paper), host_(content::DevToolsAgentHost::GetOrCreateFor(contents)), done_(done), context_(context) {
     if (content::RenderWidgetHostView* view = contents->GetRenderWidgetHostView()) {
       scale_ = std::max(1.0f, view->GetDeviceScaleFactor());
     }
@@ -45,10 +45,16 @@ class WholePicture : public content::DevToolsAgentHostClient {
     // A page that does not answer must not keep the person waiting.
     base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
         FROM_HERE, base::BindOnce(&WholePicture::Finish, weak_.GetWeakPtr(), false, "The page did not answer."),
-        base::Seconds(20));
+        base::Seconds(is_paper_ ? 60 : 20));
     is_attached_ = host_->AttachClient(this);
     if (!is_attached_) {
       Finish(false, "The page cannot be drawn.");
+      return;
+    }
+    if (is_paper_) {
+      // As large as the page wants its paper, with its own margins.
+      Send(kPicture, "Page.printToPDF",
+           base::DictValue().Set("printBackground", true).Set("preferCSSPageSize", true));
       return;
     }
     Send(kSize, "Page.getLayoutMetrics", base::DictValue());
@@ -120,6 +126,7 @@ class WholePicture : public content::DevToolsAgentHostClient {
     }
   }
 
+  const bool is_paper_;
   const scoped_refptr<content::DevToolsAgentHost> host_;
   SelancarTextDone done_;
   raw_ptr<void> context_;
@@ -132,7 +139,11 @@ class WholePicture : public content::DevToolsAgentHostClient {
 
 void TakeWholePicture(content::WebContents* contents, SelancarTextDone done, void* context) {
   // It deletes itself.
-  (new WholePicture(contents, done, context))->Start();
+  (new WholePicture(contents, false, done, context))->Start();
+}
+
+void MakePDF(content::WebContents* contents, SelancarTextDone done, void* context) {
+  (new WholePicture(contents, true, done, context))->Start();
 }
 
 }  // namespace selancar

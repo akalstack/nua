@@ -190,6 +190,8 @@ public protocol PageEngine: AnyObject {
     var process: Int32? { get }
     /// From its top to its end, also what is not in view. For the person alone.
     func wholePicture() async -> CGImage?
+    /// As it would be printed. Nil when the engine cannot.
+    func pdf() async -> Data?
     /// Ends the page for good. The engine may free everything it holds.
     func close()
 }
@@ -198,6 +200,7 @@ extension PageEngine {
     public var process: Int32? { nil }
     public func blockedCount() -> Int? { nil }
     public func wholePicture() async -> CGImage? { await snapshot() }
+    public func pdf() async -> Data? { nil }
     public func topEdge() async -> CGImage? { await snapshot() }
     public var ground: NSColor? { nil }
     public var playsProtected: Bool { false }
@@ -246,6 +249,9 @@ public protocol PageEngineDelegate: AnyObject {
     func menuForSelection(in page: any PageEngine) -> [NSMenuItem]
     /// The same where there is neither a link nor selected text.
     func menuForPage(_ page: any PageEngine) -> [NSMenuItem]
+    /// The same on a picture.
+    /// - Parameter picture: Gets it as large as it is, once it is needed.
+    func menuForPicture(in page: any PageEngine, picture: @escaping () async -> CGImage?) -> [NSMenuItem]
     /// The site wants something that needs a yes. The page waits for the answer.
     /// - Parameter site: Its scheme, host and port.
     /// - Returns: Nil when nobody answered. Then it is refused this time, and asked again the next.
@@ -278,6 +284,7 @@ extension PageEngineDelegate {
     /// A page without a tab has nobody to ask.
     public func page(_ page: any PageEngine, _ event: PasswordEvent) {}
     public func menuForPage(_ page: any PageEngine) -> [NSMenuItem] { [] }
+    public func menuForPicture(in page: any PageEngine, picture: @escaping () async -> CGImage?) -> [NSMenuItem] { [] }
     public func pageMediaDidChange(_ page: any PageEngine) {}
     public func page(_ page: any PageEngine, lostDevice gone: String, usesNow now: String) {}
     public func page(_ page: any PageEngine, asksToSee question: ShareQuestion) { question.answer(.no) }

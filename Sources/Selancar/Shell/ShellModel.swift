@@ -177,6 +177,8 @@ final class ShellModel {
     @ObservationIgnored var noticeWidth: CGFloat = 0
     var isReaderPanelOpen = false
     var isTranslationOpen = false
+    var aloud = ReadAloud()
+    let liveCaptions = LiveCaptions()
     let macroDesk = MacroDesk()
     var selectedTranslation: SelectedTranslation?
     var readerChoice = Preferences.reader
@@ -289,7 +291,8 @@ final class ShellModel {
             endQuestions(of: $0)
             endOffer(for: $0)
         }
-        store.selectionMenu = { [weak self] in self.map { $0.selectionMenu() + $0.translationMenu() } ?? [] }
+        store.selectionMenu = { [weak self] in self.map { $0.selectionMenu() + $0.translationMenu() + $0.aloudMenu() } ?? [] }
+        store.pictureMenu = { [weak self] picture in self?.pictureMenu(picture) ?? [] }
         store.pageMenu = { [weak self] in self.map { $0.pageMenu() + $0.macroMenu() } ?? [] }
         if isLinkWindow {
             store.sendsOut = { [weak self] in if let self { windows?.sendOut($0, of: self, $1) } }
@@ -385,6 +388,8 @@ final class ShellModel {
         endMacros()
         if !isBehind { profile.leave(self, keepsUnsent: keepsUnsent) }
         if ownsProfile { endingAI = Task { await profile.end() } }
+        aloud.stop()
+        liveCaptions.stop()
         media.shutDown()
         store.shutDown()
     }
@@ -1291,6 +1296,8 @@ final class ShellModel {
         case .showPlayer: !media.rows.isEmpty
         case .floatVideo: media.floating != nil || media.canFloat(nil)
         case .readerView: canRead
+        case .readAloud: canReadAloud
+        case .liveCaptions: canCaption
         case .translatePage: canTranslate
         case .explainSelection, .rewriteSelection: canUseSelection
         case .closeOtherTabs: !otherTabs.isEmpty
@@ -1478,6 +1485,8 @@ final class ShellModel {
         case .showPlayer: media.focus()
         case .floatVideo: media.toggleFloatingInView()
         case .readerView: toggleReader()
+        case .readAloud: toggleReadAloud()
+        case .liveCaptions: toggleLiveCaptions()
         case .translatePage: toggleTranslation()
         }
     }

@@ -18,6 +18,7 @@ Selancar is a calm browser that works with your own AI. It is free and open sour
 - Bookmarks, history, open tabs and, if you choose, passwords and sign-ins come along from other browsers
 - Ads and trackers are blocked, and sites that Google suspects of being dangerous are stopped first
 - Peek at a link, float a video, translate a page on your Mac, or show it for reading
+- Have a page read aloud, copy the text in a picture, and get live captions for what a page plays. All of it happens on your Mac. Live captions need macOS 26
 - A Gallery with skills, apps, macros and themes that can grow without a new version of Selancar
 - Themes that change the whole window, from the quiet Deep Sea to the strong Carbon, Night Drive, Orbit and Summit. You can also make one from a photo or a few words
 - In English and Indonesian

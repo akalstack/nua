@@ -113,6 +113,14 @@ void Page::MediaSessionCreated(content::MediaSession* session) {
 
 Page::~Page() = default;
 
+void Page::Listen(bool on) {
+  if (!on) {
+    sound_.reset();
+  } else if (!sound_) {
+    sound_ = std::make_unique<TabSound>(id_, contents());
+  }
+}
+
 void* Page::NativeView() {
   return native::Hand(contents()->GetNativeView());
 }

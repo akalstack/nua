@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_cocoa.mm b/chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_cocoa.mm
-index 10829d1e59..7b0c4c7635 100644
+index 10829d1e59..dc2864490c 100644
 --- a/chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_cocoa.mm
 +++ b/chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_cocoa.mm
 @@ -16,6 +16,7 @@
@@ -49,7 +49,7 @@ index 10829d1e59..7b0c4c7635 100644
                                          delegate:menu_controller_delegate_];
  
 +  if (const auto menu_opens = selancar::GetHooks().menu_opens) {
-+    menu_opens(source_web_contents_, params_, &menu_model_,
++    menu_opens(GetRenderFrameHost(), params_, &menu_model_,
 +               (__bridge void*)menu_controller_.menu);
 +  }
 +

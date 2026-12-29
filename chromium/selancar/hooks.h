@@ -71,7 +71,7 @@ class ChooserController;
 }
 
 namespace ui {
-class MenuModel;
+class SimpleMenuModel;
 }
 
 namespace url {
@@ -111,8 +111,8 @@ struct Hooks {
                                                    const GURL& url,
                                                    base::OnceCallback<void(bool)> next) = nullptr;
   // The menu of a right click, before it is shown. `menu` is an NSMenu made from `model`, item by item.
-  void (*menu_opens)(content::WebContents* contents, const content::ContextMenuParams& params,
-                     ui::MenuModel* model, void* menu) = nullptr;
+  void (*menu_opens)(content::RenderFrameHost* frame, const content::ContextMenuParams& params,
+                     ui::SimpleMenuModel* model, void* menu) = nullptr;
   // A link wants a window of its own, for example because Shift was held. True: it opens behind, as a tab, and the
   // interface shows it over the page.
   bool (*peeks_link)(content::WebContents* source, const content::OpenURLParams& params) = nullptr;

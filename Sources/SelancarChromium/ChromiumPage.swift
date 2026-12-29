@@ -44,6 +44,8 @@ final class ChromiumPage: @MainActor ReaderPage {
     var floating: PageFloating?
     var captions: PageCaptions?
     var watching: ((CGImage) -> Void)?
+    /// Who writes the captions of what it plays.
+    var hears: (([Float], Double) -> Void)?
 
     var isMuted = false { didSet { if isMuted != oldValue { bridge.page_mute(id, isMuted) } } }
 
@@ -262,6 +264,16 @@ final class ChromiumPage: @MainActor ReaderPage {
         }
     }
 
+    /// The picture its last menu was opened on.
+    func menuPicture() async -> CGImage? {
+        guard id != 0 else { return nil }
+        return await withCheckedContinuation { (waiting: CheckedContinuation<CGImage?, Never>) in
+            bridge.page_menu_picture(
+                id, { Box<CheckedContinuation<CGImage?, Never>>.take($0).resume(returning: $1?.pointee.image) },
+                Box.hand(over: waiting))
+        }
+    }
+
     func didRenderCurrentSize() async {
         guard id != 0 else { return }
         await withCheckedContinuation { (waiting: CheckedContinuation<Void, Never>) in
@@ -331,6 +343,11 @@ extension ChromiumPage {
             let data = Data(base64Encoded: text), let file = CGImageSourceCreateWithData(data as CFData, nil)
         else { return nil }
         return CGImageSourceCreateImageAtIndex(file, 0, nil)
+    }
+
+    func pdf() async -> Data? {
+        guard id != 0, let text = try? await answer({ bridge.page_pdf(id, $0, $1) }) else { return nil }
+        return Data(base64Encoded: text)
     }
 
     func blockedCount() -> Int? { Int(bridge.page_blocked(id)) }

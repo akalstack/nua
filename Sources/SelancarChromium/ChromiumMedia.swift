@@ -2,6 +2,14 @@ import AppKit
 import CSelancarBridge
 import SelancarEngine
 
+extension ChromiumPage: @MainActor PageSoundSource {
+    func listen(_ heard: (([Float], Double) -> Void)?) {
+        let was = hears != nil
+        hears = heard
+        if was != (heard != nil) { bridge.page_listen(id, heard != nil) }
+    }
+}
+
 extension ChromiumPage: @MainActor PageMediaSource {
     func mediaChanged(_ new: SelancarMediaState) {
         media = new.is_there ? PageMedia(new, told: Date()) : nil

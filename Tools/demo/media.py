@@ -5,9 +5,12 @@ film, /media/aside a small film beside a text, /media/live a stream without an e
 """
 import os
 import re
+import subprocess
+import tempfile
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "media")
 TYPES = {"mp4": "video/mp4", "m4s": "video/iso.segment", "m3u8": "application/vnd.apple.mpegurl", "aac": "audio/aac", "m4a": "audio/mp4"}
+TALK = "Welcome to the harbour. The tide comes in twice a day, and the boats leave with it in the morning."
 START = """<!doctype html><meta charset=utf-8><title>%s</title><style>
 :root { color-scheme: light dark } body { font: 16px/1.6 -apple-system; margin: 0; padding: 40px; min-height: 80vh }
 video { width: 100%%; max-width: 960px; background: #000; border-radius: 12px }</style><h1>%s</h1><output id=o></output>
@@ -24,6 +27,10 @@ const show = () => { const [title, one, two] = songs[now]; o.value = title;
   session.metadata = new MediaMetadata({ title, artist: 'Mira Santoso', artwork: [{ src: cover(one, two), sizes: '256x256', type: 'image/png' }] }) };
 on('nexttrack', () => { now = 1 - now; a.currentTime = 0; a.play(); show() }); on('previoustrack', () => { now = 1 - now; a.currentTime = 0; a.play(); show() });
 onclick = () => { show(); a.play() }</script>""",
+    "talk": START % ("Harbour talk", "The harbour") + "<img id=i width=600 height=300><audio id=a loop src='/media/talk.m4a'></audio><script>" + """
+const c = document.createElement('canvas'); c.width = 1200; c.height = 600; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1200, 600);
+g.fillStyle = '#123'; g.font = '96px sans-serif'; g.fillText('Boats leave', 90, 240); g.fillText('at seven', 90, 400); i.src = c.toDataURL();
+i.style = 'position:fixed;left:50%;top:50%;translate:-50% -50%'; onclick = () => a.play()</script>""",
     "plain": START % ("A plain sound", "A plain sound") + "<audio id=a loop src='/media/song.aac'></audio><script>onclick = () => a.play()</script>",
     "film": START % ("Dawn patrol", "Dawn patrol") + "<video id=v loop playsinline src='/media/film.mp4'></video><script>onclick = () => v.play()</script>",
     "spoken": START % ("The tide", "The tide") + """<video id=v loop playsinline src='/media/film.mp4'></video><script>onclick = () => v.play();
@@ -74,14 +81,32 @@ const records = async type => { if (!MediaRecorder.isTypeSupported(type)) return
 (async () => {
   const v = document.createElement('video'); for (const type of ['video/mp4; codecs="avc1.42E01E, mp4a.40.2"', 'video/mp4; codecs="avc1.640028"', 'audio/aac', 'audio/mp4; codecs="mp4a.40.5"', 'video/mp4; codecs="hvc1.1.6.L93.B0"', 'application/vnd.apple.mpegurl'])
     say('can play ' + type, v.canPlayType(type) || 'no');
-  await plays('film.mp4', source('film.mp4')); await plays('song.aac', source('song.aac')); await plays('song-he.m4a', source('song-he.m4a')); await plays('film.m3u8', source('film.m3u8'));
+  await plays('film.mp4', source('film.mp4')); await plays('song.aac', source('song.aac')); await plays('song-he.m4a', source('song-he.m4a')); await plays('talk.m4a', source('talk.m4a')); await plays('talk.aac', source('talk.aac')); await plays('talk-he.aac', source('talk-he.aac')); await plays('film.m3u8', source('film.m3u8'));
   await plays('MediaSource', async v => { const m = new MediaSource(); v.src = URL.createObjectURL(m); await new Promise(done => m.onsourceopen = done); const b = m.addSourceBuffer('video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
     for (const name of ['film-start.mp4', 'film-1.m4s', 'film-2.m4s', 'film-3.m4s', 'film-4.m4s', 'film-5.m4s', 'film-6.m4s']) { b.appendBuffer(await bytes(name)); await new Promise((done, no) => { b.onupdateend = done; b.onerror = () => no(m.readyState) }) } m.endOfStream() });
-  await decodes('decodes song.aac', 'song.aac'); await decodes('decodes song-he.m4a', 'song-he.m4a'); await decodes('decodes film.mp4', 'film.mp4');
+  await decodes('decodes song.aac', 'song.aac'); await decodes('decodes song-he.m4a', 'song-he.m4a'); await decodes('decodes talk.m4a', 'talk.m4a'); await decodes('decodes film.mp4', 'film.mp4');
   await call(); await records('video/mp4;codecs=avc1.42E01E,mp4a.40.2'); await records('video/webm;codecs=vp8,opus');
   document.title = 'Codecs done';
 })()</script>""",
 }
+
+
+SPOKEN = {"talk.m4a": "m4a", "talk.aac": "aac", "talk-he.aac": "he"}
+
+
+def spoken(kind):
+    """What /media/talk says, made by the Mac's own voice, so no sound of anybody lies in the repository. It is as small
+    as a voice message: 22 kHz, one channel."""
+    path = os.path.join(tempfile.gettempdir(), f"selancar-talk-{kind}")
+    if not os.path.exists(path):
+        new = f"{path}-{os.getpid()}.m4a"
+        subprocess.run(["say", "-v", "Samantha", "-o", new, "--data-format=aac", TALK], check=True)
+        if kind != "m4a":
+            form = ["aac"] if kind == "aac" else ["aach@44100", "-c", "2"]
+            subprocess.run(["afconvert", "-f", "adts", "-d", *form, new, new + ".aac"], check=True)
+            new += ".aac"
+        os.replace(new, path)
+    return path
 
 
 def answer(handler, name):
@@ -89,9 +114,10 @@ def answer(handler, name):
     if name in PAGES:
         return handler.send(PAGES[name])
     kind = TYPES.get(name.rpartition(".")[2])
-    if not kind or not re.fullmatch(r"[a-z0-9.-]+", name) or not os.path.exists(os.path.join(FOLDER, name)):
+    path = spoken(SPOKEN[name]) if name in SPOKEN else os.path.join(FOLDER, name)
+    if not kind or not re.fullmatch(r"[a-z0-9.-]+", name) or not os.path.exists(path):
         return handler.send_error(404)
-    with open(os.path.join(FOLDER, name), "rb") as file:
+    with open(path, "rb") as file:
         body = file.read()
     part = re.fullmatch(r"bytes=(\d+)-(\d*)", handler.headers.get("Range") or "")
     start, end = (int(part[1]), min(int(part[2] or len(body) - 1), len(body) - 1)) if part else (0, len(body) - 1)
