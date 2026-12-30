@@ -654,10 +654,13 @@ final class EngineCheck {
         guard let engine = store.space.engine.extensions, let folder = LaunchOptions.value(after: "--tab-extension") else {
             return
         }
+        // They act on a page, so an empty tab has no buttons for them. A part before this one may have left one.
+        await show("page/0")
         let problem = await engine.loadExtension(at: URL(fileURLWithPath: folder))
         check("an extension loads", problem == nil, problem ?? "")
         let hasButton = await wait { self.shell.extensions.buttons.contains { $0.name == "Tab test" } }
-        check("its button is in the toolbar", hasButton, "room for \(window.stage.layout.visibleExtensions)")
+        let front = store.activePage?.url?.path() ?? "no page"
+        check("its button is in the toolbar", hasButton, "room for \(window.stage.layout.visibleExtensions), in front \(front)")
         guard hasButton else { return }
         store.open(pages.appending(path: "page/1"), activate: false, from: .keyboard)
         store.open(pages.appending(path: "page/2"), activate: false, from: .keyboard)

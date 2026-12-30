@@ -10,10 +10,17 @@ enum PictureText {
     /// finds nothing, the simple recognition looks too: it needs no such files, but knows only a few languages.
     /// - Returns: Nil when macOS could not look at it.
     static func read(_ picture: CGImage) async -> String? {
-        let live = ImageAnalyzer.isSupported ? await withLimit(.seconds(12), { await readLive(picture) }) : nil
-        if let live, !live.isEmpty { return live }
-        if let simple = await readSimply(picture), !simple.isEmpty { return simple }
-        return live
+        await words(
+            live: { ImageAnalyzer.isSupported ? await withLimit(.seconds(5), { await readLive(picture) }) : nil },
+            simple: { await readSimply(picture) })
+    }
+
+    /// Nothing found by the simple one alone is no answer, because it may only not know the language.
+    static func words(live: () async -> String?, simple: () async -> String?) async -> String? {
+        let first = await live()
+        if let first, !first.isEmpty { return first }
+        if let second = await simple(), !second.isEmpty { return second }
+        return first
     }
 
     private static func readLive(_ picture: CGImage) async -> String? {
@@ -51,11 +58,14 @@ extension ShellModel {
         [.doing(say("Copy Text from Picture")) { [weak self] in Task { await self?.copyText(from: picture) } }]
     }
 
-    func copyText(from picture: () async -> CGImage?, to board: NSPasteboard = .general) async {
+    func copyText(
+        from picture: () async -> CGImage?, to board: NSPasteboard = .general,
+        reading: (CGImage) async -> String? = PictureText.read
+    ) async {
         guard let picture = await picture() else {
             return notify(Notice(text: say("The picture could not be read"), kind: "pictureText"))
         }
-        guard let text = await PictureText.read(picture) else {
+        guard let text = await reading(picture) else {
             return notify(Notice(text: say("The picture could not be read"), kind: "pictureText"))
         }
         guard !text.isEmpty else { return notify(Notice(text: say("No text was found in this picture"), kind: "pictureText")) }

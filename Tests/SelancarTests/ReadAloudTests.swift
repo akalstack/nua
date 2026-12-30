@@ -126,6 +126,18 @@ extension AppTests {
             #expect(await PictureText.withLimit(.seconds(60)) { "at once" } == "at once")
         }
 
+        @Test func `the simple recognition helps when Live Text finds nothing`() async {
+            func found(_ live: String?, _ simple: String?) async -> String? {
+                await PictureText.words(live: { live }, simple: { simple })
+            }
+            let answers = [
+                await found("Boats", "8oats"), await found("", "Boats"), await found(nil, "Boats"),
+                // Nothing to read, and nobody could look.
+                await found("", ""), await found("", nil), await found(nil, ""), await found(nil, nil),
+            ]
+            #expect(answers == ["Boats", "Boats", "Boats", "", "", nil, nil])
+        }
+
         @Test func `the words of a picture are copied`() async throws {
             let (shell, _) = testWindow()
             let board = NSPasteboard(name: .init("words of a picture"))
@@ -147,8 +159,11 @@ extension AppTests {
             // Live Text says that there are no words while macOS prepares its files again. Then this one has them.
             let boats = try #require(picture("Boats leave"))
             #expect(await PictureText.readSimply(boats)?.trimmed == "Boats leave")
-            await shell.copyText(from: { picture("") }, to: board)
+            // What each of them finds in an empty picture depends on what macOS has ready.
+            await shell.copyText(from: { boats }, to: board) { _ in "" }
             #expect(shell.notice?.text == say("No text was found in this picture"))
+            await shell.copyText(from: { boats }, to: board) { _ in nil }
+            #expect(shell.notice?.text == say("The picture could not be read"))
             #expect(board.string(forType: .string) == words, "what was copied before stays")
         }
     }
