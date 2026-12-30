@@ -11,6 +11,7 @@ Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 3. Keep a second copy of the key for updates in your password manager.
 4. **See one notification.** Allow a site to notify, say Allow when macOS asks, and click what comes: once with Selancar in front, once behind another app, once with every window closed. Messages do arrive on the signed app, but nobody has seen one on the screen or clicked it. [What was seen](stage-4x-notifications.md#seen-working-on-the-signed-app). Until then the website and the changelog call notifications unfinished.
 5. Use it for a day with your own sites and one real AI: import, sign in, a call with camera and microphone. A program tried all of that with made-up pages only.
+6. Bring the Mac's sound service back: plug the webcam in again or restart. On 2026-12-30 no browser on it got a microphone, Google Chrome neither, so the check of calls could not end. See [release-0.1.0.md](release-0.1.0.md).
 
 **Soon after:** decide who watches Chromium's security releases, and on which machine they are built. The first fixes usually come within a week.
 

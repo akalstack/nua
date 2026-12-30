@@ -1,6 +1,6 @@
 # Releasing Selancar
 
-Nothing has been published yet. `scripts/release.sh` prepares a release and never uploads one. That last step is always done by a person.
+Nothing has been published yet. What was checked for 0.1.0, and its exact commands, are in [release-0.1.0.md](release-0.1.0.md). `scripts/release.sh` prepares a release and never uploads one. That last step is always done by a person.
 
 ## Practice, without any account
 
