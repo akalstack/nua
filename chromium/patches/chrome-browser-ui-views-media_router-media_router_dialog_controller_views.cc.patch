@@ -1,0 +1,24 @@
+diff --git a/chrome/browser/ui/views/media_router/media_router_dialog_controller_views.cc b/chrome/browser/ui/views/media_router/media_router_dialog_controller_views.cc
+index 5a1b3014e9..d10677a7c7 100644
+--- a/chrome/browser/ui/views/media_router/media_router_dialog_controller_views.cc
++++ b/chrome/browser/ui/views/media_router/media_router_dialog_controller_views.cc
+@@ -31,6 +31,7 @@
+ #include "content/public/browser/navigation_controller.h"
+ #include "content/public/browser/web_contents.h"
+ #include "content/public/browser/web_contents_delegate.h"
++#include "selancar/hooks.h"
+ #include "ui/base/interaction/element_tracker.h"
+ #include "ui/display/types/display_constants.h"
+ #include "ui/views/bubble/bubble_anchor.h"
+@@ -56,6 +57,11 @@ MediaRouterDialogControllerViews::~MediaRouterDialogControllerViews() {
+ 
+ bool MediaRouterDialogControllerViews::ShowMediaRouterDialogForPresentation(
+     std::unique_ptr<StartPresentationContext> context) {
++  // Selancar: the interface draws it.
++  if (const auto cast = selancar::GetHooks().cast_from_page) {
++    cast(initiator(), std::move(context));
++    return true;
++  }
+   // Block tab fullscreen to prevent UI spoofing. The GMC device picker is a
+   // trusted browser surface that should not coexist with attacker-controlled
+   // fullscreen content.

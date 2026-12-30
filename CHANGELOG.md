@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.1
+
+**New**
+- **Tasks go to your AI, searches to the search engine.** Words such as "try", "log in" or "coba" are understood better, and Selancar learns when you switch. Settings > Search has a choice for what Return does: automatic, always search or always ask AI
+- **An import says where it goes.** Choose the browser and profile it comes from, and the profile in Selancar it goes into, or a new one. It goes on when you close its card
+- **AirPlay for YouTube.** View > AirPlay opens the page again in the player of macOS, at the same place, where YouTube has its own AirPlay button. You may have to sign in again, and extensions and ad blocking are off there. Not tried with a real TV
+- **Google Cast.** View > Cast shows a whole tab on a TV with Google Cast, or lets the TV play what a site such as YouTube casts by itself. Selancar only looks for devices while you use it. Showing a tab was tried with a test receiver on a Mac. Nothing was tried with a real device
+
+**Better**
+- Importing and choosing a search engine are small cards now, not a whole window that looked like the first setup
+- One thin line goes around the toolbar and the page, the same on every site
+- An earlier chat in the suggestions says that it goes on with that chat, and the same search is not listed twice
+
+**Fixed**
+- The `selancar` command no longer touches a file of the app you use every day
+- A skill that you removed and added again right away stays
+
 ## 0.1.0
 
 The first version, a beta. For Macs with Apple silicon and macOS 14 or later.

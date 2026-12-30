@@ -29,7 +29,7 @@ These need the owner.
 ## Every release
 
 ```sh
-export SELANCAR_VERSION=0.1.0
+export SELANCAR_VERSION=0.1.1
 export SELANCAR_CHROMIUM=arm64                      # with our Chromium
 export SELANCAR_NOTARY_KEY=~/somewhere-safe/AuthKey.p8
 export SELANCAR_NOTARY_KEY_ID=...
@@ -66,7 +66,7 @@ The commit has to be clean. The app and the dmg go to Apple's notary service and
 Only with the owner's yes. The files first and `appcast.xml` last, because the feed must not name a file that does not exist yet. One file can have up to 300 MB.
 
 ```sh
-v=0.1.0
+v=0.1.1
 cd build/release
 wrangler r2 object put selancar-downloads/Selancar-$v-arm64.dmg --file Selancar-$v-arm64.dmg --content-type application/x-apple-diskimage --remote
 curl -sI "https://selancar-downloads.akalstack.com/Selancar-$v-arm64.dmg?check" | head -1    # has to say 200

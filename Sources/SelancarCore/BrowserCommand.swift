@@ -11,7 +11,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
     case toggleSidebar, switchSidebarSide, widenSidebar, narrowSidebar, toggleTabLayout, toggleTabSize
     case newWindow, newPrivateWindow, closeWindow, toggleFullScreen
     case toggleBookmark, showBookmarks, showHistory, showDownloads
-    case find, findNext, findPrevious, readerView, readAloud, translatePage, showPlayer, floatVideo, airPlay, liveCaptions,
+    case find, findNext, findPrevious, readerView, readAloud, translatePage, showPlayer, floatVideo, airPlay, cast, liveCaptions,
         zoomIn, zoomOut, actualSize, printPage,
         sharePage,
         takePicture,
@@ -169,7 +169,12 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
         case .airPlay:
             (
                 say("AirPlay"), "airplay.video", nil,
-                say(search: "cast tv television speaker homepod chromecast send video to device")
+                say(search: "tv television speaker homepod send video to device")
+            )
+        case .cast:
+            (
+                say("Cast…"), "tv", nil,
+                say(search: "chromecast google cast tv television speaker send video tab to device")
             )
         case .liveCaptions:
             (
@@ -359,7 +364,7 @@ public enum BrowserCommand: String, CaseIterable, Sendable {
         case .openAddress, .back, .forward, .reload, .copyAddress, .makeQuickLink, .installApp, .showMacros, .recordMacro,
             .newMacro,
             .toggleBookmark, .readerView, .readAloud, .translatePage,
-            .showPlayer, .floatVideo, .airPlay, .liveCaptions,
+            .showPlayer, .floatVideo, .airPlay, .cast, .liveCaptions,
             .find, .findNext,
             .findPrevious, .zoomIn,
             .zoomOut,

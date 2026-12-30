@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/media/router/discovery/mdns/cast_media_sink_service_impl.h b/chrome/browser/media/router/discovery/mdns/cast_media_sink_service_impl.h
+index acf84d8843..25b1a9bc9f 100644
+--- a/chrome/browser/media/router/discovery/mdns/cast_media_sink_service_impl.h
++++ b/chrome/browser/media/router/discovery/mdns/cast_media_sink_service_impl.h
+@@ -105,6 +105,9 @@ class CastMediaSinkServiceImpl : public MediaSinkServiceBase,
+   // |cast_sinks|: list of sinks found by current round of mDNS discovery.
+   void OpenChannelsNow(const std::vector<MediaSinkInternal>& cast_sinks);
+ 
++  // Selancar: no connection is made while it is stopped, as it is before the first search, and the ones there are end.
++  void SetStopped(bool stopped);
++
+   // Called by CastMediaSinkService to set |allow_all_ips_|.
+   void SetCastAllowAllIPs(bool allow_all_ips);
+ 
+@@ -137,6 +140,7 @@ class CastMediaSinkServiceImpl : public MediaSinkServiceBase,
+       const MediaSinkInternal& sink);
+ 
+  private:
++  bool is_stopped_ = true;
+   friend class CastMediaSinkServiceImplTest;
+   FRIEND_TEST_ALL_PREFIXES(CastMediaSinkServiceImplTest,
+                            TestOnChannelOpenSucceeded);

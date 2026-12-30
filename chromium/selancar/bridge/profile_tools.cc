@@ -39,7 +39,6 @@ void KeepToItself(Profile* profile) {
            ::prefs::kSigninAllowedOnNextStartup,
            translate::prefs::kOfferTranslateEnabled,
            embedder_support::kAlternateErrorPagesEnabled,
-           prefs::kEnableMediaRouter,
            // Reports about dangerous pages. The warnings themselves stay.
            prefs::kSafeBrowsingScoutReportingEnabled,
            // The code on the back of a card.

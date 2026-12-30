@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 // Change it with every change to this file. The engine refuses an interface with another version.
-#define SELANCAR_BRIDGE_VERSION 31
+#define SELANCAR_BRIDGE_VERSION 32
 
 // The same number that extensions see as the tab's id. 0 is no page.
 typedef int32_t SelancarPageID;
@@ -462,12 +462,15 @@ typedef struct SelancarClient {
                     const char* text);
   void (*form_question_ended)(void* context, uint64_t id);
   // A question with steps, for a passkey or a device. Again with the same id when it changes. As JSON: "kind" is
-  // "passkey" or "device"; "title", "detail", "problem"; "accept", "cancel" and "other" are names of buttons that are
+  // "passkey", "device" or "cast"; "title", "detail", "problem"; "accept", "cancel" and "other" are names of buttons that are
   // there; "canAccept", "isBusy"; "field" is "pin" or "newPin"; "code" is for a QR code; "isElsewhere" when macOS asks by
   // itself; "staysHere" when the new passkey stays on this Mac; "rows": [{"title", "detail", "kind", "isConnected",
-  // "isOfThisMac"}].
+  // "isOfThisMac", "state"}]. For "cast", "state" is "ready", "connecting", "casting", "stopping" or "failed", and "casts" is
+  // "site" or "tab" where the site offers a video of its own and "other" changes between them. Its words are the interface's.
   void (*sheet_shown)(void* context, SelancarPageID page, uint64_t id, const char* json);
   void (*sheet_closed)(void* context, uint64_t id);
+  // What is cast from a profile with Google Cast: [{"id", "device": its name}]. Empty when it ended.
+  void (*casting_changed)(void* context, SelancarProfileID profile, const char* json);
   // What is saved, or never saved, has changed.
   void (*passwords_changed)(void* context, SelancarProfileID profile);
   // With SELANCAR_PASSWORDS_OTHER only. The person is in a field for signing in to `site`. `request` is for
@@ -844,6 +847,10 @@ typedef struct SelancarEngine {
   void (*form_answer)(uint64_t id, bool yes);
   // Only for a press of the person.
   void (*sheet_act)(uint64_t id, SelancarSheetAction action, int index, const char* text);
+  // Opens the list of Google Cast for this tab, a sheet of the kind "cast". Devices are looked for until it is closed and
+  // nothing is cast.
+  void (*cast_open)(SelancarPageID page);
+  void (*cast_stop)(SelancarProfileID profile, const char* id);
   // The passkeys of this Mac: {"hasPlace": whether this build can keep any, "count": all of them, "passkeys": [{"id", "site",
   // "name", "display"}]}, without those that a site wanted to be found only by their number. Never a key.
   void (*passkeys_list)(SelancarProfileID profile, SelancarTextDone done, void* context);

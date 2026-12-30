@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/media_router/BUILD.gn b/chrome/browser/ui/views/media_router/BUILD.gn
+index 7235ef28cf..dd5dac6eca 100644
+--- a/chrome/browser/ui/views/media_router/BUILD.gn
++++ b/chrome/browser/ui/views/media_router/BUILD.gn
+@@ -70,6 +70,7 @@ source_set("impl") {
+ 
+   deps = [
+     ":media_router",
++    "//selancar:hooks",
+     "//chrome/app:command_ids",
+     "//chrome/app/vector_icons",
+     "//chrome/browser/content_settings",

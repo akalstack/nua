@@ -1625,13 +1625,16 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 - Not in a private window, and not in a profile with a proxy: the player of macOS connects by itself, and the TV loads the video too.
 - Nobody has tried it with a TV or a speaker yet. Checked is that the video is found, that Apple's player loads it, and that nothing plays before a device is chosen.
 
-**Google Cast: what it would connect to**, if the owner wants it for YouTube as well
-- On a click: a question to every device in the local network (mDNS for `_googlecast._tcp`, and SSDP to 239.255.255.250). On the Mac Chromium asks only after a click on Cast, and macOS asks the person first whether Selancar may look in the local network. From then on it repeats until Selancar quits.
-- To the chosen device: a TLS connection on port 8009, and the encrypted picture and sound of the tab over UDP. Nothing of that leaves the local network.
-- The device itself loads its receiver from Google, and for videos of a site the player of that site. So Google knows that the device is used, as with every Chromecast.
-- Sites that offer Cast themselves load Google's script from gstatic.com, as they do today in every browser. With Cast on, that script finds something to talk to.
-- No closed part of Google is needed: all of it is in Chromium under the BSD license. The certificates that prove a real device are in there too. "Google Cast" is a brand of Google, so the button would only say **Cast**.
-- To do, if it is wanted: the switch, a button and a list of devices in our look, one line on the privacy page, and a try with a real device.
+**Google Cast**
+- The devices are Chromium's part (`media_router`), and the list is our own card, `bridge/cast.cc` and `SheetCard`. "Google Cast" is a brand of Google, so the menu only says **Cast**.
+- **Nothing looks for devices before the list is open.** Then the Mac asks its network for `_googlecast._tcp` (mDNS). It ends when the list is closed and nothing is cast, and all connections to devices end with it. Chromium itself would go on until it quits, so this is a patch of ours. DIAL, the older way with a question every two minutes, and showing pages on a second screen are left out.
+- macOS asks once whether Selancar may look in the local network. Until it may, the card says so and leads to System Settings.
+- **The site by itself:** where a site has Cast, such as YouTube, the device loads the video from the site, and its player from Google. So Google knows that the device is used, as with every Chromecast. The site's own button opens the same list. It only shows up while Selancar looks, because before nobody knows whether there is a device.
+- **The whole tab:** picture and sound go encrypted over UDP from this Mac to the device, and nothing of it leaves the local network.
+- A card at the lower edge of every page of the profile says where something is cast, and ends it. AI cannot open the list or answer it.
+- Not in private windows, where sites see no Cast at all, and not in a profile with a proxy, because the device would go past it.
+- **Tried on 2026-12-30** with `make test ONLY=engine/cast`. A receiver from the same source as Chromium ran on this Mac, at a known address: a tab and its sound arrived, decoded and looked at, nobody was asked before the list opened, and nothing went to it after the end. **Not tried:** a real device, the search in a real network (macOS asks for it, and only a person can answer), and a site that casts by itself. Its button does open our list.
+
 
 **Sites as apps**
 - They are Chromium's own app shims: a small app in `~/Applications/Selancar Apps` with the icon of the site, its own process, window, Dock icon and menu bar. It uses the sign-ins of the profile it was made in. A private window has none.
@@ -1680,7 +1683,7 @@ Asked for by the owner on 2026-12-30, after a first day with 0.1.0: "add all to 
 - [x] In the first setup To is only there with several profiles. No new way to import passwords (the owner, 2026-12-25).
 
 **The rest**
-- [ ] **Google Cast,** see the findings below. A **Cast** button and our own list, for sites that offer it and for a whole tab. Nothing looks for devices before the click. Not in private windows. On the privacy page.
+- [x] **Google Cast.** **View > Cast** opens our own list of devices, for the whole tab and for what a site casts by itself. See below.
 - [x] **AirPlay for YouTube.** In the engine of the Mac YouTube shows its own AirPlay button, tried with the real site on 2026-12-30. **View > AirPlay** offers to open the page again there, from the same second, and says before that signing in may be needed again and that extensions and ad blocking are off there. A button brings the page back. Nothing is remembered for the site. Only for YouTube, because no other site was looked at, and not for a private window or a profile with a proxy. Sending to a real device was not tried.
 - [x] **One outline around toolbar and page,** seen by the owner on 2026-12-30: the thin line stopped where the page began, so the toolbar looked like a box of its own. Now one line lies above the page, in a solid color, the same on every site, side by side, around a full chat and in a peek.
 - [x] A start with `--scratch` and the command `selancar` leave `Crashpad` in the person's folder alone. Chromium has its own setting for the place, so no patch was needed.

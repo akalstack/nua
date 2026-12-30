@@ -1,9 +1,9 @@
 import Foundation
 
-/// A question of the engine that has steps: signing in with a passkey, or the choice of a device. Only the person answers
+/// A question of the engine that has steps: signing in with a passkey, the choice of a device, or where to cast. Only the person answers
 /// it. AI has no way to.
 public struct PageSheet: Equatable, Decodable, Sendable {
-    public enum Kind: String, Decodable, Sendable { case passkey, device }
+    public enum Kind: String, Decodable, Sendable { case passkey, device, cast }
     public enum Field: String, Decodable, Sendable {
         /// The number of a security key.
         case pin
@@ -11,13 +11,16 @@ public struct PageSheet: Equatable, Decodable, Sendable {
         case newPin
     }
     public struct Row: Equatable, Decodable, Sendable {
-        public enum Kind: String, Decodable, Sendable { case phone, key, mac, passkey, password, device }
+        public enum Kind: String, Decodable, Sendable { case phone, key, mac, passkey, password, device, screen, speaker }
+        /// Of a device of Google Cast.
+        public enum State: String, Decodable, Sendable { case ready, connecting, casting, stopping, failed }
         public var title: String
         public var detail: String
         public var kind: Kind
         public var isConnected: Bool?
         /// A passkey that is on this Mac.
         public var isOfThisMac: Bool?
+        public var state: State?
         public init(title: String, detail: String = "", kind: Kind) {
             (self.title, self.detail, self.kind) = (title, detail, kind)
         }
@@ -40,6 +43,9 @@ public struct PageSheet: Equatable, Decodable, Sendable {
     public var field: Field?
     /// For the camera of a phone.
     public var code: String?
+    /// What goes to a device of Google Cast. Nil where the site offers nothing of its own.
+    public enum Casts: String, Decodable, Sendable { case site, tab }
+    public var casts: Casts?
     public var rows: [Row]
 
     public init(kind: Kind, title: String, rows: [Row] = []) { (self.kind, self.title, self.rows) = (kind, title, rows) }

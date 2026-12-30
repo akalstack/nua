@@ -117,6 +117,7 @@ final class EnginePair: BrowserEngine {
     var extensions: (any ExtensionEngine)? { main.extensions }
     var passwords: (any PasswordEngine)? { main.passwords }
     var forms: (any FormEngine)? { main.forms }
+    var cast: (any CastEngine)? { main.cast }
     var blocking: (any BlockingEngine)? { main.blocking }
     var bookmarks: (any BookmarkEngine)? { main.bookmarks }
     var siteApps: (any SiteAppEngine)? { main.siteApps }

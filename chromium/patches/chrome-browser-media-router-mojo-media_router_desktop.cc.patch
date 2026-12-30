@@ -1,0 +1,26 @@
+diff --git a/chrome/browser/media/router/mojo/media_router_desktop.cc b/chrome/browser/media/router/mojo/media_router_desktop.cc
+index c8825f6cb2..b3bdec9733 100644
+--- a/chrome/browser/media/router/mojo/media_router_desktop.cc
++++ b/chrome/browser/media/router/mojo/media_router_desktop.cc
+@@ -357,8 +357,7 @@ void MediaRouterDesktop::OnUserGesture() {
+     return;
+   }
+ 
+-  if (media_sink_service_->MdnsDiscoveryStarted() &&
+-      media_sink_service_->DialDiscoveryStarted()) {
++  if (media_sink_service_->MdnsDiscoveryStarted()) {
+     DiscoverSinksNow();
+   } else {
+     GetLogger()->LogInfo(
+@@ -811,9 +810,9 @@ void MediaRouterDesktop::InitializeMediaRouteProviders() {
+         }));
+   }
+ 
+-  InitializeWiredDisplayMediaRouteProvider();
++  // Selancar: only Google Cast. A second screen would be a window of Chrome's own, and DIAL would look for devices again and
++  // again.
+   InitializeCastMediaRouteProvider();
+-  InitializeDialMediaRouteProvider();
+   if (RedirectionMediaRouteProviderEnabled()) {
+     InitializeRedirectionMediaRouteProvider();
+   }

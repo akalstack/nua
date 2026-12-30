@@ -17,6 +17,12 @@ extension ShellModel {
     }
 
     func take(_ shown: PageSheet, id: UInt64, of page: PageModel) {
+        // The device would load the page beside the proxy.
+        if shown.kind == .cast, space.proxy.isOn {
+            notify(Notice(text: say("Casting does not work in a profile with a proxy"), kind: "cast"))
+            (page.engine as? any SheetPage)?.reply(.cancel, to: id)
+            return
+        }
         let shown = shown.inOurWords
         let isNew = page.sheet?.id != id || page.sheet?.shown.title != shown.title
         withAnimation(motion.morph(.entry)) { page.sheet = PageModel.Sheet(id: id, shown: shown) }
@@ -31,12 +37,35 @@ extension PageSheet {
         for index in new.rows.indices {
             if new.rows[index].kind == .mac { new.rows[index].title = say("This Mac") }
             if new.rows[index].isOfThisMac == true { new.rows[index].detail = say("This Mac") }
+            if let state = new.rows[index].state { new.rows[index].detail = Self.words(for: state) }
         }
+        guard kind == .cast else { return new }
+        new.title = say("Cast to a Device")
+        new.cancel = say("Close")
+        new.detail =
+            if problem != nil { nil } else if rows.isEmpty {
+                say("Looking for devices with Google Cast. They have to be in the same network as this Mac.")
+            } else if casts == .site {
+                say("The device plays this by itself, from the internet.")
+            } else {
+                say("The device shows this tab and plays its sound.")
+            }
+        new.other = casts.map { $0 == .site ? say("Cast the Whole Tab") : say("Cast Only the Video") }
         return new
+    }
+
+    private static func words(for state: Row.State) -> String {
+        switch state {
+        case .ready: ""
+        case .connecting: say("Connecting…")
+        case .casting: say("Click to stop")
+        case .stopping: say("Ending…")
+        case .failed: say("Did not work. Try again")
+        }
     }
 }
 
-/// Signing in with a passkey, or choosing one device. The words come from the engine, in the language of the person.
+/// Signing in with a passkey, or choosing a device. The words for the first two kinds come from the engine, in the language of the person.
 struct SheetCard: View {
     let shell: ShellModel
     let page: PageModel
@@ -75,17 +104,26 @@ struct SheetCard: View {
         switch shown.problem {
         case "bluetoothOff": say("Bluetooth is off. Turn it on in Control Center or System Settings.")
         case "bluetoothForbidden": say("macOS does not let Selancar use Bluetooth. You can change that in System Settings.")
+        case "networkForbidden":
+            say(
+                "Selancar needs your yes in macOS to look for devices in your network. You can give it in System Settings, under Privacy & Security > Local Network."
+            )
         case let words: words
         }
     }
 
     private var symbol: String {
         if shown.problem?.isEmpty == false { return "exclamationmark.triangle" }
-        return shown.kind == .device ? "cable.connector" : "person.badge.key.fill"
+        return switch shown.kind {
+        case .passkey: "person.badge.key.fill"
+        case .device: "cable.connector"
+        case .cast: "tv"
+        }
     }
 
     private var accept: String? {
-        shown.kind == .device ? shown.problem == "bluetoothForbidden" ? say("Open System Settings") : nil : shown.accept
+        if shown.kind == .passkey { return shown.accept }
+        return ["bluetoothForbidden", "networkForbidden"].contains(shown.problem) ? say("Open System Settings") : nil
     }
     private var canAccept: Bool {
         guard shown.kind == .passkey else { return true }
@@ -161,10 +199,19 @@ struct SheetCard: View {
         case .passkey: "person.badge.key"
         case .password: "key"
         case .device: "cable.connector"
+        case .screen: "tv"
+        case .speaker: "hifispeaker"
         }
     }
 
-    private func answer(_ answer: PageSheet.Answer) { shell.answer(sheet, of: page, answer) }
+    private func answer(_ answer: PageSheet.Answer) {
+        // Chromium has no way there.
+        if shown.kind == .cast, case .accept = answer {
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork")!)
+            return shell.answer(sheet, of: page, .cancel)
+        }
+        shell.answer(sheet, of: page, answer)
+    }
 }
 
 /// Dark on light in every theme, because a camera reads it.

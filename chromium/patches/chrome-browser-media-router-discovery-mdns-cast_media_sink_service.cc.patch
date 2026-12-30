@@ -1,0 +1,36 @@
+diff --git a/chrome/browser/media/router/discovery/mdns/cast_media_sink_service.cc b/chrome/browser/media/router/discovery/mdns/cast_media_sink_service.cc
+index eb532f09b9..83d8148484 100644
+--- a/chrome/browser/media/router/discovery/mdns/cast_media_sink_service.cc
++++ b/chrome/browser/media/router/discovery/mdns/cast_media_sink_service.cc
+@@ -125,6 +125,9 @@ void CastMediaSinkService::StartMdnsDiscovery() {
+     return;
+   }
+ 
++  impl_->task_runner()->PostTask(
++      FROM_HERE, base::BindOnce(&CastMediaSinkServiceImpl::SetStopped,
++                                base::Unretained(impl_.get()), false));
+   dns_sd_registry_ = DnsSdRegistry::GetInstance();
+   dns_sd_registry_->AddObserver(this);
+   dns_sd_registry_->RegisterDnsSdListener(kCastServiceType);
+@@ -133,6 +136,21 @@ void CastMediaSinkService::StartMdnsDiscovery() {
+       kLoggerComponent, "mDNS discovery started.", "", "", "");
+ }
+ 
++void CastMediaSinkService::StopMdnsDiscovery() {
++  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
++  if (!dns_sd_registry_) {
++    return;
++  }
++  DnsSdRegistry* const registry = dns_sd_registry_;
++  dns_sd_registry_ = nullptr;
++  registry->RemoveObserver(this);
++  registry->UnregisterDnsSdListener(kCastServiceType);
++  cast_sinks_.clear();
++  impl_->task_runner()->PostTask(
++      FROM_HERE, base::BindOnce(&CastMediaSinkServiceImpl::SetStopped,
++                                base::Unretained(impl_.get()), true));
++}
++
+ bool CastMediaSinkService::MdnsDiscoveryStarted() const {
+   return dns_sd_registry_ != nullptr;
+ }

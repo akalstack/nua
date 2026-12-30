@@ -38,6 +38,8 @@ final class Space {
     @ObservationIgnored let archive: PageArchive
     /// Nil when there is only one engine.
     let playback: Playback?
+    /// What goes to a device with Google Cast now.
+    private(set) var castings: [Casting] = []
 
     /// - Parameters:
     ///   - folder: Nil keeps nothing on the disk.
@@ -84,6 +86,7 @@ final class Space {
         archive = PageArchive(folder: folder?.appending(path: "Pages", directoryHint: .isDirectory))
         sites.tellPermissions(engine, isPrivate: isPrivate)
         sites.tellDevices(engine)
+        engine.cast?.castingChanged = { [weak self] in self?.castings = $0 }
         // Not for private windows: their engine can share these lists with the one of the profile.
         if !isPrivate {
             self.downloads.didForget = { [weak engine] in engine?.forgetDownloads($0) }

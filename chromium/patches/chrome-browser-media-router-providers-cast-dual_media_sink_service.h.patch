@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/media/router/providers/cast/dual_media_sink_service.h b/chrome/browser/media/router/providers/cast/dual_media_sink_service.h
+index 87c7c1a441..c19cf70e2d 100644
+--- a/chrome/browser/media/router/providers/cast/dual_media_sink_service.h
++++ b/chrome/browser/media/router/providers/cast/dual_media_sink_service.h
+@@ -89,6 +89,8 @@ class DualMediaSinkService {
+   virtual void StartDiscovery();
+   // Starts mDNS discovery on `cast_media_sink_service_` if it has not already
+   // started.
++  // Selancar: nothing looks for devices after that, and no device stays connected.
++  void StopDiscovery();
+   virtual void StartMdnsDiscovery();
+   // Starts DIAL discovery on `dial_media_sink_service_` if it has not already
+   // started.

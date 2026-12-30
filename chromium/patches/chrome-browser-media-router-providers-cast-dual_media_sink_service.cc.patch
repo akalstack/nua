@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/media/router/providers/cast/dual_media_sink_service.cc b/chrome/browser/media/router/providers/cast/dual_media_sink_service.cc
+index fea57ab793..36d5202f06 100644
+--- a/chrome/browser/media/router/providers/cast/dual_media_sink_service.cc
++++ b/chrome/browser/media/router/providers/cast/dual_media_sink_service.cc
+@@ -71,8 +71,15 @@ void DualMediaSinkService::DiscoverSinksNow() {
+ 
+ void DualMediaSinkService::StartDiscovery() {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
++  // Selancar: without DIAL.
+   StartMdnsDiscovery();
+-  StartDialDiscovery();
++}
++
++void DualMediaSinkService::StopDiscovery() {
++  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
++  if (cast_media_sink_service_) {
++    cast_media_sink_service_->StopMdnsDiscovery();
++  }
+ }
+ 
+ void DualMediaSinkService::StartMdnsDiscovery() {

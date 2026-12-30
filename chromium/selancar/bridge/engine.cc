@@ -90,6 +90,7 @@
 #include "selancar/bridge/site_data.h"
 #include "selancar/bridge/site_permissions.h"
 #include "selancar/bridge/forms.h"
+#include "selancar/bridge/cast.h"
 #include "selancar/bridge/sheets.h"
 #include "selancar/bridge/suggestion_list.h"
 #include "selancar/bridge/whole_picture.h"
@@ -691,6 +692,8 @@ const SelancarEngine kTable = {
     .password_fill = &Passwords::FillOther,
     .form_answer = &Forms::Answer,
     .sheet_act = &Sheet::Act,
+    .cast_open = [](SelancarPageID id) { WithPage(id, [](Page& page) { Cast::Open(page.contents()); }); },
+    .cast_stop = [](SelancarProfileID id, const char* route) { Cast::Stop(Engine::Get().ProfileOf(id), route); },
     .passkeys_list =
         [](SelancarProfileID id, SelancarTextDone done, void* context) {
           Passkeys::List(Engine::Get().ProfileOf(id), done, context);

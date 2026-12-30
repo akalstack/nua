@@ -399,6 +399,8 @@ public protocol BrowserEngine: AnyObject {
     var blocking: (any BlockingEngine)? { get }
     /// Addresses and cards that it fills into forms.
     var forms: (any FormEngine)? { get }
+    /// Nil when it cannot cast, as in a private window.
+    var cast: (any CastEngine)? { get }
     /// The copy of the bookmarks that extensions see. Nil when the engine has none, as for a private window.
     var bookmarks: (any BookmarkEngine)? { get }
     /// Sites with a window of their own. Nil when the engine cannot make any, as for a private window.
@@ -495,6 +497,7 @@ extension BrowserEngine {
     public var passwords: (any PasswordEngine)? { nil }
     public var blocking: (any BlockingEngine)? { nil }
     public var forms: (any FormEngine)? { nil }
+    public var cast: (any CastEngine)? { nil }
     public var bookmarks: (any BookmarkEngine)? { nil }
     public var siteApps: (any SiteAppEngine)? { nil }
     public func arrange(_ pages: [any PageEngine], pinnedCount: Int, active: (any PageEngine)?, in window: NSWindow) {}

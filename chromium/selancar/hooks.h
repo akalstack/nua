@@ -61,6 +61,10 @@ namespace gfx {
 class RectF;
 }
 
+namespace media_router {
+class StartPresentationContext;
+}
+
 namespace net {
 class AuthChallengeInfo;
 class AuthCredentials;
@@ -172,6 +176,9 @@ struct Hooks {
   bool (*app_is_whole)() = nullptr;
   base::OnceClosure (*show_device_sheet)(content::RenderFrameHost* owner,
                                          std::unique_ptr<permissions::ChooserController> controller) = nullptr;
+  // Instead of Chromium's window for Google Cast, when a site opens it.
+  void (*cast_from_page)(content::WebContents* contents,
+                         std::unique_ptr<media_router::StartPresentationContext> context) = nullptr;
 
   // Instead of Chromium's dialog. `contents` can be null.
   void (*ask_about_extension)(content::WebContents* contents,

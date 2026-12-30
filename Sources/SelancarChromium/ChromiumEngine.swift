@@ -33,6 +33,8 @@ public final class ChromiumEngine: BrowserEngine {
     public var extensions: (any ExtensionEngine)? { self }
     public var passwords: (any PasswordEngine)? { self }
     public var forms: (any FormEngine)? { self }
+    public var cast: (any CastEngine)? { isPrivate ? nil : self }
+    public var castingChanged: ([Casting]) -> Void = { _ in }
     public var blocking: (any BlockingEngine)? { self }
     /// Private windows show extensions the ones of their profile.
     public var bookmarks: (any BookmarkEngine)? { isPrivate ? nil : self }
@@ -863,6 +865,10 @@ private final class Session {
         }
         client.sheet_closed = { context, id in
             for engine in Session.from(context).engines.values { engine.tellAll(.sheetClosed(id)) }
+        }
+        client.casting_changed = { context, profile, json in
+            let all = try? JSONDecoder().decode([Casting].self, from: Data(String(cString: json!).utf8))
+            Session.from(context).engines[profile]?.castingChanged(all ?? [])
         }
         client.passwords_changed = { Session.from($0).engines[$1]?.passwordsChanged() }
         client.password_field_focused = { context, page, request, site, field, isCode in

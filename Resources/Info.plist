@@ -11,7 +11,7 @@
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundleName</key><string>Selancar</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>0.1.0</string>
+	<key>CFBundleShortVersionString</key><string>0.1.1</string>
 	<key>CFBundleVersion</key><string>1</string>
 	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key><string>14.0</string>
@@ -22,6 +22,8 @@
 	<key>NSCalendarsFullAccessUsageDescription</key><string>The card beside a pinned calendar shows your next events. They stay on this Mac, and AI does not see them.</string>
 	<key>NSAudioCaptureUsageDescription</key><string>When you share your screen or a window, its sound can be shared too.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key><string>Your phone can sign you in to a site with a passkey, and has to be near for that.</string>
+	<key>NSLocalNetworkUsageDescription</key><string>When you cast, Selancar looks for TVs and speakers with Google Cast near you.</string>
+	<key>NSBonjourServices</key><array><string>_googlecast._tcp</string></array>
 	<key>NSLocationUsageDescription</key><string>Sites you allow can use your location, for example for a map.</string>
 	<key>NSLocationWhenInUseUsageDescription</key><string>Sites you allow can use your location, for example for a map.</string>
 	<!-- What makes it a browser for macOS: links of other apps, and the choice of the default browser. -->

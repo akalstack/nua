@@ -1332,6 +1332,7 @@ final class ShellModel {
         case .readAloud: canReadAloud
         case .liveCaptions: canCaption
         case .airPlay: canAirPlay
+        case .cast: canCast
         case .translatePage: canTranslate
         case .explainSelection, .rewriteSelection: canUseSelection
         case .closeOtherTabs: !otherTabs.isEmpty
@@ -1523,6 +1524,7 @@ final class ShellModel {
         case .readAloud: toggleReadAloud()
         case .liveCaptions: toggleLiveCaptions()
         case .airPlay: toggleAirPlay()
+        case .cast: showCastList()
         case .translatePage: toggleTranslation()
         }
     }

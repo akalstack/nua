@@ -22,6 +22,7 @@
 #include "selancar/bridge/page_menu.h"
 #include "selancar/bridge/passkeys.h"
 #include "selancar/bridge/passwords.h"
+#include "selancar/bridge/cast.h"
 #include "selancar/bridge/link_places.h"
 #include "selancar/bridge/permission_prompt.h"
 #include "selancar/bridge/share.h"
@@ -45,7 +46,7 @@ constexpr std::string_view kOn =
     "GlobalPrivacyControlApi";
 // Parts that only work with Google's servers and that Selancar has no place for.
 constexpr std::string_view kOff =
-    "AimEnabled,Glic,LensOverlay,MediaRouter,OptimizationHints,OptimizationTargetPrediction,AutofillServerCommunication,"
+    "AimEnabled,Glic,LensOverlay,OptimizationHints,OptimizationTargetPrediction,AutofillServerCommunication,"
     // A link stays in the browser, also when its site is an app here.
     "PwaNavigationCapturing,"
     // The window of macOS for sharing cannot leave out private windows, and knows no tabs.
@@ -121,6 +122,7 @@ int SelancarMain(int argc, const char** argv, const SelancarClient* client) {
                                 return app.app_is_whole && app.app_is_whole(app.context);
                               },
                           .show_device_sheet = &selancar::ShowDeviceSheet,
+                          .cast_from_page = &selancar::Cast::FromPage,
                           .ask_about_extension = &selancar::ExtensionCenter::Ask,
                           .may_debug = &selancar::Drivers::May,
                           .debugger_began = &selancar::Drivers::Began,

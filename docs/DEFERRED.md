@@ -16,7 +16,12 @@ Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 
 **Soon after:** decide who watches Chromium's security releases, and on which machine they are built. The first fixes usually come within a week.
 
-**Try once, whenever you like:** play a video of a news site or a podcast, choose **View > AirPlay** and pick your TV or speaker. The list of macOS opens, but no TV was here to send to. Then say whether Google Cast is worth its connections to Google, for YouTube on a TV.
+**Try AirPlay with your other MacBook,** in three steps:
+1. On the other MacBook: **System Settings > General > AirDrop & Handoff**, turn on **AirPlay Receiver**. Both Macs have to be in the same Wi-Fi.
+2. In Selancar on this Mac: play a YouTube video, choose **View > AirPlay**, press **Open There**, and then the AirPlay button in the player of YouTube. For a news site or a podcast, choose the MacBook in the card of Selancar instead.
+3. Choose the other MacBook and look whether the video plays there. Say what happened, and "not tried" goes from the website.
+
+**Google Cast:** nobody here has a device with it. The first who tries it with a real TV may find something. macOS asks once whether Selancar may look in your network. Say Allow.
 
 **Everything else below can wait.** It is trying things with your own accounts, matters of taste, or services that let Selancar in only later. What does not work without it is named on the website and in the changelog: Apple Passwords, notifications, and some protected video.
 

@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/media/router/media_router_feature.cc b/chrome/browser/media/router/media_router_feature.cc
+index e501001040..92cf5debfb 100644
+--- a/chrome/browser/media/router/media_router_feature.cc
++++ b/chrome/browser/media/router/media_router_feature.cc
+@@ -98,6 +98,10 @@ void ClearMediaRouterStoredPrefsForTesting() {
+ }
+ 
+ bool MediaRouterEnabled(content::BrowserContext* context) {
++  // Selancar: private windows do not cast. The device would know what was watched.
++  if (context->IsOffTheRecord()) {
++    return false;
++  }
+ #if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
+   if (!base::FeatureList::IsEnabled(kMediaRouter)) {
+     return false;

@@ -15,7 +15,10 @@ struct PageTools: View {
 
     /// Where it takes clicks.
     static func frames(in layout: ShellLayout, shell: ShellModel) -> [CGRect] {
-        [frame(in: layout, shell: shell), captionsFrame(in: layout, shell: shell), airPlayFrame(in: layout, shell: shell)]
+        [
+            frame(in: layout, shell: shell), captionsFrame(in: layout, shell: shell), airPlayFrame(in: layout, shell: shell),
+            castingFrame(in: layout, shell: shell),
+        ]
             + shell.siteAsks.filter { !shell.isCovered($0) }.map { siteFrame($0, in: layout, shell: shell) }
     }
 
@@ -72,6 +75,16 @@ struct PageTools: View {
         return CGRect(x: area.midX - width / 2, y: bottom - size.height, width: width, height: size.height)
     }
 
+    /// Above both.
+    static func castingFrame(in layout: ShellLayout, shell: ShellModel) -> CGRect {
+        guard shell.showsCasting else { return .zero }
+        let area = shell.pageForTools(layout, shell.store.activeID)
+        let below = [airPlayFrame(in: layout, shell: shell), captionsFrame(in: layout, shell: shell)].first { !$0.isEmpty }
+        let size = CastingCard.size(shell.space.castings.count), width = min(size.width, max(area.width - 48, 0))
+        let bottom = below.map { $0.minY - 8 } ?? area.maxY - 24
+        return CGRect(x: area.midX - width / 2, y: bottom - size.height, width: width, height: size.height)
+    }
+
     var body: some View {
         let _ = WorkCount.built("PageTools")
         GeometryReader { window in
@@ -99,6 +112,13 @@ struct PageTools: View {
             if shell.showsAirPlay {
                 let place = Self.airPlayFrame(in: layout, shell: shell)
                 AirPlayCard(shell: shell, airPlay: shell.airPlay)
+                    .frame(width: place.width, height: place.height)
+                    .offset(x: place.minX, y: place.minY)
+                    .transition(.opacity)
+            }
+            if shell.showsCasting {
+                let place = Self.castingFrame(in: layout, shell: shell)
+                CastingCard(shell: shell)
                     .frame(width: place.width, height: place.height)
                     .offset(x: place.minX, y: place.minY)
                     .transition(.opacity)
