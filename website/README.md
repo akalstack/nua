@@ -21,12 +21,12 @@ Online at https://selancar.akalstack.com. Plain files, without tracking or anyth
 
 For a new version, when its disk image is online, change these places and deploy:
 
-1. In `index.html`, the address and the number in both buttons `Download 0.1.0 for Mac`, the sentence under the lower one, and the one under "What does not work yet".
+1. In `index.html`, the address and the number in both buttons `Download 0.1.1 for Mac`, the sentence under the lower one, and the one under "What does not work yet".
 2. The version at the top of `privacy.html`, and the link in the [README](../README.md) of the repository.
 3. The list under "What does not work yet", with what is true by then.
 
 Open the address once before, it has to answer with the file:
 
 ```sh
-curl -sI https://selancar-downloads.akalstack.com/Selancar-0.1.0-arm64.dmg | head -1
+curl -sI https://selancar-downloads.akalstack.com/Selancar-0.1.1-arm64.dmg | head -1
 ```

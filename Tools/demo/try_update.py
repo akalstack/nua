@@ -23,6 +23,8 @@ LEFT = [HOME / "Application Support" / ID, HOME / "Caches" / ID, HOME / "WebKit"
         HOME / "Preferences" / f"{ID}.plist", HOME / "Saved Application State" / f"{ID}.savedState"]
 TOOLS = next(Path(".build/artifacts").glob("*/Sparkle/bin"))
 source = Path(os.environ.get("SELANCAR_APP") or "build/Selancar.app")
+#: A version that is out already. The test then goes from exactly that one to `source`, and both keep their numbers.
+published = Path(os.environ["SELANCAR_OLD_APP"]) if os.environ.get("SELANCAR_OLD_APP") else None
 has_chromium = (source / "Contents/Frameworks/Chromium Framework.framework").exists()
 only_first_day = "--first-day" in sys.argv
 only_routines = "--routines" in sys.argv
@@ -85,13 +87,23 @@ def version(app):
     return plistlib.loads((app / "Contents/Info.plist").read_bytes())["CFBundleShortVersionString"]
 
 
-def make(number, build, folder):
+def build_number(app, made_up):
+    return plistlib.loads((app / "Contents/Info.plist").read_bytes())["CFBundleVersion"] if published else made_up
+
+
+OLD, NEW = (version(published), version(source)) if published else ("0.1.0", "0.2.0")
+
+
+def make(origin, number, build, folder):
     app = folder / "Selancar Update Test.app"
-    run("cp", "-cR", source, app)
+    run("cp", "-cR", origin, app)
     facts = app / "Contents/Info.plist"
     data = plistlib.loads(facts.read_bytes())
     data.update(CFBundleIdentifier=ID, CFBundleShortVersionString=number, CFBundleVersion=str(build),
                 SUFeedURL=f"{address}/appcast.xml", SUPublicEDKey=public, SelancarTestAI=f"{address}/ai")
+    if published:
+        # A release takes no orders from whoever starts it. This copy has to.
+        data["SelancarTakesOptions"] = True
     facts.write_bytes(plistlib.dumps(data))
     run("scripts/sign.sh", app)
     return app
@@ -173,7 +185,7 @@ def first_day():
     look = f"enter;wait:1.5;{picture('day-9-window.png')}open:{address}/page/first;wait:1.5;{picture('day-10-page.png')}"
     said = play(arc + rest + look + f"updateWait:40;wait:0.8;{picture('day-11-update.png')}updateNow;wait:20", 120,
                 "--setup", "--browsers", library)
-    check("a new person gets the update too", until(lambda: version(app) == "0.2.0", 20) and until(processes, 20), said)
+    check("a new person gets the update too", until(lambda: version(app) == NEW, 20) and until(processes, 20), said)
     time.sleep(3)
     saved = (LEFT[0] / "session.json").read_text().replace("\\/", "/")
     check("the page is back", f"{address}/page/first" in saved, saved[:300])
@@ -205,7 +217,7 @@ def with_routines():
     print("An update gets in although routines go on after quitting")
     fresh()
     said = play(f"{routine}open:{address}/page/one;wait:1;updateWait:40;updateNow;wait:20", 90)
-    check("restarting from the window puts it in place", until(lambda: version(app) == "0.2.0", 20), said)
+    check("restarting from the window puts it in place", until(lambda: version(app) == NEW, 20), said)
     check("it opened again with its windows", until(lambda: kind() == "Foreground", 20), kind())
     quit_from_outside()
 
@@ -214,7 +226,7 @@ def with_routines():
     run("defaults", "write", ID, "toldBackground", "-bool", "YES")
     process = start(f"{routine}updateWait:40;leave;wait:40")
     check("Selancar stays with only the icon", until(lambda: kind() == "UIElement", 60), kind())
-    check("it takes its place by itself", until(lambda: version(app) == "0.2.0", 80), f"{version(app)}, {kind()}")
+    check("it takes its place by itself", until(lambda: version(app) == NEW, 80), f"{version(app)}, {kind()}")
     check("it came back with only the icon", until(lambda: kind() == "UIElement", 20), kind())
     left = [path for path in LEFT[0].glob("AI/profiles/*/routines.json") if "Morning mail" in path.read_text()]
     check("the routine is still there", left)
@@ -230,6 +242,19 @@ def picture(name):
     return f"shot:{pictures / name};" if pictures else ""
 
 
+def small_update():
+    print("Only what changed is loaded")
+    run("hdiutil", "create", "-volname", "Selancar", "-srcfolder", work / "A", "-format", "ULFO", site / f"Selancar-{OLD}.dmg")
+    publish(work / "key")
+    fresh()
+    requests.clear()
+    said = play("updateWait:60;quit", 120)
+    files = [path for path, _ in requests if not path.endswith(".xml")]
+    check("a small update is enough", until(lambda: version(app) == NEW, 20) and len(files) == 1 and files[0].endswith(".delta"),
+          f"{files} {said}")
+    check("and the result is whole", is_whole())
+
+
 server = QuickServer(("127.0.0.1", 0), Server)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 address = f"http://127.0.0.1:{server.server_port}"
@@ -239,9 +264,9 @@ try:
         (work / name).mkdir()
     public = run("swift", "scripts/update-key.swift", work / "key")
     run("swift", "scripts/update-key.swift", work / "other-key")
-    make("0.1.0", 1, work / "A")
-    make("0.2.0", 2, work / "B")
-    good = site / "Selancar-0.2.0.dmg"
+    make(published or source, OLD, build_number(published, 1), work / "A")
+    make(source, NEW, build_number(source, 2), work / "B")
+    good = site / f"Selancar-{NEW}.dmg"
     run("hdiutil", "create", "-volname", "Selancar", "-srcfolder", work / "B", "-format", "ULFO", good)
     whole = good.read_bytes()
     publish(work / "key")
@@ -262,8 +287,8 @@ try:
     said = play(pages + "updateWait:40;wait:0.5;look:dark;wait:0.6;" + picture("update-ready-dark.png") + "look:light;wait:0.6;"
                 + picture("update-ready-light.png") + "options:updates;wait:1;" + picture("update-settings-window.png").replace(
                     "shot:", "shotSettings:") + "updateNow;wait:20", 90)
-    check("it loads without a question", 'ready("0.2.0")' in said, said)
-    check("the new version is in place", until(lambda: version(app) == "0.2.0", 20), version(app))
+    check("it loads without a question", f'ready("{NEW}")' in said, said)
+    check("the new version is in place", until(lambda: version(app) == NEW, 20), version(app))
     check("it opened again by itself", until(processes, 20))
     time.sleep(3)
     saved = json.loads((LEFT[0] / "session.json").read_text())
@@ -275,16 +300,18 @@ try:
         path == "/appcast.xml" and facts["Accept-Language"] == "en" for path, facts in asked), asked)
     # The counter in front of our downloads reads the version from here, see counter/worker.js.
     check("it says which version asks, as every time before", all(
-        re.fullmatch(r"\S.*/0\.1\.0 Sparkle/[\d.]+", facts.get("User-Agent", "")) for _, facts in asked), asked)
+        re.fullmatch(rf"\S.*/{re.escape(OLD)} Sparkle/[\d.]+", facts.get("User-Agent", "")) for _, facts in asked), asked)
     print("      it sends: " + ", ".join(f"{name}: {value}" for name, value in asked[0][1].items()))
 
     print("It is installed when the person only quits")
     fresh()
     said = play("updateWait:40;quit", 60)
-    check("it is there after quitting", until(lambda: version(app) == "0.2.0", 30), said)
+    check("it is there after quitting", until(lambda: version(app) == NEW, 30), said)
     time.sleep(1)
     check("it does not open again", not processes())
     if has_chromium:
+        if published:
+            small_update()
         raise Done
 
     print("Turned off, it only looks when asked")
@@ -295,48 +322,39 @@ try:
     said = play("wait:5;print;quit", 30)
     check("it stays silent", not requests, requests)
     said = play("updateCheck;updateWait:30;updateNow;wait:20", 60)
-    check("asked, it updates too", until(lambda: version(app) == "0.2.0", 20) and until(processes, 10), said)
+    check("asked, it updates too", until(lambda: version(app) == NEW, 20) and until(processes, 10), said)
 
     print("A swapped file is refused")
     fresh()
     good.write_bytes(whole[:-200] + bytes(byte ^ 1 for byte in whole[-200:]))
     said = play("updateCheck;updateWait:30;options:updates;wait:0.6;" + picture("update-refused.png").replace("shot:", "shotSettings:") + "quit", 60)
     check("it says that it was not genuine", "not genuine" in said, said)
-    check("version A stays, and is whole", version(app) == "0.1.0" and is_whole())
+    check("version A stays, and is whole", version(app) == OLD and is_whole())
     good.write_bytes(whole)
 
     print("A feed signed by somebody else is refused")
     fresh()
     publish(work / "other-key")
     said = play("updateCheck;updateWait:30;quit", 60)
-    check("nothing is installed", "problem" in said and version(app) == "0.1.0" and is_whole(), said)
+    check("nothing is installed", "problem" in said and version(app) == OLD and is_whole(), said)
     (site / "appcast.xml").write_bytes(feed)
 
     print("A download that breaks off does no harm")
     fresh()
     mode = "cut"
     said = play("updateCheck;updateWait:30;quit", 60)
-    check("it says so, and version A stays", "problem" in said and version(app) == "0.1.0" and is_whole(), said)
+    check("it says so, and version A stays", "problem" in said and version(app) == OLD and is_whole(), said)
     mode = "slow"
     process = start("wait:30")
     check("it loads again", until(lambda: any(path.endswith(".dmg") for path, _ in requests[-1:]), 20))
     time.sleep(2)
     stop(signal.SIGKILL)
-    check("killed in the middle, version A is whole", version(app) == "0.1.0" and is_whole())
+    check("killed in the middle, version A is whole", version(app) == OLD and is_whole())
     mode = "whole"
     said = play("updateCheck;updateWait:30;quit", 60)
-    check("the next try works", until(lambda: version(app) == "0.2.0", 20), said)
+    check("the next try works", until(lambda: version(app) == NEW, 20), said)
 
-    print("Only what changed is loaded")
-    run("hdiutil", "create", "-volname", "Selancar", "-srcfolder", work / "A", "-format", "ULFO", site / "Selancar-0.1.0.dmg")
-    publish(work / "key")
-    fresh()
-    requests.clear()
-    said = play("updateWait:30;quit", 60)
-    files = [path for path, _ in requests if not path.endswith(".xml")]
-    check("a small update is enough", until(lambda: version(app) == "0.2.0", 20) and len(files) == 1 and files[0].endswith(".delta"),
-          f"{files} {said}")
-    check("and the result is whole", is_whole())
+    small_update()
 except Done:
     pass
 finally:

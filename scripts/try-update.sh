@@ -9,6 +9,10 @@
 #
 # SELANCAR_APP takes an app that is built already, such as build/chromium-arm64/Selancar.app. With Chromium inside only
 # the first part runs, because every copy is so big.
+#
+# SELANCAR_OLD_APP takes an app that is out already, such as the one in the dmg of the last release. The test then goes from
+# exactly that one to SELANCAR_APP, and tries the small update between them too. Only copies are changed: they get the name,
+# the key and the address of the test.
 set -eu
 cd "$(dirname "$0")/.."
 [ -n "${SELANCAR_APP:-}" ] || scripts/build.sh --debug | tail -1

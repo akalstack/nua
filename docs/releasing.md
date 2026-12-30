@@ -57,7 +57,7 @@ The commit has to be clean. The app and the dmg go to Apple's notary service and
 - [ ] `scripts/release.sh` ends without an error
 - [ ] The Gallery's list is signed again when `gallery/` changed, and is ready in `build/gallery/`
 - [ ] The dmg opens on **another Mac**, downloaded with a browser, without a warning from macOS
-- [ ] The version before updates to it, with its tabs back. Try it with the real feed at a test address first
+- [ ] The version before updates to it, with its tabs back. Take both apps out of their dmg: `SELANCAR_OLD_APP=<the old one> SELANCAR_APP=<the new one> scripts/try-update.sh`
 - [ ] A Mac with Apple silicon starts it. Intel may follow, and needs a real Intel Mac to try it on first
 - [ ] Publish it, see below, and keep the dmg for the next release
 
@@ -70,6 +70,9 @@ v=0.1.1
 cd build/release
 wrangler r2 object put selancar-downloads/Selancar-$v-arm64.dmg --file Selancar-$v-arm64.dmg --content-type application/x-apple-diskimage --remote
 curl -sI "https://selancar-downloads.akalstack.com/Selancar-$v-arm64.dmg?check" | head -1    # has to say 200
+for f in *.delta; do                                  # small updates from older versions, which the feed names too
+  wrangler r2 object put "selancar-downloads/$f" --file "$f" --content-type application/octet-stream --remote
+done
 wrangler r2 object put selancar-downloads/appcast.xml --file appcast.xml --content-type application/xml --remote
 cd ../..
 
@@ -139,7 +142,7 @@ This starts with 0.1.0. Chromium's fixes are public the day they come out, so a 
 
 ## How many people use it
 
-`counter/` stands in front of the disk image and the update list and writes one entry for each: `download`, `update` (Selancar loaded a newer one itself) or `check`, and the version. Cloudflare adds the time. Nothing else is kept: no address, not even a scrambled one, no country, no id and not the whole name of the program that asked. The app sends nothing for this. The version of a check is in the name that Sparkle always sent, `Selancar/0.1.0 Sparkle/2.11.0`, and `make test ONLY=updates` looks that it stays so.
+`counter/` stands in front of the disk image and the update list and writes one entry for each: `download`, `update` (Selancar loaded a newer one itself) or `check`, and the version. Cloudflare adds the time. Nothing else is kept: no address, not even a scrambled one, no country, no id and not the whole name of the program that asked. The app sends nothing for this. The version of a check is in the name that Sparkle always sent, `Selancar/0.1.0 Sparkle/2.11.0`, and `make test ONLY=updates` looks that it stays so. A small update, a `.delta`, does not pass the counter and is not counted. The checks show which versions are in use.
 
 Once, by the owner: in Cloudflare's dashboard make an API token with **Account Analytics: Read** and nothing more. Save it in `~/.ramu-signing/selancar/counts-token` with the rights 0600. The number of the account is on the dashboard's first page.
 

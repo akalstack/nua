@@ -121,8 +121,11 @@ extension AppTests {
             let steps = await files.steps(of: core, in: profile).count, writes = await files.writes
             #expect(Double(writes) <= seconds + 2, "\(writes) times for \(steps) steps in \(seconds) s")
             let kept = await files.size(), written = Double(Usage.now().written - before) / 1e6
-            // Beside the pictures, which are written once each.
-            #expect(written - Double(kept) / 1e6 < 8, "\(written) MB, \(Double(kept) / 1e6) of them pictures, in \(seconds) s")
+            // Beside the pictures, which are written once each. On a busy Mac the task takes longer, and may write as often as
+            // allowed above. The mistake of then was seven times as much for each second.
+            #expect(
+                written - Double(kept) / 1e6 < max(8, seconds),
+                "\(written) MB, \(Double(kept) / 1e6) of them pictures, in \(seconds) s")
             await end()
         }
 
