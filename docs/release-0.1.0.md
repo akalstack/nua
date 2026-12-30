@@ -16,7 +16,7 @@ What was checked before 0.1.0 can be published, on 2026-12-30. **Nothing is onli
 - [x] **Warnings of dangerous sites.** The app has the key. `make test ONLY=engine/dangerous` with a build of this commit: 9 checks passed, Google's test pages are stopped
 - [x] **`make test-all FORCE=1`:** everything passed. 904 rules, 567 of the core, 700 window, 79 movement and 278 AI tests
 - [x] **`make test ONLY=updates`:** passed
-- [ ] **The whole engine check:** 22 of 23 groups passed, and the last one except for **calls with a microphone**. On that day macOS's sound service on this Mac did not answer when a browser opened a microphone. Google Chrome 159 stopped in the same place, so it says nothing about Selancar. Camera alone, screen sharing and all questions of sites work. To be run again when the Mac's sound works: `make test ONLY=engine/calls`
+- [ ] **The whole engine check:** 22 of 23 groups passed, and the last one except for **calls with a microphone**. On that day macOS's sound service on this Mac did not answer when a browser opened a microphone. Google Chrome 159 stopped in the same place, so it says nothing about Selancar. Camera alone, screen sharing and all questions of sites work. The owner left it for later on 2026-12-30. To be run again when the Mac's sound works, after `make build && scripts/chromium/bundle.sh arm64`: `make test ONLY=engine/calls`
 - [x] **CHANGELOG** names 0.1.0. Its part is the text of the release
 - [x] **`docs/DEFERRED.md`** and "What does not work yet" on the website are true
 - [x] **`website/privacy.html`** names every connection, AirPlay too, and says what `counter/` counts
@@ -32,6 +32,11 @@ What was checked before 0.1.0 can be published, on 2026-12-30. **Nothing is onli
 In this order, so that nothing names a file that is not there yet, and nothing is counted before the privacy page says so. From the folder of the repository:
 
 ```sh
+# 0. The build folder was emptied by something else twice on 2026-12-30. The same files are kept outside of the checkout.
+kept=/Volumes/Drive/DeveloperData/selancar-release-0.1.0
+[ -d build/release ] || { mkdir -p build/release && cp "$kept"/SHA256SUMS "$kept"/*.dmg "$kept"/appcast.xml "$kept"/notes.md build/release/; }
+[ -d build/gallery ] || cp -R "$kept/gallery" build/gallery
+
 # 1. The website with its new privacy page. It still says that 0.1.0 is not out.
 (cd website && WRANGLER_SEND_METRICS=false wrangler deploy)
 
