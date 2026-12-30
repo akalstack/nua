@@ -1,6 +1,6 @@
 # Releasing Selancar
 
-Nothing has been published yet. What was checked for 0.1.0, and its exact commands, are in [release-0.1.0.md](release-0.1.0.md). `scripts/release.sh` prepares a release and never uploads one. That last step is always done by a person.
+0.1.0 is out since 2026-12-30. What was checked and published, and how to take it back, is in [release-0.1.0.md](release-0.1.0.md). `scripts/release.sh` prepares a release and never uploads one. Publishing needs the owner's yes each time.
 
 ## Practice, without any account
 
@@ -82,7 +82,7 @@ Then put the link into the website and deploy it, see [its README](../website/RE
 
 ### The counter
 
-Once, with 0.1.0, and again only when `counter/` changed. Only with the owner's yes. **The website goes online first**, because its privacy page says what is counted. It is best done after the files are there and before the link is on the website, so that it can be tried while nobody loads anything.
+Once, with 0.1.0, and again only when `counter/` changed. Only with the owner's yes. **The website goes online first**, because its privacy page says what is counted. 0.1.0 went out without it on 2026-12-30, so people may load files while it is tried: look at everything below right after the deploy, and take it back at once when anything differs.
 
 ```sh
 node --test counter/                                                   # what is written down, pieces, and a counter that fails

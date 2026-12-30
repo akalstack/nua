@@ -2,11 +2,13 @@
 
 What only you can do or decide: it needs your account, your hand, your money or your yes. Gone through completely on 2026-12-28. Everything else goes on around it, with a sensible choice made for now. What is settled stands at the end.
 
-## Before 0.1.0 is out
+## Now that 0.1.0 is out
 Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 
-**Only you can do it, and the download waits for it:**
-1. Say yes to publishing: the download, the feed and its link on the website. [releasing.md](releasing.md#publish) has the commands. It includes [the counter](releasing.md#the-counter) in front of the downloads, which needs its own yes, and a token that you make if you want to read the numbers.
+0.1.0 is out since 2026-12-30, see [what was published](release-0.1.0.md#published).
+
+**Only you can do it:**
+1. Say yes or no to [the counter](releasing.md#the-counter) in front of the downloads. It is not online. To read its numbers you make a token. With a no, its sentences on the website have to go.
 2. Open the finished dmg on another Mac that never had Selancar, downloaded with a browser. macOS should not warn. No second Mac was here to try it on.
 3. Keep a second copy of the key for updates in your password manager.
 4. **See one notification.** Allow a site to notify, say Allow when macOS asks, and click what comes: once with Selancar in front, once behind another app, once with every window closed. Messages do arrive on the signed app, but nobody has seen one on the screen or clicked it. [What was seen](stage-4x-notifications.md#seen-working-on-the-signed-app). Until then the website and the changelog call notifications unfinished.
@@ -46,13 +48,14 @@ Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 - [ ] A Mac or build machine with at least 32 GB of memory, for the last part of optimizing: Chromium as one piece while it is linked. 0.1.0 has everything else of an official build, also the training data for speed. This Mac has too little memory for the rest
 
 ## Seen while making the pictures
+- [ ] The command `selancar` and a start with `--scratch` keep everything in a folder that is gone afterwards, but Chromium's crash reporter still touches its small `Crashpad/settings.dat` in the person's folder. Nothing about pages is in it. Seen with the published 0.1.0, to be fixed after it
 - [ ] When a site puts a menu of choices inside its label, the card that asks before sending shows all the choices as the name of the field. The value is right. To be fixed after 0.1.0
 
 ## Stage 4K
 - [ ] Ask a real AI with your plan, and a small local model, to compare two products and to show a list to choose from. Both should come as cards. The checks used a pretend AI
 
 ## Stage 4L
-- [ ] When the first public build exists: add the website and the link to the signed and notarized download to that request. Apple's form for a pull request requires both, so Apple may wait for them. Any answer in public goes out only with the owner's yes. The names and the extension folder in it must not change any more
+- [ ] The first public build exists since 2026-12-30: add the website and the link to the signed and notarized download to that request. Apple's form for a pull request requires both, so Apple may wait for them. Any answer in public goes out only with the owner's yes. The names and the extension folder in it must not change any more
 - [ ] **Passkeys from Apple Passwords.** Apple has to give its permission for browsers (`com.apple.developer.web-browser.public-key-credential`, a separate form for macOS). The form asks for an organization's developer account, and the current certificate is in a person's name. Decide whether akalstack gets an account as an organization. Others report long waits, so ask early. Passkeys kept by Selancar, on a phone and on security keys do not wait for this
 - [ ] **Apple Passwords with Apple's real program.** Built and tested against a pretend one, because macOS ends the real one until Apple has added Selancar. Until then the choice says "Not available yet", and it starts to work by itself. Then try: the six digits, filling in, a one-time code, saving (Apple's own window should ask), and whether `www.` in front of a site matters to it. How codes and saving look was read from open projects and never seen answered
 - [ ] **Bitwarden with a real vault**, by hand: install it from the Chrome Web Store, sign in, save, fill in, a passkey, and unlock with Touch ID through its desktop app. In Selancar only loading it was tested, see [the findings](stage-4l-findings.md#bitwarden). Touch ID needs the desktop app with an account, and that app is the owner's. The way it uses, a helper program with the name `com.8bit.bitwarden`, passed with a made-up helper
@@ -82,7 +85,7 @@ Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 What was built and tried is in [the findings](stage-3-findings.md), and the steps are in [releasing.md](releasing.md).
 
 - [ ] Keep a second copy of the real key for updates in another safe place, such as a password manager. The key was made on 2026-12-24 and lies on the owner's Mac, outside the repository
-- [ ] Approve the public download. The website is online since 2026-12-24 at https://selancar.akalstack.com, and its download button says that it is not out yet. The new one is online since 2026-12-28
+- [x] Approve the public download. Done on 2026-12-30, with the link on https://selancar.akalstack.com
 - [ ] Take the website's pictures again on a Retina screen, with `scripts/site-pictures.sh`. They show the app of 2026-12-27, but this Mac's display is not Retina, so they are a little soft. They are online since 2026-12-28
 - [ ] Finish the contributor agreement before code of others is taken in. Its draft needs akalstack's legal name and a contact. Issues and ideas do not wait for it
 - [ ] Register "Selancar" as a trademark, if you want to. Nothing waits for it. What was found about the name stands [below](#settled)
@@ -128,7 +131,7 @@ What was built and tried is in [the findings](stage-4c-findings.md).
 What was built and tried is in [the findings](stage-4d-findings.md).
 
 - [x] A key pair for the Gallery, made on 2026-12-29. The private half lies outside the repository beside the key for updates, and is another one. Its public half is in `SelancarGalleryKey`. **Keep a copy in a second safe place**
-- [ ] Put the Gallery's list online together with 0.1.0, see [releasing.md](releasing.md#the-gallerys-list)
+- [x] Put the Gallery's list online together with 0.1.0. Done on 2026-12-30, see [releasing.md](releasing.md#the-gallerys-list)
 - [ ] Say yes to the public repository `akalstack/selancar-gallery`, right after 0.1.0. What it gets stands in the plan under **Honest and safe**
 - [ ] Read the 24 skills once, as a person who did not write them
 - [ ] Add one or two of the 10 connectors that you really use, and sign in

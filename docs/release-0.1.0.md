@@ -1,6 +1,6 @@
 # Release 0.1.0
 
-What was checked before 0.1.0 can be published, on 2026-12-30. **Nothing is online yet:** no file, no tag, no release, no counter and no new text of the website. The steps in general are in [releasing.md](releasing.md).
+What was checked for 0.1.0, and what was published. **It is out since 2026-12-30, 12:45 in Jakarta (05:45 UTC),** with the owner's yes of that day. **The counter is not online:** it waits for a yes of its own. The steps in general are in [releasing.md](releasing.md).
 
 | | |
 | --- | --- |
@@ -12,7 +12,7 @@ What was checked before 0.1.0 can be published, on 2026-12-30. **Nothing is onli
 ## Checklist
 
 - [x] **No player of its own for H.264, AAC and HEVC.** `scripts/chromium/codecs.sh arm64`: only the Mac's own parts
-- [x] **The newest Chromium.** On 2026-12-30 Google's list of stable versions for the Mac had 159.0.8154.113 and 160.0.8195.45. Ours is newer. Look again on the day of publishing
+- [x] **The newest Chromium.** On 2026-12-30 Google's list of stable versions for the Mac had 159.0.8154.113 and 160.0.8195.45. Ours is newer. Looked at again right before publishing: the same
 - [x] **Warnings of dangerous sites.** The app has the key. `make test ONLY=engine/dangerous` with a build of this commit: 9 checks passed, Google's test pages are stopped
 - [x] **`make test-all FORCE=1`:** everything passed. 904 rules, 567 of the core, 700 window, 79 movement and 278 AI tests
 - [x] **`make test ONLY=updates`:** passed
@@ -25,42 +25,50 @@ What was checked before 0.1.0 can be published, on 2026-12-30. **Nothing is onli
 - [ ] **On another Mac,** downloaded with a browser. Only the owner can do that
 - [ ] **The version before updates to it.** There is none. The update test does it with made-up versions
 - [x] **A Mac with Apple silicon starts it.** The same code ran in all of the checks above, on an M4
-- [ ] **Publish it.** Only with the owner's yes
+- [x] **Publish it.** On 2026-12-30, without the counter. See below
 
-## Publish
+## Published
 
-In this order, so that nothing names a file that is not there yet, and nothing is counted before the privacy page says so. From the folder of the repository:
+| What | Where | Compared with ours |
+| --- | --- | --- |
+| Website and privacy page | https://selancar.akalstack.com, version `fc4b65c9` | The same |
+| Disk image | https://selancar-downloads.akalstack.com/Selancar-0.1.0-arm64.dmg | The same, byte for byte |
+| List of updates | https://selancar-downloads.akalstack.com/appcast.xml | The same |
+| The Gallery's list | https://selancar-downloads.akalstack.com/gallery/gallery.json and `.sig` | The same |
+| Tag | `v0.1.0` on `ef33bd0b` | |
+| Release, marked as a pre-release | https://github.com/akalstack/selancar/releases/tag/v0.1.0 | GitHub names the same SHA-256 |
+
+The notes on GitHub have one line more than the CHANGELOG of that commit: AirPlay has not been tried with a real TV.
+
+**Looked at from outside afterwards,** without signing in anywhere:
+
+- The button of the website leads to the disk image. The file has the SHA-256 above, from our address and from GitHub
+- With the mark of a download on it, `spctl` accepts the disk image and the app in it: "Notarized Developer ID". Apple's ticket is attached to both, and the strict check of the signature passes
+- The signatures of the update list, of the disk image in it and of the Gallery's list are valid with the keys in the app
+- The app from that download took https://example.com as Markdown with `--command`
+
+**Not seen:** the window of exactly this download. A start with `--scratch --background` ended by itself after seconds, as it should when nothing is to do in the background. The same code opened windows in all checks before. macOS's question at the first start of a download was not seen either, that is part of trying it on another Mac.
+
+## Still to do
+
+The counter, only with its own yes. The website already says what it counts, though nothing is counted yet:
 
 ```sh
-# 0. The build folder was emptied by something else twice on 2026-12-30. The same files are kept outside of the checkout.
-kept=/Volumes/Drive/DeveloperData/selancar-release-0.1.0
-[ -d build/release ] || { mkdir -p build/release && cp "$kept"/SHA256SUMS "$kept"/*.dmg "$kept"/appcast.xml "$kept"/notes.md build/release/; }
-[ -d build/gallery ] || cp -R "$kept/gallery" build/gallery
-
-# 1. The website with its new privacy page. It still says that 0.1.0 is not out.
-(cd website && WRANGLER_SEND_METRICS=false wrangler deploy)
-
-# 2. The files, and the feed last.
-cd build/release
-shasum -a 256 -c SHA256SUMS
-wrangler r2 object put selancar-downloads/Selancar-0.1.0-arm64.dmg --file Selancar-0.1.0-arm64.dmg --content-type application/x-apple-diskimage --remote
-curl -s "https://selancar-downloads.akalstack.com/Selancar-0.1.0-arm64.dmg?check" | cmp - Selancar-0.1.0-arm64.dmg    # has to say nothing
-wrangler r2 object put selancar-downloads/appcast.xml --file appcast.xml --content-type application/xml --remote
-cd ../..
-
-# 3. The Gallery's list.
-cd build/gallery
-for f in gallery.json gallery.json.sig; do wrangler r2 object put "selancar-downloads/gallery/$f" --file "$f" --remote; done
-curl -s https://selancar-downloads.akalstack.com/gallery/gallery.json | cmp - gallery.json    # has to say nothing
-cd ../..
-
-# 4. The counter. It needs its own yes. Then "Fail open" and the checks in releasing.md, "The counter".
-(cd counter && WRANGLER_SEND_METRICS=false wrangler deploy)
-
-# 5. The tag and the release on GitHub.
-git tag -a v0.1.0 -m "Selancar 0.1.0" ef33bd0b
-git push origin v0.1.0
-gh release create v0.1.0 build/release/Selancar-0.1.0-arm64.dmg --prerelease --title "Selancar 0.1.0" --notes-file build/release/notes.md
-
-# 6. The link on the website, see website/README.md, "The download". Then deploy it once more as in 1.
+(cd counter && WRANGLER_SEND_METRICS=false wrangler deploy)    # then "Fail open" and the checks in releasing.md, "The counter"
 ```
+
+## Take it back
+
+Whoever has loaded it keeps it. Selancar never goes back by itself, so a mistake is best mended with a new version. To stop new downloads, in this order:
+
+```sh
+# 1. The website as it was before the download link, still with the new privacy page.
+(cd website && wrangler rollback 586436f5-9750-442e-b72e-e2de7a70fa0b)
+# 2. The list of updates first, then the file it names.
+wrangler r2 object delete selancar-downloads/appcast.xml --remote
+wrangler r2 object delete selancar-downloads/Selancar-0.1.0-arm64.dmg --remote
+# 3. GitHub: hide the release and keep the tag.
+gh release edit v0.1.0 --draft
+```
+
+The files stay in `/Volumes/Drive/DeveloperData/selancar-release-0.1.0` on the owner's drive. The next release needs the disk image.

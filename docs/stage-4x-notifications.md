@@ -42,7 +42,7 @@ On 2026-12-28, with the build signed for release, a made-up site and a throwaway
 - [x] A private window says no by itself. A second profile is asked separately
 - [x] No connection to Google's push service before a site signs up. The first came 0.4 s after it
 
-**Not seen, because it needs a person at the Mac.** The owner put it off on 2026-12-28, see [what is deferred](DEFERRED.md#before-010-is-out). Tests cover the decisions behind it, not what macOS shows:
+**Not seen, because it needs a person at the Mac.** The owner put it off on 2026-12-28, see [what is deferred](DEFERRED.md#now-that-010-is-out). Tests cover the decisions behind it, not what macOS shows:
 
 - [ ] The question of macOS, and a notification on the screen, with Selancar in front and behind
 - [ ] A click on it: its tab open, the tab closed, all windows closed, Selancar quit
