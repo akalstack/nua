@@ -274,7 +274,9 @@ class Web(BaseHTTPRequestHandler):
         else:
             return self.say(400, {"error": "invalid_grant"})
         access, refresh = secrets.token_hex(8), secrets.token_hex(8)
-        self.tokens[access] = time.time() + options.token_seconds
+        # Only the first one ends early. A renewed one that does would be renewed again on a busy Mac, and rightly so.
+        first = form["grant_type"] == "authorization_code"
+        self.tokens[access] = time.time() + (options.token_seconds if first else options.says_seconds)
         self.refreshes.add(refresh)
         if options.log:
             with open(options.log, "a") as log:

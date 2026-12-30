@@ -151,6 +151,8 @@ struct HandsOffTrait: SuiteTrait, TestTrait, TestScoping {
         async throws
     {
         await MainActor.run {
+            // Before the test makes anything, or a window center would begin with what the last test chose.
+            Preferences.useScratch()
             HandsOff.begin()
             DisplayNeeds.shared.forgetTheMac()
             Self.keepSizes()

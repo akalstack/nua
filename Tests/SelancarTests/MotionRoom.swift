@@ -23,7 +23,14 @@ extension MotionRoom {
     var store: BrowserStore { shell.store }
     var layout: ShellLayout { window.stage.layout }
 
+    /// The core has read its chats. When it does so later, it takes the made-up ones of a test for lost.
+    private func coreIsReady() async {
+        guard let core = shell.chats?.core else { return }
+        try? await until("the chats of the AI core") { core.hasLoaded }
+    }
+
     func page(_ name: String) async -> TabID {
+        await coreIsReady()
         let id = store.open(URL(string: "https://\(name).example/\(name)")!, from: .keyboard)
         await window.rest()
         return id
