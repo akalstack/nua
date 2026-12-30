@@ -160,6 +160,7 @@ days.at("2026-12-01T09:00").await;
 ## When a signed app is checked, or timers run late
 
 - **A signed app belongs on the internal disk for its check.** From another disk macOS first asks the person whether it may read there, and behind a locked screen its video encoder waits for that answer without an end. The part `codecs` then hangs.
+- **`calls` hangs at the microphone while macOS waits for an answer.** The permission counts for the app that started the check, such as a terminal, and the question can stand behind a locked screen. Chrome started from the same place hangs too. Unlock the Mac and answer it.
 - **macOS delays the timers of a program that runs behind a locked screen for hours.** A pause of 20 ms took 120 ms on 2026-12-28, so films played at half their speed and `codecs` said "stands still". `python3 -c "import time; t=time.time(); [time.sleep(.02) for _ in range(50)]; print(time.time()-t)"` should say about 1.2. When it says 5, what measures time has to wait.
 
 ## Look at it
