@@ -1,6 +1,6 @@
 {
   "start": ["compare-options", "check-offer", "explain-simply"],
-  "themes": ["night-city", "cherry-blossom", "deep-sea"],
+  "themes": ["deep-sea", "carbon", "summit"],
   "services": [
     {"id": "github", "title": "GitHub", "sites": ["github.com"], "connector": "github"},
     {"id": "atlassian", "title": "Jira and Confluence", "sites": ["atlassian.net", "home.atlassian.com"], "start": "https://home.atlassian.com/", "connector": "atlassian"},
