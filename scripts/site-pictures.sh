@@ -1,6 +1,7 @@
 #!/bin/sh
 # Takes the pictures of the website from the real app, in light and dark, with made-up sites, a pretend AI and made-up browsers.
 #   SELANCAR_APP=build/chromium-arm64/Selancar.app scripts/site-pictures.sh [folder, default website/images]
+#   ONLY=themes takes only those of the themes.
 # macOS has to allow Screen Recording for the terminal, and the screen has to be on. Needs Pillow for python3, to write WebP.
 set -eu
 cd "$(dirname "$0")/.."
@@ -24,11 +25,14 @@ tabs="open:https://boards.example/page/1;open:https://reef.example/page/2;open:h
 tidy="tab#:1;command:w;app:1,2;group:3,4=Trip to Bali;click:100,640"
 for look in ${LOOKS:-light dark}; do
   shot() { echo "shot:$work/$1-$look.png"; }
+  if [ "${ONLY:-}" != themes ]; then
   # One task from the question to its Replay.
   take "$tabs;open:https://coastletters.example/;$tidy;tab#:9;wait:2.5;$(shot window);ask:Book a surf lesson for two on Saturday;wait:0.3;button;wait:1;$(shot task-ask);wait:7.6;$(shot task-work);wait:9;growPicture;wait:7;$(shot task-card);answer:Buy;wait:7;$(shot task-done);${REPLAY:-replay:3};wait:3;$(shot task-replay)"
+  fi
   # The same window in other clothes, so nothing but the look differs.
-  themes="$(for theme in deep-sea arcade night-city cherry-blossom; do echo "wear:selancar-$theme;wait:1.5;$(shot "theme-$theme")"; done | tr '\n' ';')"
+  themes="$(for theme in deep-sea carbon night-drive orbit summit night-city cherry-blossom; do echo "wear:selancar-$theme;wait:1.5;$(shot "theme-$theme")"; done | tr '\n' ';')"
   take "$tabs;open:https://coastletters.example/;$tidy;command:t;wait:1;$(shot theme-own);${themes%;}"
+  [ "${ONLY:-}" != themes ] || continue
   take "$tabs;open:https://tides.example/;open:https://surfschool.example/;$tidy;split:6,7;wait:1.5;$(shot split)"
   take "setup;wait:1.6;enter;wait:0.6;right;wait:0.6;right;wait:0.9;$(shot ai)"
 done

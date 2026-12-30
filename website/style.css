@@ -22,7 +22,7 @@
   --sea-1: #4f97fb; --sea-2: #347fee; --sea-3: #2069dd; --sea-4: #1450bb; --sea-5: #0c3a92;
   --crest: rgb(255 255 255 / 0.42);
   --deep: #1450bb; --deep-end: #0f43a3; --floor: #051a45; --floor-end: #030d26;
-  --blossom: #f8c6d6; --reef: #8adbe4; --arcade: #b4f2c6; --night: #bdb8ec;
+  --blossom: #f8c6d6; --reef: #8adbe4; --carbon: #cfcfd2; --drive: #a9c6e2; --orbit: #c3cedd; --summit: #a6d2f3; --night: #bdb8ec;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,7 +39,7 @@
     --sea-1: #123b88; --sea-2: #0e2f70; --sea-3: #0a2356; --sea-4: #07183c; --sea-5: #050f27;
     --crest: rgb(150 200 255 / 0.5);
     --deep: #071534; --deep-end: #050d20; --floor: #020408; --floor-end: #020305;
-    --blossom: #45203f; --reef: #0b4152; --arcade: #3c1566; --night: #221e5c;
+    --blossom: #45203f; --reef: #0b4152; --carbon: #2b1518; --drive: #1a2738; --orbit: #0a2036; --summit: #14384f; --night: #221e5c;
   }
 }
 
@@ -189,8 +189,8 @@ figure img { display: block; width: 100%; height: auto; }
 /* Themes. Without movement they stand beside each other. */
 
 .wardrobe { margin-top: 56px; }
-.mirror { display: grid; gap: 40px 28px; max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
-.own, .wash { display: none; }
+.mirror { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 16px; max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
+.wash { display: none; }
 .pane { overflow: hidden; }
 .wear figcaption { font: 500 1.25rem/1.3 "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; letter-spacing: -0.025em; margin-top: 14px; }
 
@@ -214,7 +214,7 @@ figure img { display: block; width: 100%; height: auto; }
 .end + footer, main:has(> .end) + footer { margin-top: 0; border: 0; }
 
 @media (min-width: 760px) {
-  .mirror { grid-template-columns: 1fr 1fr; }
+  .mirror { gap: 40px 28px; }
   .facts > div { display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-items: baseline; }
   .facts dd { margin: 0; }
   .not-yet li { grid-template-columns: 1fr 2fr; }
@@ -313,7 +313,7 @@ figure img { display: block; width: 100%; height: auto; }
        only its edge seems to move. */
     @media (min-height: 480px) {
       .themes { padding-bottom: 0; }
-      .wardrobe { height: 500vh; view-timeline: --wear block; }
+      .wardrobe { height: 550vh; view-timeline: --wear block; }
       .mirror {
         --w: min(100vw - 48px, 1072px, (100vh - 210px) * 1.5625); --edge: polygon(100% 0, 8.80% 0.0%, 8.89% 2.8%, 8.71% 5.6%, 8.36% 8.3%, 7.96% 11.1%, 7.64% 13.9%, 7.47% 16.7%, 7.48% 19.4%, 7.66% 22.2%, 7.91% 25.0%, 8.12% 27.8%, 8.18% 30.6%, 7.99% 33.3%, 7.47% 36.1%, 6.63% 38.9%, 5.53% 41.7%, 4.27% 44.4%, 3.02% 47.2%, 1.91% 50.0%, 1.10% 52.8%, 0.66% 55.6%, 0.63% 58.3%, 0.99% 61.1%, 1.63% 63.9%, 2.42% 66.7%, 3.24% 69.4%, 3.95% 72.2%, 4.48% 75.0%, 4.78% 77.8%, 4.88% 80.6%, 4.88% 83.3%, 4.86% 86.1%, 4.96% 88.9%, 5.25% 91.7%, 5.79% 94.4%, 6.57% 97.2%, 7.51% 100.0%, 100% 100%);
         position: sticky; top: 0; height: 100vh; overflow: clip; grid-template-columns: var(--w); place-content: center; max-width: none; padding: 48px 0 0;
@@ -327,12 +327,15 @@ figure img { display: block; width: 100%; height: auto; }
       .wash { display: block; position: absolute; inset: 0 0 0 -12%; background: var(--c); }
       .swell, .wash { clip-path: var(--edge); animation: swell linear both; animation-timeline: --wear; animation-range: var(--on); }
       .calm { animation: calm linear both; animation-timeline: --wear; animation-range: var(--on); }
-      .w1 { --c: var(--reef); --on: contain 3% contain 21%; --words: contain 11% contain 38%; }
-      .w2 { --c: var(--arcade); --on: contain 28% contain 46%; --words: contain 36% contain 63%; }
-      .w3 { --c: var(--night); --on: contain 53% contain 71%; --words: contain 61% contain 88%; }
-      .w4 { --c: var(--blossom); --on: contain 78% contain 96%; --words: contain 86% contain 116%; }
+      .w1 { --c: var(--reef); --on: contain 1.7% contain 12.0%; --words: contain 6.3% contain 21.7%; }
+      .w2 { --c: var(--carbon); --on: contain 16.0% contain 26.3%; --words: contain 20.6% contain 36.0%; }
+      .w3 { --c: var(--drive); --on: contain 30.3% contain 40.6%; --words: contain 34.9% contain 50.3%; }
+      .w4 { --c: var(--orbit); --on: contain 44.6% contain 54.9%; --words: contain 49.2% contain 64.6%; }
+      .w5 { --c: var(--summit); --on: contain 58.9% contain 69.2%; --words: contain 63.5% contain 78.8%; }
+      .w6 { --c: var(--night); --on: contain 73.1% contain 83.4%; --words: contain 77.7% contain 93.1%; }
+      .w7 { --c: var(--blossom); --on: contain 87.4% contain 97.7%; --words: contain 92.0% contain 116.0%; }
       .wear figcaption { text-align: center; font-size: clamp(1.75rem, 4.4vw, 3.5rem); line-height: 1.2; letter-spacing: -0.045em; animation: named linear both; animation-timeline: --wear; animation-range: var(--words); }
-      .own figcaption { animation-name: gone; animation-range: contain 6% contain 12%; }
+      .own figcaption { animation-name: gone; animation-range: contain 3.5% contain 7%; }
     }
   }
 }
