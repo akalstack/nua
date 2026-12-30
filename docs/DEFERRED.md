@@ -48,7 +48,6 @@ Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 - [ ] A Mac or build machine with at least 32 GB of memory, for the last part of optimizing: Chromium as one piece while it is linked. 0.1.0 has everything else of an official build, also the training data for speed. This Mac has too little memory for the rest
 
 ## Seen while making the pictures
-- [ ] The command `selancar` and a start with `--scratch` keep everything in a folder that is gone afterwards, but Chromium's crash reporter still touches its small `Crashpad/settings.dat` in the person's folder. Nothing about pages is in it. Seen with the published 0.1.0, to be fixed after it
 - [ ] When a site puts a menu of choices inside its label, the card that asks before sending shows all the choices as the name of the field. The value is right. To be fixed after 0.1.0
 
 ## Stage 4K

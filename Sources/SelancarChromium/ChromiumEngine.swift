@@ -563,8 +563,9 @@ extension ChromiumEngine {
     ///   - arguments: For Chromium, beginning with the program. An app that people use gives none of those it was started with.
     ///   - isWhole: Whether nothing of the app was changed since it was signed. Asked before a passkey of this Mac is used.
     ///   - isTest: Its data is made up or thrown away, so it never touches the Keychain.
+    ///   - isApart: Not the browser somebody uses every day. Its crashes stay with its data too.
     public static func run(
-        folder: URL, profile: String, isTest: Bool, arguments: [String],
+        folder: URL, profile: String, isTest: Bool, isApart: Bool, arguments: [String],
         isWhole: @escaping @Sendable () -> Bool, ready: @escaping (ChromiumEngine) -> Void
     ) -> Int32 {
         guard let library, let handle = dlopen(library, RTLD_NOW | RTLD_LOCAL | RTLD_FIRST),
@@ -576,6 +577,8 @@ extension ChromiumEngine {
         let start = unsafeBitCast(
             main,
             to: (@convention(c) (Int32, UnsafePointer<UnsafePointer<CChar>?>?, UnsafePointer<SelancarClient>?) -> Int32).self)
+        // Chromium keeps crashes in the person's folder, wherever its other data is. This is its own way to say another place.
+        if isApart { setenv("BREAKPAD_DUMP_LOCATION", folder.appending(path: "Crashpad").path(percentEncoded: false), 1) }
         let session = Session(
             table: unsafeBitCast(table, to: (@convention(c) () -> UnsafePointer<SelancarEngine>?).self), first: profile,
             isWhole: isWhole, ready: ready)

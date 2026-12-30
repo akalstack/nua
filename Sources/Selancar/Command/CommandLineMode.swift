@@ -69,7 +69,8 @@ enum CommandLineMode {
         takeLists(to: folder)
         var interrupts: [any DispatchSourceSignal] = []
         _ = ChromiumEngine.run(
-            folder: folder, profile: "Default", isTest: true, arguments: ["Selancar", "--disable-component-update"] + arguments,
+            folder: folder, profile: "Default", isTest: true, isApart: true,
+            arguments: ["Selancar", "--disable-component-update"] + arguments,
             isWhole: { false }
         ) { engine in
             NSApp.setActivationPolicy(.prohibited)

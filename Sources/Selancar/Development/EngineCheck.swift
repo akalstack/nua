@@ -321,6 +321,8 @@ final class EngineCheck {
         await show("page/3")
         page.engine.load(URL(string: "chrome://crash")!)
         check("a crashed page is reported", await wait { self.page.failure == .crashed })
+        let crashes = AppFolders.root.appending(path: "Chromium/Crashpad/settings.dat")
+        check("crashes stay with the data of this start", FileManager.default.fileExists(atPath: crashes.path))
         page.engine.load(pages.appending(path: "page/3"))
         let isBack = await wait { self.page.failure == nil && !self.page.isLoading && self.page.title == "Wind forecast" }
         check("and works again afterwards", isBack, page.title)
