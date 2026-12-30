@@ -460,7 +460,7 @@ Decided on 2026-12-23. Work and personal use stay apart, and going from one to t
   - **What takes the tab is larger than what is drawn:** the whole row, so nobody has to aim at a small box. Over it the edge gets the accent color, the dragged tab becomes the icon in tile size, and the hint says "Let go to pin". With pins there already, the empty tile stands at the place where the new one will be, and the others make room.
   - The hint and its close button are gone while a tab is dragged elsewhere in the list, so only the tile is left.
 - **Closing a pinned tab closes its page, and the tile stays,** as in Dia (decided by the owner on 2026-12-29).
-  - The tile of a closed one is a little quieter and takes no memory. A click opens it at the address it was pinned with.
+  - The tile of a closed or sleeping one keeps its icon in full color, because a pin always works and a faded one looks disabled (the owner, 2026-12-30). No mark shows the difference: pointing at it and VoiceOver say it. A closed one takes no memory. A click opens it at the address it was pinned with.
   - Then the tab used last comes into view, and a new tab only when there is no other. Command-W never removes a pin, however often it is pressed. Command-Shift-T brings the page back that was closed.
   - **Removing is a step of its own,** in the menu of the tile, the Tabs menu and the command window: **Unpin** puts the tab back into the list, and a closed one goes. **Remove Pinned Tab** takes the tile away, with Undo.
   - When the page went on to another address, the same places have **Back to Pinned Page** and **Use This Page for the Pin**.
@@ -1055,7 +1055,7 @@ Like Chrome's Memory Saver, so many tabs can stay open. A tab that has not been 
 - **After a restart:** restored tabs start asleep and load only when clicked. Only the tab in view loads right away.
 - **Never sleeps by itself:** the page in view, playing media, calls, screen sharing, pages with unsent text, running downloads, pages the AI is working on, and pinned tabs.
 - **Waking up:** a picture of the page shows at once while it loads, then it returns to the same scroll position where the site allows it.
-- **Clear but quiet:** the icon of a sleeping tab is slightly faded, its name is not, and pointing at it shows how much memory it saved.
+- **Clear but quiet:** the icon of a sleeping tab in the list is slightly faded, once and never on a pin, its name is not, and pointing at it shows how much memory it saved.
 - **By hand:** **Sleep tab** and **Sleep other tabs** in the tab menu and command bar.
 - **With AI:** AI wakes a sleeping tab only when it needs to read it, and says so.
 - **Built on Chromium's own tab unloading**, not a separate system. Sleep saves memory and **Earlier** keeps the list tidy; they work separately.
@@ -1687,6 +1687,7 @@ Asked for by the owner on 2026-12-30, after a first day with 0.1.0: "add all to 
 - [x] **AirPlay for YouTube.** In the engine of the Mac YouTube shows its own AirPlay button, tried with the real site on 2026-12-30. **View > AirPlay** offers to open the page again there, from the same second, and says before that signing in may be needed again and that extensions and ad blocking are off there. A button brings the page back. Nothing is remembered for the site. Only for YouTube, because no other site was looked at, and not for a private window or a profile with a proxy. Sending to a real device was not tried.
 - [x] **One outline around toolbar and page,** seen by the owner on 2026-12-30: the thin line stopped where the page began, so the toolbar looked like a box of its own. Now one line lies above the page, in a solid color, the same on every site, side by side, around a full chat and in a peek.
 - [x] **A passkey is asked for in the middle of its page,** after a question of the owner on 2026-12-30. The page dims lightly and waits, the tabs, the address bar and the chat do not. Side by side it is the middle of that page. A click beside the card ends nothing, Escape and Cancel do. The code for a phone says what to do with it. Its navy color is the one all cards have in the standard look. What a site may use stays below its icon, and no two cards lie on each other.
+- [x] **Pins keep their full color,** open, asleep or closed, after a picture of the owner on 2026-12-30. Icons of sleeping tabs were faded twice, to a third. In the list they are faded once now. A pin without an icon has the letter of its site all the time.
 - [x] A start with `--scratch` and the command `selancar` leave `Crashpad` in the person's folder alone. Chromium has its own setting for the place, so no patch was needed.
 
 ### Later, not in version 1

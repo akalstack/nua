@@ -8,6 +8,8 @@ import SwiftUI
 struct LoadingGlyph: View {
     let icon: NSImage?
     var fallback = "globe"
+    /// Without an icon, the first letter of this name in place of the sign.
+    var letterOf: String?
     let isLoading: Bool
     let progress: Double
     var hasFailed = false
@@ -46,6 +48,8 @@ struct LoadingGlyph: View {
                 .font(.system(size: 12)).foregroundStyle(Theme.warning)
         } else if let icon {
             SitePicture(icon: icon, size: Self.size)
+        } else if let letterOf {
+            SiteTile(name: letterOf, size: Self.size)
         } else {
             Sign(fallback).font(.system(size: 13)).foregroundStyle(Theme.symbol)
         }

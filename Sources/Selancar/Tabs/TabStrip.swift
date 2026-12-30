@@ -1023,7 +1023,7 @@ private struct TabCell: View {
             // Pages side by side show their icons, and their names where there is room for them.
             let showsTitle = !isPinned && size.width > 72
             HStack(spacing: isPart ? 6 : 8) {
-                icon.opacity(isFaded || tab.isEarlier ? Theme.presence(0.6) : 1).overlay(
+                icon.opacity(isQuiet ? Theme.presence(0.6) : 1).overlay(
                     alignment: .bottomTrailing
                 ) {
                     if let driver = page?.driver, driver.state == .began {
@@ -1232,6 +1232,8 @@ private struct TabCell: View {
 
     /// Nothing of it is loaded.
     private var isFaded: Bool { isAsleep }
+    /// Never a pin: it is a shortcut that always works, and a faded one looks as if it did not (the owner, 2026-12-30).
+    private var isQuiet: Bool { !isPinned && (isAsleep || tab.isEarlier) }
     private var sleeping: String {
         if tab.isClosed { return say("Closed") }
         if let saved = model.saved, saved > 0 { return say("Sleeping, saves \(saved.bytes) of memory") }
@@ -1330,19 +1332,12 @@ private struct TabCell: View {
         } else if let symbol = tab.url?.ownSymbol {
             Sign(symbol).font(.system(size: 13)).foregroundStyle(Theme.symbol)
                 .frame(width: 20, height: 20)
-        } else if showsPage, let page {
+        } else if showsPage || isAsleep {
+            // One view with and without a page, so the icon stays as it is when a tab wakes up or is closed.
+            let page = showsPage ? page : nil
             LoadingGlyph(
-                icon: picture, isLoading: page.isLoading, progress: page.progress,
-                hasFailed: page.failure != nil)
-        } else if isAsleep {
-            Group {
-                if let icon = picture {
-                    LoadingGlyph(icon: icon, isLoading: false, progress: 0)
-                } else {
-                    SiteTile(name: title, size: LoadingGlyph.size).frame(width: 20, height: 20)
-                }
-            }
-            .opacity(isFaded ? 0.55 : 1)
+                icon: picture, letterOf: isPinned ? tab.pinnedName : page == nil ? title : nil,
+                isLoading: page?.isLoading == true, progress: page?.progress ?? 0, hasFailed: page?.failure != nil)
         } else {
             Sign("magnifyingglass").font(.system(size: 13)).foregroundStyle(Theme.symbol)
                 .frame(width: 20, height: 20)

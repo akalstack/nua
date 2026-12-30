@@ -178,6 +178,64 @@ extension AppTests {
 
         enum Ground: CaseIterable { case page, theme, coloredTheme }
 
+        // MARK: The icon of a tab that has no page
+
+        /// The middle of the icon on the tile, once two looks at it are the same.
+        private func settledIcon(_ id: TabID, isTile: Bool) async throws -> [[Int]] {
+            var last: [[Int]] = []
+            try await until("the icon stays the same") {
+                guard let frame = try? frame(id), let pixels = try? Pixels(of: window) else { return false }
+                let middle = CGPoint(x: isTile ? frame.midX : frame.minX + 9 + 10, y: frame.midY)
+                let now = stride(from: -7.0, through: 7, by: 1).flatMap { y in
+                    stride(from: -7.0, through: 7, by: 1).map { pixels.at(middle.x + $0, middle.y + y) }
+                }
+                defer { last = now }
+                return now == last
+            }
+            return last
+        }
+
+        private func solid(_ color: NSColor) -> NSImage {
+            NSImage(size: CGSize(width: 32, height: 32), flipped: false) { place in
+                color.setFill()
+                place.fill()
+                return true
+            }
+        }
+
+        @Test(arguments: [TabLayout.vertical, .horizontal], [true, false])
+        func `a pinned tile looks the same with a page, asleep and closed`(_ tabs: TabLayout, _ hasIcon: Bool) async throws {
+            shell.look.set(tabs)
+            let ids = ["one", "two"].compactMap { URL(string: "https://\($0).example/") }.map { store.open($0, from: .keyboard) }
+            if hasIcon { shell.space.icons.keep(solid(.magenta), for: "one.example") }
+            store.setPinned(true, [ids[0]], from: .keyboard)
+            store.select(ids[1], from: .keyboard)
+            await window.rest()
+            let open = try await settledIcon(ids[0], isTile: true)
+            #expect(Set(open).count > 1 || hasIcon, "something is drawn there")
+            let engine = try #require(store.models[ids[0]]?.page?.engine as? BlankPage)
+            engine.state.isAsleep = true
+            engine.delegate?.pageDidChange(engine)
+            try await until("it to sleep") { store.models[ids[0]]?.isAsleep == true }
+            #expect(try await settledIcon(ids[0], isTile: true) == open, "asleep")
+            store.close(ids[0], from: .keyboard)
+            #expect(store.tabs[ids[0]]?.isClosed == true)
+            #expect(try await settledIcon(ids[0], isTile: true) == open, "closed")
+        }
+
+        @Test func `a sleeping tab in the list is faded once and not twice`() async throws {
+            shell.look.set(TabLayout.vertical)
+            let ids = ["one", "two"].compactMap { URL(string: "https://\($0).example/") }.map { store.open($0, from: .keyboard) }
+            shell.space.icons.keep(solid(.magenta), for: "one.example")
+            await window.rest()
+            let open = try await settledIcon(ids[0], isTile: false)[112]
+            store.models[ids[0]]?.page = nil
+            let asleep = try await settledIcon(ids[0], isTile: false)[112]
+            let ground = try Pixels(of: window).at(try frame(ids[0]).midX, try frame(ids[0]).minY + 3)
+            let share = Double(asleep[0] - ground[0]) / Double(max(open[0] - ground[0], 1))
+            #expect(abs(share - Theme.presence(0.6)) < 0.08, "\(share): \(open) \(asleep) \(ground)")
+        }
+
         @Test(arguments: Ground.allCases, [NSAppearance.Name.aqua, .darkAqua])
         func `there is no line and no other color between the open tab and the toolbar, and its edge can be seen`(
             _ ground: Ground, _ side: NSAppearance.Name
