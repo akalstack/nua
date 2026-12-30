@@ -40,7 +40,10 @@ public enum Suggestions {
     /// - Parameters:
     ///   - kind: Where Return goes right now.
     ///   - allowsAI: Then half a question may become one for AI, which is nobody else's business.
-    public static func mayAsk(_ text: String, kind: Destination.Kind?, allowsAI: Bool) -> Bool {
+    ///   - habits: What went to AI before stays here from its first letters on.
+    public static func mayAsk(
+        _ text: String, kind: Destination.Kind?, allowsAI: Bool, habits: ReturnHabits = ReturnHabits()
+    ) -> Bool {
         let words = text.trimmingCharacters(in: .whitespaces)
         guard kind == .search, 2...100 ~= words.count, !words.contains(where: \.isNewline), words.contains(where: \.isLetter)
         else { return false }
@@ -50,7 +53,7 @@ public enum Suggestions {
         }
         let parts = words.split(whereSeparator: \.isWhitespace)
         guard !parts.contains(where: { isPrivate(String($0), isAlone: parts.count == 1) }) else { return false }
-        return !(allowsAI && EnterRouting.mayBecomeQuestion(words))
+        return !(allowsAI && (EnterRouting.mayBecomeQuestion(words) || habits.mayBecomeQuestion(words)))
     }
 
     /// Of a phone, a card, an account or a parcel, however it is spaced.

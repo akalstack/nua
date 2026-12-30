@@ -164,6 +164,7 @@ struct CommandBarView: View {
                     DestinationButton(face: now.face, title: now.title, size: button, hasAI: true) {
                         shell.submitBar(from: .pointer)
                     }
+                    .contextMenu { ReturnChoices(shell: shell) }
                     // The text gives way, not the name.
                     .layoutPriority(1)
                 }

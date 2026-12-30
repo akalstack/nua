@@ -1661,27 +1661,28 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 Asked for by the owner on 2026-12-30, after a first day with 0.1.0: "add all to next release". The first four and the last come first. Cast and AirPlay for YouTube do not hold the release up.
 
 **Where Return goes**
-- [ ] **More words for tasks.** "try access lioclaw agent" went to the search engine, because "try" was in no list. New: try, access, log in, sign in, coba, akses, masuk ke and similar. They are everyday words too, so one alone decides nothing: "try not to laugh" and "access 2024 download" stay a search. What is unclear still searches.
-- [ ] **It learns.** Who switches words from search to AI, or the other way, gets that choice for the same or very similar words the next time. Kept in the profile on this Mac, never from a private window, gone with the history of that time, and sent nowhere.
-- [ ] **When I press Return,** in Settings under Search and on a right click on the button: **Automatic** (as it begins), **Always search**, **Always ask AI**. An address, a site visited often and a Quick Link open in all three. Tab still switches once, and the button always says where Return goes. Without AI chat the last one is not offered. Words that will go to AI are not sent for suggestions.
-- [ ] **One row for one thing.** The page of results of the same search belongs to the row that searches. An earlier chat says that it goes on with that chat.
+- [x] **More words for tasks.** "try access lioclaw agent" went to the search engine, because "try" was in no list. New: try, access, log in, sign in, coba, akses, masuk ke and similar. They are everyday words too, so one alone decides nothing: "try not to laugh" and "access 2024 download" stay a search. What is unclear still searches.
+- [x] **It learns.** Who switches words from search to AI, or the other way, gets that choice for the same or very similar words the next time. Kept in the profile on this Mac, never from a private window, gone with the history of that time, and sent nowhere.
+- [x] **When I press Return,** in Settings under Search and on a right click on the button: **Automatic** (as it begins), **Always search**, **Always ask AI**. An address, a site visited often and a Quick Link open in all three. Tab still switches once, and the button always says where Return goes. Without AI chat the last one is not offered. Words that will go to AI are not sent for suggestions.
+- [x] **One row for one thing.** The page of results of the same search belongs to the row that searches. An earlier chat says that it goes on with that chat.
 
 **Nothing after setup looks like setup**
-- [ ] The whole window belongs to the first setup and to **Show Setup Again** alone. Looked through: only importing and choosing a search engine still used it. Both become a card over the page, made of the same parts as the step in setup. Escape and Cancel close it, and the page stays as it is.
-- [ ] **An import goes on when its card is closed.** It belongs to the app and not to the card. The card says so, a note says how it ended, and opening Import again shows the one that runs.
-- [ ] Without a chosen search engine, closing the card leaves the search with DuckDuckGo, and the card says that. It asks again with the next window.
+- [x] The whole window belongs to the first setup and to **Show Setup Again** alone. Looked through: only importing and choosing a search engine still used it. Both become a card over the page, made of the same parts as the step in setup. Escape and Cancel close it, and the page stays as it is.
+- [x] **An import goes on when its card is closed.** It belongs to the app and not to the card. The card says so, a note says how it ended, and opening Import again shows the one that runs.
+- [x] Without a chosen search engine, closing the card leaves the search with DuckDuckGo, and the card says that. It asks again with the next window.
 
 **Import says where it goes**
-- [ ] **From** (browser and its profile) and **To** (profile of Selancar, with its icon and color). To begins with the one of the same name, or else the current one, and follows From until the person chose it.
-- [ ] The menu of To ends with **New Profile**, named like the one in From. It is made when the import begins, so Cancel leaves nothing behind.
-- [ ] The button names the goal: **Import to Personal**. Two different names get one quiet line, which stops nobody.
-- [ ] At the end: **Import Another Profile**, and **Open** for the profile it went into.
-- [ ] Everything reaches that profile: bookmarks, history, tabs, passwords and sign-ins. Its tabs wait there without coming into view. **Keep up to date** and **Import Again** remember both sides.
-- [ ] In the first setup To is only there with several profiles. No new way to import passwords (the owner, 2026-12-25).
+- [x] **From** (browser and its profile) and **To** (profile of Selancar, with its icon and color). To begins with the one of the same name, or else the current one, and follows From until the person chose it.
+- [x] The menu of To ends with **New Profile**, named like the one in From. It is made when the import begins, so Cancel leaves nothing behind.
+- [x] The button names the goal: **Import to Personal**. Two different names get one quiet line, which stops nobody.
+- [x] At the end: **Import Another Profile**, and **Open** for the profile it went into.
+- [x] Everything reaches that profile: bookmarks, history, tabs, passwords and sign-ins. Its tabs wait there without coming into view. **Keep up to date** and **Import Again** remember both sides.
+- [x] In the first setup To is only there with several profiles. No new way to import passwords (the owner, 2026-12-25).
 
 **The rest**
 - [ ] **Google Cast,** see the findings below. A **Cast** button and our own list, for sites that offer it and for a whole tab. Nothing looks for devices before the click. Not in private windows. On the privacy page.
 - [ ] **AirPlay for YouTube:** try whether opening the page again with the engine of the Mac gives the site its own AirPlay button. Only if it works without a trick.
+- [ ] **One outline around toolbar and page,** seen by the owner on 2026-12-30: the thin line stopped where the page began, so the toolbar looked like a box of its own.
 - [ ] A start with `--scratch` and the command `selancar` leave `Crashpad` in the person's folder alone.
 
 ### Later, not in version 1

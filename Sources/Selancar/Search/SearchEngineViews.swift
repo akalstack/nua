@@ -53,26 +53,69 @@ struct SearchStep: View {
                 title: say("Choose your search engine"),
                 detail:
                     say("Everything you search for goes there. You can change it in Settings."))
-            FadingScroll {
-                VStack(spacing: 6) {
-                    ForEach(model.engines) { engine in
-                        SetupChoice(
-                            title: engine.name, detail: engine.line, isChosen: model.engine == engine, height: 48
-                        ) {
-                            model.choose(engine)
-                        } icon: {
-                            EngineIcon(engine: engine, size: 22).frame(width: 24)
-                        }
+            SearchEngineList(engines: model.engines, search: model.shell.space.search) { model.choose($0) }
+        }
+    }
+}
+
+/// The engines to choose from, none in advance. In setup and in the card over a page.
+struct SearchEngineList: View {
+    let engines: [SearchEngine]
+    let search: SearchSettings
+    var limit: CGFloat?
+    let choose: (SearchEngine) -> Void
+
+    var body: some View {
+        FadingScroll(upTo: limit) {
+            VStack(spacing: 6) {
+                ForEach(engines) { engine in
+                    SetupChoice(
+                        title: engine.name, detail: engine.line, isChosen: search.choice.engine == engine, height: 48
+                    ) {
+                        choose(engine)
+                    } icon: {
+                        EngineIcon(engine: engine, size: 22).frame(width: 24)
                     }
                 }
-                .accessibilityElement(children: .contain).accessibilityLabel(say("Search engines"))
-                if model.engine != nil {
-                    SuggestionSwitch(search: model.shell.space.search, inset: SetupChoice<EmptyView, EmptyView>.inset)
-                        .background(Rounded(Theme.cardRadius).fill(Theme.field)).environment(\.isOnCard, true)
-                        .padding(.top, 14).transition(.opacity)
-                }
+            }
+            .accessibilityElement(children: .contain).accessibilityLabel(say("Search engines"))
+            if search.isChosen {
+                SuggestionSwitch(search: search, inset: SetupChoice<EmptyView, EmptyView>.inset)
+                    .background(Rounded(Theme.cardRadius).fill(Theme.field)).environment(\.isOnCard, true)
+                    .padding(.top, 14).transition(.opacity)
             }
         }
+    }
+}
+
+/// A profile has no search engine yet, and setup was long ago. Closing it chooses nothing.
+struct SearchEngineCard: View {
+    let shell: ShellModel
+    let close: () -> Void
+    @State private var engines = SearchSettings.order
+
+    var body: some View {
+        let search = shell.space.search
+        VStack(alignment: .leading, spacing: 0) {
+            Text(say("Choose your search engine")).words(17, .semibold).foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(say("Everything you search for goes there. Until you choose, that is \(SearchSettings.usual.name).")).words(13)
+                .foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.top, 4).padding(.bottom, 14)
+            SearchEngineList(engines: engines, search: search, limit: 420) { engine in
+                withAnimation(shell.motion.morph(.setupStep)) { search.chooseInSetup(engine) }
+            }
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
+                Button(search.isChosen ? say("Close") : say("Not Now"), action: close).keyboardShortcut(.cancelAction)
+                Button(say("Done"), action: close).buttonStyle(.main).keyboardShortcut(.defaultAction)
+                    .disabled(!search.isChosen)
+            }
+            .padding(.top, 16)
+        }
+        .padding(22)
+        .frame(width: 440)
+        .background(Theme.surface)
+        .buttonStyle(.quiet).tint(Theme.accent)
     }
 }
 
@@ -132,6 +175,13 @@ struct SearchEngineSettings: View {
                 }
             }
             SuggestionSwitch(search: search).setting(say("Suggestions while typing"))
+            let allowsAI = shell.ai.isOn(.chat)
+            SettingPicker(
+                say("When I press Return"),
+                selection: Binding(
+                    get: { !allowsAI && shell.returnRule == .ask ? .automatic : shell.returnRule }, set: { shell.returnRule = $0 }
+                )
+            ) { ForEach(ReturnRule.offered(allowsAI: allowsAI), id: \.self) { Text($0.title).tag($0) } }
             ForEach(search.choice.own) { engine in
                 HStack(spacing: 10) {
                     EngineIcon(engine: engine, size: 16).frame(width: 18, height: 18)

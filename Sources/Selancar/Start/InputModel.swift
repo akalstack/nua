@@ -57,7 +57,7 @@ final class InputModel {
         row = nil
     }
 
-    func choose(_ kind: Destination.Kind) { choice = kind }
+    func choose(_ kind: Destination.Kind?) { choice = kind }
 
     func follow(_ next: SkillItem?) { (skill, skillPlace, visitedServices, placeQuestion, leftOut) = (next, nil, nil, nil, []) }
     /// What the skill does without, only this time.

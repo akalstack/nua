@@ -248,7 +248,7 @@ public enum CommandBar {
         if mode == .commands, query.isEmpty { return beginning(macros.map(\.item) + skills.map(\.item), sources) }
 
         let chats = ranked(sources.chats, query: query) { [$0.title] }.map {
-            CommandBarItem(action: .openChat($0.value.id), title: $0.value.title, detail: say("Chat"))
+            CommandBarItem(action: .openChat($0.value.id), title: $0.value.title, detail: say("Continue chat"))
         }
 
         // What an open tab shows is listed there, and where Return goes has a row of its own.
@@ -269,8 +269,16 @@ public enum CommandBar {
                     detail: $0.value.folder.isEmpty ? say("Bookmark") : say("Bookmark in \($0.value.folder)"))
             }
         var seen = listed.union(sources.bookmarks.compactMap(\.bookmark.url?.samePage))
+        // The results of these words from before. The row that searches says the same.
+        let isSearched = destinations.contains { $0.kind == .search }
+        let searchPages = isSearched ? Set(SearchEngine.ready + sources.engines + [sources.engine]) : []
+        let isSameSearch = { (page: URL) -> Bool in
+            searchPages.contains { (place: SearchEngine) -> Bool in
+                place.words(in: page)?.trimmingCharacters(in: .whitespaces).lowercased() == query.lowercased()
+            }
+        }
         let known = (sources.found + sources.pages).filter {
-            guard seen.insert($0.url.samePage).inserted else { return false }
+            guard seen.insert($0.url.samePage).inserted, !isSameSearch($0.url) else { return false }
             // Only passed on the way to another site.
             return $0.visits > 0 && !$0.url.isSignIn && shown.isNew($0.url, $0.title.isEmpty ? $0.url.shortAddress : $0.title)
         }

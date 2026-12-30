@@ -227,10 +227,10 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
 
     // MARK: Setup
 
-    /// - Parameter step: Shows only this one.
-    func showSetup(only step: SetupModel.Step? = nil) {
+    /// The whole window, for the first start and for who wants to see it again. Everything else is a card over the page.
+    func showSetup() {
         guard setup == nil else { return }
-        let model = SetupModel(shell: shell, only: step)
+        let model = SetupModel(shell: shell)
         model.finish = { [weak self] in self?.finishSetup() }
         model.comesBack = { [weak self] in
             Front.come()
@@ -251,9 +251,47 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
         self.setup = nil
         shell.isInSetup = false
         Preferences.hasSeenSetup = true
-        if !setup.isSingle { AICore.rememberApps() }
+        AICore.rememberApps()
         root.open(from: picture, motion: shell.motion)
         shell.focusForView()
+    }
+
+    // MARK: Cards over the page
+
+    /// The import in the card, for as long as it is there.
+    private(set) var bringing: BringModel?
+
+    /// One that runs, or that ended while nobody looked, comes back.
+    func showImport(again: Bool = false, from browsers: [InstalledBrowser]? = nil) {
+        guard setup == nil, attachedSheet == nil else { return NSSound.beep() }
+        let center = shell.windows
+        let model =
+            center?.bringing
+            ?? BringModel(shell: shell, isCard: true, again: again, browsers: browsers ?? InstalledBrowser.all())
+        model.isInView = true
+        // It is seen now.
+        if !model.isWorking { center?.bringing = nil }
+        bringing = model
+        showCard({ ImportCard(model: model, close: $0) }) { [weak self] in
+            model.isInView = false
+            self?.bringing = nil
+        }
+    }
+
+    func showSearchEngines() {
+        guard setup == nil, attachedSheet == nil, !shell.space.search.isChosen else { return }
+        showCard { SearchEngineCard(shell: self.shell, close: $0) }
+    }
+
+    private func showCard<Card: View>(_ card: (_ close: @escaping () -> Void) -> Card, closed: @escaping () -> Void = {}) {
+        let sheet = NSWindow(contentViewController: NSViewController())
+        let close = { [weak self, weak sheet] in if let sheet { self?.endSheet(sheet) } }
+        let view = card(close).environment(shell.motion).ruledRing().themed(shell.space.look)
+        sheet.contentViewController = NSHostingController(rootView: view)
+        sheet.styleMask = [.titled, .fullSizeContentView]
+        sheet.titlebarAppearsTransparent = true
+        sheet.appearance = appearance
+        beginSheet(sheet) { _ in closed() }
     }
 
     // MARK: Typing right after a shortcut

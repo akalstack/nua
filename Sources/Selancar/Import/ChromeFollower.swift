@@ -11,6 +11,8 @@ final class ChromeFollower {
         var source: OtherBrowser.Profile
         /// Where it goes.
         var target: Profile.ID
+        /// The person chose it, so it does not change with the other side. Nil in files of 0.1.0.
+        var isTargetChosen: Bool?
         var cursor = ImportCursor()
         var last: Date?
     }
@@ -39,8 +41,13 @@ final class ChromeFollower {
         }
     }
 
-    func follow(_ source: OtherBrowser.Profile, into target: Profile.ID) {
-        following = Following(source: source, target: target)
+    /// - Parameter target: Nil for the one that went together with it before, has the same name, or is the current one.
+    func follow(_ source: OtherBrowser.Profile, into target: Profile.ID? = nil, current: Profile.ID) {
+        let from = ImportPairs.Source(browser: Self.browser.id, profile: source.id)
+        let suggested = ImportGoal.suggested(
+            for: source.name, in: center?.profiles.all ?? [], current: current, before: center?.importPairs.goal(of: from))
+        guard case .profile(let usual) = suggested else { return }
+        following = Following(source: source, target: target ?? usual, isTargetChosen: target != nil)
         file.save(following)
         Task { await update() }
     }

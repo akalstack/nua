@@ -493,25 +493,25 @@ enum Rehearsal {
             let said = try? await (shell.store.activePage?.engine as? any PageActions)?.run("return String(\(value))", [:])
             print(value, "=", said ?? "nothing")
             fflush(stdout)
-        case "import": shell.openImport()
+        case "import": shell.openImport(false)
         // In setup: "bring:Safari" chooses it, "bringfile:/tmp/export.zip" stands for the file panel.
         case "bring":
-            guard let setup = window.setup else { return print("no setup") }
-            withAnimation(shell.motion.morph(.setupStep)) { setup.choose(setup.browsers.first { $0.name == value }) }
+            guard let bring = window.bringing ?? window.setup?.bring else { return print("no import") }
+            withAnimation(shell.motion.morph(.setupStep)) { bring.choose(bring.browsers.first { $0.name == value }) }
         // The one step of setup that needs an answer: "searchEngine:DuckDuckGo"
         case "searchEngine":
             guard let setup = window.setup, let engine = setup.engines.first(where: { $0.name == value }) else {
                 return print("no such search engine in setup")
             }
             setup.choose(engine)
-        case "bringfile": window.setup?.bring(URL(filePath: value))
+        case "bringfile": (window.bringing ?? window.setup?.bring)?.bring(URL(filePath: value))
         // Keeps up with the first profile of Chrome, or looks for news when it does already.
         case "follow":
             guard let follower = shell.windows?.follower else { return }
             if follower.following != nil {
                 await follower.update()
             } else if let source = await Importer.profiles(of: ChromeFollower.browser).first {
-                follower.follow(source, into: shell.space.profile.id)
+                follower.follow(source, current: shell.space.profile.id)
             }
             await pause(1)
             let space = shell.space

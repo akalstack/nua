@@ -247,7 +247,7 @@ extension AppTests {
         @Test func `with another place for passwords only they are left out`() {
             let motion = MotionSettings()
             let shell = ShellModel(store: BrowserStore(engine: PasswordBrowser(engine), motion: motion), motion: motion)
-            let model = SetupModel(shell: shell, only: .bring)
+            let model = BringModel(shell: shell, isCard: true)
             #expect(model.canBring(.passwords) && model.canBring(.signIns))
             model.passwords.choose(.off)
             #expect(!model.canBring(.passwords) && !model.isBringing(.passwords) && model.canBring(.signIns))

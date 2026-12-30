@@ -1,5 +1,6 @@
 import Foundation
 import SelancarCore
+import SelancarEngine
 
 /// The search engine of a profile. A private window uses the one of its profile.
 @Observable
@@ -22,7 +23,9 @@ final class SearchSettings {
 
     var isChosen: Bool { choice.engine != nil }
     /// Setup does not end without a choice. The other one is only for tests and measurements, which have no setup.
-    var engine: SearchEngine { choice.engine ?? .duckDuckGo }
+    var engine: SearchEngine { choice.engine ?? Self.usual }
+    /// Searches go there until there is a choice.
+    static let usual = SearchEngine.duckDuckGo
 
     func change(_ body: (inout SearchChoice) -> Void) {
         var new = choice
@@ -54,6 +57,46 @@ final class SearchSettings {
         let new = SearchEngine.ready.shuffled()
         Preferences.store.set(new.map(\.id), forKey: "searchOrder")
         return new
+    }
+}
+
+/// Where the person sent words that Selancar would have sent elsewhere, kept with the profile.
+@Observable
+final class ReturnMemory {
+    private(set) var habits: ReturnHabits
+    @ObservationIgnored private let file: SavedFile<ReturnHabits>
+    @ObservationIgnored private let learns: Bool
+
+    init(file url: URL? = nil, learns: Bool = true) {
+        file = SavedFile(url)
+        self.learns = learns
+        habits =
+            url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(ReturnHabits.self, from: $0) }
+            ?? ReturnHabits()
+    }
+
+    func remember(_ text: String, _ kind: Destination.Kind) { if learns { change { $0.remember(text, kind) } } }
+    /// - Returns: How it was, for Undo.
+    func forget(_ gone: DeletedVisits, _ engines: [SearchEngine]) -> ReturnHabits {
+        let old = habits
+        switch gone {
+        case .since(let start): forget(since: start)
+        case .pages(let pages), .site(_, let pages):
+            let texts = pages.flatMap { page in engines.compactMap { $0.words(in: page) } }
+            if !texts.isEmpty { change { $0.forget(texts) } }
+        }
+        return old
+    }
+    func putBack(_ old: ReturnHabits) { change { $0 = old } }
+    func forget(since start: Date?) { change { $0.forget(since: start) } }
+    func flush() async { await file.flush() }
+
+    private func change(_ body: (inout ReturnHabits) -> Void) {
+        var new = habits
+        body(&new)
+        guard new != habits else { return }
+        habits = new
+        file.save(new)
     }
 }
 

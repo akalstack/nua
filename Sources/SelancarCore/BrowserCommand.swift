@@ -474,7 +474,7 @@ public enum SettingsPlace: String, CaseIterable, Sendable {
         case .translation: say(search: "language languages translate foreign read always never")
         case .quickLinks: say(search: "code ticket number short word address")
         case .macros: say(search: "repeat clicks automatic record steps skip cookies newsletter")
-        case .search: say(search: "default google duckduckgo bing brave ecosia startpage web")
+        case .search: say(search: "default google duckduckgo bing brave ecosia startpage web return enter ask ai automatic")
         case .tabs: say(search: "layout horizontal vertical size compact groups")
         case .sidebar: say(search: "left right hide width")
         case .earlier: say(search: "unused days tidy")

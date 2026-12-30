@@ -54,6 +54,11 @@ final class WindowCenter {
     @ObservationIgnored private var isQuitting = false
     /// Chrome's new bookmarks and history, when the person wants them.
     @ObservationIgnored private(set) lazy var follower = ChromeFollower(center: self)
+    /// An import that runs, or that ended while nobody looked.
+    @ObservationIgnored var bringing: BringModel?
+    @ObservationIgnored private let pairsFile = SavedFile<ImportPairs>(AppFolders.root.appending(path: "imports.json"))
+    /// What went where, for the next time.
+    @ObservationIgnored var importPairs = ImportPairs() { didSet { if importPairs != oldValue { pairsFile.save(importPairs) } } }
     /// What goes on without a window.
     @ObservationIgnored private(set) lazy var background = Background(center: self)
     /// The profiles and what was open are still being read.
@@ -125,6 +130,7 @@ final class WindowCenter {
                     text: say("Started by a script, so without your data. Open Selancar in the Finder to see yours"),
                     length: .important))
         }
+        if let saved = await pairsFile.load() { importPairs = saved }
         follower.start()
         updates.start()
         terminal.begin(self)
@@ -399,6 +405,15 @@ final class WindowCenter {
         open.stage.removeFromSuperview()
         end(open, keepsUnsent: true)
         saveSession()
+    }
+
+    /// Tabs for a profile that need no look at it: in its own window, or waiting behind the one that asks.
+    func store(for id: Profile.ID, beside shell: ShellModel) -> BrowserStore? {
+        if let mine = mainWindows.last(where: { $0.isOf(id) }) { return mine.shell.store }
+        guard let profile = profiles[id] else { return nil }
+        let here =
+            mainWindows.last { $0.shell === shell && !$0.shell.space.isPrivate } ?? mainWindows.last { !$0.shell.space.isPrivate }
+        return open(profile, behindIn: here?.window).shell.store
     }
 
     // MARK: Switching profiles
@@ -739,6 +754,7 @@ final class WindowCenter {
         await space.flush()
         space.proxy.forget()
         spaces[id] = nil
+        importPairs.forget(id)
         let folder = AppFolders.profile(id)
         await Task.detached { try? FileManager.default.removeItem(at: folder) }.value
         arrangeAll()
@@ -830,6 +846,7 @@ final class WindowCenter {
         await Unsent.flush()
         await profileFile.flush()
         await follower.flush()
+        await pairsFile.flush()
         for space in spaces.values { await space.flush() }
         await aiCore?.replays.files?.flush()
     }

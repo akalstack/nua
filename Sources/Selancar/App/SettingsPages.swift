@@ -31,7 +31,9 @@ struct EverydaySettings: View {
         }
         .settings(.downloads)
         Section(say("Other browsers")) {
-            SettingRow(say("Bookmarks, history, tabs, passwords and sign-ins")) { Button(say("Import…")) { shell.openImport() } }
+            SettingRow(say("Bookmarks, history, tabs, passwords and sign-ins")) {
+                Button(say("Import…")) { shell.openImport(false) }
+            }
             FollowRow(shell: shell, follower: center.follower)
         }
         .settings(.importing)
@@ -66,7 +68,7 @@ private struct FollowRow: View {
                 if isOn, isRefused {
                     Task { await open() }
                 } else if isOn, let source = sources.first {
-                    follower.follow(source, into: shell.space.profile.id)
+                    follower.follow(source, current: shell.space.profile.id)
                 } else {
                     follower.stop()
                 }
@@ -78,10 +80,20 @@ private struct FollowRow: View {
                         get: { following.source.id },
                         set: { id in
                             if let source = sources.first(where: { $0.id == id }) {
-                                follower.follow(source, into: following.target)
+                                follower.follow(
+                                    source, into: following.isTargetChosen == true ? following.target : nil,
+                                    current: following.target)
                             }
                         })
                 ) { ForEach(sources) { Text($0.name).tag($0.id) } }
+            }
+            if let following, let profiles = shell.windows?.profiles.all, profiles.count > 1 {
+                SettingPicker(
+                    say("Into the profile"),
+                    selection: Binding(
+                        get: { following.target },
+                        set: { follower.follow(following.source, into: $0, current: $0) })
+                ) { ForEach(profiles) { Text($0.displayName).tag($0.id) } }
             }
             if following != nil, isRefused || follower.isRefused {
                 SettingRow(say("macOS closed the folder of Chrome again")) {
@@ -101,7 +113,7 @@ private struct FollowRow: View {
     private func open() async {
         let door = ChromeFollower.browser.door(in: AppFolders.otherBrowsers)
         guard
-            let chosen = SetupModel.askForFolder(
+            let chosen = BringModel.askForFolder(
                 door, say("macOS keeps this folder closed. Allow access, so Selancar can bring new bookmarks and history.")),
             OtherBrowser.isSame(chosen, door)
         else { return }
@@ -110,7 +122,7 @@ private struct FollowRow: View {
         if follower.following != nil {
             await follower.update()
         } else if let source = sources.first {
-            follower.follow(source, into: shell.space.profile.id)
+            follower.follow(source, current: shell.space.profile.id)
         }
     }
 

@@ -861,12 +861,26 @@ private struct InputActions: View {
                 DestinationButton(face: now.face, title: now.title, size: button.size, hasAI: shell.ai.isOn(.chat)) {
                     shell.submitInput()
                 }
+                .contextMenu { ReturnChoices(shell: shell) }
             } else {
                 AIItem(.chat, "send", shell.ai) { SendButtons(shell: shell, size: button.size) }
             }
         }
         .padding(.trailing, button.gap)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// What Return does with words, in the menu of the button that says it.
+struct ReturnChoices: View {
+    let shell: ShellModel
+
+    var body: some View {
+        let rule = Binding(get: { shell.returnRule }, set: { shell.returnRule = $0 })
+        Picker(say("When I press Return"), selection: rule) {
+            ForEach(ReturnRule.offered(allowsAI: shell.ai.isOn(.chat)), id: \.self) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.inline)
     }
 }
 

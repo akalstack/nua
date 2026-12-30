@@ -43,9 +43,11 @@ public enum EnterRouting {
     /// - Parameters:
     ///   - frequentSites: Hosts the person visits often, such as "github.com".
     ///   - link: The Quick Link that fits for sure.
+    ///   - rule: What the person chose in Settings. It only decides between searching and asking.
+    ///   - habits: Where similar words went before.
     public static func destinations(
         for text: String, frequentSites: [String] = [], allowsAI: Bool, engine: SearchEngine = .duckDuckGo,
-        link: QuickLinkMatch? = nil
+        link: QuickLinkMatch? = nil, rule: ReturnRule = .automatic, habits: ReturnHabits = ReturnHabits()
     ) -> [Destination] {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let input = AddressInput(text) else { return [] }
@@ -55,7 +57,13 @@ public enum EnterRouting {
         if case .address(let url) = input { return [.open(url), search] + ask }
         if let link { return [.link(link), search] + ask }
         if let url = addressAfterVerb(text) ?? frequentSite(text, in: frequentSites) { return [.open(url), search] + ask }
-        return allowsAI && isForAI(text) ? ask + [search] : [search] + ask
+        let asks =
+            switch rule {
+            case .automatic: habits.kind(for: text).map { $0 == .ask } ?? isForAI(text)
+            case .search: false
+            case .ask: true
+            }
+        return allowsAI && asks ? ask + [search] : [search] + ask
     }
 
     // MARK: Pages
@@ -118,12 +126,57 @@ public enum EnterRouting {
         "i", "i'm", "i've", "my", "me", "we", "our", "saya", "aku", "gue", "gw", "kami", "kita",
     ]
 
+    /// Verbs for something that has to be done on a page. After "try", or after a site and "and", they make a task of words
+    /// that begin like a search.
+    private static let deeds: Set<String> = [
+        "open", "access", "log", "login", "sign", "visit", "find", "check", "create", "write", "book", "order", "fill",
+        "download", "upload", "send", "connect", "click", "export", "summarize", "summarise", "compare", "translate",
+        "buka", "akses", "masuk", "login", "kunjungi", "cek", "periksa", "cari", "carikan", "buat", "buatkan", "bikin", "tulis",
+        "pesan", "isi", "unduh", "kirim", "hubungkan", "klik", "ubah", "atur", "jalankan", "hapus", "ringkas", "bandingkan",
+    ]
+    private static let attempts: Set<String> = ["try", "coba", "cobain"]
+    /// The way to a page. On their own they are searched for every day: "sign in to gmail", "access 2024 download".
+    private static let entrances: [[String]] = [
+        ["open"], ["go", "to"], ["visit"], ["access"], ["log", "in", "to"], ["log", "into"], ["login", "to"],
+        ["sign", "in", "to"],
+        ["sign", "into"], ["buka"], ["kunjungi"], ["pergi", "ke"], ["akses"], ["masuk", "ke"], ["login", "ke"],
+        ["log", "in", "ke"],
+    ]
+    private static let connectors: Set<String> = ["and", "then", "dan", "lalu", "kemudian", "terus"]
+    /// What follows here is looked for and not done.
+    private static let finds: Set<String> = [
+        "lyrics", "lirik", "meaning", "arti", "artinya", "chords", "chord", "video", "song", "lagu", "movie", "film", "tutorial",
+        "free", "gratis", "game", "quotes",
+    ]
+
+    /// "try access the staging agent", "coba buka halaman admin toko".
+    private static func triesSomething(_ words: [String]) -> Bool {
+        guard let first = words.first, attempts.contains(first) else { return false }
+        let rest = words.dropFirst(["to", "untuk"].contains(words.dropFirst().first ?? "") ? 2 : 1)
+        return rest.first.map(deeds.contains) == true && finds.isDisjoint(with: rest)
+    }
+
+    /// Where the way to a page ends in the words, with at least one word for the page.
+    private static func afterEntrance(_ words: [String]) -> ArraySlice<String>? {
+        guard let way = entrances.first(where: { words.starts(with: $0) }), words.count > way.count + 1 else { return nil }
+        return words.dropFirst(way.count + 1)
+    }
+
+    /// "log in to example.com and download the invoice".
+    private static func goesAndDoes(_ words: [String]) -> Bool {
+        guard let rest = afterEntrance(words), finds.isDisjoint(with: rest) else { return false }
+        return zip(rest, rest.dropFirst()).contains { connectors.contains($0) && deeds.contains($1) }
+            // Something has to be there to do it with.
+            && !(rest.last.map(deeds.contains) ?? false)
+    }
+
     /// The first words of something that will go to AI once there are a few more of them.
     static func mayBecomeQuestion(_ text: String) -> Bool {
         let words = text.lowercased().replacingOccurrences(of: "’", with: "'")
             .split { !$0.isLetter && !$0.isNumber && $0 != "'" }.map(String.init)
         guard let first = words.first else { return false }
-        if requests.contains(first) || reasoning.contains(first) { return true }
+        if requests.contains(first) || reasoning.contains(first) || triesSomething(words) { return true }
+        if afterEntrance(words)?.contains(where: connectors.contains) == true { return true }
         let rest = Set(words.dropFirst())
         // Somebody tells about themselves.
         return !rest.union([first]).isDisjoint(with: people)
@@ -148,6 +201,8 @@ public enum EnterRouting {
         let pointsHere = !all.isDisjoint(with: ["this", "these", "ini"])
         if requests.contains(first) { return count >= 3 || (count == 2 && pointsHere) }
         if everydayVerbs.contains(first), count >= 4, !requestMarkers.isDisjoint(with: words.dropFirst()) { return true }
+
+        if count >= 4, triesSomething(words) || goesAndDoes(words) { return true }
 
         // Two words with a question mark, such as "weather?", say too little.
         if endsAsQuestion { return count >= 3 }

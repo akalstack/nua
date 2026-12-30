@@ -87,7 +87,10 @@ extension ShellModel {
     /// The engine that may get this text now, or nil.
     private func suggesting(_ text: String, _ typed: TypedText, _ kind: Destination.Kind?) -> SearchEngine? {
         guard !space.isPrivate, typed.isTyped, let engine = space.search.choice.suggesting,
-            Suggestions.mayAsk(text, kind: kind, allowsAI: ai.isOn(.chat))
+            // Who always searches has no question for AI in there.
+            Suggestions.mayAsk(
+                text, kind: kind, allowsAI: ai.isOn(.chat) && space.search.choice.returns != .search,
+                habits: space.returns.habits)
         else { return nil }
         guard space.search.choice.suggests == nil else { return engine }
         // Who chose the engine before this existed was told that it gets nothing while typing. So first the words, then the

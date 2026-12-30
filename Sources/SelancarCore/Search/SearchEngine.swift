@@ -77,6 +77,24 @@ public struct SearchEngine: Hashable, Sendable, Identifiable, Codable {
         return URL(string: address.replacingOccurrences(of: blank, with: safe))
     }
 
+    /// What was searched for on this page of results. Nil for any other page.
+    public func words(in page: URL) -> String? {
+        guard let mine = URLComponents(string: address.replacingOccurrences(of: Self.blank, with: "selancar")),
+            let name = mine.queryItems?.first(where: { $0.value == "selancar" })?.name,
+            let its = URLComponents(url: page, resolvingAgainstBaseURL: false), its.scheme == "https",
+            Self.site(its) == Self.site(mine),
+            its.path.trimmingCharacters(in: ["/"]) == mine.path.trimmingCharacters(in: ["/"])
+        else { return nil }
+        // Sites write a space as "+", which stays as it is when it is read.
+        return its.percentEncodedQueryItems?.first { $0.name == name }?.value?
+            .replacingOccurrences(of: "+", with: " ").removingPercentEncoding
+    }
+
+    private static func site(_ address: URLComponents) -> String {
+        let host = address.host?.lowercased() ?? ""
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+    }
+
     // MARK: Added by hand
 
     public enum Problem: Error, Equatable {
@@ -140,6 +158,8 @@ public struct SearchChoice: Equatable, Sendable, Codable {
     /// Whether the engine gets the words while they are typed. Nil for who chose one before that existed: they hear of it
     /// first.
     public private(set) var suggests: Bool?
+    /// What Return does with words.
+    public var returns = ReturnRule.automatic
 
     public mutating func suggest(_ isOn: Bool) { suggests = isOn }
 
@@ -173,7 +193,7 @@ public struct SearchChoice: Equatable, Sendable, Codable {
     /// Undo of that.
     public mutating func putBack(from old: Self) { own.putBack(from: old.own, \.id) }
 
-    private enum CodingKeys: CodingKey { case chosen, own, suggests }
+    private enum CodingKeys: CodingKey { case chosen, own, suggests, returns }
 
     public init(from decoder: any Decoder) throws {
         let file = try decoder.container(keyedBy: CodingKeys.self)
@@ -182,6 +202,7 @@ public struct SearchChoice: Equatable, Sendable, Codable {
         chosen = try? file.decode(String.self, forKey: .chosen)
         // What cannot be read is no yes.
         suggests = file.contains(.suggests) ? (try? file.decode(Bool.self, forKey: .suggests)) ?? false : nil
+        returns = (try? file.decode(ReturnRule.self, forKey: .returns)) ?? .automatic
     }
 
     private struct Checked: Decodable {

@@ -70,6 +70,8 @@ extension EngineCheck {
                     : shop.contains("session") && said.contains("Signed in to"), "\(shop) \(said)")
         }
 
+        await importIntoAnother(vault, names)
+
         await space.engine.clearData(since: nil)
         _ = await bring("app.zen-browser.zen", [.signIns])
         let said = await bring("app.zen-browser.zen", [.passwords], primary: "wrong")
@@ -141,6 +143,38 @@ extension EngineCheck {
         passwords.change { $0.imports = nil }
         passwords.lockAgain()
         passwords.identify = identify
+    }
+
+    /// Into a profile that is not in view, from the card. The one in view stays without.
+    private func importIntoAnother(_ vault: any PasswordEngine, _ names: (String) async -> [String]) async {
+        guard let center = shell.windows else { return }
+        await shell.space.engine.clearData(since: nil)
+        for login in (try? await vault.savedLogins())?.saved ?? [] { vault.deleteLogin(login.id) }
+        let work = center.addProfile("Work"), other = center.space(of: work)
+        other.passwords.choose(.selancar)
+        other.passwords.browserKey = { _ in Data("made-up".utf8) }
+        let model = BringModel(shell: shell, isCard: true)
+        model.choose(model.browsers.first { $0.source == .chrome })
+        _ = await eventually { model.profiles.count > 1 }
+        if let from = model.profiles.first(where: { $0.name == "Work" }) { model.profile = from }
+        check("the profile with the same name is suggested", model.goal == .profile(work.id), model.goalName)
+        let pages = store.tabs.tabs.map(\.id)
+        model.start()
+        _ = await eventually { model.hasImported }
+        let said = "\(model.importer.state)"
+        let saved = (try? await other.passwords.engine?.savedLogins())?.saved ?? []
+        check("passwords reach the chosen profile", saved.contains { $0.site == "https://tides.example" }, said)
+        let tabs = center.store(for: work.id, beside: shell)
+        let id = tabs?.open(URL(string: "http://kept.example:\(pagePort)/cookie")!, from: .keyboard)
+        _ = await wait(15) { id.flatMap { tabs?.models[$0]?.page?.title.isEmpty } == false }
+        let engine = id.flatMap { tabs?.models[$0]?.page?.engine as? any PageActions }
+        let found = await engine?.cookies(for: URL(string: "https://shop.example/")!).map(\.name) ?? []
+        check("and so do sign-ins", found.contains("session"), "\(found) \(said)")
+        let here = (try? await vault.savedLogins())?.saved ?? [], cookies = await names("shop.example")
+        check(
+            "the profile in view stays as it was", here.isEmpty && cookies.isEmpty && store.tabs.tabs.map(\.id) == pages,
+            "\(here.count) passwords, \(cookies)")
+        await center.remove(work.id)
     }
 
     private var pagePort: Int { LaunchOptions.value(after: "--pages").flatMap(URL.init)?.port ?? 8126 }

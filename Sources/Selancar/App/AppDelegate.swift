@@ -116,7 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if !Preferences.hasSeenSetup {
                     first.window.showSetup()
                 } else if !first.shell.space.search.isChosen {
-                    first.window.showSetup(only: .search)
+                    first.window.showSearchEngines()
                 }
             }
             Usage.timeStart(first.window)
@@ -141,14 +141,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shell.closeWindow = { [weak window] in window?.performClose(nil) }
         shell.toggleFullScreen = { [weak window] in window?.toggleFullScreen(nil) }
         shell.openSetup = { [weak window] in window?.showSetup() }
-        shell.openImport = { [weak window] in
+        shell.openImport = { [weak window] again in
             window?.makeKeyAndOrderFront(nil)
-            window?.showSetup(only: .bring)
+            window?.showImport(again: again)
         }
         window.handleShortcut = { [unowned self] in menu?.handleShortcut($0) ?? false }
         // Somebody closed the window of setup and opens another one.
         if isReady, !LaunchOptions.skipsSetup, !shell.isLinkWindow, !shell.space.search.isChosen {
-            Task { [weak window] in window?.showSetup(only: Preferences.hasSeenSetup ? .search : nil) }
+            Task { [weak window] in
+                if Preferences.hasSeenSetup { window?.showSearchEngines() } else { window?.showSetup() }
+            }
         }
     }
 

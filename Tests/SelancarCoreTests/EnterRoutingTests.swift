@@ -112,3 +112,120 @@ struct RoutineHintTests {
     @Test(arguments: ["every day", "why does every wave break", "when did rome fall apart", "github.com", "", "daily mail"])
     func `does not`(_ text: String) { #expect(!CommandBar.soundsLikeRoutine(text)) }
 }
+
+/// Words for something to do, words that only look like it, and what the person chose before.
+struct ReturnTests {
+    private func enter(_ text: String, _ rule: ReturnRule = .automatic, _ habits: ReturnHabits = ReturnHabits(), ai: Bool = true)
+        -> Destination.Kind?
+    {
+        EnterRouting.destinations(for: text, frequentSites: ["reef.example"], allowsAI: ai, rule: rule, habits: habits).first?
+            .kind
+    }
+
+    @Test(arguments: [
+        "try access lioclaw agent", "try to open the staging dashboard", "try sign in to the reef shop",
+        "try find a cheaper flight",
+        "log in to reef.example and download the invoice", "sign in to the tide portal then check my orders",
+        "access the staging server and check logs", "open reef.example and find the opening hours",
+        "coba akses dashboard toko", "coba buka halaman admin", "coba untuk masuk ke portal ombak",
+        "coba cek pesanan terakhir saya",
+        "masuk ke akun ombak dan cek pesanan", "buka reef.example lalu unduh tagihan", "akses portal ombak dan unduh laporan",
+        "login ke portal sekolah terus cek nilai",
+    ])
+    func `a task goes to AI`(text: String) { #expect(enter(text) == .ask) }
+
+    @Test(arguments: [
+        "try not to laugh", "try not to laugh challenge", "try guys", "try catch swift example", "try to remember lyrics",
+        "try open a restaurant movie", "try free vpn",
+        "access 2024 download", "access database tutorial for beginners", "access denied error windows", "sign in to gmail",
+        "log in instagram", "log in and sign up page design", "sign in to the tide portal", "open source and free software list",
+        "coba lagi", "coba gratis netflix", "coba buka hatimu lirik lagu", "cobain resep baru", "akses m banking",
+        "masuk ke dunia lain",
+        "masuk sma negeri 2025", "masuk angin dan batuk",
+    ])
+    func `an everyday search stays one`(text: String) { #expect(enter(text) == .search) }
+
+    @Test func `the choice in Settings decides between searching and asking, and nothing else`() {
+        #expect(enter("weather bali", .ask) == .ask && enter("summarize this", .search) == .search)
+        for rule in ReturnRule.allCases {
+            #expect(enter("example.com", rule) == .open && enter("reef", rule) == .open, "\(rule)")
+        }
+        #expect(enter("weather bali", .ask, ai: false) == .search, "nobody is there to ask")
+        #expect(ReturnRule.offered(allowsAI: false) == [.automatic, .search])
+        #expect(EnterRouting.destinations(for: "weather bali", allowsAI: true, rule: .ask).map(\.kind) == [.ask, .search])
+    }
+
+    @Test func `the same and very similar words go where they went before`() {
+        var habits = ReturnHabits()
+        habits.remember("Reef report north coast", .ask)
+        habits.remember("summarize this page", .search)
+        #expect(enter("reef report north coast", .automatic, habits) == .ask)
+        #expect(enter("reef report north coast today", .automatic, habits) == .ask)
+        #expect(enter("reef report south island", .automatic, habits) == .search, "that is something else")
+        #expect(enter("summarize this page", .automatic, habits) == .search)
+        habits.remember("reef report north coast today", .search)
+        #expect(enter("reef report north coast", .automatic, habits) == .search, "the last choice counts")
+    }
+
+    @Test func `of a few words each one has to be the same`() {
+        var habits = ReturnHabits()
+        habits.remember("tide", .ask)
+        habits.remember("reef map", .ask)
+        #expect(habits.kind(for: "Tide ") == .ask && habits.kind(for: "tide table") == nil && habits.kind(for: "reef") == nil)
+    }
+
+    @Test func `choices go with the history of their time, and with a deleted search`() throws {
+        var habits = ReturnHabits()
+        let noon = Date(timeIntervalSince1970: 1_800_000_000)
+        habits.remember("old words here", .ask, at: noon.addingTimeInterval(-7200))
+        habits.remember("new words here", .ask, at: noon)
+        habits.forget(since: noon.addingTimeInterval(-60))
+        #expect(habits.kind(for: "new words here") == nil && habits.kind(for: "old words here") == .ask)
+        let read = try JSONDecoder().decode(ReturnHabits.self, from: JSONEncoder().encode(habits))
+        #expect(read == habits)
+        habits.forget(["Old words here"])
+        #expect(habits.isEmpty)
+    }
+
+    @Test func `the list stays short, and long texts are not kept`() {
+        var habits = ReturnHabits()
+        for number in 0..<400 { habits.remember("word\(number)", .ask) }
+        #expect(habits.kind(for: "word0") == nil && habits.kind(for: "word399") == .ask)
+        habits.remember(String(repeating: "wave ", count: 60), .ask)
+        #expect(habits.kind(for: String(repeating: "wave ", count: 60)) == nil)
+    }
+
+    @Test func `what will go to AI is not sent for suggestions while it is typed`() {
+        var habits = ReturnHabits()
+        habits.remember("reef report north coast", .ask)
+        #expect(!Suggestions.mayAsk("reef rep", kind: .search, allowsAI: true, habits: habits))
+        #expect(Suggestions.mayAsk("reef shoes", kind: .search, allowsAI: true, habits: habits))
+        #expect(!Suggestions.mayAsk("try access the", kind: .search, allowsAI: true))
+        #expect(!Suggestions.mayAsk("log in to reef and", kind: .search, allowsAI: true))
+    }
+
+    @Test func `the results of the same search have no row of their own, and a chat says that it goes on`() throws {
+        var sources = CommandBar.Sources()
+        let duck = SearchEngine.duckDuckGo, chat = ChatID()
+        sources.found = [
+            RecentPage(
+                url: try #require(URL(string: "https://duckduckgo.com/?q=reef+report&ia=web")), title: "reef report at DuckDuckGo"
+            ),
+            RecentPage(url: SearchEngine.google.url(for: "Reef report"), title: "reef report - Google"),
+            RecentPage(url: duck.url(for: "reef report bali"), title: "reef report bali at DuckDuckGo"),
+        ]
+        sources.chats = [(chat, "reef report")]
+        let ways = EnterRouting.destinations(for: "reef report", allowsAI: true, engine: duck)
+        let rows = CommandBar.items(query: "reef report", mode: .address, destinations: ways, from: sources)
+        #expect(rows.map(\.title) == ["reef report", "reef report", "reef report bali at DuckDuckGo", "reef report"])
+        #expect(rows.last?.detail == "Continue chat" && rows.last?.action == .openChat(chat))
+    }
+
+    @Test func `the words of a search are read from its page`() throws {
+        for engine in SearchEngine.ready {
+            #expect(engine.words(in: engine.url(for: "a & b+c é")) == "a & b+c é", "\(engine.name)")
+        }
+        #expect(SearchEngine.google.words(in: try #require(URL(string: "https://www.google.com/maps?q=reef"))) == nil)
+        #expect(SearchEngine.google.words(in: try #require(URL(string: "https://google.example/search?q=reef"))) == nil)
+    }
+}

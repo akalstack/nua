@@ -135,6 +135,48 @@ extension AppTests {
             #expect(shell.space.search.engine == .brave)
         }
 
+        // MARK: Return
+
+        private func withAI(isPrivate: Bool = false) -> ShellModel {
+            let motion = MotionSettings()
+            let space = Space(profile: ProfileList().first, isPrivate: isPrivate, engine: BlankEngine(), folder: nil)
+            let shell = ShellModel(store: BrowserStore(space: space, motion: motion), motion: motion)
+            shell.space.search.choose(.duckDuckGo)
+            return shell
+        }
+
+        @Test func `Selancar learns where words belong after one correction, and forgets it with the history`() async {
+            let shell = withAI(), words = "tide lamp shelf ideas"
+            _ = shell.store.open(URL(string: "https://a.example/")!, from: .keyboard)
+            typing(words, in: shell)
+            #expect(shell.barDestination?.kind == .search)
+            shell.bar.choose(.ask)
+            shell.submitBar(from: .keyboard)
+            #expect(shell.destinations(for: words).first?.kind == .ask)
+            #expect(shell.destinations(for: "tide lamp shelf").first?.kind == .ask, "very similar words too")
+            #expect(shell.destinations(for: "tide table").first?.kind == .search)
+            await shell.space.library.deleteHistory(since: nil)
+            #expect(shell.destinations(for: words).first?.kind == .search)
+        }
+
+        @Test func `a private window learns nothing`() {
+            let shell = withAI(isPrivate: true), words = "tide lamp shelf ideas"
+            shell.space.returns.remember(words, .ask)
+            #expect(shell.destinations(for: words).first?.kind == .search && shell.space.returns.habits.isEmpty)
+        }
+
+        @Test func `the choice for Return says at once where the typed words go, and an address stays one`() {
+            let shell = withAI()
+            _ = shell.store.open(URL(string: "https://a.example/")!, from: .keyboard)
+            typing("tide table", in: shell)
+            shell.returnRule = .ask
+            #expect(shell.barDestination?.kind == .ask)
+            #expect(shell.destinations(for: "tides.org/table").first?.kind == .open)
+            shell.returnRule = .search
+            #expect(shell.destinations(for: "summarize this page").first?.kind == .search)
+            #expect(shell.destinations(for: "tides.org/table").first?.kind == .open)
+        }
+
         // MARK: Suggestions
 
         private final class AnsweringEngine: BrowserEngine {

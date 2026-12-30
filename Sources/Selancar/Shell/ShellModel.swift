@@ -222,7 +222,8 @@ final class ShellModel {
     @ObservationIgnored weak var stage: (any ShellStage)?
     @ObservationIgnored var openSetup: () -> Void = {}
     /// Only the step of setup that brings things.
-    @ObservationIgnored var openImport: () -> Void = {}
+    /// With true, it begins with what went into this profile the last time.
+    @ObservationIgnored var openImport: (_ again: Bool) -> Void = { _ in }
     @ObservationIgnored var closeWindow: () -> Void = {}
     @ObservationIgnored var toggleFullScreen: () -> Void = {}
     @ObservationIgnored var showLibrary: (LibraryPage) -> Void = { _ in }
@@ -662,7 +663,8 @@ final class ShellModel {
         case .chat:
             if tab.page != nil { showPage(from: origin) } else { stage?.focusInput(selectingAll: false) }
         case .start:
-            tab.input.choose(tab.input.choice == .ask ? .search : .ask)
+            // When the text goes to AI already, it goes back.
+            tab.input.choose(tab.input.choice ?? inputDestination?.kind == .ask ? .search : .ask)
             stage?.focusInput(selectingAll: false)
         }
     }
@@ -821,7 +823,7 @@ final class ShellModel {
     func destinations(for text: String) -> [Destination] {
         EnterRouting.destinations(
             for: text, frequentSites: space.library.frequentSites, allowsAI: ai.isOn(.chat), engine: space.search.engine,
-            link: links(for: text).first { $0.isSure })
+            link: links(for: text).first { $0.isSure }, rule: space.search.choice.returns, habits: space.returns.habits)
     }
 
     /// Where Enter goes from the new tab right now. Nil while there is nothing to send.
@@ -1148,6 +1150,7 @@ final class ShellModel {
     }
 
     private func go(to destination: Destination, from origin: ActionOrigin) {
+        learn(from: destination)
         switch destination {
         case .open(let url):
             if let id = tab?.id { space.quickLinks.wasTyped(url, in: id) }
@@ -1169,6 +1172,33 @@ final class ShellModel {
             }
             if view == .page { showPagePanel(from: .pointer) }
             ask(question, from: words)
+        }
+    }
+
+    /// The person sent what is typed somewhere else than Selancar had chosen, with Tab, a row or the pointer.
+    private func learn(from destination: Destination) {
+        guard ai.isOn(.chat), space.search.choice.returns == .automatic else { return }
+        let text: String
+        switch destination {
+        case .search(let words, _), .ask(let words): text = words
+        case .open, .link: return
+        }
+        let typed = bar.isOpen ? bar.whole : tab?.input.text ?? ""
+        guard text == typed.trimmingCharacters(in: .whitespacesAndNewlines), let usual = destinations(for: text).first?.kind,
+            usual != .open, usual != destination.kind
+        else { return }
+        space.returns.remember(text, destination.kind)
+    }
+
+    /// What Return does with words, from the menu of its button.
+    var returnRule: ReturnRule {
+        get { space.search.choice.returns }
+        set {
+            space.search.change { $0.returns = newValue }
+            // The button and the rows say it at once.
+            input?.choose(nil)
+            bar.choose(nil)
+            lookAgain()
         }
     }
 
@@ -1466,7 +1496,7 @@ final class ShellModel {
         case .clearSiteData: clearSiteData()
         case .pageProblems: showPageProblems()
         case .clearData: openSettings(.privacy)
-        case .importData: openImport()
+        case .importData: openImport(false)
         case .checkUpdates:
             openSettings(.updates)
             windows?.updates.check()
@@ -1554,6 +1584,7 @@ final class CommandBarModel {
     }
     /// What the person picked with Tab.
     private(set) var choice: Destination.Kind?
+    func choose(_ kind: Destination.Kind?) { choice = kind }
     @ObservationIgnored private(set) var typed = TypedText()
     var text = "" {
         didSet {

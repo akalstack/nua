@@ -13,8 +13,9 @@ final class Importer {
         case problem(String)
     }
 
-    let space: Space
-    let store: BrowserStore
+    private(set) var space: Space
+    /// Asked when the tabs come: the window can be another one by then.
+    @ObservationIgnored private var store: () -> BrowserStore
     private(set) var state = State.ready
     /// Names of what came, for the small picture of setup.
     private(set) var names: [String] = []
@@ -23,7 +24,13 @@ final class Importer {
 
     init(space: Space, store: BrowserStore) {
         self.space = space
-        self.store = store
+        self.store = { store }
+    }
+
+    /// Everything goes there, whichever window it was asked in.
+    func aim(at space: Space, store: @escaping () -> BrowserStore) {
+        guard state != .working else { return }
+        (self.space, self.store) = (space, store)
     }
 
     func reset() {
@@ -128,7 +135,7 @@ final class Importer {
             return .done(ImportedData.summary(bookmarks: 0, history: result.history, tabs: 0))
         default:
             guard !data.tabs.isEmpty else { return .done(say("No open tabs there")) }
-            let pins = data.tabs.filter(\.isFavorite).map(\.title), count = store.add(data)
+            let pins = data.tabs.filter(\.isFavorite).map(\.title), count = store().add(data)
             add((pins.isEmpty ? data.tabs.map(\.title) : pins), first: true)
             guard count > 0 else { return .done(say("You already had the tabs")) }
             // Arc and Zen have other words for the same things.

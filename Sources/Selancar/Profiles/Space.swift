@@ -19,6 +19,8 @@ final class Space {
     @ObservationIgnored private var mirror: BookmarkMirror?
     let sharing = Sharing()
     let search: SearchSettings
+    /// Where the person sent words. A private window neither knows nor learns any.
+    let returns: ReturnMemory
     let quickLinks: QuickLinks
     let skillMemory: SkillMemory
     let macros: Macros
@@ -56,6 +58,7 @@ final class Space {
         maker = ThemeMaker(look)
         sites = SiteSettings(file: folder?.appending(path: "sites.json"))
         self.search = search ?? SearchSettings(file: folder?.appending(path: "search.json"))
+        returns = ReturnMemory(file: isPrivate ? nil : folder?.appending(path: "returns.json"), learns: !isPrivate)
         self.quickLinks = quickLinks ?? QuickLinks(file: folder?.appending(path: "quicklinks.json"))
         self.skillMemory = skillMemory ?? SkillMemory(file: folder?.appending(path: "skillplaces.json"))
         self.macros =
@@ -85,8 +88,10 @@ final class Space {
         if !isPrivate {
             self.downloads.didForget = { [weak engine] in engine?.forgetDownloads($0) }
             sites.tell(engine)
-            library.didDelete = { [weak engine, links = self.quickLinks, skills = self.skillMemory] in
+            library.didDelete = {
+                [weak engine, links = self.quickLinks, skills = self.skillMemory, returns, search = self.search] in
                 let book = links.book, choices = skills.choices
+                let sent = returns.forget($0, search.choice.all)
                 engine?.deleteVisits($0)
                 links.forget($0)
                 skills.forget($0)
@@ -95,6 +100,7 @@ final class Space {
                         pages.map { VisitedPage(url: $0.url, title: $0.title, visits: $0.visits, last: $0.last) })
                     links.change { $0.putBack(from: book) }
                     skills.putBack(from: choices)
+                    returns.putBack(sent)
                 }
             }
             mirror = engine.bookmarks.map { BookmarkMirror(library.shelf, $0, folder: folder) }
@@ -150,6 +156,7 @@ final class Space {
         await sites.file.flush()
         await closedPages.flush()
         await search.flush()
+        await returns.flush()
         await quickLinks.flush()
         await macros.library.flush()
         await macros.flush()

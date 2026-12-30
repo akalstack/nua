@@ -121,6 +121,13 @@ struct ProfileMark: View {
             .background(Rounded(size * 0.3).fill(color.opacity(0.18)))
             .accessibilityHidden(true)
     }
+
+    /// The same for a menu, which only takes pictures.
+    static func menuImage(_ profile: Profile) -> NSImage? {
+        let renderer = ImageRenderer(content: ProfileMark(profile: profile, size: 16))
+        renderer.scale = 2
+        return renderer.nsImage
+    }
 }
 
 /// There once something was downloaded. A ring shows how far it is.

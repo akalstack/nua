@@ -469,7 +469,7 @@ private struct ImportSection: View {
     var body: some View {
         Section {
             SettingRow(last.map(Self.text) ?? say("From another browser on this Mac")) {
-                Button(last == nil ? say("Import…") : say("Import Again")) { shell.openImport() }
+                Button(last == nil ? say("Import…") : say("Import Again")) { shell.openImport(last != nil) }
                     .accessibilityLabel(say("Import passwords from another browser"))
             }
             SettingRow(say("From a file of Chrome, Google or another app")) {
