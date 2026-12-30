@@ -26,16 +26,24 @@ extension EngineCheck {
 
     func links() async {
         guard let center = shell.windows else { return }
-        let main = shell, count = store.tabs.tabs.count, windows = center.windows.count
+        let main = shell
+        // A window of the part before may still be closing, and would be missing in the count later.
+        _ = await wait { center.windows.allSatisfy { $0.shell === main } }
+        let count = store.tabs.tabs.count, windows = center.windows.count
         let start = CACurrentMediaTime()
         guard let open = await small(center, "typing") else {
-            return check("a link from another app opens a small window", false)
+            return check(
+                "a link from another app opens a small window", false,
+                "none came: \(center.windows.count) windows, \(windows) before, background \(center.background.isActive)"
+            )
         }
         measure("a small window with its page", since: start)
         let layout = open.stage.layout
         check(
             "a link from another app opens a small window",
-            open.shell.isLinkWindow && center.windows.count == windows + 1 && store.tabs.tabs.count == count)
+            open.shell.isLinkWindow && center.windows.count == windows + 1 && store.tabs.tabs.count == count,
+            "\(center.windows.count) windows, \(windows) before, \(store.tabs.tabs.count) tabs, \(count) before, small \(open.shell.isLinkWindow)"
+        )
         check(
             "it is smaller, and has the page and its address",
             layout.view == .page && open.window.frame.width < 1000 && layout.page.width > 400
