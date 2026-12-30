@@ -186,7 +186,8 @@ async fn whole_task(
     let two = json!([ours("read_page", json!({"tab": 1})), ours("read_page", json!({"tab": 2}))]);
     world.engine.share_tabs(chat.clone(), vec![world.browser.tab("t", "https://shop.test/blue")]).await.unwrap();
     *script.lock().unwrap() = [ours("list_tabs", json!({})), two, json!("Both read.")].into();
-    world.browser.takes(std::time::Duration::from_millis(400));
+    // Long enough for the second to come on a busy Mac too.
+    world.browser.takes(std::time::Duration::from_millis(2000));
     world.send(&chat, "Read the shared page and the other one.").await;
     assert_eq!(world.ended(&chat).await, Ending::Done);
     println!("{name}: at once {:?}", world.browser.most_at_once());

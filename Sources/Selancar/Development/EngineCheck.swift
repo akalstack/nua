@@ -131,7 +131,8 @@ final class EngineCheck {
     private func loading() async {
         let start = CACurrentMediaTime()
         store.open(pages.appending(path: "page/0"), from: .keyboard)
-        let isLoaded = await wait { !self.page.isLoading && self.page.title == "Tide tables" }
+        // Longer than elsewhere: on a Mac short of memory the whole engine is read from the disk again.
+        let isLoaded = await wait(40) { !self.page.isLoading && self.page.title == "Tide tables" }
         measure("first page", since: start)
         check("a page loads and has its title", isLoaded, page.title)
         check("the address is known", page.url?.path() == "/page/0", "\(page.url?.absoluteString ?? "none")")

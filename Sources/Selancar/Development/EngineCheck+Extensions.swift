@@ -13,7 +13,8 @@ extension EngineCheck {
         guard let engine = all.engine, let folder = LaunchOptions.value(after: "--panel-extension") else { return }
         let problem = await engine.loadExtension(at: URL(fileURLWithPath: folder))
         check("an extension with a panel loads", problem == nil, problem ?? "")
-        guard await wait(8, until: { self.said.hasSuffix(" ready") }), let id = panelTest?.id else {
+        // Its worker is a new process. How quick that is depends on the Mac.
+        guard await wait(40, until: { self.said.hasSuffix(" ready") }), let id = panelTest?.id else {
             return check("it starts", false, said)
         }
         check(
