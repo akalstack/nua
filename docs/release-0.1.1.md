@@ -1,6 +1,6 @@
 # Release 0.1.1
 
-What was checked for 0.1.1. **It is ready and not published.** That needs the owner's yes. The steps in general are in [releasing.md](releasing.md).
+What was checked for 0.1.1, and what was published. **It is out since 2026-12-30, about 17:36 in Jakarta (10:36 UTC),** with the owner's yes of that day. The steps in general are in [releasing.md](releasing.md).
 
 | | |
 | --- | --- |
@@ -29,11 +29,13 @@ The app was tested on `d4a83f4d`. The only change after that is one line in the 
 - [x] **The version before updates to it.** The app of the published 0.1.0 became the app of this disk image by itself, with both tabs back, also when the person only quits, and with the small update alone. Copies with the name, the key and the address of the test
 - [ ] **On another Mac,** downloaded with a browser. Only the owner can do that
 - [ ] **AirPlay and Google Cast with a real TV.** Not tried
-- [ ] **Publish it**
+- [x] **Publish it.** On 2026-12-30. See below
 
-## Publish
+## Published
 
-Only with the owner's yes. The website goes before the list of updates, so its privacy page is right before anybody gets the new version.
+Looked at from outside right afterwards: the disk image, the small update and the update list are the same as ours, byte for byte, and GitHub names the same SHA-256. The website is version `b2c4b4f7`, and both of its pages are the same as in the repository. The tag `v0.1.1` is on `7606782b`.
+
+These were the steps. The website goes before the list of updates, so its privacy page is right before anybody gets the new version.
 
 ```sh
 v=0.1.1; d=/Volumes/Drive/DeveloperData/selancar-release-$v
