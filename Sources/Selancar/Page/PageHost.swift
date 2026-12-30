@@ -53,6 +53,7 @@ final class PageHostView: SurfaceView {
         overlay = lying
         bar = PaneBarView(shell: shell, pane: pane)
         super.init(fill: Theme.surface, radius: Theme.sheetRadius, clips: true, ground: .pageLayer)
+        hasSolidBorder = true
         // Beside a list under a field, clicks are for the page.
         lying.clickArea = { [weak self, unowned shell, pane] in
             let page = pane.tab.flatMap { shell.store.models[$0]?.page }, size = self?.overlay.bounds.size ?? .zero

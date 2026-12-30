@@ -336,6 +336,22 @@ extension AppTests {
         }
         private struct Missing: Error {}
 
+        /// It is out of every list at once, and leaves the disk a moment later.
+        @Test func `a skill that is added again right after it was removed stays`() async throws {
+            let model = try await begin()
+            for _ in 1...5 {
+                if shell.skill(ofGallery: "github-summary") == nil {
+                    shell.press(try entry("github-summary"), .new, in: model)
+                    try await until("the skill") { shell.skill(ofGallery: "github-summary") != nil }
+                }
+                skills.remove(try #require(shell.skill(ofGallery: "github-summary")).id)
+                let item = try #require(try entry("github-summary").item)
+                #expect(await skills.addFromGallery(item, in: shell) != nil)
+                #expect(shell.skill(ofGallery: "github-summary") != nil)
+            }
+            await shell.profile.end()
+        }
+
         @Test func `removing a package leaves a skill that was there before`() async throws {
             let model = try await begin(), package = try github
             try await removeSkills(of: package)

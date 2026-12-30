@@ -40,6 +40,7 @@ final class PaneBarView: SurfaceView {
         super.init()
         showMenu = { [weak self] in self.map { $0.showMenu(below: $0.end) } }
         showMenuAtGrip = { [weak self] in self.map { $0.showMenu(below: $0.grip) } }
+        rim.hasSolidBorder = true
         isHidden = true
         for view in [address, grip, navigation, end, line, rim] { addSubview(view) }
         for view in [rim, head] {

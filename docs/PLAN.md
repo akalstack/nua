@@ -1682,7 +1682,7 @@ Asked for by the owner on 2026-12-30, after a first day with 0.1.0: "add all to 
 **The rest**
 - [ ] **Google Cast,** see the findings below. A **Cast** button and our own list, for sites that offer it and for a whole tab. Nothing looks for devices before the click. Not in private windows. On the privacy page.
 - [ ] **AirPlay for YouTube:** try whether opening the page again with the engine of the Mac gives the site its own AirPlay button. Only if it works without a trick.
-- [ ] **One outline around toolbar and page,** seen by the owner on 2026-12-30: the thin line stopped where the page began, so the toolbar looked like a box of its own.
+- [x] **One outline around toolbar and page,** seen by the owner on 2026-12-30: the thin line stopped where the page began, so the toolbar looked like a box of its own. Now one line lies above the page, in a solid color, the same on every site, side by side, around a full chat and in a peek.
 - [ ] A start with `--scratch` and the command `selancar` leave `Crashpad` in the person's folder alone.
 
 ### Later, not in version 1

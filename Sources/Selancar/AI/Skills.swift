@@ -230,7 +230,9 @@ final class Skills {
 
     /// Says what went wrong in the window, and reads the list again.
     @discardableResult
-    private func change<T>(_ body: (Core) async throws -> T) async -> T? {
+    private func change<T>(isRemoval: Bool = false, _ body: (Core) async throws -> T) async -> T? {
+        // One that is added again right after it was removed would go with the old one.
+        if !isRemoval { await removing?.value }
         guard let core = shared.core else { return nil }
         problem = nil
         do {
@@ -254,11 +256,15 @@ final class Skills {
 
     func remove(_ id: String) {
         hide(id)
-        Task {
-            await change { try await $0.removeSkill(id: id) }
+        let before = removing
+        removing = Task {
+            await before?.value
+            await change(isRemoval: true) { try await $0.removeSkill(id: id) }
             leaving.remove(id)
         }
     }
+    /// The last skill that is still on its way out of the core, and all before it.
+    @ObservationIgnored private var removing: Task<Void, Never>?
     /// Out of every list, and with all of its versions as long as it can come back.
     func hide(_ id: String) {
         leaving.insert(id)

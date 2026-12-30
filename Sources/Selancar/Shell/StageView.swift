@@ -36,7 +36,8 @@ final class StageView: NSView, ShellStage {
     private let sheet = SheetView()
     /// The upper part of that sheet, in the color of the page below it.
     private let tint = TintView(radius: Theme.sheetRadius)
-    /// With tabs on top one line goes around the open tab and the toolbar, also when the page gives them its color.
+    /// The one line around that sheet. It lies above the page and takes no clicks, so it is the same beside the toolbar and
+    /// beside every page.
     private let rim = SurfaceView(border: Theme.sheetEdge, radius: Theme.sheetRadius)
     /// That sheet and all that stands in the toolbar. They change as one picture between a page and the full chat.
     private let toolbar: StillView
@@ -146,7 +147,7 @@ final class StageView: NSView, ShellStage {
         sitePanel = host(SitePanelView(shell: shell).keepingPeopleSafe())
         labelArea = host(HoverLabelArea(labels: shell.labels))
         toolbar = StillView([
-            sheet, sheetGround, tint, rim, pages.heads, navigation, mediaButton, keptButtons, address, addressHead, extensions,
+            sheet, sheetGround, tint, pages.heads, navigation, mediaButton, keptButtons, address, addressHead, extensions,
         ])
         tabPlace = StillView([tabBar, tabs])
         glanceArea = host(GlanceArea(shell: shell))
@@ -154,6 +155,9 @@ final class StageView: NSView, ShellStage {
         labelArea.clickArea = { .zero }
         glanceArea.clickArea = { [unowned shell] in shell.glance.isShown ? shell.glance.drawn : .zero }
         for view in [notice, tools, driven, bar, picker, sitePanel, glanceArea, labelArea] { view.isLate = true }
+        rim.hasSolidBorder = true
+        rim.setAccessibilityElement(false)
+        rim.setAccessibilityHidden(true)
         dragArea.folds = { [unowned self] in foldsPage(at: $0) }
         wantsLayer = true
         layer?.cornerCurve = .continuous
@@ -162,7 +166,7 @@ final class StageView: NSView, ShellStage {
         backstage.setAccessibilityHidden(true)
         let parts: [(StageLayer, [NSView])] = [
             (.frame, [backstage, frameGround, background, barPicture, barGlow, dragArea, oldSheet]), (.bars, [toolbar]),
-            (.page, [pages]), (.panel, [sidePanel, panelShadow]), (.start, [backdrop, glow, start]), (.input, [input]),
+            (.page, [pages, rim]), (.panel, [sidePanel, panelShadow]), (.start, [backdrop, glow, start]), (.input, [input]),
             (.sidebar, [sidebarGround, sidebar, profileGlow, figure, sidebarEdge]),
             (.strip, [sidebarButton, tabPlace, profiles, player]), (.card, [notice, tools, driven, sitePanel, picker]),
             (.command, [veil, bar]), (.held, [ghost]), (.glance, [glanceArea]), (.side, [customizing]), (.label, [labelArea]),
@@ -787,8 +791,12 @@ final class StageView: NSView, ShellStage {
 
         sheet.move(to: layout.sheet, with: ground)
         sheet.toolbarBottom = layout.toolbarBottom
-        sheet.border = layout.tabs == .vertical ? Theme.sheetEdge : nil
-        rim.isHidden = layout.tabs == .vertical
+        // A chat and a new tab are parts of the sheet. Beside a page the panel is another one, and can lie over this.
+        let level = layout.view == .page ? StageLayer.page : .start
+        if level != rimLevel {
+            rimLevel = level
+            place(rim, on: level)
+        }
         rim.move(to: layout.sheet, with: ground)
         sheetGround.move(to: layout.sheet, with: ground)
         sheetGround.keepGround(with: ground)
@@ -1282,6 +1290,7 @@ final class StageView: NSView, ShellStage {
         tint.corners = covers ? .layerMinXMinYCorner : .upper
     }
     private var cornerTab: TabID?
+    private var rimLevel = StageLayer.page
 
     private var tabContentWidth: CGFloat {
         guard layout.tabs == .horizontal else { return 0 }

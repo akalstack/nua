@@ -216,6 +216,9 @@ class SurfaceView: NSView {
     /// Which corners are round. The others belong to a larger surface.
     var corners: CACornerMask = .all { didSet { if corners != oldValue { needsDisplay = true } } }
     var showsBorder = BorderRule.always
+    /// The line looks as it does on the surface of the theme, whatever lies below it. A page can have any color, and more than
+    /// one at its edge, and there a thin layer would come and go.
+    var hasSolidBorder = false
     /// In the standard look. The theme can make corners rounder or square.
     private var radius: CGFloat = 0
 
@@ -265,7 +268,10 @@ class SurfaceView: NSView {
         layer?.maskedCorners = corners
         layer?.backgroundColor = fill?.cg(in: self)
         let strong = DisplayNeeds.shared.increasesContrast
-        layer?.borderColor = border.map { (strong ? Theme.strongEdge : $0).cg(in: self) }
+        layer?.borderColor = border.map {
+            let line = (strong ? Theme.strongEdge : $0).cg(in: self)
+            return hasSolidBorder ? line.over(Theme.surface.cg(in: self)) : line
+        }
         layer?.borderWidth = border == nil || (showsBorder == .withContrast && !strong) ? 0 : 1
     }
 
@@ -278,6 +284,17 @@ class SurfaceView: NSView {
     }
 }
 
+extension CGColor {
+    /// What is seen where this lies on another one.
+    fileprivate func over(_ ground: CGColor) -> CGColor {
+        guard let line = NSColor(cgColor: self)?.usingColorSpace(.sRGB),
+            let ground = NSColor(cgColor: ground)?.usingColorSpace(.sRGB)
+        else { return self }
+        return ground.blended(withFraction: line.alphaComponent, of: line.withAlphaComponent(1))?.withAlphaComponent(1).cgColor
+            ?? self
+    }
+}
+
 extension CACornerMask {
     static let all: CACornerMask = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
     /// In a view that counts from its top.
@@ -287,7 +304,7 @@ extension CACornerMask {
 
 /// The sheet that the toolbar and the page lie on. It is seen above the page, between cards, and as the paper of a new tab.
 final class SheetView: SurfaceView {
-    init() { super.init(fill: Theme.surface, border: Theme.sheetEdge, radius: Theme.sheetRadius) }
+    init() { super.init(fill: Theme.surface, radius: Theme.sheetRadius) }
     required init?(coder: NSCoder) { fatalError("Not used") }
 
     var toolbarBottom: CGFloat = 0

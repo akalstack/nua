@@ -193,6 +193,8 @@ extension AppTests {
             if ["sheet", "sheetGround"].contains(top.name), mine == "page" { return true }
             // The frame of the window is moved by the empty parts of the bars and the sidebar.
             if part.name == "dragArea", ["bars", "sidebar"].contains(its) { return true }
+            // The upper end of a page side by side is a part of the toolbar, with the line around both.
+            if part.name == "dragArea", top.name == "pages", point.y < stage.layout.toolbarBottom { return true }
             if Self.edges.contains(part.name) { return !isCard }
             // It darkens the whole page below it, and a click there closes it.
             if part.name == "linkPeek", its == "page" || its == "bars" && point.y > stage.layout.page.minY { return true }

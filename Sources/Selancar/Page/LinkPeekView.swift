@@ -24,6 +24,7 @@ final class LinkPeekView: SurfaceView {
         ground.alphaValue = VeilView.strength
         [ground, panel].forEach(addSubview)
         [head, host].forEach(panel.addSubview)
+        panel.hasSolidBorder = true
         panel.layer?.shadowOpacity = 0.3
         panel.layer?.shadowRadius = 24
         panel.layer?.shadowOffset = CGSize(width: 0, height: 10)
