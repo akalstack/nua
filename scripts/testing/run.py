@@ -740,10 +740,12 @@ def check_mac():
 # ---------------------------------------------------------------- AI core
 
 
-def run_core(choice):
+def run_core(choice, has_company=False):
     """Its tests. They are built already."""
     start, log = time.time(), fresh("core.log")
-    names = []
+    # Many of them start real programs. Beside the window tests, one for each core of the Mac left them all waiting for more
+    # than the minute that such a program has for its answer.
+    names = ["--", "--test-threads", "4"] if has_company else []
     if choice and choice.rust is not None:
         names = ["--", "--exact", *[f"{module}::{test}" for _, module, test in choice.rust]]
     code = program(["scripts/core.sh", "--test", *names], log)
@@ -991,7 +993,7 @@ def run_groups(tests_map, groups, choice, scratch, checks, is_all=False):
             return end(built)
     if not goes_on():
         return end()
-    jobs = [lambda: run_core(choice)] if "core" in groups else []
+    jobs = [lambda: run_core(choice, bool(app))] if "core" in groups else []
     if app:
         jobs.append(lambda: run_app(tests_map, app, choice, scratch))
     results += side_by_side(jobs) if jobs else []

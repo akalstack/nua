@@ -14,6 +14,8 @@ extension EngineCheck {
             board.clearContents()
             if let before { board.setString(before, forType: .string) }
         }
+        // Chromium has more of Google in its menu while VoiceOver runs.
+        AccessibilityTree.listen()
         let titles = await titlesOfPageMenu(pressing: "Copy Text from Picture")
         let isCopied = await wait(10) { self.shell.notice?.kind == "pictureText" }
         let words = board.string(forType: .string) ?? ""

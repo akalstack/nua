@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+**Fixed**
+- With VoiceOver on, the menu of a picture no longer offers descriptions from Google. Selancar leaves out what belongs to Google, and this entry only came up with a screen reader
+
 ## 0.1.1
 
 **New**
