@@ -1,14 +1,45 @@
 import CoreImage.CIFilterBuiltins
+import SelancarCore
 import SelancarEngine
 import SwiftUI
 
 extension ShellModel {
-    /// The question with steps of a page in view.
+    /// The choice of a device, or where to cast, of a page in view.
     var sheetInView: (page: PageModel, sheet: PageModel.Sheet)? {
         guard view == .page else { return nil }
-        let tabs = store.idsInView
-        return tabs.lazy.compactMap { [store] in store.models[$0]?.page }
-            .compactMap { page in page.sheet.flatMap { $0.shown.isElsewhere == true ? nil : (page, $0) } }.first
+        return store.idsInView.lazy.compactMap { [store] in store.models[$0]?.page }
+            .compactMap { page in page.sheet.map { (page, $0) } }
+            .first { $0.1.shown.kind != .passkey && $0.1.shown.isElsewhere != true }
+    }
+
+    struct PasskeyAsk: Identifiable {
+        let tab: TabID
+        let page: PageModel
+        let sheet: PageModel.Sheet
+        var id: UInt64 { sheet.id }
+    }
+
+    /// One for each page in view. Below a look at a link, a page waits until that is closed.
+    var passkeysInView: [PasskeyAsk] {
+        guard view == .page else { return [] }
+        return (peek.map { [$0.id] } ?? store.idsInView).compactMap { tab in
+            guard let page = store.models[tab]?.page, page.waitsForPasskey, let sheet = page.sheet else { return nil }
+            return PasskeyAsk(tab: tab, page: page, sheet: sheet)
+        }
+    }
+
+    /// Escape ends it also while the page still has the keyboard, as after a click on it. Somebody who types elsewhere
+    /// means that.
+    func pressForPasskey(_ event: NSEvent, in window: NSWindow) -> Bool {
+        guard event.keyCode == 53, event.modifierFlags.isDisjoint(with: [.command, .shift, .option, .control]), !bar.isOpen,
+            !sitePanel.isOpen
+        else { return false }
+        let responder = window.firstResponder as? NSView
+        let focused = responder.flatMap { pageTab(under: $0) }
+        guard responder == nil || focused != nil else { return false }
+        guard let ask = passkeysInView.first(where: { $0.tab == focused ?? peek?.id ?? store.activeID }) else { return false }
+        answer(ask.sheet, of: ask.page, .cancel)
+        return true
     }
 
     func answer(_ sheet: PageModel.Sheet, of page: PageModel, _ answer: PageSheet.Answer) {
@@ -38,6 +69,11 @@ extension PageSheet {
             if new.rows[index].kind == .mac { new.rows[index].title = say("This Mac") }
             if new.rows[index].isOfThisMac == true { new.rows[index].detail = say("This Mac") }
             if let state = new.rows[index].state { new.rows[index].detail = Self.words(for: state) }
+        }
+        if code != nil {
+            new.title = creates == true ? say("Save a passkey on your phone") : say("Use a passkey from your phone")
+            let scan = say("Scan this code with your phone’s camera. Keep Bluetooth on for both devices.")
+            new.detail = takesKey == true ? scan + "\n" + say("Or connect your security key and touch it.") : scan
         }
         guard kind == .cast else { return new }
         new.title = say("Cast to a Device")

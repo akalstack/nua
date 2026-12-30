@@ -11,6 +11,7 @@
 **Better**
 - Importing and choosing a search engine are small cards now, not a whole window that looked like the first setup
 - One thin line goes around the toolbar and the page, the same on every site
+- Signing in with a passkey asks in the middle of the page, and the code for your phone says what to do with it
 - An earlier chat in the suggestions says that it goes on with that chat, and the same search is not listed twice
 
 **Fixed**

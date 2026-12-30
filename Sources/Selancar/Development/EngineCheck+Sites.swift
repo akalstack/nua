@@ -325,9 +325,15 @@ extension EngineCheck {
         // Without any key: the choice of a phone or a security key is our card.
         let ownWindows = Set(NSApp.windows.map(ObjectIdentifier.init))
         await tap("usekey")
-        let isAsked = await wait { self.shell.sheetInView?.sheet.shown.kind == .passkey }
+        let isAsked = await wait { !self.shell.passkeysInView.isEmpty }
         check("a site that wants a passkey is answered with a choice", isAsked, page.sheet?.shown.title ?? "no question")
         let strange = NSApp.windows.filter { !ownWindows.contains(ObjectIdentifier($0)) && $0.isVisible && $0.frame.width > 200 }
+        // With a phone as the only way, Chromium goes to its code at once.
+        if let shown = page.sheet?.shown, shown.code != nil {
+            check(
+                "the code says what to do with it", shown.creates == false && shown.detail?.contains("Bluetooth") == true,
+                shown.title)
+        }
         check("without a window of Chromium's", strange.isEmpty, "\(strange.map(\.frame))")
         if let sheet = page.sheet { shell.answer(sheet, of: page, .cancel) }
         check("the card goes when it is answered", await wait { self.page.sheet == nil })

@@ -1,7 +1,8 @@
 import SelancarCore
 import SwiftUI
 
-/// Over the page: find, saving a password and the rest in its right corner, and what a site asks for below its icon.
+/// Over the page: find, saving a password and the rest in its right corner, what a site asks for below its icon, and a
+/// passkey in the middle.
 struct PageTools: View {
     let shell: ShellModel
     private static let width = PageCardSize.width
@@ -15,12 +16,43 @@ struct PageTools: View {
 
     /// Where it takes clicks.
     static func frames(in layout: ShellLayout, shell: ShellModel) -> [CGRect] {
+        let passkeys = passkeyFrames(in: layout, shell: shell).map(\.frame)
+        return others(in: layout, shell: shell).filter { !isBehind($0, passkeys) } + passkeys
+    }
+
+    /// All but the passkeys.
+    private static func others(in layout: ShellLayout, shell: ShellModel) -> [CGRect] {
         [
             frame(in: layout, shell: shell), captionsFrame(in: layout, shell: shell), airPlayFrame(in: layout, shell: shell),
             castingFrame(in: layout, shell: shell),
         ]
             + shell.siteAsks.filter { !shell.isCovered($0) }.map { siteFrame($0, in: layout, shell: shell) }
     }
+
+    /// In the middle of the page that asks (the owner, 2026-12-30), or as near to it as the other cards leave room. Without
+    /// room for both, the others wait until it is answered. A second passkey waits for the first one.
+    static func passkeyFrames(in layout: ShellLayout, shell: ShellModel) -> [(ask: ShellModel.PasskeyAsk, frame: CGRect)] {
+        let asks = shell.passkeysInView
+        guard !asks.isEmpty else { return [] }
+        let others = others(in: layout, shell: shell)
+        return asks.reduce(into: []) { placed, ask in
+            var area = shell.pageForTools(layout, ask.tab)
+            let width = place(in: area, layout).width
+            let size = CGSize(width: width, height: min(SheetCard.height(ask.sheet.shown), max(0, area.height - 24)))
+            // A very narrow page has it reach over the next one, but never out of the sheet.
+            if area.width < width + 24 {
+                area.origin.x = min(max(area.midX - width / 2 - 12, layout.page.minX), layout.page.maxX - width - 24)
+                area.size.width = width + 24
+            }
+            let room = area.insetBy(dx: 12, dy: 12), before = placed.map(\.frame)
+            let frame =
+                ShellLayout.middle(for: size, in: room, beside: others + before)
+                ?? ShellLayout.middle(for: size, in: room, beside: before)
+            if let frame { placed.append((ask, frame)) }
+        }
+    }
+
+    private static func isBehind(_ frame: CGRect, _ passkeys: [CGRect]) -> Bool { passkeys.contains { $0.intersects(frame) } }
 
     static func siteFrame(_ ask: SiteAsk, in layout: ShellLayout, shell: ShellModel) -> CGRect {
         let size = CGSize(width: Self.width, height: ask.height)
@@ -90,9 +122,19 @@ struct PageTools: View {
         GeometryReader { window in
             let layout = shell.layout(in: window.size)
             let area = shell.pageForTools(layout, shell.store.activeID), place = Self.place(in: area, layout)
+            let passkeys = Self.passkeyFrames(in: layout, shell: shell), taken = passkeys.map(\.frame)
+            ForEach(passkeys, id: \.ask.id) { ask, place in
+                SheetCard(shell: shell, page: ask.page, sheet: ask.sheet)
+                    .keepingPeopleSafe()
+                    .frame(width: place.width, height: place.height)
+                    .transition(entersInPlace)
+                    .offset(x: place.minX, y: place.minY)
+                    .transaction(value: shell.store.activeID) { $0.animation = nil }
+            }
             // Before the others, so it comes first for the keyboard and VoiceOver too.
             ForEach(shell.siteAsks) { ask in
-                let place = Self.siteFrame(ask, in: layout, shell: shell), isCovered = shell.isCovered(ask)
+                let place = Self.siteFrame(ask, in: layout, shell: shell)
+                let isCovered = shell.isCovered(ask) || Self.isBehind(place, taken)
                 SiteAskCard(shell: shell, ask: ask)
                     .keepingPeopleSafe()
                     .frame(width: place.width, height: place.height)
@@ -106,6 +148,7 @@ struct PageTools: View {
                 let place = Self.captionsFrame(in: layout, shell: shell)
                 LiveCaptionsCard(shell: shell, captions: shell.liveCaptions)
                     .frame(width: place.width, height: place.height)
+                    .waiting(Self.isBehind(place, taken))
                     .offset(x: place.minX, y: place.minY)
                     .transition(.opacity)
             }
@@ -113,6 +156,7 @@ struct PageTools: View {
                 let place = Self.airPlayFrame(in: layout, shell: shell)
                 AirPlayCard(shell: shell, airPlay: shell.airPlay)
                     .frame(width: place.width, height: place.height)
+                    .waiting(Self.isBehind(place, taken))
                     .offset(x: place.minX, y: place.minY)
                     .transition(.opacity)
             }
@@ -120,6 +164,7 @@ struct PageTools: View {
                 let place = Self.castingFrame(in: layout, shell: shell)
                 CastingCard(shell: shell)
                     .frame(width: place.width, height: place.height)
+                    .waiting(Self.isBehind(place, taken))
                     .offset(x: place.minX, y: place.minY)
                     .transition(.opacity)
             }
@@ -167,10 +212,15 @@ struct PageTools: View {
             }
             .keepingPeopleSafe()
             .frame(width: place.width)
+            .waiting(Self.isBehind(Self.frame(in: layout, shell: shell), taken))
             // Another tab asks something else, or nothing, at once.
             .transaction(value: shell.store.activeID) { $0.animation = nil }
             .offset(x: place.right - place.width, y: area.minY + 12)
         }
+    }
+
+    private var entersInPlace: AnyTransition {
+        shell.motion.effects == .reduced ? .opacity : .opacity.combined(with: .scale(scale: 0.96))
     }
 
     /// As the panel of the site does.
@@ -180,6 +230,13 @@ struct PageTools: View {
 
     private var enters: AnyTransition {
         shell.motion.effects == .reduced ? .opacity : .opacity.combined(with: .offset(y: -8))
+    }
+}
+
+extension View {
+    /// Still there with all that was chosen in it, but neither to be seen nor to be used.
+    fileprivate func waiting(_ waits: Bool) -> some View {
+        opacity(waits ? 0 : 1).allowsHitTesting(!waits).accessibilityHidden(waits)
     }
 }
 

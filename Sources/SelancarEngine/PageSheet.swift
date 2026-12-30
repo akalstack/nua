@@ -43,6 +43,9 @@ public struct PageSheet: Equatable, Decodable, Sendable {
     public var field: Field?
     /// For the camera of a phone.
     public var code: String?
+    /// Beside that code: a new passkey is made, and a security key does as well.
+    public var creates: Bool?
+    public var takesKey: Bool?
     /// What goes to a device of Google Cast. Nil where the site offers nothing of its own.
     public enum Casts: String, Decodable, Sendable { case site, tab }
     public var casts: Casts?

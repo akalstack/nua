@@ -76,6 +76,8 @@ final class PageModel {
     }
     /// Signing in with a passkey, or the choice of a device.
     var sheet: Sheet?
+    /// A card in the middle of the page asks for a passkey, and the page waits behind it.
+    var waitsForPasskey: Bool { sheet?.shown.kind == .passkey && sheet?.shown.isElsewhere != true && trouble == nil }
     /// What stands behind the suggestions, when they come from Apple Passwords.
     @ObservationIgnored var appleOffer: AppleOffer?
 

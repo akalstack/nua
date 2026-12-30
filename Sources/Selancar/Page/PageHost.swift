@@ -57,7 +57,7 @@ final class PageHostView: SurfaceView {
         // Beside a list under a field, clicks are for the page.
         lying.clickArea = { [weak self, unowned shell, pane] in
             let page = pane.tab.flatMap { shell.store.models[$0]?.page }, size = self?.overlay.bounds.size ?? .zero
-            if page?.trouble != nil { return CGRect(origin: .zero, size: size) }
+            if page?.trouble != nil || page?.waitsForPasskey == true { return CGRect(origin: .zero, size: size) }
             return page?.suggestions.map { SuggestionList.frame($0, in: size) } ?? .zero
         }
         cover.isHidden = true
@@ -418,6 +418,12 @@ private struct PageOverlay: View {
                 GeometryReader { SuggestionList(shell: shell, page: page, suggestions: suggestions, size: $0.size) }
                     .transition(.opacity)
             }
+            if let page, let id = pane.tab, page.waitsForPasskey {
+                // A click here ends nothing. It only comes to this page, as with several side by side.
+                Theme.veil.contentShape(Rectangle())
+                    .onTapGesture { if shell.store.peek?.id != id { shell.store.select(id, from: .pointer) } }
+                    .accessibilityHidden(true).transition(.opacity)
+            }
             if let page, page.choosesPicture, page.trouble == nil { PicturePart(shell: shell, page: page) }
             AIItem(.browsing, "pointer", shell.ai) {
                 if let id = pane.tab { AgentPointerOver(shell: shell, tab: id) }
@@ -427,6 +433,7 @@ private struct PageOverlay: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .allowsHitTesting(page?.trouble != nil || page?.suggestions != nil || page?.choosesPicture == true)
+        .allowsHitTesting(
+            page?.trouble != nil || page?.suggestions != nil || page?.choosesPicture == true || page?.waitsForPasskey == true)
     }
 }

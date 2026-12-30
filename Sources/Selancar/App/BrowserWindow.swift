@@ -325,7 +325,7 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
         if let cancel = shell.cancelHold, event.characters == "\u{1B}" { return cancel() }
         if event.keyCode == 53, !shell.bar.isOpen, stage.checkPanel?.escape() == true { return }
         if event.keyCode == 53, !shell.bar.isOpen, shell.allPages != nil { return shell.closeAllPages() }
-        if setup == nil, shell.pressInPeek(event) { return }
+        if setup == nil, shell.pressForPasskey(event, in: self) || shell.pressInPeek(event) { return }
         if let setup, !event.modifierFlags.contains(.command) {
             if !setup.handle(event) { super.sendEvent(event) }
             return

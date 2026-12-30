@@ -542,6 +542,19 @@ public struct ShellLayout: Equatable, Sendable {
         return CGRect(x: x, y: y, width: width, height: min(size.height, max(0, window.height - Self.margin - y)))
     }
 
+    /// As near to the middle of an area as something of this size can be without touching others.
+    /// - Returns: Nil when there is no room beside them.
+    public static func middle(for size: CGSize, in area: CGRect, beside others: [CGRect], gap: CGFloat = 8) -> CGRect? {
+        let others = others.filter { !$0.isEmpty }.map { $0.insetBy(dx: -gap, dy: -gap) }
+        let middle = CGPoint(x: area.midX - size.width / 2, y: area.midY - size.height / 2)
+        let left = [middle.x] + others.flatMap { [$0.minX - size.width, $0.maxX] }
+        let top = [middle.y] + others.flatMap { [$0.minY - size.height, $0.maxY] }
+        let places = left.flatMap { x in top.map { CGRect(x: x, y: $0, width: size.width, height: size.height) } }
+        return places.filter { place in
+            (place == places[0] || area.contains(place)) && !others.contains { $0.intersects(place) }
+        }.min { hypot($0.minX - middle.x, $0.minY - middle.y) < hypot($1.minX - middle.x, $1.minY - middle.y) }
+    }
+
     /// The icon of the site in the address bar, as large as a click needs. In the coordinates of the bar.
     public static let siteButton = CGRect(x: 7, y: 2, width: 26, height: 26)
 

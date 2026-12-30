@@ -191,6 +191,9 @@ class PasskeySheet : public Sheet,
         break;
       case Step::kCableV2QRCode:
         all.Set("code", model_->cable_qr_string.value_or(""));
+        // Chromium says these only in its own picture. The key can be touched while the code is there.
+        all.Set("creates", model_->request_type == device::FidoRequestType::kMakeCredential);
+        all.Set("takesKey", model_->show_security_key_on_qr_sheet);
         break;
       default:
         break;
