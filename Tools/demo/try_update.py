@@ -249,7 +249,8 @@ def small_update():
     fresh()
     requests.clear()
     said = play("updateWait:60;quit", 120)
-    files = [path for path, _ in requests if not path.endswith(".xml")]
+    # Other programs on this Mac look at open ports too, and ask for "/". Only what an update can load counts.
+    files = [path for path, _ in requests if path.endswith((".dmg", ".delta", ".zip"))]
     check("a small update is enough", until(lambda: version(app) == NEW, 20) and len(files) == 1 and files[0].endswith(".delta"),
           f"{files} {said}")
     check("and the result is whole", is_whole())
