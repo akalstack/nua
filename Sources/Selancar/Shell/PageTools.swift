@@ -67,7 +67,7 @@ struct PageTools: View {
     static func airPlayFrame(in layout: ShellLayout, shell: ShellModel) -> CGRect {
         guard shell.showsAirPlay else { return .zero }
         let area = shell.pageForTools(layout, shell.store.activeID), captions = captionsFrame(in: layout, shell: shell)
-        let size = AirPlayCard.size, width = min(size.width, max(area.width - 48, 0))
+        let size = AirPlayCard.size(shell.airPlay.state), width = min(size.width, max(area.width - 48, 0))
         let bottom = captions.isEmpty ? area.maxY - 24 : captions.minY - 8
         return CGRect(x: area.midX - width / 2, y: bottom - size.height, width: width, height: size.height)
     }

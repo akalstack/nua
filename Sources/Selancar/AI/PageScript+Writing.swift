@@ -214,7 +214,7 @@ extension PageScript {
           const e = films(document).filter(e => e.currentSrc || e.srcObject).sort((a, b) => rank(b) - rank(a))[0];
           if (!e) return { kind: 'none' };
           if (e.mediaKeys || e.disableRemotePlayback) return { kind: 'locked' };
-          if (e.srcObject || !/^https?:/.test(e.currentSrc)) return { kind: 'pieces' };
+          if (e.srcObject || !/^https?:/.test(e.currentSrc)) return { kind: 'pieces', url: '', time: e.currentTime || 0, isPlaying: !e.paused };
           const now = { kind: 'address', url: e.currentSrc, time: e.currentTime, isPlaying: !e.paused };
           if (pauses) e.pause();
           return now;

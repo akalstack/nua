@@ -244,3 +244,30 @@ extension EngineCheck {
         }
     }
 }
+
+extension EngineCheck {
+    /// Its own AirPlay button is only in the engine of the Mac, and the page goes there and back at the same place.
+    func youTubeAirPlay() async {
+        guard let id = await watch("watch?v=aqz-KE-bpKQ&t=60s", "an ordinary video"), let old = store.models[id]?.page else {
+            return
+        }
+        shell.toggleAirPlay()
+        check(
+            "AirPlay offers the player of the Mac", await wait { self.shell.airPlay.state == .elsewhere },
+            "\(shell.airPlay.state)")
+        shell.reopenForAirPlay()
+        _ = await wait(20) { self.page !== old && !self.page.isLoading && self.shell.airPlay.state == .onPage }
+        let look = """
+            const v = document.querySelector('video'), b = document.querySelector('.ytp-airplay-button');
+            return [v ? Math.round(v.currentTime) : -1, b ? getComputedStyle(b).display : 'none', typeof (v && v.webkitShowPlaybackTargetPicker)].join(' ')
+            """
+        var seen = ""
+        let hasButton = await eventually {
+            seen = await self.say(look, self.page)
+            return seen.hasSuffix("block function") && (Int(seen.split(separator: " ").first ?? "") ?? 0) >= 60
+        }
+        check("YouTube shows its own AirPlay button there, at the same place", hasButton, seen)
+        shell.reopenForAirPlay()
+        check("and it comes back", await wait(20) { self.page.engine.playsProtected == false && !self.shell.airPlay.isOn })
+    }
+}

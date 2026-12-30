@@ -108,7 +108,7 @@ final class EngineCheck {
             ("blocking", blocking), ("clicks", clicks), ("clickcost", clickCost), ("realsites", realSites),
             ("dangerous", dangerousPages),
             ("youtube", youTube), ("youtubekinds", youTubeKinds), ("youtubeads", youTubeAds),
-            ("youtubesubtitles", youTubeSubtitles),
+            ("youtubesubtitles", youTubeSubtitles), ("youtubeairplay", youTubeAirPlay),
             ("panel", panelExtension),
             ("together", extensionsInWindow),
             ("bitwarden", bitwarden), ("language", language),

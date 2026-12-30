@@ -117,6 +117,19 @@ extension AppTests {
             #expect(try playback.isProtected(player) == false && isClosed)
         }
 
+        @Test func `a page that goes to the Mac's engine for AirPlay comes back, and the site is not remembered`() async throws {
+            let video = try #require(URL(string: "https://www.youtube.com/watch?v=a"))
+            let id = try await open(video)
+            shell.airPlay.begin(
+                .init(kind: "pieces"), of: try page, in: id, isPrivate: false, hasProxy: false, hasMacEngine: true)
+            shell.reopenForAirPlay()
+            try await until("the Mac's engine", sees: { shell.airPlay.state }) { shell.airPlay.state == .onPage }
+            #expect(try page.engine.playsProtected && shell.store.activeID == id && playback.isProtected(video) == false)
+            shell.reopenForAirPlay()
+            try await until("our engine") { shell.store.activePage?.engine.playsProtected == false }
+            #expect(!shell.airPlay.isOn && shell.store.activeID == id)
+        }
+
         /// The owner on 2026-12-29: Spotify and Apple TV belong to Selancar, and the sites in Settings are the person's own choices.
         @Test func `Settings has only what the person chose, also after a visit to a site Selancar knows`() async throws {
             _ = try await open(player)

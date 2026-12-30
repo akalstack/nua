@@ -157,6 +157,39 @@ extension AppTests {
             }
         }
 
+        @Test func `AirPlay names the site's own button only where there is one, and never for a private window`() throws {
+            let film = AirPlay.Film(kind: "pieces"), airPlay = AirPlay()
+            func state(_ address: String, isPrivate: Bool = false, hasMacEngine: Bool = true) throws -> AirPlay.State {
+                let page = PageModel(engine: BlankPage())
+                page.engine.load(try #require(URL(string: address)))
+                page.refresh()
+                airPlay.begin(film, of: page, in: TabID(), isPrivate: isPrivate, hasProxy: false, hasMacEngine: hasMacEngine)
+                return airPlay.state
+            }
+            let video = "https://www.youtube.com/watch?v=a"
+            #expect(try state(video) == .elsewhere)
+            for other in [
+                try state("https://films.example/watch?v=a"), try state("https://youtube.com.evil.example/watch?v=a"),
+                try state(video, isPrivate: true), try state(video, hasMacEngine: false),
+            ] {
+                guard case .refused = other else {
+                    Issue.record("\(other)")
+                    continue
+                }
+            }
+        }
+
+        @Test(arguments: [
+            ("https://www.youtube.com/watch?v=a", 83.7, "https://www.youtube.com/watch?v=a&t=83s"),
+            ("https://www.youtube.com/watch?v=a&t=5s&list=b", 83.7, "https://www.youtube.com/watch?v=a&list=b&t=83s"),
+            ("https://www.youtube.com/watch?v=a", 0.2, "https://www.youtube.com/watch?v=a"),
+            ("https://www.youtube.com/watch?v=a", .infinity, "https://www.youtube.com/watch?v=a"),
+            ("https://www.youtube.com/shorts/a", 9, "https://www.youtube.com/shorts/a"),
+        ])
+        func `the video goes on from the second it is at`(_ address: String, _ seconds: Double, _ expected: String) throws {
+            #expect(AirPlay.address(try #require(URL(string: address)), at: seconds).absoluteString == expected)
+        }
+
         @Test func `the pointer opens a row after a rest, and passing by opens nothing`() async throws {
             let (song, _) = try open(PageMedia())
             try open(nil)

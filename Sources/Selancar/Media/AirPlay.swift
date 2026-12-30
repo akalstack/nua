@@ -12,6 +12,10 @@ final class AirPlay {
         case off, ready, plays
         /// Why this cannot go there, in words for the person.
         case refused(String)
+        /// The site has a button of its own for it, but shows it only in the engine of the Mac. The page can go on there.
+        case elsewhere
+        /// It is there now.
+        case onPage
     }
     /// What a page has, as `PageScript.film` finds it.
     struct Film: Decodable, Equatable {
@@ -33,6 +37,22 @@ final class AirPlay {
 
     var isOn: Bool { state != .off }
 
+    /// The player of YouTube brings its own AirPlay button in the engine of the Mac, seen on 2026-12-30. It cuts its videos into
+    /// pieces, so there is no other way. Others may do the same. They come here when somebody has seen it.
+    static func hasOwnButton(_ url: URL?) -> Bool {
+        ["www.youtube.com", "m.youtube.com"].contains(url?.host()?.lowercased())
+    }
+
+    /// The same video, from the second it is at.
+    static func address(_ url: URL, at seconds: Double) -> URL {
+        guard url.path().hasPrefix("/watch"), seconds.isFinite, seconds >= 1, seconds < 1e6,
+            var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else { return url }
+        parts.queryItems =
+            (parts.queryItems ?? []).filter { $0.name != "t" } + [URLQueryItem(name: "t", value: "\(Int(seconds))s")]
+        return parts.url ?? url
+    }
+
     /// - Returns: Why not, or nil.
     static func refusal(_ film: Film?, isPrivate: Bool, hasProxy: Bool) -> String? {
         if isPrivate { return say("AirPlay is not for private windows, because your TV would hear the address of the video.") }
@@ -48,9 +68,14 @@ final class AirPlay {
         }
     }
 
-    func begin(_ film: Film?, of page: PageModel, in tab: TabID, isPrivate: Bool, hasProxy: Bool) {
+    func begin(_ film: Film?, of page: PageModel, in tab: TabID, isPrivate: Bool, hasProxy: Bool, hasMacEngine: Bool = false) {
         stop()
         (self.tab, self.page, title) = (tab, page, page.displayTitle)
+        let mayGo = Self.refusal(.init(kind: "address"), isPrivate: isPrivate, hasProxy: hasProxy) == nil
+        if mayGo, film?.kind == "pieces", hasMacEngine, Self.hasOwnButton(page.url) {
+            state = page.engine.playsProtected ? .onPage : .elsewhere
+            return
+        }
         if let no = Self.refusal(film, isPrivate: isPrivate, hasProxy: hasProxy) { return state = .refused(no) }
         guard let film, let url = URL(string: film.url) else { return }
         self.film = film
@@ -74,6 +99,12 @@ final class AirPlay {
                 }
             },
         ]
+    }
+
+    /// The page came over for it.
+    func isOnPage(_ page: PageModel, in tab: TabID) {
+        stop()
+        (self.tab, self.page, title, state) = (tab, page, page.displayTitle, .onPage)
     }
 
     private func fail() {
@@ -155,8 +186,24 @@ extension ShellModel {
             withAnimation(motion.fade) {
                 airPlay.begin(
                     PageReader.decode(AirPlay.Film.self, json), of: page, in: id, isPrivate: space.isPrivate,
-                    hasProxy: space.proxy.isOn)
+                    hasProxy: space.proxy.isOn, hasMacEngine: space.playback != nil)
             }
+        }
+    }
+
+    /// The page goes on in the engine of the Mac, where the site has its own AirPlay button, or comes back. Nothing is
+    /// remembered for the site: the next video opens as always.
+    func reopenForAirPlay() {
+        guard let id = airPlay.tab, let page = store.models[id]?.page, let url = page.url else { return }
+        let goes = airPlay.state == .elsewhere
+        Task {
+            let json = try? await (page.engine as? any PageActions)?.run(PageScript.film, ["pauses": false])
+            let time = PageReader.decode(AirPlay.Film.self, json)?.time ?? 0
+            guard store.models[id]?.page === page, page.url == url else { return }
+            airPlay.stop()
+            await store.reopen(id, isProtected: goes, at: AirPlay.address(url, at: time))
+            guard goes, let next = store.models[id]?.page, next.engine.playsProtected else { return }
+            withAnimation(motion.fade) { airPlay.isOnPage(next, in: id) }
         }
     }
 }
@@ -165,7 +212,9 @@ extension ShellModel {
 struct AirPlayCard: View {
     let shell: ShellModel
     let airPlay: AirPlay
-    static let size = CGSize(width: 440, height: 92)
+    static func size(_ state: AirPlay.State) -> CGSize {
+        CGSize(width: 440, height: state == .elsewhere || state == .onPage ? 132 : 92)
+    }
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -179,6 +228,14 @@ struct AirPlayCard: View {
                 switch airPlay.state {
                 case .refused(let why):
                     Text(why).words(13).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                case .elsewhere:
+                    answer(
+                        say(
+                            "YouTube has its own AirPlay button, but only in the player of the Mac. The page opens again there, at the same place. You may have to sign in again, and extensions and ad blocking are off there."
+                        ), say("Open There"))
+                case .onPage:
+                    answer(
+                        say("This page uses the player of the Mac now. Choose AirPlay in the player of YouTube."), say("Go Back"))
                 case .ready:
                     Text(airPlay.title).words(13, .medium).foregroundStyle(Theme.ink).fadesOut()
                     Text(say("Choose a TV or speaker, then press Play.")).words(12).foregroundStyle(Theme.quiet)
@@ -197,6 +254,15 @@ struct AirPlayCard: View {
         .background(FloatingPanel(shape: Rounded(Theme.sheetRadius)))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(say("AirPlay"))
+    }
+}
+
+extension AirPlayCard {
+    private func answer(_ words: String, _ button: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(words).words(12).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            Button(button) { shell.reopenForAirPlay() }.buttonStyle(.quiet)
+        }
     }
 }
 

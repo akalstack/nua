@@ -1681,7 +1681,7 @@ Asked for by the owner on 2026-12-30, after a first day with 0.1.0: "add all to 
 
 **The rest**
 - [ ] **Google Cast,** see the findings below. A **Cast** button and our own list, for sites that offer it and for a whole tab. Nothing looks for devices before the click. Not in private windows. On the privacy page.
-- [ ] **AirPlay for YouTube:** try whether opening the page again with the engine of the Mac gives the site its own AirPlay button. Only if it works without a trick.
+- [x] **AirPlay for YouTube.** In the engine of the Mac YouTube shows its own AirPlay button, tried with the real site on 2026-12-30. **View > AirPlay** offers to open the page again there, from the same second, and says before that signing in may be needed again and that extensions and ad blocking are off there. A button brings the page back. Nothing is remembered for the site. Only for YouTube, because no other site was looked at, and not for a private window or a profile with a proxy. Sending to a real device was not tried.
 - [x] **One outline around toolbar and page,** seen by the owner on 2026-12-30: the thin line stopped where the page began, so the toolbar looked like a box of its own. Now one line lies above the page, in a solid color, the same on every site, side by side, around a full chat and in a peek.
 - [x] A start with `--scratch` and the command `selancar` leave `Crashpad` in the person's folder alone. Chromium has its own setting for the place, so no patch was needed.
 

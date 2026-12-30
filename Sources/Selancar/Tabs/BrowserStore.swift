@@ -625,7 +625,8 @@ final class BrowserStore {
     }
 
     /// Goes on in the other engine, at the same address. Used after the person chose it.
-    func reopen(_ id: TabID, isProtected: Bool) async {
+    /// - Parameter address: Another one of the same page, such as one with the second a video is at.
+    func reopen(_ id: TabID, isProtected: Bool, at address: URL? = nil) async {
         guard let model = models[id], let page = model.page, let url = page.url, page.engine.playsProtected != isProtected else {
             return
         }
@@ -635,7 +636,7 @@ final class BrowserStore {
             model.hasPicture = true
         }
         guard models[id] === model, model.page === page else { return }
-        arrive(at: url, in: model, isProtected: isProtected)
+        arrive(at: address ?? url, in: model, isProtected: isProtected)
     }
 
     func goBack(_ page: PageModel) { step(page, isBack: true) }
