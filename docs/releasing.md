@@ -82,7 +82,7 @@ Then put the link into the website and deploy it, see [its README](../website/RE
 
 ### The counter
 
-Once, with 0.1.0, and again only when `counter/` changed. Only with the owner's yes. **The website goes online first**, because its privacy page says what is counted. 0.1.0 went out without it on 2026-12-30, so people may load files while it is tried: look at everything below right after the deploy, and take it back at once when anything differs.
+Online since 2026-12-30, see [what was looked at](release-0.1.0.md#the-counter). Again only when `counter/` changed. Only with the owner's yes. **The website goes online first**, because its privacy page says what is counted. People load files while it is changed: look at everything below right after the deploy, and take it back at once when anything differs.
 
 ```sh
 node --test counter/                                                   # what is written down, pieces, and a counter that fails
@@ -92,8 +92,8 @@ WRANGLER_SEND_METRICS=false wrangler deploy
 cd ..
 ```
 
-1. In Cloudflare's dashboard, turn on **Fail open** for both routes of `selancar-counter`. Without a paid plan a Worker runs 100,000 times a day. After that the files are then served without being counted, and not refused.
-2. Look whether everything is still served. Cloudflare does not describe a Worker in front of an address that belongs to a bucket, so this has **not been tried** and has to be looked at right away:
+1. In Cloudflare's dashboard, look that **Fail open** is on for both routes of `selancar-counter`. A deploy can take it away. Without a paid plan a Worker runs 100,000 times a day. After that the files are then served without being counted, and not refused.
+2. Look whether everything is still served. Cloudflare does not describe a Worker in front of an address that belongs to a bucket. It worked on 2026-12-30, and has to be looked at right away each time:
 
    ```sh
    at=https://selancar-downloads.akalstack.com

@@ -8,7 +8,7 @@ Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 0.1.0 is out since 2026-12-30, see [what was published](release-0.1.0.md#published).
 
 **Only you can do it:**
-1. Say yes or no to [the counter](releasing.md#the-counter) in front of the downloads. It is not online. To read its numbers you make a token. With a no, its sentences on the website have to go.
+1. Make the token that [reads the numbers](releasing.md#how-many-people-use-it) of the counter. It is online since 2026-12-30 and counts without it.
 2. Open the finished dmg on another Mac that never had Selancar, downloaded with a browser. macOS should not warn. No second Mac was here to try it on.
 3. Keep a second copy of the key for updates in your password manager.
 4. **See one notification.** Allow a site to notify, say Allow when macOS asks, and click what comes: once with Selancar in front, once behind another app, once with every window closed. Messages do arrive on the signed app, but nobody has seen one on the screen or clicked it. [What was seen](stage-4x-notifications.md#seen-working-on-the-signed-app). Until then the website and the changelog call notifications unfinished.

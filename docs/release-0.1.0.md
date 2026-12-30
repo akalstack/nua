@@ -1,6 +1,6 @@
 # Release 0.1.0
 
-What was checked for 0.1.0, and what was published. **It is out since 2026-12-30, 12:45 in Jakarta (05:45 UTC),** with the owner's yes of that day. **The counter is not online:** it waits for a yes of its own. The steps in general are in [releasing.md](releasing.md).
+What was checked for 0.1.0, and what was published. **It is out since 2026-12-30, 12:45 in Jakarta (05:45 UTC),** with the owner's yes of that day. **The counter is online since 13:19 of the same day (06:19 UTC),** with a yes of its own. The steps in general are in [releasing.md](releasing.md).
 
 | | |
 | --- | --- |
@@ -49,13 +49,20 @@ The notes on GitHub have one line more than the CHANGELOG of that commit: AirPla
 
 **Not seen:** the window of exactly this download. A start with `--scratch --background` ended by itself after seconds, as it should when nothing is to do in the background. The same code opened windows in all checks before. macOS's question at the first start of a download was not seen either, that is part of trying it on another Mac.
 
-## Still to do
+## The counter
 
-The counter, only with its own yes. The website already says what it counts, though nothing is counted yet:
+Online since 2026-12-30, 13:19 in Jakarta (06:19 UTC), version `f94771da`, with the owner's yes of that day. Both routes have **Fail open**. Looked at from outside right after the deploy, and again after Fail open:
 
-```sh
-(cd counter && WRANGLER_SEND_METRICS=false wrangler deploy)    # then "Fail open" and the checks in releasing.md, "The counter"
-```
+- The update list, the Gallery's list and its signature are the same as before, byte for byte. All three signatures are valid
+- The whole disk image has the SHA-256 above. A piece of it, a download that went on after a break, and a file that does not exist are answered as before
+- One download and one update check without `?check` were in the numbers within two minutes. Each entry has its kind, the version and the time, and nothing else. The checks with `?check` were not counted
+- That one download and that one check are ours. What was loaded before 13:19 was not counted
+
+**Not tried:** more than 100,000 requests in a day, which is when Fail open matters.
+
+The numbers: `scripts/counts.py`, after the owner made the token, see [releasing.md](releasing.md#how-many-people-use-it).
+
+**Turn it off:** `(cd counter && wrangler delete)`, or delete both routes of `selancar-counter` in Cloudflare's dashboard. Downloads and updates go on without it. The website's sentences about counting then have to go.
 
 ## Take it back
 

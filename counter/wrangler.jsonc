@@ -1,5 +1,5 @@
 {
-  // Counts downloads and update checks. Goes online with 0.1.0, after the owner's yes: docs/releasing.md.
+  // Counts downloads and update checks. Online since 2026-12-30: docs/releasing.md, "The counter".
   "name": "selancar-counter",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
