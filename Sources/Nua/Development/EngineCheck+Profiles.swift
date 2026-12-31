@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// Several windows, profiles and private windows on one engine.
 extension EngineCheck {

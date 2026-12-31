@@ -1,4 +1,4 @@
-/// Everything Selancar can do on request: from the menus, the command bar, a shortcut or a button.
+/// Everything Nua can do on request: from the menus, the command bar, a shortcut or a button.
 public enum BrowserCommand: String, CaseIterable, Sendable {
     case newTab, closeTab, closeOtherTabs, clearTabs, clearEarlier, reopenTab, openAddress, openCommands
     case back, forward, reload, copyAddress, makeQuickLink, installApp

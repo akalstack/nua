@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// In the address bar, only where there is something to translate.

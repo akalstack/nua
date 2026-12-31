@@ -1,9 +1,9 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
-/// `selancar` in a terminal, started as a script starts it.
+/// `nua` in a terminal, started as a script starts it.
 extension EngineCheck {
     private struct Said {
         let end: Int32
@@ -11,13 +11,13 @@ extension EngineCheck {
         let notes: String
     }
 
-    @concurrent private nonisolated static func selancar(
+    @concurrent private nonisolated static func nua(
         _ script: URL, _ words: [String], from open: URL, stopAfter: Double? = nil
     ) async -> Said {
         let program = Process(), out = Pipe(), notes = Pipe()
         program.executableURL = script
         program.arguments = words
-        program.environment = ProcessInfo.processInfo.environment.merging(["SELANCAR_OPEN_DATA": open.path(percentEncoded: false)]
+        program.environment = ProcessInfo.processInfo.environment.merging(["NUA_OPEN_DATA": open.path(percentEncoded: false)]
         ) { $1 }
         (program.standardOutput, program.standardError) = (out, notes)
         program.standardInput = FileHandle.nullDevice
@@ -44,7 +44,7 @@ extension EngineCheck {
         let before = Set(leftFolders), front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         func address(_ path: String) -> String { pages.appending(path: path).absoluteString }
         func run(_ words: String..., stopAfter: Double? = nil) async -> Said {
-            await Self.selancar(access.link, words, from: AppFolders.root, stopAfter: stopAfter)
+            await Self.nua(access.link, words, from: AppFolders.root, stopAfter: stopAfter)
         }
 
         check("the command is not there before somebody installs it", !access.isInstalled)
@@ -144,12 +144,12 @@ extension EngineCheck {
     }
 
     private func lists(_ script: URL, _ address: (String) -> String) async {
-        let file = FileManager.default.temporaryDirectory.appending(path: "selancar-list-\(UUID().uuidString)")
+        let file = FileManager.default.temporaryDirectory.appending(path: "nua-list-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: file) }
         let lines = [address("page/1"), address("private/1"), address("page/2"), "file:///etc/passwd"]
         try? Data(lines.joined(separator: "\n").utf8).write(to: file)
         let start = CACurrentMediaTime()
-        let said = await Self.selancar(script, ["text", "--list", file.path, "--local", "--pause", "1.5"], from: AppFolders.root)
+        let said = await Self.nua(script, ["text", "--list", file.path, "--local", "--pause", "1.5"], from: AppFolders.root)
         let found = said.out.split(separator: "\n").compactMap {
             try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any]
         }

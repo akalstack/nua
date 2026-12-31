@@ -1,6 +1,6 @@
 import Foundation
 
-/// A ready card for a result. AI said what stands on it, and Selancar draws it.
+/// A ready card for a result. AI said what stands on it, and Nua draws it.
 public struct AnswerCard: Equatable, Sendable, Identifiable {
     public enum Kind: Equatable, Sendable { case product, compare, choose, place, trip }
 

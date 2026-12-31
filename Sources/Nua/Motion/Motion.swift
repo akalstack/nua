@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Every spring in Selancar. Change a number here to change how the app feels.
+/// Every spring in Nua. Change a number here to change how the app feels.
 ///
 /// `response` is how quickly a value reaches its target, in seconds. Lower is snappier.
 /// `damping` is how it arrives: 1 stops without overshoot, lower values bounce more.

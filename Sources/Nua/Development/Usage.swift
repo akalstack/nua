@@ -31,7 +31,7 @@ struct Usage {
     }
 
     /// Prints how long it took from the start of the process until the first window was drawn and could be typed in:
-    /// `Selancar --scratch --time-start`
+    /// `Nua --scratch --time-start`
     static func timeStart(_ window: NSWindow) {
         guard LaunchOptions.has("--time-start") else { return }
         let opened = age

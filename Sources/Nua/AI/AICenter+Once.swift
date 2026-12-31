@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// One question without a chat, for a quick job such as Tidy tabs. The core has chats only, so this is one that may not
 /// do anything, that nobody sees, and that is gone right after.

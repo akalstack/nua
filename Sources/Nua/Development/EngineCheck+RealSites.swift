@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// What a click costs, and links of well-known sites, which must all go on working.
 extension EngineCheck {

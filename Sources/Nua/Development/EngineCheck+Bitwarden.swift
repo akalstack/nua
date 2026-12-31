@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// The real Bitwarden extension with a made-up vault: Tools/demo/vault.py plays its server. Left out when the extension is
 /// not on this Mac, see scripts/check-engine.sh.
@@ -28,7 +28,7 @@ extension EngineCheck {
             let server = LaunchOptions.value(after: "--vault")
         else { return skip("Bitwarden", "it is not on this Mac") }
         let passwords = shell.space.passwords
-        passwords.choose(.selancar)
+        passwords.choose(.nua)
         let problem = await engine.loadExtension(at: URL(filePath: folder))
         check("Bitwarden loads", problem == nil, problem ?? "")
         check(
@@ -73,7 +73,7 @@ extension EngineCheck {
         check("it is in the menu of a page", titles.contains("Bitwarden"), titles.joined(separator: ", "))
         await passkey()
         shell.extensions.engine?.removeExtension(Self.id)
-        passwords.choose(.selancar)
+        passwords.choose(.nua)
     }
 
     private func signIn(_ server: String) async -> Bool {

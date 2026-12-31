@@ -1,4 +1,4 @@
-/// One of the pictures below the input of a new tab: a place of Selancar, or one thing the person made. Never a website,
+/// One of the pictures below the input of a new tab: a place of Nua, or one thing the person made. Never a website,
 /// because the sidebar has those.
 public enum StartShortcut: Hashable, Sendable {
     case skills, routines, tasks, gallery, chat, bookmarks, history, downloads, passwords

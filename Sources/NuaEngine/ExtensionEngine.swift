@@ -159,7 +159,7 @@ public protocol ExtensionEngine: AnyObject {
     func setExtension(_ id: String, keys: String, for command: String)
     func removeExtension(_ id: String)
 
-    /// Keys that Selancar has no use for.
+    /// Keys that Nua has no use for.
     /// - Returns: Whether an extension took them.
     func pressKeys(_ event: NSEvent, in window: NSWindow) -> Bool
     func closeSidePanel(in window: NSWindow)

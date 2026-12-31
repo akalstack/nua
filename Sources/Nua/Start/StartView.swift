@@ -1,5 +1,5 @@
-import SelancarAssistant
-import SelancarCore
+import NuaAssistant
+import NuaCore
 import SwiftUI
 
 /// Around the input of a new tab: the logo above it, a few shortcuts below. The input itself

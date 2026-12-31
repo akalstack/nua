@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The choices beside the input: who answers, what it may do, and what the question comes with.

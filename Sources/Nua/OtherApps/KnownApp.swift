@@ -1,8 +1,8 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
-/// An AI app that Selancar can add itself to, and how: with the app's own command, or with one entry in its settings.
+/// An AI app that Nua can add itself to, and how: with the app's own command, or with one entry in its settings.
 nonisolated struct KnownApp: Identifiable, Sendable {
     enum Way: Sendable {
         /// The app's own command. Taking it out is one as well, or an entry less in the file.
@@ -78,7 +78,7 @@ nonisolated enum AppSettingsProblem: Error {
     }
 }
 
-/// Adds Selancar to the settings of other apps and takes it out again.
+/// Adds Nua to the settings of other apps and takes it out again.
 nonisolated struct AppConnector: Sendable {
     /// The person's own folder, or another one in a test.
     var home: URL

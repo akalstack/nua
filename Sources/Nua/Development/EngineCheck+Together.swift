@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Several extensions in one window: one panel for all of them and AI, one button, groups, and who controls a page.
 /// They come from `Tools/demo/extensions.py`.

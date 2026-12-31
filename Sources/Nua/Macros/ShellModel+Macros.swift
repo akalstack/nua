@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// What a window shows of macros.

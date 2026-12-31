@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// The apps in their order. Nothing here is asked of a service, and nothing about the person is sent.
@@ -252,7 +252,7 @@ extension ShellModel {
 
     /// Opens a prepared page of the public repository. It has the name of the app and nothing else, and the person sends it.
     func requestApp(_ name: String) {
-        var page = URLComponents(string: "https://github.com/akalstack/selancar/issues/new")!
+        var page = URLComponents(string: "https://github.com/akalstack/nua/issues/new")!
         page.queryItems = [URLQueryItem(name: "title", value: "App: \(name.trimmed.prefix(60))")]
         if let url = page.url { store.open(url, from: .pointer) }
     }

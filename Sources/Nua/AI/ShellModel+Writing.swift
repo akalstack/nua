@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// How selected text is written anew.
 enum Rewrite: String, CaseIterable {

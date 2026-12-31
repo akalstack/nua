@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 
 /// What the person does with messages that wait until AI is done.
 extension ShellModel {

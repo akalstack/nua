@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// The menu bar. Every browser shortcut is defined here once.
 final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
@@ -31,7 +31,7 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
         let main = NSMenu()
         add("Nua", to: main) { menu in
             menu.addItem(
-                withTitle: say("About Nua"), action: #selector(NSApplication.showAboutSelancar(_:)),
+                withTitle: say("About Nua"), action: #selector(NSApplication.showAboutNua(_:)),
                 keyEquivalent: "")
             if shell.isAvailable(.checkUpdates) { command(.checkUpdates, in: menu) }
             menu.addItem(.separator())

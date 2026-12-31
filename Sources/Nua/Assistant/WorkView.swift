@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What floats above the input, in the middle: the way to a question that is out of view, the button that lets AI go on,

@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What AI does now, in one row under the name of a chat beside a page. It stands still while the text scrolls below it. Its

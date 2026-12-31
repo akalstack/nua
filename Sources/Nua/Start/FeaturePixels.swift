@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// The same pictures for Arcade, on 16 by 16 squares: the same things in the same places and colors, with an edge in
 /// place of the shadow. They move from one square to the next.

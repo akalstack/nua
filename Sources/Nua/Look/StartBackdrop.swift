@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// Behind a new tab: the own picture or a calm drawing in the colors of the theme. Finished layers, so nothing runs while
 /// it is seen. The quiet glow is a view of its own, because it goes with the input.

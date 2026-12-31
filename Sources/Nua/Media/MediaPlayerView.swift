@@ -1,5 +1,5 @@
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// What plays in other tabs: at the bottom of the sidebar, or below its button. The small line of each stays where it is, and

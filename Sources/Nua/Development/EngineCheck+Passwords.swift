@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Our own passwords, on made-up pages with made-up names. `scripts/check-engine.sh` looks for them in the log afterwards.
 extension EngineCheck {
@@ -274,7 +274,7 @@ extension EngineCheck {
         await pause(0.8)
         check("or saved", page.passwordQuestion == nil && page.title == "Signed in")
         check("but it can still be looked up", await savedPassword("ann") == Self.second)
-        passwords.choose(.selancar)
+        passwords.choose(.nua)
         let again = await visit("tides.localhost")
         await enter("user", of: again)
         check("turned on again, it works as before", await wait(3) { again.suggestions != nil })
@@ -282,7 +282,7 @@ extension EngineCheck {
 
     private func bringing() async {
         let passwords = shell.space.passwords
-        let file = FileManager.default.temporaryDirectory.appending(path: "selancar-\(UUID().uuidString).csv")
+        let file = FileManager.default.temporaryDirectory.appending(path: "nua-\(UUID().uuidString).csv")
         let own = site("tides.localhost").absoluteString
         let text = """
             name,url,username,password,note

@@ -1,26 +1,26 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 // Both the interface and the core have chats. Here "Core" is what the AI core says, and the plain names are what the
 // interface shows.
-typealias CoreChat = SelancarAI.Chat
-typealias CoreMessage = SelancarAI.Message
-typealias CoreStep = SelancarAI.Step
-typealias CoreQuestion = SelancarAI.Question
-typealias CoreStatus = SelancarAI.Status
+typealias CoreChat = NuaAI.Chat
+typealias CoreMessage = NuaAI.Message
+typealias CoreStep = NuaAI.Step
+typealias CoreQuestion = NuaAI.Question
+typealias CoreStatus = NuaAI.Status
 
 // For files that only know the interface's chats.
-typealias AIChoice = SelancarAI.AiChoice
-typealias AIMode = SelancarAI.Mode
-typealias FullAccess = SelancarAI.FullAccessInfo
-typealias CoreEnding = SelancarAI.Ending
+typealias AIChoice = NuaAI.AiChoice
+typealias AIMode = NuaAI.Mode
+typealias FullAccess = NuaAI.FullAccessInfo
+typealias CoreEnding = NuaAI.Ending
 
 // Most answers say only one or two things.
 nonisolated extension Outcome {
     init(
         tab: TabFacts? = nil, page: [PagePart]? = nil, tabs: [TabFacts]? = nil, opened: TabFacts? = nil,
-        found: [SelancarAI.Found]? = nil, picture: Data? = nil, before: String? = nil, after: String? = nil, undo: String? = nil,
+        found: [NuaAI.Found]? = nil, picture: Data? = nil, before: String? = nil, after: String? = nil, undo: String? = nil,
         note: String? = nil
     ) {
         self.init(

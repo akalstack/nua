@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// A look at a link: its page lies over the one it is on, until the person closes it or keeps it as a tab.
 extension ShellModel {

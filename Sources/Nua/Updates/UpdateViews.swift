@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The small sign in the toolbar, only there when a new version is ready.

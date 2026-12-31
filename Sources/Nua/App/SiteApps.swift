@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Sites with a window and a Dock icon of their own. The engine makes them and shows their windows.
@@ -26,7 +26,7 @@ extension ShellModel {
 }
 
 enum SiteApps {
-    /// One of them needs Selancar, also when no window of ours is open.
+    /// One of them needs Nua, also when no window of ours is open.
     static var areOpen: Bool {
         guard let own = Bundle.main.bundleIdentifier else { return false }
         return NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier?.hasPrefix(own + ".app.") == true }

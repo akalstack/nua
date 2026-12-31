@@ -1,10 +1,10 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 // MARK: - Adding
 
-/// One field for everything people have at hand: an address, a command, or the text of a guide. Then what Selancar
+/// One field for everything people have at hand: an address, a command, or the text of a guide. Then what Nua
 /// understood, to check before anything is started.
 struct AddConnector: View {
     let connectors: Connectors

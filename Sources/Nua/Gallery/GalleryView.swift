@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// The measures of the Gallery, beside the list of Settings or below its menu.

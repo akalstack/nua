@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// A link from another app, handed to the app directly. The default browser of this Mac stays what it is.
 extension EngineCheck {

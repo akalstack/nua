@@ -79,8 +79,8 @@ public struct SearchEngine: Hashable, Sendable, Identifiable, Codable {
 
     /// What was searched for on this page of results. Nil for any other page.
     public func words(in page: URL) -> String? {
-        guard let mine = URLComponents(string: address.replacingOccurrences(of: Self.blank, with: "selancar")),
-            let name = mine.queryItems?.first(where: { $0.value == "selancar" })?.name,
+        guard let mine = URLComponents(string: address.replacingOccurrences(of: Self.blank, with: "nua-words")),
+            let name = mine.queryItems?.first(where: { $0.value == "nua-words" })?.name,
             let its = URLComponents(url: page, resolvingAgainstBaseURL: false), its.scheme == "https",
             Self.site(its) == Self.site(mine),
             its.path.trimmingCharacters(in: ["/"]) == mine.path.trimmingCharacters(in: ["/"])

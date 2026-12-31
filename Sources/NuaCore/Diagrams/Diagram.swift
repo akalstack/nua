@@ -27,7 +27,7 @@ public struct Diagram: Equatable, Sendable {
     public init(reading text: String) throws(Problem) { self = try DiagramReader.read(text) }
 }
 
-/// A color a part may have. AI says its name, and Selancar has the color.
+/// A color a part may have. AI says its name, and Nua has the color.
 public enum DiagramTint: String, CaseIterable, Sendable {
     case accent, blue, teal, green, yellow, orange, red, pink, purple, grey
 }

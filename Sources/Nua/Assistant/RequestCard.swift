@@ -1,6 +1,6 @@
 import QuartzCore
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// What the buttons of a card do. The cards know nothing of the chat behind them.
@@ -45,7 +45,7 @@ struct RequestPage {
     let store: BrowserStore
 }
 
-/// The task waits for the person. What Selancar itself asks has a frame and a mark that nothing else in a chat has, and
+/// The task waits for the person. What Nua itself asks has a frame and a mark that nothing else in a chat has, and
 /// what AI asks looks different, so words of a page or of an AI cannot pass for a permission.
 struct RequestCard: View {
     let request: ChatRequest
@@ -96,7 +96,7 @@ struct RequestCard: View {
         }
     }
 
-    /// The card is always Selancar's. It says for whom, when that is another app.
+    /// The card is always Nua's. It says for whom, when that is another app.
     private var heading: String { request.asker.map { say("Nua asks for \($0)") } ?? say("Nua asks") }
 
     /// Which page asks, and how many questions there are.
@@ -121,7 +121,7 @@ struct RequestCard: View {
     /// its line.
     static let inset: CGFloat = 16, part: CGFloat = 12, foot: CGFloat = 16, line: CGFloat = 4
 
-    /// It stands out from everything else in a chat: a surface of its own that is nearer, and the shield of Selancar.
+    /// It stands out from everything else in a chat: a surface of its own that is nearer, and the shield of Nua.
     private var card: some View {
         let isOpen = request.answer == nil
         return VStack(alignment: .leading, spacing: Self.part) {
@@ -145,7 +145,7 @@ struct RequestCard: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            // What the AI says and what Selancar says are two parts.
+            // What the AI says and what Nua says are two parts.
             if !request.detail.isEmpty {
                 Text(isTask ? say("AI says: “\(request.detail)”") : request.detail).words(13).foregroundStyle(Theme.quiet)
                     .fixedSize(horizontal: false, vertical: true)
@@ -522,7 +522,7 @@ private struct PrivateContent: View {
     }
 }
 
-/// Selancar signs in for AI. It names the site as the app sees it, and macOS asks who is there after any of the buttons.
+/// Nua signs in for AI. It names the site as the app sees it, and macOS asks who is there after any of the buttons.
 private struct SignInContent: View {
     let words: SignInWords
     let actions: CardActions

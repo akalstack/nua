@@ -1,5 +1,5 @@
 import Foundation
-import SelancarCore
+import NuaCore
 
 /// Something that answers questions. Stage 2 puts Claude, Codex, OpenCode, local models and APIs behind this.
 ///

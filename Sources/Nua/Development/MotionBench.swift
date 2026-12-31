@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Plays the same movements every time and writes down when each frame came.
 ///
-///     Selancar --bench out.json [--probe] [--metronome] [--pages http://127.0.0.1:8124]
+///     Nua --bench out.json [--probe] [--metronome] [--pages http://127.0.0.1:8124]
 ///
 /// Clicks and drags are real mouse events sent to the window, so they take the normal path through
 /// SwiftUI without moving the person's pointer.
@@ -34,7 +34,7 @@ final class MotionBench {
         var effects: String
         var material: String
         var architecture: String
-        /// How busy the whole Mac was. Above the number of cores, the numbers say little about Selancar.
+        /// How busy the whole Mac was. Above the number of cores, the numbers say little about Nua.
         var loadAverage: Double
         var scenes: [Scene]
         var frames: [Frame]

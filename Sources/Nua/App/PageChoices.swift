@@ -1,5 +1,5 @@
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// How pages are shown, for all profiles. Only an engine with `choices` can do it.

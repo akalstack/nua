@@ -1,7 +1,7 @@
 import Foundation
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// What the AI of all profiles shares: the core itself, who can answer, and the choices that hold everywhere. It knows
 /// nothing of what was done with it.

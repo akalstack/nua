@@ -1,9 +1,9 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
-/// AI apps on this Mac that may work in Selancar: those that do, and those that could.
+/// AI apps on this Mac that may work in Nua: those that do, and those that could.
 struct OtherAppsSettings: View {
     let shell: ShellModel
     let apps: OtherApps

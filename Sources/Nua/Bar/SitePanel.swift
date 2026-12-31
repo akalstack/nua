@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// What opens below the icon of a site: whether the connection is secure, what the site may use, and what it keeps here.

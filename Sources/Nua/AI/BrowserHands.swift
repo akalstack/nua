@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// The core asks from its own threads. Everything about tabs and pages happens on the main thread.
 nonisolated final class CoreBrowser: Browser {
@@ -97,7 +97,7 @@ final class BrowserHands {
     var refusedParts: [ObjectIdentifier: Int] = [:]
     /// The button that a test in the same form holds up.
     var waitsFor: [TabID: UInt64] = [:]
-    /// Chats that tell the person when they are done, also when Selancar is in front.
+    /// Chats that tell the person when they are done, also when Nua is in front.
     var telling: Set<String> = []
     /// Files that a chat saved, or that the person chose for it.
     var ownFiles: [String: Set<String>] = [:]
@@ -893,7 +893,7 @@ final class BrowserHands {
         return outcome
     }
 
-    /// A list by CSS selectors, as `selancar extract` takes it. Without `rows` it says which lists there are.
+    /// A list by CSS selectors, as `nua extract` takes it. Without `rows` it says which lists there are.
     private func takeRows(_ rows: String, _ columns: [RowColumn], _ tab: TabID, _ expected: Facts, _ chat: String) async throws
         -> Outcome
     {

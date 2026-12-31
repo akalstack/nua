@@ -1,12 +1,12 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Plays a list of steps in the real window and takes pictures of it.
 ///
-///     Selancar --steps "type:how do waves form; enter; wait:2; shot:/tmp/chat.png; quit"
+///     Nua --steps "type:how do waves form; enter; wait:2; shot:/tmp/chat.png; quit"
 enum Rehearsal {
     /// Where the pretend pointer is while it holds something.
     private static var held = CGPoint.zero
@@ -148,11 +148,11 @@ enum Rehearsal {
                 shell.space.sites.setPermission(!name.hasPrefix("-"), [kind], for: origin)
             }
         case "wait": await pause(Double(value) ?? 1)
-        // One made-up entry in a part of the Keychain that only Selancar may use, for scripts/check-keychain.sh.
+        // One made-up entry in a part of the Keychain that only Nua may use, for scripts/check-keychain.sh.
         case "guarded":
             let words = value.split(separator: ",").map(String.init)
             guard words.count == 2, let group = KeychainKeys.group(words[1]) else { return print("guarded no group") }
-            let keys = KeychainKeys(service: "\(OldName.appID).check", label: "Selancar check", group: group)
+            let keys = KeychainKeys(service: "\(OldName.appID).check", label: "Nua check", group: group)
             if words[0] == "write" { print("guarded write", keys.write(id: "made-up", key: "Harbour")) }
             if words[0] == "remove" { keys.remove(id: "made-up") }
             print("guarded", keys.read(id: "made-up") ?? "nothing")
@@ -340,7 +340,7 @@ enum Rehearsal {
                 if let hex = UInt32(value, radix: 16) { look.colors = .own(Blend(Shade(hex))) }
             }
             print("theme", shell.space.look.look.name, shell.space.look.made.isMovedInLight, shell.space.look.made.isMovedInDark)
-        // One that comes with Selancar or a kept one: "wear:selancar-night-city"
+        // One that comes with Nua or a kept one: "wear:selancar-night-city"
         case "wear":
             if let theme = shell.space.look.theme(value) { await shell.wear(theme) }
             let look = shell.space.look, side = window.stage.effectiveAppearance.side
@@ -490,7 +490,7 @@ enum Rehearsal {
             }
         case "slow": shell.motion.isSlow = value != "off"
         case "setup": shell.openSetup()
-        case "about": NSApp.showAboutSelancar(nil)
+        case "about": NSApp.showAboutNua(nil)
         // Only the page, as its engine draws it: also right while the screen is locked.
         case "page":
             guard let picture = await shell.store.activePage?.engine.snapshot() else { return print("no picture") }

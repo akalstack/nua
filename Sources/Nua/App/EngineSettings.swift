@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What only Chromium's own settings page has. Nobody needs it often, so our Settings only finds it by its name.

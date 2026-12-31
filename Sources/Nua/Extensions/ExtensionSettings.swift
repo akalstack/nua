@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Settings > Extensions: what is installed, what each may do, and its keys.
@@ -170,7 +170,7 @@ private struct ExtensionRowView: View {
             all.set(item.id, keys: "", for: shortcut.command)
             stop()
         } else if let pressed = Shortcut(event: event) {
-            // Selancar's own always come first, so these would never reach the extension.
+            // Nua's own always come first, so these would never reach the extension.
             if let taken = look.shortcuts.command(for: pressed) {
                 message = say("Nua uses these keys for “\(taken.title)”.")
             } else if let keys = pressed.extensionKeys, pressed.problem != .reserved {

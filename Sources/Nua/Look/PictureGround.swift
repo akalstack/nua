@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// A picture of the theme behind a part of the browser, with as much of the ground over it as the text there needs.

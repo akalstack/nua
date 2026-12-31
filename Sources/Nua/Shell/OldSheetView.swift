@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// What stood where the sidebar or the panel slides in: the old sheet with the old pictures of its pages, sharp and still.
 ///

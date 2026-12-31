@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// A row of the list beside the input.

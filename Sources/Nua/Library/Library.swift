@@ -1,5 +1,5 @@
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The bookmarks of a profile. A private window uses the ones of the profile it came from.
@@ -110,7 +110,7 @@ final class Library {
 
     // MARK: Deleting
 
-    /// Undo of what was deleted. It holds the pages, and they are nowhere else: not in a file, and gone with Selancar.
+    /// Undo of what was deleted. It holds the pages, and they are nowhere else: not in a file, and gone with Nua.
     typealias Undo = @MainActor () async -> Void
 
     @discardableResult

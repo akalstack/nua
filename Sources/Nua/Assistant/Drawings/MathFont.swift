@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// The font for formulas that comes with macOS. Its table for mathematics has the large forms of its signs and the pieces
 /// of those that grow.

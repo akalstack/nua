@@ -1,8 +1,8 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
-/// Every AI that works with Selancar, also those that are not on this Mac. Nothing has to be chosen here.
+/// Every AI that works with Nua, also those that are not on this Mac. Nothing has to be chosen here.
 struct AppsStep: View {
     let model: SetupModel
     @State private var local: [LocalApp] = []

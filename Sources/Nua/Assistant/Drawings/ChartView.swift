@@ -1,8 +1,8 @@
 import Charts
-import SelancarCore
+import NuaCore
 import SwiftUI
 
-/// The one chart of Selancar, in answers and later in cards. Its colors are in an order in which neighbors can be told
+/// The one chart of Nua, in answers and later in cards. Its colors are in an order in which neighbors can be told
 /// apart by everybody, and names or numbers always say the same as a color.
 struct ChartView: View {
     let chart: NumberChart

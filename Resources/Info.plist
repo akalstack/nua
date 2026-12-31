@@ -57,8 +57,8 @@
 		<key>LSItemContentTypes</key><array><string>com.akalstack.selancar.action</string></array>
 	</dict></array>
 	<!-- Where new versions of the Gallery are, and the public key that must have signed them. Empty: nothing is fetched. -->
-	<key>SelancarGalleryAddress</key><string>https://selancar-downloads.akalstack.com/gallery/gallery.json</string>
-	<key>SelancarGalleryKey</key><string>Msr05xO6gtGznpOPbCvK79f630/adrCiBKeu1hrsrBY=</string>
+	<key>NuaGalleryAddress</key><string>https://selancar-downloads.akalstack.com/gallery/gallery.json</string>
+	<key>NuaGalleryKey</key><string>Msr05xO6gtGznpOPbCvK79f630/adrCiBKeu1hrsrBY=</string>
 	<!-- Updates, with Sparkle. The address and the key are missing on purpose: scripts/release.sh writes them. -->
 	<key>SUEnableAutomaticChecks</key><true/>
 	<key>SUAutomaticallyUpdate</key><true/>

@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The symbol of a chat. While its task works, a thin blue arc goes around it, and the symbol stays.

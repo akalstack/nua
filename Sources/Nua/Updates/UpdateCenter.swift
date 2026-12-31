@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Sparkle
 
-/// Keeps Selancar up to date, with Sparkle. Updates load in the background, a small sign says when one is ready, and it
+/// Keeps Nua up to date, with Sparkle. Updates load in the background, a small sign says when one is ready, and it
 /// takes its place when the person restarts or quits. No window ever opens by itself.
 ///
 /// Where to look and which key must have signed it stand in Info.plist. `scripts/release.sh` writes them, so a build
@@ -184,7 +184,7 @@ extension UpdateCenter: SPUUserDriver {
 }
 
 extension UpdateCenter: SPUUpdaterDelegate {
-    /// Loaded without a word. It takes its place when Selancar quits, or right now if the person wants.
+    /// Loaded without a word. It takes its place when Nua quits, or right now if the person wants.
     func updater(
         _ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
         immediateInstallationBlock install: @escaping () -> Void

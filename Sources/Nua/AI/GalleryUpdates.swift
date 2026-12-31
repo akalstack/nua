@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// Something of the Gallery that is here and has a newer version, with what would change.
 struct GalleryUpdate: Identifiable {

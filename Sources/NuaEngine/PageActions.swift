@@ -7,7 +7,7 @@ import Foundation
 /// It is small on purpose. How a page is read, what a button is called and how it is pressed is decided in
 /// `PageScript`, which is the same for every engine. Nothing here may take the keyboard, the pointer or the focus.
 public protocol PageActions: AnyObject {
-    /// Runs Selancar's own script in the page and returns what it says. The script is the body of a function, may wait,
+    /// Runs Nua's own script in the page and returns what it says. The script is the body of a function, may wait,
     /// and lives in a world of its own: the page's scripts can neither see nor change it.
     /// - Parameter values: Named values the script can use.
     /// - Throws: `PageScriptError` for what the script itself threw. Anything else means that the page is gone or

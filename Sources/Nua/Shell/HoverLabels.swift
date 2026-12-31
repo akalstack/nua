@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The small label of what the pointer rests on: the name of a button that only shows a symbol, or the whole title of a

@@ -1,6 +1,6 @@
 import Foundation
 
-/// What Selancar itself does behind "/" in the input of a chat. Each one only leads to what a button or a menu does.
+/// What Nua itself does behind "/" in the input of a chat. Each one only leads to what a button or a menu does.
 /// The word that is typed stays the same in every language.
 public enum ChatCommand: String, CaseIterable, Sendable {
     case clear, stop, goOn = "continue", model, mode, tabs, copy, replay, rename, close, full, delete, skills, settings, help
@@ -58,7 +58,7 @@ public enum ChatCommand: String, CaseIterable, Sendable {
     }
 }
 
-/// A row of the list behind "/": something Selancar does, or a skill.
+/// A row of the list behind "/": something Nua does, or a skill.
 public struct SlashRow: Identifiable, Equatable, Sendable {
     public enum Item: Equatable, Sendable {
         case command(ChatCommand)

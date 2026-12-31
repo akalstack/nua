@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// From a chat in the panel to the list. A dot says that another task has something to tell.

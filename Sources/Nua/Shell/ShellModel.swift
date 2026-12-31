@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAssistant
-import SelancarCore
-import SelancarEngine
+import NuaAssistant
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The AppKit side of the window. It owns the large surfaces and moves them.
@@ -934,7 +934,7 @@ final class ShellModel {
         }
     }
 
-    /// What the person takes from a card becomes their message. It is no answer to anything Selancar asks, so it waits then.
+    /// What the person takes from a card becomes their message. It is no answer to anything Nua asks, so it waits then.
     func choose(_ answer: String, in card: AnswerCard, of id: ChatID, from place: CGRect) {
         guard let core = chats?.core else { return }
         let isWorking = chats?.models[id]?.isRunning == true
@@ -1177,7 +1177,7 @@ final class ShellModel {
         }
     }
 
-    /// The person sent what is typed somewhere else than Selancar had chosen, with Tab, a row or the pointer.
+    /// The person sent what is typed somewhere else than Nua had chosen, with Tab, a row or the pointer.
     private func learn(from destination: Destination) {
         guard ai.isOn(.chat), space.search.choice.returns == .automatic else { return }
         let text: String

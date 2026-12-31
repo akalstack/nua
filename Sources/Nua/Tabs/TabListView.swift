@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Holds the tab list. SwiftUI draws it; this takes the keyboard for it, and links that are dropped on it.

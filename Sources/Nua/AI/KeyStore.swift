@@ -1,7 +1,7 @@
 import Foundation
 import Security
-import SelancarCore
-import SelancarAI
+import NuaCore
+import NuaAI
 
 /// API keys in the Keychain of this Mac. They are readable only while the Mac is unlocked, and never go to iCloud.
 nonisolated final class KeychainKeys: KeyStorage {
@@ -37,7 +37,7 @@ nonisolated final class KeychainKeys: KeyStorage {
         }
     }
 
-    /// The group with this ending that this copy of Selancar may use, as its signature says. Nil in a build without our
+    /// The group with this ending that this copy of Nua may use, as its signature says. Nil in a build without our
     /// certificate and Apple's profile.
     static func group(_ ending: String) -> String? {
         guard OwnSignature.isWhole, let me = SecTaskCreateFromSelf(nil),
@@ -95,7 +95,7 @@ nonisolated enum OwnSignature {
     static let takesOptions: Bool = {
         // What cannot be read counts as ours, which takes none.
         guard let about else { return false }
-        if (about[kSecCodeInfoPList] as? [String: Any])?["SelancarTakesOptions"] as? Bool == true { return true }
+        if (about[kSecCodeInfoPList] as? [String: Any])?["NuaTakesOptions"] as? Bool == true { return true }
         // The bare program, as it lies in the folder where it was built.
         return about[kSecCodeInfoTeamIdentifier] == nil && Bundle.main.bundleURL.pathExtension.lowercased() != "app"
     }()

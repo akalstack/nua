@@ -85,8 +85,8 @@ public struct Palette: Hashable, Sendable {
 
     private init(_ tone: (Role) -> Tone) { tones = Role.allCases.map(tone) }
 
-    /// The look Selancar comes with: navy tints the frame, and the accent is only for what is active.
-    public static let selancar = Palette { role in
+    /// The look Nua comes with: navy tints the frame, and the accent is only for what is active.
+    public static let nua = Palette { role in
         switch role {
         case .chrome: Tone(0xE9EDF4, 0x040609)
         case .surface, .pageLayer: Tone(0xFCFDFF, 0x070A10)

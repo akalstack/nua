@@ -1,6 +1,6 @@
 import AVFoundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Speech
 import SwiftUI
 
@@ -32,7 +32,7 @@ import SwiftUI
     @ObservationIgnored private var captioner: (any Captioner)?
     @ObservationIgnored private var page: (any PageSoundSource)?
     @ObservationIgnored private var work: Task<Void, Never>?
-    /// What the person chose for a site, until Selancar ends: a call is seldom in the language of its page.
+    /// What the person chose for a site, until Nua ends: a call is seldom in the language of its page.
     @ObservationIgnored private var chosen: [String: String] = [:]
     @ObservationIgnored private var site: String?
 

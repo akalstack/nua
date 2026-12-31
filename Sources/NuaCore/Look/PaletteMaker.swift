@@ -20,7 +20,7 @@ public struct PaletteMaker: Sendable {
     ///   - isCalm: No large area is colored. The look of a private window.
     public static func make(from blend: Blend, amount: Double = usualAmount, isCalm: Bool = false) -> Made {
         let colors = blend.colors.map(SeenColor.init), amount = min(max(amount, 0), 1)
-        var made = Made(palette: .selancar)
+        var made = Made(palette: .nua)
         if !isCalm {
             made.palette.stops = colors.map { _ in made.palette[.chrome] }
             made.palette.direction = blend.direction

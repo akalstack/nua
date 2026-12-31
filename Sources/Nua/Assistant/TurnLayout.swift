@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Where the rows of one turn are, as they were laid out last. The layout writes it, and the scroll position follows it in

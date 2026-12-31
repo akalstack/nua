@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// What AI remembers of this profile, and the folder with the person's notes. The core keeps both.

@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// Opens every screen in another language and reads it, as VoiceOver does. With the made-up language of

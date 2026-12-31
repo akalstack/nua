@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// The card before something is bought, on made-up shops that try to get a yes for something else.
 extension EngineCheck {

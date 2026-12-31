@@ -1,9 +1,9 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
-/// Selancar signs in for AI, on made-up pages that try to get the password. Touch ID is asked of the check instead.
+/// Nua signs in for AI, on made-up pages that try to get the password. Touch ID is asked of the check instead.
 extension EngineCheck {
     private static let name = "ann@waves.example", word = "harbour-made-up-secret"
 
@@ -14,7 +14,7 @@ extension EngineCheck {
         let passwords = shell.space.passwords, permissions = passwords.forAI
         guard let vault = passwords.engine else { return skip("signing in for AI", "no passwords") }
         shell.ai.set(.all)
-        passwords.choose(.selancar)
+        passwords.choose(.nua)
         var asked: [String] = [], isThere = true
         permissions.identify = { site in
             asked.append(site)
@@ -240,7 +240,7 @@ extension EngineCheck {
         passwords.choose(.off)
         said = try? await hands.signIn(tab, "check", isKnown: true, isAlone: false)
         check("without Nua's passwords the person signs in", said == .no(reason: SignInProblem.off.words))
-        passwords.choose(.selancar)
+        passwords.choose(.nua)
         if let last = await hands.logins(for: tab, host: host).first { vault.deleteLogin(last.id) }
         permissions.identify = { _ in false }
     }

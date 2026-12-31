@@ -1,7 +1,7 @@
 import Foundation
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Ads and trackers on made-up pages, seen from the server: what really was asked for. The list is made up too.
 extension EngineCheck {
@@ -14,7 +14,7 @@ extension EngineCheck {
 
     func blocking() async {
         guard let engine = store.space.engine.blocking else { return lacks("ads and trackers") }
-        let folder = FileManager.default.temporaryDirectory.appending(path: "selancar-lists-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appending(path: "nua-lists-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let list = "[Adblock Plus 2.0]\n! Version: 1\n||ads.localhost^\n/own-script\n"
         do {

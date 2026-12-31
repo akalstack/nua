@@ -1,4 +1,4 @@
-/// What translation does in a page. It runs in Selancar's own world and only ever changes the words of text that is already
+/// What translation does in a page. It runs in Nua's own world and only ever changes the words of text that is already
 /// there, so nothing in a translation can become a part of the page. Every node keeps its place, except links of one
 /// sentence, which another language may put in another order.
 enum TranslateScript {
@@ -34,10 +34,10 @@ enum TranslateScript {
     static let putEach = setup + "return all.putEach(id, JSON.parse(texts), fade);"
     /// It is in the right language already.
     static let leave = setup + "return all.leave(id);"
-    static let undo = "globalThis.selancarTranslation?.undo(fade); return '';"
+    static let undo = "globalThis.nuaTranslation?.undo(fade); return '';"
 
     private static let setup = """
-        const all = globalThis.selancarTranslation ??= (() => {
+        const all = globalThis.nuaTranslation ??= (() => {
           const never = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'SELECT', 'PRE', 'IFRAME', 'OBJECT',
             'VIDEO', 'AUDIO', 'CANVAS', 'TEMPLATE', 'SVG', 'MATH']);
           const kept = new Set(['CODE', 'KBD', 'SAMP', 'VAR']);
@@ -310,7 +310,7 @@ enum TranslateScript {
               const box = block.getBoundingClientRect();
               if (block !== document.body && box.bottom > 0 && box.top < innerHeight) block.animate([{opacity: 0.2}, {}], {duration: fade, easing: 'ease-out'});
             }
-            delete globalThis.selancarTranslation;
+            delete globalThis.nuaTranslation;
           }
 
           const all = {next, put, split, putEach, leave, undo, stopped: false};

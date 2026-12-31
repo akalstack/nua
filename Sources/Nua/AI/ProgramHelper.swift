@@ -1,8 +1,8 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
-/// A program Selancar can get from its maker, only after a click: OpenCode, which also does the work for added models and
+/// A program Nua can get from its maker, only after a click: OpenCode, which also does the work for added models and
 /// for a key whose own app is not on this Mac, and Grok Build.
 @Observable
 final class ProgramHelper {

@@ -10,7 +10,7 @@ public final class SavedFile<Value: Codable & Sendable>: @unchecked Sendable {
     private let url: URL?
     private let delay: TimeInterval
     // Only used on the queue.
-    private let queue = DispatchQueue(label: "selancar.file", qos: .utility)
+    private let queue = DispatchQueue(label: "nua.file", qos: .utility)
     private var waiting: Value?
     private var isScheduled = false
     /// Of what is in the file. The bytes themselves would stay in memory twice.

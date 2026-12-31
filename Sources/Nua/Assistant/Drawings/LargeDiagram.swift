@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What the large view shows: a diagram, and what became of it when the person asked for a change.

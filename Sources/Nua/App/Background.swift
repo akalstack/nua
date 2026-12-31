@@ -1,9 +1,9 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
-/// Selancar without a window. After the last one is closed it stays in the Dock, as apps of the Mac do, and websites can
+/// Nua without a window. After the last one is closed it stays in the Dock, as apps of the Mac do, and websites can
 /// still notify. After Command-Q there is only a small icon in the menu bar, while a routine needs it and never otherwise.
 @Observable
 final class Background {
@@ -13,7 +13,7 @@ final class Background {
     private(set) var login = LoginItem.State.off
     /// Why macOS did not take the choice.
     private(set) var loginProblem: String?
-    /// No window is open, and Selancar is in the Dock or has its icon in the menu bar.
+    /// No window is open, and Nua is in the Dock or has its icon in the menu bar.
     private(set) var isActive = false
     /// The last window was closed, and nobody quit.
     private(set) var isInDock = false
@@ -146,7 +146,7 @@ final class Background {
     // MARK: Without a window
 
     /// Says once what is about to happen.
-    /// - Returns: False when Selancar has to end after all. Nil when nobody answered.
+    /// - Returns: False when Nua has to end after all. Nil when nobody answered.
     func agrees() -> Bool? {
         if Preferences.store.bool(forKey: "toldBackground") { return true }
         Preferences.store.set(true, forKey: "toldBackground")

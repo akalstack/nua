@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The open tab on top and the toolbar are one sheet: round above, and a small curve on both sides where they meet.

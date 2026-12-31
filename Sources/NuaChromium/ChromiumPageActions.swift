@@ -1,6 +1,6 @@
 import AppKit
-import CSelancarBridge
-import SelancarEngine
+import CNuaBridge
+import NuaEngine
 
 extension ChromiumPage: PageActions {
     func run(_ script: String, _ values: [String: any Sendable]) async throws -> String? {
@@ -32,31 +32,31 @@ extension ChromiumPage: PageActions {
     }
 
     /// Chromium holds the page until it has an answer.
-    func asked(_ question: UInt64, _ kind: SelancarQuestion, url: URL?, text: String) {
+    func asked(_ question: UInt64, _ kind: NuaQuestion, url: URL?, text: String) {
         questions[question] = Task {
             defer { questions[question] = nil }
-            var answer = SELANCAR_ANSWER_NONE
-            if kind == SELANCAR_QUESTION_PERMISSION {
+            var answer = NUA_ANSWER_NONE
+            if kind == NUA_QUESTION_PERMISSION {
                 let wanted = text.split(separator: ",").compactMap { PagePermission(rawValue: String($0)) }
                 if let url, let mayUse = await delegate?.page(self, asksFor: wanted, site: url) {
-                    answer = mayUse ? SELANCAR_ANSWER_YES : SELANCAR_ANSWER_NO
+                    answer = mayUse ? NUA_ANSWER_YES : NUA_ANSWER_NO
                 }
-            } else if kind == SELANCAR_QUESTION_LINK {
-                if let url, opensElsewhere(url) { answer = SELANCAR_ANSWER_NO }
-            } else if kind == SELANCAR_QUESTION_ENGINE {
-                if let url, await delegate?.page(self, changesEngineFor: url) == true { answer = SELANCAR_ANSWER_NO }
+            } else if kind == NUA_QUESTION_LINK {
+                if let url, opensElsewhere(url) { answer = NUA_ANSWER_NO }
+            } else if kind == NUA_QUESTION_ENGINE {
+                if let url, await delegate?.page(self, changesEngineFor: url) == true { answer = NUA_ANSWER_NO }
             } else if let guardian {
                 switch (kind, url) {
-                case (SELANCAR_QUESTION_ALERT, _): answer = guardian.page(self, says: text) ? SELANCAR_ANSWER_YES : answer
-                case (SELANCAR_QUESTION_CONFIRM, _):
+                case (NUA_QUESTION_ALERT, _): answer = guardian.page(self, says: text) ? NUA_ANSWER_YES : answer
+                case (NUA_QUESTION_CONFIRM, _):
                     if let said = await guardian.page(self, asks: text) {
-                        answer = said ? SELANCAR_ANSWER_YES : SELANCAR_ANSWER_NO
+                        answer = said ? NUA_ANSWER_YES : NUA_ANSWER_NO
                     }
-                case (SELANCAR_QUESTION_DOWNLOAD, let url?):
-                    answer = await guardian.page(self, mayDownload: url, name: text) ? SELANCAR_ANSWER_YES : SELANCAR_ANSWER_NO
-                case (_, let url?): answer = await guardian.page(self, mayOpen: url) ? SELANCAR_ANSWER_YES : SELANCAR_ANSWER_NO
+                case (NUA_QUESTION_DOWNLOAD, let url?):
+                    answer = await guardian.page(self, mayDownload: url, name: text) ? NUA_ANSWER_YES : NUA_ANSWER_NO
+                case (_, let url?): answer = await guardian.page(self, mayOpen: url) ? NUA_ANSWER_YES : NUA_ANSWER_NO
                 // An address that cannot be read cannot be judged.
-                default: answer = SELANCAR_ANSWER_NO
+                default: answer = NUA_ANSWER_NO
                 }
             }
             bridge.page_answer(question, answer)
@@ -80,7 +80,7 @@ extension ChromiumPage: PageActions {
     func menuOpens(_ menu: NSMenu, link: URL?, after linkItem: NSMenuItem?, copy: NSMenuItem?, hasPicture: Bool) {
         func put(_ items: [NSMenuItem], after known: NSMenuItem) {
             for (index, item) in items.enumerated() {
-                item.tag = Int(SELANCAR_MENU_TAG)
+                item.tag = Int(NUA_MENU_TAG)
                 menu.insertItem(item, at: menu.index(of: known) + 1 + index)
             }
         }

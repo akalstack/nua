@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarEngine
+import NuaAI
+import NuaEngine
 
 /// Actions that a page offers to AI itself, on a made-up shop.
 extension EngineCheck {

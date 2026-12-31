@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The colors of the theme: up to five dots, the way they run over the window, and how much of them is seen.

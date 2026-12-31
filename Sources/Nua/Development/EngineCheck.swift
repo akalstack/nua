@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Uses the real app to check that its web engine does what the shell needs:
-///   Selancar --check-engine <report.json> --pages http://127.0.0.1:8124
+///   Nua --check-engine <report.json> --pages http://127.0.0.1:8124
 /// Needs Tools/demo/server.py. Also saves a picture of a page next to the report.
 final class EngineCheck {
     private struct Report: Codable {
@@ -68,7 +68,7 @@ final class EngineCheck {
     private let clock = PartClock()
 
     /// Leaves a hidden tab alone until Chromium's own Memory Saver unloads it, which takes two hours:
-    ///   Selancar --watch-memory-saver <report.json>
+    ///   Nua --watch-memory-saver <report.json>
     static func watchMemorySaver(shell: ShellModel, window: BrowserWindow, output: URL, pages: URL) {
         let check = EngineCheck(shell: shell, window: window, output: output, pages: pages)
         running = check

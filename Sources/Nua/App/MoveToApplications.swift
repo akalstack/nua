@@ -1,14 +1,14 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
-/// Opened straight from the disk image or from Downloads, Selancar offers once to move itself to Applications, and starts
+/// Opened straight from the disk image or from Downloads, Nua offers once to move itself to Applications, and starts
 /// again from there. Before anything else is there: no window, no engine, and none of the person's data is open yet.
 enum MoveToApplications {
     static func offerOnce() {
         guard let moving = moving() else { return }
         let key = moving.place == .beside ? "askedToBeOne" : "askedToMoveIn"
         guard !Preferences.store.bool(forKey: key) else { return }
-        // A Selancar that runs from there would lose its files.
+        // A Nua that runs from there would lose its files.
         let mine = ProcessInfo.processInfo.processIdentifier
         guard
             !NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")

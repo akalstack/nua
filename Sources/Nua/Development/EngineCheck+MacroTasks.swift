@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Macros and AI together: the same work three times, the offer, one call for all of it, and a repair.
 extension EngineCheck {

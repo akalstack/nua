@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What a page is about to send, the way it will look: who, to whom, about what, the whole text, and what is attached.

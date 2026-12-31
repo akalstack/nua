@@ -1,6 +1,6 @@
 import Foundation
 
-/// Whether Selancar offers to move itself to Applications: once, when it was opened from where it was downloaded.
+/// Whether Nua offers to move itself to Applications: once, when it was opened from where it was downloaded.
 public struct MovingIn: Equatable, Sendable {
     /// `beside`: in Applications already, next to one that still has the file name from before 0.2.0.
     public enum Place: Equatable, Sendable { case diskImage, downloads, beside }

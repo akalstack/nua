@@ -1,6 +1,6 @@
 import AVFoundation
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// Writes a film as a video, on this Mac. Every frame is drawn by the stage of the view, from the same covered pictures.
 /// Only the button of a person leads here: there is no command for it, so neither AI nor a macro nor another app has one.

@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// An extension's own page in the panel, where the chat and the list of tasks are at other times. Like those it is one

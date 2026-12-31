@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// The settings a chat can find and change, by name. Everything about AI, permissions, passwords, privacy and
 /// security is only listed, so AI can show the person where it is.

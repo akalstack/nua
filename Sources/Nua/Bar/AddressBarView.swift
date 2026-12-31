@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The address bar while nobody types in it. The stage moves it with the sidebar and the AI panel, so nothing in it
@@ -238,7 +238,7 @@ extension ShellModel {
         guard let tab else { return store.activePage }
         return store.models[tab]?.page
     }
-    /// The domain of a page and its title. Those of Selancar itself, and chats, say in the same way what they are and which
+    /// The domain of a page and its title. Those of Nua itself, and chats, say in the same way what they are and which
     /// one is open.
     func addressWords(_ tab: TabID?) -> (site: String, title: String?) {
         guard let page = barPage(tab) else {

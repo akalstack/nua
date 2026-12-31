@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// Which model does what: one for everything, or one each for chats, routines and quick jobs.

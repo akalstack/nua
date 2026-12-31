@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// What the engine does for everyday browsing: find, zoom, and coming back to the same place.
 extension EngineCheck {

@@ -1,7 +1,7 @@
 import AppKit
 import ServiceManagement
 
-/// Lets macOS open Selancar after the person logs in. macOS keeps the choice and shows it in System Settings, where it can
+/// Lets macOS open Nua after the person logs in. macOS keeps the choice and shows it in System Settings, where it can
 /// be changed too, so it is asked each time and never remembered here.
 struct LoginItem {
     enum State: Equatable {
@@ -41,7 +41,7 @@ struct LoginItem {
     }
 }
 
-/// Who wants Selancar to end. Command-Q and the Dock are the person, who may want the routines to go on. Everything else
+/// Who wants Nua to end. Command-Q and the Dock are the person, who may want the routines to go on. Everything else
 /// means it: macOS on its way to log out or shut down, another app, an update.
 enum QuitReason: Equatable {
     case person, others
@@ -49,7 +49,7 @@ enum QuitReason: Equatable {
     case system
 
     /// - Parameters:
-    ///   - event: What macOS is handing over right now. Nil when Selancar itself quits.
+    ///   - event: What macOS is handing over right now. Nil when Nua itself quits.
     ///   - sender: Nil for the program that sent it.
     ///   - name: The bundle identifier of a program.
     init(

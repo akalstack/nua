@@ -22,7 +22,7 @@ public struct ChatEntry: Equatable, Sendable, Identifiable {
         case stopped
         /// Something ended the task.
         case failed(String)
-        /// Never folded away: something in Selancar itself that was changed, with a way back.
+        /// Never folded away: something in Nua itself that was changed, with a way back.
         case change(BrowserChange)
         /// One quiet line, such as "Earlier messages were shortened".
         case notice(String)
@@ -117,13 +117,13 @@ public struct ChatRequest: Equatable, Sendable {
         case personCheck(PersonCheckWords)
         /// The person fills in one field of the page, and AI sees nothing of it.
         case privateEntry(PrivateField)
-        /// Selancar signs in with a saved login. The names on it are only for the person.
+        /// Nua signs in with a saved login. The names on it are only for the person.
         case signIn(SignInWords)
         case connector(ConnectorWords)
         /// One yes for several forms, each on a line.
         case forms([FormLine])
 
-        /// The words on it are the AI's. Everything else on a card comes from Selancar.
+        /// The words on it are the AI's. Everything else on a card comes from Nua.
         public var isOfAI: Bool { self == .question || self == .questions }
     }
 
@@ -140,7 +140,7 @@ public struct ChatRequest: Equatable, Sendable {
     public var connector: String?
     /// What would be sent, for an approval that sends something.
     public var draft: SendDraft?
-    /// The other AI app it is for, when it is not for Selancar's own AI.
+    /// The other AI app it is for, when it is not for Nua's own AI.
     public var asker: String?
     /// So many more cards of this chat come after it.
     public var waiting = 0

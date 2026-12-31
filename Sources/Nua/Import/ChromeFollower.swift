@@ -1,5 +1,5 @@
 import Foundation
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Brings new bookmarks and history from Chrome once an hour, when the person turned that on. It only reads Chrome's

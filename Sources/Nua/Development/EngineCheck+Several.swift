@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// One task on four real pages: their icons, the live picture, all of them beside each other, and what that costs.
 extension EngineCheck {

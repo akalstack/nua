@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Something that belongs to AI. It exists only while its switch is on.

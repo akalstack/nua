@@ -1,7 +1,7 @@
 import AppKit
 import OSLog
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// The skills of all profiles, and the Gallery they can come from. The core keeps them; this is how the windows see them.
@@ -92,8 +92,8 @@ final class Skills {
         let info = Bundle.main.infoDictionary ?? [:]
         // An app for trying things asks nobody, unless somebody says whom.
         func fact(_ name: String) -> String { LaunchOptions.takesAll ? "" : info[name] as? String ?? "" }
-        let address = LaunchOptions.value(after: "--gallery") ?? fact("SelancarGalleryAddress")
-        let key = LaunchOptions.value(after: "--gallery-key") ?? fact("SelancarGalleryKey")
+        let address = LaunchOptions.value(after: "--gallery") ?? fact("NuaGalleryAddress")
+        let key = LaunchOptions.value(after: "--gallery-key") ?? fact("NuaGalleryKey")
         return address.isEmpty || key.isEmpty ? nil : GalleryPlace(address: address, key: key)
     }
 
@@ -374,7 +374,7 @@ final class Skills {
         } catch { problem = (error as? SavedPrompt.FileProblem)?.words ?? say("This file could not be opened.") }
     }
 
-    /// Read and checked by Selancar, so it is there with one click. Its page has the whole text.
+    /// Read and checked by Nua, so it is there with one click. Its page has the whole text.
     @discardableResult
     func addFromGallery(_ item: GalleryItem, in shell: ShellModel) async -> Skill? {
         let added = await change { try await $0.addFromGallery(item: item.id, version: item.version) }
@@ -517,7 +517,7 @@ extension ShellModel {
     /// Every skill that is on in this profile, which is what the person can start. Empty while AI chat is off.
     var usableSkills: [SkillItem] { chats?.core == nil ? [] : skills?.items(in: profile.id) ?? [] }
 
-    /// What Selancar offers by itself: only those that fit the page in view.
+    /// What Nua offers by itself: only those that fit the page in view.
     var offeredSkills: [SkillItem] { SkillItem.offered(usableSkills, on: pageInView) }
 
     var pageInView: URL? { view == .page ? store.activePage?.url : nil }

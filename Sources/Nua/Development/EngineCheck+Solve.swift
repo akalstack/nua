@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// The small window over the person's page, with a made-up test for people that only takes a real click.
 extension EngineCheck {

@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
-/// Gives a diagram the look of Selancar: soft boxes, thin lines and one color for what matters. On the screen, as a picture,
+/// Gives a diagram the look of Nua: soft boxes, thin lines and one color for what matters. On the screen, as a picture,
 /// a PDF and an SVG it is the same drawing.
 struct DiagramPainter {
     let picture: DiagramPicture

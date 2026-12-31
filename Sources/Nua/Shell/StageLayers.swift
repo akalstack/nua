@@ -26,7 +26,7 @@ enum StageLayer: Int, Comparable, CaseIterable {
     case strip
     /// A diagram or a test of a site that covers the page.
     case cover
-    /// Lists, the panel of a site and what Selancar says.
+    /// Lists, the panel of a site and what Nua says.
     case card
     case command
     /// What the hand holds.

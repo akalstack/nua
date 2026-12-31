@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Formulas that were set already. The same ones are asked for with every word that arrives.

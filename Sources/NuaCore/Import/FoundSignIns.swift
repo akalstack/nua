@@ -38,7 +38,7 @@ public struct FoundSignIns: Sendable, CustomStringConvertible, CustomReflectable
     public internal(set) var failed = 0
 
     public enum Problem: Error, Equatable {
-        /// The other browser is newer than what Selancar knows.
+        /// The other browser is newer than what Nua knows.
         case tooNew
         case notReadable
     }

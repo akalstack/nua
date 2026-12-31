@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The transcript of the tab in view. It fills the tab or it is the side panel: one surface that moves.

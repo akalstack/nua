@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Stands between a page and everything outside of it, while AI works there. A button could carry private text to
 /// another site by itself, so the page asks here first.

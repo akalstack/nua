@@ -1,5 +1,5 @@
 import AppKit
-import SelancarAI
+import NuaAI
 import UniformTypeIdentifiers
 
 /// A file, a picture or a long text that waits in the input. The core makes its own copy when it is sent.

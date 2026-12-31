@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// In Settings: every Quick Link of the profile in view, also the learned ones.

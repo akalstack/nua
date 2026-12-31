@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// The card that shows a letter before it is sent, on made-up letters that hide or change something.
 extension EngineCheck {

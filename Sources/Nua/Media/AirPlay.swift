@@ -1,7 +1,7 @@
 import AVFoundation
 import AVKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The video or sound of a page on a TV or speaker. macOS only offers this for its own player and something that has an

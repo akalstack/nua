@@ -1,10 +1,10 @@
 import Foundation
-import SelancarCore
+import NuaCore
 
 /// What waits in the inputs, for the next start. Pictures and long texts are copied into the folder of their profile, and
 /// the copies go away with the message.
 enum Unsent {
-    private nonisolated static let queue = DispatchQueue(label: "selancar.unsent", qos: .utility)
+    private nonisolated static let queue = DispatchQueue(label: "nua.unsent", qos: .utility)
     private static func folder(_ profile: Profile.ID) -> URL { AppFolders.profile(profile).appending(path: "unsent") }
     /// Where they were for all profiles together, before each had AI of its own.
     private static var oldFolder: URL { AppFolders.root.appending(path: "unsent") }

@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// The rows of the list of AIs. Every AI stands above its models.
 nonisolated enum AIList {
@@ -35,7 +35,7 @@ nonisolated enum AIList {
     /// What a model is called among the favorites.
     static func key(_ source: AISource, _ model: AISource.Model?) -> String { source.id + (model.map { " " + $0.id } ?? "") }
 
-    /// An older Selancar had a row for the default itself, without a model.
+    /// An older Nua had a row for the default itself, without a model.
     static func keys(_ source: AISource, _ model: AISource.Model?) -> [String] {
         [key(source, model)] + (model?.isDefault == true ? [source.id] : [])
     }
@@ -84,7 +84,7 @@ nonisolated enum AIList {
                 }
             } else {
                 let hidesOlder = words.isEmpty && !older.contains(source.id)
-                // A list from an older Selancar still has the default as a model.
+                // A list from an older Nua still has the default as a model.
                 own = source.models.filter { $0.id != "default" && fits(source, $0) && !($0.isOlder && hidesOlder) }.map {
                     Row(id: source.id + " " + $0.id, source: source, kind: .model($0))
                 }

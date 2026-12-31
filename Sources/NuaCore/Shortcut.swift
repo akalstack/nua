@@ -83,7 +83,7 @@ public struct Shortcut: Hashable, Sendable {
 }
 
 extension Shortcut {
-    /// What Chromium's developer tools do with these keys, while the keyboard is in them. Everywhere else they are Selancar's.
+    /// What Chromium's developer tools do with these keys, while the keyboard is in them. Everywhere else they are Nua's.
     public static let ofDeveloperTools: Set<Shortcut> = [
         Shortcut("d", [.shift, .command]), Shortcut("f"), Shortcut("g"), Shortcut("g", [.shift, .command]), Shortcut("p"),
         Shortcut("o"), Shortcut("k"), Shortcut("["), Shortcut("]"), Shortcut("="), Shortcut("-"), Shortcut("0"),

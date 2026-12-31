@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Six small dots at the start of the bar of a page. Pulling them takes the page along, and a click opens its menu, also

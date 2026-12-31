@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import UniformTypeIdentifiers
 
 /// Moving passwords to another app, as one sheet from the choice to the finished file. Only the person can open it,

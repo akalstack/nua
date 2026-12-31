@@ -1,5 +1,5 @@
-import SelancarAssistant
-import SelancarCore
+import NuaAssistant
+import NuaCore
 import SwiftUI
 
 /// The words of a chat. Only the rows in view are built, and a new word changes only the last answer.

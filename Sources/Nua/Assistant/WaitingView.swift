@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The messages that go out when AI is done, in a small list right above the input.

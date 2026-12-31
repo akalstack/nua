@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
-/// Writes down when Selancar or a page stood still, so a freeze somebody met can be looked up later. Only in a small file on
+/// Writes down when Nua or a page stood still, so a freeze somebody met can be looked up later. Only in a small file on
 /// this Mac, "standstills.log" beside the profiles. It is never sent, and it says nothing about what was open: no address, no
 /// title, no name.
 final class StandstillLog {

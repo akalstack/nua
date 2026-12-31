@@ -2,7 +2,7 @@ import Foundation
 
 /// An App action, which earlier versions wrote as a small text file:
 ///
-///     Selancar App action
+///     Nua App action
 ///     Name: Weekly report
 ///     Sites: github.com, linear.app
 ///

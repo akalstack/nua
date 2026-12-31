@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Something that is filled in, over a window: what it is about, cards with rows as in Settings, and the buttons below.

@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// The search engine of a profile. A private window uses the one of its profile.
 @Observable
@@ -60,7 +60,7 @@ final class SearchSettings {
     }
 }
 
-/// Where the person sent words that Selancar would have sent elsewhere, kept with the profile.
+/// Where the person sent words that Nua would have sent elsewhere, kept with the profile.
 @Observable
 final class ReturnMemory {
     private(set) var habits: ReturnHabits

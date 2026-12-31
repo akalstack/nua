@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The open address bar, and the command window in the middle. One is typed in where the address was shown, the other has a

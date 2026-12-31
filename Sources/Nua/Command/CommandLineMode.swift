@@ -1,9 +1,9 @@
 import AppKit
-import SelancarChromium
-import SelancarCore
+import NuaChromium
+import NuaCore
 
-/// Selancar as a command in a terminal: no window, nothing in the Dock, and an empty folder that is gone afterwards. It runs
-/// beside a Selancar that is open and knows nothing of it.
+/// Nua as a command in a terminal: no window, nothing in the Dock, and an empty folder that is gone afterwards. It runs
+/// beside a Nua that is open and knows nothing of it.
 enum CommandLineMode {
     /// What the engine and macOS say goes nowhere. Only our words reach the terminal.
     struct Terminal {
@@ -50,7 +50,7 @@ enum CommandLineMode {
                 terminal.tell(say("Say where it should go, such as -o page.\(command.kind == .pdf ? "pdf" : "png")."))
                 leave(.misused)
             }
-            if command.usesMyProfile { askOpenSelancar(command, given, terminal) }
+            if command.usesMyProfile { askOpenNua(command, given, terminal) }
             take(command, terminal)
         }
     }
@@ -153,20 +153,20 @@ enum CommandLineMode {
         leave(.done)
     }
 
-    /// Google's lists of dangerous sites need minutes to arrive, which no command has. Those that Selancar has already are used.
+    /// Google's lists of dangerous sites need minutes to arrive, which no command has. Those that Nua has already are used.
     /// They are the same for everybody and say nothing about the person.
     private static func takeLists(to folder: URL) {
         let name = "Safe Browsing", files = FileManager.default
-        let known = AppFolders.ofOpenSelancar.appending(path: "Chromium").appending(path: name, directoryHint: .isDirectory)
+        let known = AppFolders.ofOpenNua.appending(path: "Chromium").appending(path: name, directoryHint: .isDirectory)
         // A test never looks into the folder of the person, not even for these.
-        guard !LaunchOptions.takesAll || ProcessInfo.processInfo.environment["SELANCAR_OPEN_DATA"] != nil else { return }
+        guard !LaunchOptions.takesAll || ProcessInfo.processInfo.environment["NUA_OPEN_DATA"] != nil else { return }
         try? files.createDirectory(at: folder, withIntermediateDirectories: true)
         try? files.copyItem(at: known, to: folder.appending(path: name))
     }
 
-    /// With the sign-ins of the person. Only the Selancar that is open has them, and it asks the person.
-    private static func askOpenSelancar(_ command: WebCommand, _ given: [String], _ terminal: Terminal) -> Never {
-        guard let door = CommandWire.door(in: AppFolders.ofOpenSelancar), let (answer, data) = CommandWire.ask(given, at: door)
+    /// With the sign-ins of the person. Only the Nua that is open has them, and it asks the person.
+    private static func askOpenNua(_ command: WebCommand, _ given: [String], _ terminal: Terminal) -> Never {
+        guard let door = CommandWire.door(in: AppFolders.ofOpenNua), let (answer, data) = CommandWire.ask(given, at: door)
         else {
             terminal.tell(
                 say("Your sign-ins are only there while Nua is open, with this command installed in its Settings."))

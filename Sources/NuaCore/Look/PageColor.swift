@@ -44,7 +44,7 @@ extension Palette {
 
     /// The colors on a page's color. The same in the light and in the dark look, because the page decides which it is.
     public static func on(page ground: Shade) -> Palette {
-        var palette = Palette.selancar
+        var palette = Palette.nua
         palette.pageGround = ground
         for side in Side.allCases {
             let least = least(side.isStrong)

@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The Replay of a chat as the page of a tab, so it stands beside the chat, comes back after a restart, and a page that

@@ -1,10 +1,10 @@
 import AppKit
-import SelancarChromium
-import SelancarEngine
+import NuaChromium
+import NuaEngine
 
-/// All that the program itself does, see Sources/SelancarMain. The app is a library, so that the tests use the same
+/// All that the program itself does, see Sources/NuaMain. The app is a library, so that the tests use the same
 /// compiled files. A program would be compiled a second time for them.
-public func startSelancar() {
+public func startNua() {
     AppFolders.isTheApp = true
     // Whoever starts an app that people use gives it nothing: no choices, and no environment.
     if !LaunchOptions.takesAll { LaunchOptions.forgetStarter() }

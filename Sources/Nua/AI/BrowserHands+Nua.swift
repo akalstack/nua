@@ -1,8 +1,8 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
-/// What a chat can do with Selancar itself: find, show, arrange, change settings.
+/// What a chat can do with Nua itself: find, show, arrange, change settings.
 extension BrowserHands {
     func operate(_ chat: String, _ action: BrowserAction, _ expected: Facts) async throws -> Outcome {
         let shell = try place(of: chat)

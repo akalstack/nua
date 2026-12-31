@@ -109,7 +109,7 @@ public enum AIProvider: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    /// Where its makers tell how to install it. Nil for one that Selancar gets itself.
+    /// Where its makers tell how to install it. Nil for one that Nua gets itself.
     public var installPage: URL? {
         switch self {
         case .claude: URL(string: "https://code.claude.com/docs/en/setup")

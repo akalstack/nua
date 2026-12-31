@@ -1,7 +1,7 @@
 import Foundation
-import SelancarCore
+import NuaCore
 
-/// What Selancar filled in for AI since it was started, so that nobody hears it back. Only in memory. It is one for the
+/// What Nua filled in for AI since it was started, so that nobody hears it back. Only in memory. It is one for the
 /// whole app, because a page can say it in a window of any profile.
 @MainActor final class SignInMemory {
     static let shared = SignInMemory()

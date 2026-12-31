@@ -1,6 +1,6 @@
 import AVFoundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// What says a text. The voices of the Mac do, and in tests something that makes no sound.

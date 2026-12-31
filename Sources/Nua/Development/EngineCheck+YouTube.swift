@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Floating video on the real YouTube. Reaches the internet, so it only runs when it is asked for by name:
 /// `--parts youtube`, `--parts youtubekinds` `youtubesubtitles` and `youtubeads`. Without any account, in an empty profile, and Chromium sends nothing to the speakers.

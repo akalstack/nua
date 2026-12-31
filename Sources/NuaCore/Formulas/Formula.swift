@@ -1,6 +1,6 @@
 import Foundation
 
-/// A formula, read from the way of TeX to write one. What Selancar does not know is no formula, and stays text.
+/// A formula, read from the way of TeX to write one. What Nua does not know is no formula, and stays text.
 public struct Formula: Equatable, Sendable {
     /// What a sign does, for the room around it.
     public enum Kind: Sendable { case ordinary, large, binary, relation, open, close, punctuation, inner }

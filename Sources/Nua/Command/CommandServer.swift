@@ -1,7 +1,7 @@
 import Foundation
-import SelancarCore
+import NuaCore
 
-/// `selancar serve`: Playwright and Puppeteer connect to an address with a secret in it. Each connection gets an unseen
+/// `nua serve`: Playwright and Puppeteer connect to an address with a secret in it. Each connection gets an unseen
 /// browser of its own with an empty profile, which is gone when the connection ends.
 ///
 /// Chromium itself never opens a port. Its tools speak through a pipe that only this process holds, and `ToolSocket` decides

@@ -1,11 +1,11 @@
 import Foundation
 
-/// Sites whose video or music only plays with the web engine of the system. One file in Selancar's repository,
+/// Sites whose video or music only plays with the web engine of the system. One file in Nua's repository,
 /// lists/protected-playback.json: a copy is part of the app, and a newer one can be fetched.
 ///
 /// It only chooses the engine. Nothing in it is run, and nobody signs in with it.
 public struct PlaybackList: Equatable, Sendable {
-    /// Of the file. Another one belongs to another version of Selancar.
+    /// Of the file. Another one belongs to another version of Nua.
     public static let format = 1
     public static let maximumSize = 64 * 1_024
     /// Grows with every change.

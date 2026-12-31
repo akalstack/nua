@@ -1,8 +1,8 @@
 import CoreGraphics
 import Foundation
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// What the person typed in a tab while AI waited. It stays in memory until the tab closes, only so that it can be
 /// hidden, and is never written down.
@@ -10,7 +10,7 @@ final class PersonsTurn {
     let chat: String
     /// Nobody but the person looks into the tab now.
     var isOpen = true
-    /// Selancar writes a password here. The end of a task does not open the tab before that is over.
+    /// Nua writes a password here. The end of a task does not open the tab before that is over.
     var isOfSignIn = false
     /// From pages before the one that is there.
     fileprivate var before: Set<String> = []

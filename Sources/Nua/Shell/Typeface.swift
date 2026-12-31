@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import os
 
@@ -96,7 +96,7 @@ nonisolated extension Font.Weight {
 }
 
 extension View {
-    /// The letters and symbols Selancar comes with, whatever the theme says. For what a person has to trust: questions,
+    /// The letters and symbols Nua comes with, whatever the theme says. For what a person has to trust: questions,
     /// warnings, passwords, the name of the site.
     func keepingPeopleSafe() -> some View { environment(\.style, .standard) }
 
@@ -162,7 +162,7 @@ extension Label where Title == Text, Icon == Sign {
     }
 }
 
-/// Main symbols on a grid of 9 by 9, drawn for Selancar.
+/// Main symbols on a grid of 9 by 9, drawn for Nua.
 nonisolated enum PixelSign {
     static let all: [String: [String]] = [
         "xmark": ["", " x     x", "  x   x", "   x x", "    x", "   x x", "  x   x", " x     x"],

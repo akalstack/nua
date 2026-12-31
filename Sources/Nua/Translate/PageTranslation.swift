@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// The translation of one page. It asks for the texts nearest to what is in view, so a long page costs only what is read,
 /// and goes on while the person scrolls or the page adds something.

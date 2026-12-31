@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -41,14 +41,14 @@ struct PasswordSettings: View {
 extension PasswordPlace {
     var title: String {
         switch self {
-        case .selancar: "Nua"
+        case .nua: "Nua"
         case .apple: say("Apple Passwords")
         case .off: say("Off")
         }
     }
     var detail: String {
         switch self {
-        case .selancar: say("Saved on this Mac, locked with your Keychain")
+        case .nua: say("Saved on this Mac, locked with your Keychain")
         case .apple: say("The ones on your iPhone and Mac")
         case .off: say("For an extension such as Bitwarden, or no saved passwords at all")
         }
@@ -130,7 +130,7 @@ private struct AppleConnection: View {
 
 // MARK: - For AI
 
-/// Where Selancar may sign in for AI without asking, and each time it did.
+/// Where Nua may sign in for AI without asking, and each time it did.
 private struct SignInForAISection: View {
     let passwords: Passwords
     @State private var showsUses = false
@@ -309,7 +309,7 @@ enum SavedEntry: Identifiable, Equatable {
     }
 }
 
-/// Selancar keeps nobody: what is here can go to another app.
+/// Nua keeps nobody: what is here can go to another app.
 private struct MovingSection: View {
     let passwords: Passwords
     @State private var moving: PasswordMoving?

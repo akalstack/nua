@@ -1,10 +1,10 @@
 import Foundation
 import LocalAuthentication
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
-/// What the person allowed: where Selancar may fill in a saved login for its own AI. One for each profile.
+/// What the person allowed: where Nua may fill in a saved login for its own AI. One for each profile.
 ///
 /// "Always Here" is as strong as Touch ID, so it lies in a part of the Keychain that no other program can read or write. A build
 /// that macOS does not let in there has no "Always Here".
@@ -20,7 +20,7 @@ final class SignInForAI {
     /// How often a password went out in each task.
     @ObservationIgnored private var sent: [String: [String: Int]] = [:]
     @ObservationIgnored private var isRead = false
-    /// Nil when there is no place that only Selancar can write into.
+    /// Nil when there is no place that only Nua can write into.
     @ObservationIgnored private let keys: (any KeyStorage)?
     @ObservationIgnored private let prepare: () -> Void
     @ObservationIgnored private let id: String

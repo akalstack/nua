@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// What AI needs from an engine: scripts in a world of their own, and a say in where a page goes.
 extension EngineCheck {

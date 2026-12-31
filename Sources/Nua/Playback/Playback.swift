@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Protected playback in one profile: which sites open with it, and what the person said to it. Only there when the engine
 /// of the system stands beside ours. Where that engine shows everything, there is nothing to choose.
@@ -108,7 +108,7 @@ final class Playback {
     /// It was asked, whatever the answer is.
     func didOffer(_ place: String) { change { $0.offer(place) } }
 
-    /// Everything Settings shows, by host: what the person chose. What Selancar knows by itself is no choice of theirs, so it
+    /// Everything Settings shows, by host: what the person chose. What Nua knows by itself is no choice of theirs, so it
     /// is not there. One that left the list is, because it still opens like that for whoever was there.
     var sites: [(host: String, isOn: Bool, isListed: Bool)] {
         let known = lists.list.hosts

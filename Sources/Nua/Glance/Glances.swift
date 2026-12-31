@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// What the pinned sites of one profile have to say at a glance. Events and what waits at GitHub are only in memory: they
 /// go into no file, no log, no Replay and to no AI.

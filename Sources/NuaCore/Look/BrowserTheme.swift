@@ -197,7 +197,7 @@ public struct ThemeFile: Sendable {
     }
 }
 
-/// The whole themes that come with Selancar. Their pictures are laid in the folder of the profile when somebody uses one.
+/// The whole themes that come with Nua. Their pictures are laid in the folder of the profile when somebody uses one.
 extension ThemeScene {
     public var name: String {
         switch self {

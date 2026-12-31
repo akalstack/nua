@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// The extensions of one profile. Private windows share them, with those the person allowed there.
 ///

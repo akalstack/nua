@@ -1,7 +1,7 @@
 import Foundation
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Actions that pages offer to AI themselves (WebMCP).
 extension BrowserHands {

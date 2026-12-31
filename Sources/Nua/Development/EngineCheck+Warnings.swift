@@ -1,5 +1,5 @@
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Pages that Chromium stops, with made-up sites on this Mac and no list of Google.
@@ -260,7 +260,7 @@ extension EngineCheck {
         await show("page/1")
     }
 
-    /// Google's own pages for trying it, with the real list. Needs a build with SELANCAR_SAFE_BROWSING_KEY, and a new folder
+    /// Google's own pages for trying it, with the real list. Needs a build with NUA_SAFE_BROWSING_KEY, and a new folder
     /// first loads the list, which can take minutes.
     func dangerousPages() async {
         guard LaunchOptions.value(after: "--parts")?.contains("dangerous") == true else { return }

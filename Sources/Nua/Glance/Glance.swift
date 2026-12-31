@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// The card beside a pinned tile, one for each window. It comes like a label below the pointer, but the pointer can go into
 /// it.

@@ -1,6 +1,6 @@
 import ImageIO
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// Themes of the Gallery's list. The list has only their names. The small picture is loaded when it is seen, and the theme

@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Words on the left, a switch at the right edge. The whole row can be clicked.

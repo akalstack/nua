@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What AI does with a tab, small enough for the corner of its icon. Each one has a shape of its own.

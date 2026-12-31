@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// A page of a split view that made room for the others: a strip with its icon, in its place. The page itself goes on out

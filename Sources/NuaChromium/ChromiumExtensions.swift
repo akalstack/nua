@@ -1,6 +1,6 @@
 import AppKit
-import CSelancarBridge
-import SelancarEngine
+import CNuaBridge
+import NuaEngine
 
 extension ChromiumEngine: ExtensionEngine {
     public func setExtensionDelegate(_ delegate: any ExtensionEngineDelegate, in window: NSWindow) {
@@ -95,24 +95,24 @@ extension ChromiumEngine: ExtensionEngine {
 }
 
 extension ExtensionAccess {
-    fileprivate init(_ access: SelancarSiteAccess) {
+    fileprivate init(_ access: NuaSiteAccess) {
         self =
             switch access {
-            case SELANCAR_SITE_ON_CLICK: .onClick
-            case SELANCAR_SITE_READS: .reads
-            case SELANCAR_SITE_READS_ALL: .readsAll
-            case SELANCAR_SITE_OFF: .off
+            case NUA_SITE_ON_CLICK: .onClick
+            case NUA_SITE_READS: .reads
+            case NUA_SITE_READS_ALL: .readsAll
+            case NUA_SITE_OFF: .off
             default: .none
             }
     }
 
-    fileprivate var number: SelancarSiteAccess {
+    fileprivate var number: NuaSiteAccess {
         switch self {
-        case .none: SELANCAR_SITE_NONE
-        case .onClick: SELANCAR_SITE_ON_CLICK
-        case .reads: SELANCAR_SITE_READS
-        case .readsAll: SELANCAR_SITE_READS_ALL
-        case .off: SELANCAR_SITE_OFF
+        case .none: NUA_SITE_NONE
+        case .onClick: NUA_SITE_ON_CLICK
+        case .reads: NUA_SITE_READS
+        case .readsAll: NUA_SITE_READS_ALL
+        case .off: NUA_SITE_OFF
         }
     }
 }
@@ -124,12 +124,12 @@ extension ExtensionQuestion {
         let permissions: [ExtensionPermission]
     }
 
-    init?(id: UInt64, _ kind: SelancarExtensionQuestion, about: String, icon: CGImage?, page: ChromiumPage?) {
+    init?(id: UInt64, _ kind: NuaExtensionQuestion, about: String, icon: CGImage?, page: ChromiumPage?) {
         guard let about = try? JSONDecoder().decode(About.self, from: Data(about.utf8)) else { return nil }
         let kind: Kind =
             switch kind {
-            case SELANCAR_EXTENSION_ENABLE: .turnOn
-            case SELANCAR_EXTENSION_ALLOW_MORE: .allowMore
+            case NUA_EXTENSION_ENABLE: .turnOn
+            case NUA_EXTENSION_ALLOW_MORE: .allowMore
             default: .install
             }
         self.init(

@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Draws the list of the `PickerModel`. It covers the window, but only the list itself takes clicks.
@@ -203,7 +203,7 @@ private struct SkillRows: View {
     }
 }
 
-/// What Selancar does itself. Its keys stand there too.
+/// What Nua does itself. Its keys stand there too.
 private struct CommandRow: View {
     let shell: ShellModel
     let command: ChatCommand

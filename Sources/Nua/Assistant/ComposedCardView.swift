@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What a card that was put together can do. It knows nothing of the chat behind it.
@@ -10,8 +10,8 @@ struct ComposedCardActions {
     var picture: (URL) async -> CGImage? = { _ in nil }
 }
 
-/// Draws the parts with Selancar's own look. It has the calm ground of everything AI makes, and never the frame and the
-/// shield of what Selancar asks. A button on it is an answer to AI and nothing else.
+/// Draws the parts with Nua's own look. It has the calm ground of everything AI makes, and never the frame and the
+/// shield of what Nua asks. A button on it is an answer to AI and nothing else.
 struct ComposedCardView: View {
     let card: ComposedCard
     let actions: ComposedCardActions
@@ -103,7 +103,7 @@ struct ComposedCardView: View {
         case .date(let key, let label, let value, let hasDate, let hasTime):
             AnyView(date(key, label, entered[key]?.first ?? value, hasDate, hasTime))
         case .button(let label):
-            // Never the filled one: that belongs to what Selancar asks.
+            // Never the filled one: that belongs to what Nua asks.
             AnyView(
                 ChoiceButton(title: label, isMain: false) { press(index) }.disabled(isDone)
                     .accessibilityHint(card.maker == nil ? say("Answers AI") : say("Answers AI about this")))

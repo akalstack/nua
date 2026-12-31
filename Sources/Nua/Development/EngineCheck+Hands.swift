@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// AI's steps on pages that ignore every script, in a tab in view and in one behind it, in frames of other sites, and
 /// what it does where a site tests whether a person is there. All of it on this Mac.

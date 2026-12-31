@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// The AI of one profile, apart from its chats: its engine, what it may do, its connectors and routines.
 @Observable
@@ -58,7 +58,7 @@ final class AICenter {
 
         static func temporary(api: String? = nil) -> Home {
             Home(
-                folder: FileManager.default.temporaryDirectory.appending(path: "selancar-ai-\(UUID().uuidString)"),
+                folder: FileManager.default.temporaryDirectory.appending(path: "nua-ai-\(UUID().uuidString)"),
                 keys: KeysInMemory(), api: api, isTemporary: true)
         }
     }

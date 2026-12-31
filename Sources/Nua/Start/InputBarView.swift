@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The one input: in the center of a new tab, below a chat, and in the side panel. The same view and the

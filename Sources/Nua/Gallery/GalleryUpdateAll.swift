@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// Every update and what it changes, and then one button for all that need no yes of their own.

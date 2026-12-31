@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The window's content: a few large surfaces, each with SwiftUI inside.
@@ -633,7 +633,7 @@ final class StageView: NSView, ShellStage {
         let view = LargeDiagramView(diagram, shell: shell)
         view.closed = { [weak self, weak view] in if self?.large === view { self?.large = nil } }
         large = view
-        // What Selancar says and the command window stay above it.
+        // What Nua says and the command window stay above it.
         view.open(in: self, from: place.convert(place.visibleRect, to: self))
     }
 
@@ -911,7 +911,7 @@ final class StageView: NSView, ShellStage {
     /// would be a white flash.
     func keepGround(until page: PageModel) {
         showsPage()
-        // The pages of Selancar itself are there at once.
+        // The pages of Nua itself are there at once.
         guard !(page.engine is OwnTab) else { return }
         newTab = Task { [weak self] in
             await page.hasFirstPicture()
@@ -1546,7 +1546,7 @@ private struct Themed: ViewModifier {
 
     func body(content: Content) -> some View {
         let place = place(), page = tint().map(PageInk.live)
-        let palette = page?.palette ?? look?.palette(at: place) ?? .selancar
+        let palette = page?.palette ?? look?.palette(at: place) ?? .nua
         content.tint(Theme.accent.color(palette)).environment(\.palette, palette).environment(\.look, look)
             .environment(\.style, look?.style ?? .standard)
             .environment(\.liveColors, page ?? look?.live(at: place) ?? .standard)

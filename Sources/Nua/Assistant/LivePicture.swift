@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The page AI works on, small: the page itself, laid out as large as it is beside the panel and drawn smaller. So it is

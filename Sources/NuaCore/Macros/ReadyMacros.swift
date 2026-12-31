@@ -1,6 +1,6 @@
 import Foundation
 
-/// Macros that come with Selancar. They press what a person could press, and none of them blocks, hides or speeds up
+/// Macros that come with Nua. They press what a person could press, and none of them blocks, hides or speeds up
 /// anything. All are off until somebody turns one on.
 public enum ReadyMacro: String, CaseIterable, Sendable, Identifiable {
     case skip, stillWatching, cookies, newsletter

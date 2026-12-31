@@ -1,5 +1,5 @@
-import SelancarAssistant
-import SelancarCore
+import NuaAssistant
+import NuaCore
 import SwiftUI
 
 /// Right above the input of the list: up to three skills that fit the page in view, or the one question everybody has.

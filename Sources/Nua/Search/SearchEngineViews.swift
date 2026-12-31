@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The icon of a search engine, unchanged. One that was added by hand has its letter.

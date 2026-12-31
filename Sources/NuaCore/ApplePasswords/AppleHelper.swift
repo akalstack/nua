@@ -1,12 +1,12 @@
 import Foundation
 
 /// Talks to the helper program that macOS has for browsers and Apple Passwords. macOS ends it at once when it does not
-/// know the browser that started it, and Selancar never works around that: it then says that it is not available.
+/// know the browser that started it, and Nua never works around that: it then says that it is not available.
 ///
 /// What was agreed on is only kept here, in memory. Nothing in here writes to a log, and errors carry no contents.
 public actor AppleHelper {
     public enum Problem: Error, Equatable {
-        /// macOS does not let Selancar use it, or there is none.
+        /// macOS does not let Nua use it, or there is none.
         case notAvailable
         /// The person has to type the six digits first.
         case needsCode

@@ -1,6 +1,6 @@
 import Network
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// A made-up proxy on this Mac. The names of the sites exist only there, so a page that comes went through it.

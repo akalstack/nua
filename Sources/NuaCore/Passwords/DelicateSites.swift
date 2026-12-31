@@ -1,6 +1,6 @@
 import Foundation
 
-/// Sites where most is at stake, so Selancar signs in for AI there only once at a time, after the person confirmed it.
+/// Sites where most is at stake, so Nua signs in for AI there only once at a time, after the person confirmed it.
 ///
 /// The list lies in the app and is asked here, so nobody hears which site it was. It has well-known ones and cannot have all.
 /// An entry counts for itself and everything below it, never for a name that only looks like it.

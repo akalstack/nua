@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// The core has a record of the same name, with words that nobody has looked at yet.
-typealias ThemeWish = SelancarCore.ThemeWish
+typealias ThemeWish = NuaCore.ThemeWish
 
 /// Makes a theme from words, for the chat and for the editor. Colors, letters, icons and corners are there at once. The
 /// pictures follow, from whoever the person chose to make them.
@@ -342,7 +342,7 @@ extension ProfileLook {
 
 extension ThemeWish {
     /// What an AI said in a chat, before anything of it is believed.
-    init(_ wish: SelancarAI.ThemeWish) {
+    init(_ wish: NuaAI.ThemeWish) {
         self.init(
             name: wish.name, colors: wish.colors, direction: wish.direction, amount: wish.amount, font: wish.font,
             corners: wish.corners,

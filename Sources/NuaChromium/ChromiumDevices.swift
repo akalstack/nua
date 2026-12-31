@@ -1,6 +1,6 @@
-import CSelancarBridge
+import CNuaBridge
 import Foundation
-import SelancarEngine
+import NuaEngine
 
 extension ChromiumPage: PageDeviceChanger {
     func devicesInUse() async -> PageDevicesInUse {
@@ -12,11 +12,11 @@ extension ChromiumPage: PageDeviceChanger {
 }
 
 extension PageDeviceKind {
-    var known: SelancarDevice {
+    var known: NuaDevice {
         switch self {
-        case .camera: SELANCAR_DEVICE_CAMERA
-        case .microphone: SELANCAR_DEVICE_MICROPHONE
-        case .speaker: SELANCAR_DEVICE_SPEAKER
+        case .camera: NUA_DEVICE_CAMERA
+        case .microphone: NUA_DEVICE_MICROPHONE
+        case .speaker: NUA_DEVICE_SPEAKER
         }
     }
 }

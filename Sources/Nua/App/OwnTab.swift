@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
-/// A page of Selancar in a tab: native, but with a title, an address, back and forward as any other page. So it can stand
+/// A page of Nua in a tab: native, but with a title, an address, back and forward as any other page. So it can stand
 /// beside a page and comes back after a restart, without a word about it in the tabs, the toolbar or the split view.
 class OwnTab: PageEngine {
     let view = NSView()
@@ -112,7 +112,7 @@ extension URL {
 }
 
 extension ShellModel {
-    /// The tab in view is a page of Selancar.
+    /// The tab in view is a page of Nua.
     var ownTab: OwnTab? { view == .page ? store.activePage?.engine as? OwnTab : nil }
 
     /// Goes to where it is open, also in another window. Otherwise it gets a tab of its own.

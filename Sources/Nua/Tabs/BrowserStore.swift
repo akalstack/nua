@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// What the interface shows about one page. Separate values, so progress redraws only the ring.
@@ -145,7 +145,7 @@ final class PageModel {
         if isHanging != state.isHanging { isHanging = state.isHanging }
         if held != state.held { held = state.held }
         if driver != state.driver { driver = state.driver }
-        let ground = engine.ground.map { ThemeColor($0).shade(.selancar, Side(isDark: false)).hex } ?? 0
+        let ground = engine.ground.map { ThemeColor($0).shade(.nua, Side(isDark: false)).hex } ?? 0
         if groundHex != ground { groundHex = ground }
     }
 
@@ -234,7 +234,7 @@ final class TabModel {
     /// AI opened the page while the person was busy in the chat, so it stayed behind it.
     var isPageWaiting = false
     var isPanelOpen = false
-    /// Selancar's own panel is in front of the one an extension has for this tab.
+    /// Nua's own panel is in front of the one an extension has for this tab.
     var isExtensionBehind = false
     /// What the person chose. Without it only the tabs AI opened are silent.
     fileprivate(set) var isMutedByHand: Bool?
@@ -582,7 +582,7 @@ final class BrowserStore {
         }
     }
 
-    /// A page of Selancar and a website never take each other's place in one engine.
+    /// A page of Nua and a website never take each other's place in one engine.
     private func isElsewhere(_ engine: any PageEngine, _ url: URL) -> Bool {
         guard let own = engine as? OwnTab else { return url.isOwnPage }
         return !own.shows(url)
@@ -1291,7 +1291,7 @@ final class BrowserStore {
         Task { await space.archive.keep(state: state, of: id) }
     }
 
-    /// Before Selancar quits.
+    /// Before Nua quits.
     func rememberAllStates() async {
         guard !space.isPrivate else { return }
         for (id, model) in models where id != peek?.id {

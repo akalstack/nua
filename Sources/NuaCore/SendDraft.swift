@@ -1,4 +1,4 @@
-/// What a page is about to send, for the card that asks. Selancar read it from the page. Nothing in it is a word of AI.
+/// What a page is about to send, for the card that asks. Nua read it from the page. Nothing in it is a word of AI.
 public struct SendDraft: Equatable, Sendable {
     public enum Act: Equatable, Sendable { case send, post, buy, other }
 

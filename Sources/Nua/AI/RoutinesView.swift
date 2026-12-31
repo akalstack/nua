@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// All routines, and what each of them did, in a window of its own.

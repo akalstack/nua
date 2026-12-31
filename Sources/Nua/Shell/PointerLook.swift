@@ -166,6 +166,6 @@ enum PointerLook {
     private enum Kind { case ours, text, other }
     private static var known: [ObjectIdentifier: Kind] = [:]
     private static func kind(of name: String) -> Kind {
-        name.hasPrefix("Selancar.") ? .ours : name.contains("Text") ? .text : .other
+        name.hasPrefix("Nua.") ? .ours : name.contains("Text") ? .text : .other
     }
 }

@@ -3,7 +3,7 @@
 // Chromium's changes, unchanged by us but for the export at the end. Copyright (c) 2010 Arc90 Inc and the Mozilla
 // contributors, Apache License 2.0. Chromium's changes: Copyright The Chromium Authors, BSD 3-Clause.
 
-/// Finds the article on a page. It runs in Selancar's own world of the page, so the page neither sees nor changes it.
+/// Finds the article on a page. It runs in Nua's own world of the page, so the page neither sees nor changes it.
 nonisolated enum Readability {
     /// Quick: does the page look like an article at all?
     static let glance = #"""

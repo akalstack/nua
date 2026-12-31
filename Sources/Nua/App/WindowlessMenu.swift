@@ -1,7 +1,7 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
-/// The menu bar while Selancar is in the Dock without a window. Whatever is chosen brings the last window back first.
+/// The menu bar while Nua is in the Dock without a window. Whatever is chosen brings the last window back first.
 final class WindowlessMenu: NSObject {
     private let center: WindowCenter
     private var actions: [ObjectIdentifier: () -> Void] = [:]
@@ -15,7 +15,7 @@ final class WindowlessMenu: NSObject {
         let main = NSMenu()
         add("Nua", to: main) { menu in
             menu.addItem(
-                withTitle: say("About Nua"), action: #selector(NSApplication.showAboutSelancar(_:)), keyEquivalent: "")
+                withTitle: say("About Nua"), action: #selector(NSApplication.showAboutNua(_:)), keyEquivalent: "")
             menu.addItem(.separator())
             command(.settings, say("Settings…"), in: menu)
             menu.addItem(.separator())

@@ -1,8 +1,8 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
-/// Selancar's list of players that need protected playback: the copy in the app, or a newer one from the repository. The
+/// Nua's list of players that need protected playback: the copy in the app, or a newer one from the repository. The
 /// same file for everybody, so nobody learns which sites a person opens.
 @Observable
 final class PlaybackLists {
@@ -10,11 +10,11 @@ final class PlaybackLists {
         address: AppFolders.usesScratch ? nil : address, folder: AppFolders.usesScratch ? nil : AppFolders.root)
 
     /// The only place it ever comes from.
-    static let address = URL(string: "https://raw.githubusercontent.com/akalstack/selancar/main/lists/protected-playback.json")!
+    static let address = URL(string: "https://raw.githubusercontent.com/akalstack/nua/main/lists/protected-playback.json")!
 
     /// Where a person can suggest a site. The form holds its name and the system, and they send it themselves.
     static func form(for place: String) -> URL? {
-        var parts = URLComponents(string: "https://github.com/akalstack/selancar/issues/new")
+        var parts = URLComponents(string: "https://github.com/akalstack/nua/issues/new")
         parts?.queryItems = [
             URLQueryItem(name: "template", value: "protected_site.yml"),
             URLQueryItem(name: "title", value: "Protected playback: \(place)"),

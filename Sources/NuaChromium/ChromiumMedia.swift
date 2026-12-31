@@ -1,6 +1,6 @@
 import AppKit
-import CSelancarBridge
-import SelancarEngine
+import CNuaBridge
+import NuaEngine
 
 extension ChromiumPage: @MainActor PageSoundSource {
     func listen(_ heard: (([Float], Double) -> Void)?) {
@@ -11,7 +11,7 @@ extension ChromiumPage: @MainActor PageSoundSource {
 }
 
 extension ChromiumPage: @MainActor PageMediaSource {
-    func mediaChanged(_ new: SelancarMediaState) {
+    func mediaChanged(_ new: NuaMediaState) {
         media = new.is_there ? PageMedia(new, told: Date()) : nil
         if media == nil { watching = nil }
         delegate?.pageMediaDidChange(self)
@@ -26,7 +26,7 @@ extension ChromiumPage: @MainActor PageMediaSource {
         }
     }
 
-    func floatingChanged(_ now: SelancarFloating?) {
+    func floatingChanged(_ now: NuaFloating?) {
         floating = now.flatMap { now in
             now.view.map {
                 PageFloating(
@@ -49,9 +49,9 @@ extension ChromiumPage: @MainActor PageMediaSource {
 
     func floating(_ action: PageFloatingAction) {
         switch action {
-        case .close: bridge.floating_do(id, SELANCAR_FLOATING_CLOSE)
-        case .skipAd: bridge.floating_do(id, SELANCAR_FLOATING_SKIP_AD)
-        case .toggle: bridge.floating_do(id, SELANCAR_FLOATING_TOGGLE)
+        case .close: bridge.floating_do(id, NUA_FLOATING_CLOSE)
+        case .skipAd: bridge.floating_do(id, NUA_FLOATING_SKIP_AD)
+        case .toggle: bridge.floating_do(id, NUA_FLOATING_TOGGLE)
         }
     }
 
@@ -64,28 +64,28 @@ extension ChromiumPage: @MainActor PageMediaSource {
     }
 
     func media(_ action: PageMediaAction) {
-        let (kind, value): (SelancarMediaAction, Double) =
+        let (kind, value): (NuaMediaAction, Double) =
             switch action {
-            case .play: (SELANCAR_MEDIA_PLAY, 0)
-            case .pause: (SELANCAR_MEDIA_PAUSE, 0)
-            case .stop: (SELANCAR_MEDIA_STOP, 0)
-            case .previous: (SELANCAR_MEDIA_PREVIOUS, 0)
-            case .next: (SELANCAR_MEDIA_NEXT, 0)
-            case .step(let seconds): (SELANCAR_MEDIA_SEEK_BY, seconds)
-            case .seek(let seconds): (SELANCAR_MEDIA_SEEK_TO, seconds)
-            case .microphone: (SELANCAR_MEDIA_MICROPHONE, 0)
-            case .camera: (SELANCAR_MEDIA_CAMERA, 0)
-            case .hangUp: (SELANCAR_MEDIA_HANG_UP, 0)
-            case .float: (SELANCAR_MEDIA_FLOAT, 1)
-            case .floatByItself: (SELANCAR_MEDIA_FLOAT, 2)
-            case .land: (SELANCAR_MEDIA_FLOAT, 0)
+            case .play: (NUA_MEDIA_PLAY, 0)
+            case .pause: (NUA_MEDIA_PAUSE, 0)
+            case .stop: (NUA_MEDIA_STOP, 0)
+            case .previous: (NUA_MEDIA_PREVIOUS, 0)
+            case .next: (NUA_MEDIA_NEXT, 0)
+            case .step(let seconds): (NUA_MEDIA_SEEK_BY, seconds)
+            case .seek(let seconds): (NUA_MEDIA_SEEK_TO, seconds)
+            case .microphone: (NUA_MEDIA_MICROPHONE, 0)
+            case .camera: (NUA_MEDIA_CAMERA, 0)
+            case .hangUp: (NUA_MEDIA_HANG_UP, 0)
+            case .float: (NUA_MEDIA_FLOAT, 1)
+            case .floatByItself: (NUA_MEDIA_FLOAT, 2)
+            case .land: (NUA_MEDIA_FLOAT, 0)
             }
         bridge.page_media(id, kind, value)
     }
 }
 
 extension PageMedia {
-    init(_ state: SelancarMediaState, told: Date) {
+    init(_ state: NuaMediaState, told: Date) {
         let known: [(Bool, Abilities)] = [
             (state.can_play, .play), (state.can_go_back, .previous), (state.can_go_on, .next), (state.can_seek, .seek),
             (state.can_seek_by, .step), (state.can_float, .float), (state.has_microphone, .microphone),

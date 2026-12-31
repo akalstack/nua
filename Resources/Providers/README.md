@@ -1,6 +1,6 @@
 # Icons of AI services
 
-These marks are trademarks of their owners. Selancar uses them only to show which AI is which, unchanged and in their own colors. They do not mean that the owners support or approve Selancar.
+These marks are trademarks of their owners. Nua uses them only to show which AI is which, unchanged and in their own colors. They do not mean that the owners support or approve Nua.
 
 - `claude.svg`: Claude, by Anthropic
 - `openai.svg`, `openai-dark.svg`: Codex, by OpenAI

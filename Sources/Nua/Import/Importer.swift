@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Brings bookmarks, history and open tabs from another browser, or from a file it saved. Nothing leaves this Mac.
@@ -109,7 +109,7 @@ final class Importer {
         finish()
     }
 
-    /// What Selancar says at the end, all in one.
+    /// What Nua says at the end, all in one.
     private func finish() {
         let words = outcomes.compactMap { if case .done(let text) = $0.outcome { text } else { nil } }
         let problems = outcomes.compactMap { if case .problem(let text) = $0.outcome { text } else { nil } }

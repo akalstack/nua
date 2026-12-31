@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Every window, the profiles behind them, and what the next start brings back.
@@ -193,7 +193,7 @@ final class WindowCenter {
 
     func space(of profile: Profile) -> Space {
         if let space = spaces[profile.id] { return space }
-        // Who used Selancar before there was a choice keeps what was built in. Another profile begins like the first one.
+        // Who used Nua before there was a choice keeps what was built in. Another profile begins like the first one.
         let beginning =
             profile.id == profiles.first.id
             ? SearchChoice(Preferences.hasSeenSetup ? .duckDuckGo : nil) : self.space(of: profiles.first).search.choice
@@ -571,7 +571,7 @@ final class WindowCenter {
 
     // MARK: Without a window
 
-    /// As when Selancar quits, except that AI goes on.
+    /// As when Nua quits, except that AI goes on.
     func closeForBackground() async {
         if !windows.isEmpty { keepSession() }
         let all = windows
@@ -744,7 +744,7 @@ final class WindowCenter {
     /// files stay.
     func remove(_ id: Profile.ID) async {
         guard let profile = profiles[id], profiles.all.count > 1 else { return }
-        // First what works by itself. Should Selancar end in the middle, the profile is still there, only without its AI.
+        // First what works by itself. Should Nua end in the middle, the profile is still there, only without its AI.
         let ai = aiOf(profile)
         profileAIs[id] = nil
         guard await ai.remove() else {

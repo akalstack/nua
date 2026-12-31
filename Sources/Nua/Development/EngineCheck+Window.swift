@@ -57,7 +57,7 @@ extension EngineCheck {
     /// What is on the screen, from every process. Needs permission to record the screen.
     private func screenshot() async -> CGImage? {
         let file = FileManager.default.temporaryDirectory.appending(
-            path: "selancar-window-\(ProcessInfo.processInfo.processIdentifier).png")
+            path: "nua-window-\(ProcessInfo.processInfo.processIdentifier).png")
         defer { try? FileManager.default.removeItem(at: file) }
         let shot = Process()
         shot.executableURL = URL(filePath: "/usr/sbin/screencapture")

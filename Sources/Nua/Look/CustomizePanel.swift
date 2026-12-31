@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -215,7 +215,7 @@ private struct WholeThemeGrid: View {
             PictureChoice(name: say("Standard"), isChosen: look.isOriginal, height: CustomizeView.picture.height) {
                 look.goBackToOriginal()
             } picture: {
-                SlantedWindow().environment(\.palette, .selancar).environment(\.style, .standard)
+                SlantedWindow().environment(\.palette, .nua).environment(\.style, .standard)
             }
             ForEach(look.themes) { theme in
                 PictureChoice(
@@ -346,7 +346,7 @@ private struct DrawnPicture: NSViewRepresentable {
 
     final class Canvas: NSView {
         var kind = DrawnBackground.dawn
-        var palette = Palette.selancar
+        var palette = Palette.nua
         override var isFlipped: Bool { true }
         override var wantsUpdateLayer: Bool { true }
         override func updateLayer() {

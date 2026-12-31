@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What the AI panel shows.
@@ -161,7 +161,7 @@ extension ShellModel {
     }
 
     /// Where the way back from AI's page leads: to the person's tab that was in view last, when it shows a website. Nil when
-    /// it is a chat, a new tab, or a page of Selancar.
+    /// it is a chat, a new tab, or a page of Nua.
     var ownPage: BrowserTab? {
         guard isShowingTask, let tab = store.tabs.lastOwn.flatMap({ store.tabs[$0] }), store.models[tab.id]?.place.view == .page,
             let scheme = tab.url?.scheme?.lowercased(), ["http", "https", "file"].contains(scheme)

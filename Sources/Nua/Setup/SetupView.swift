@@ -1,5 +1,5 @@
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// One choice per screen: words and choices on a sheet on the left, a small picture of the window on the ground beside it that
@@ -373,7 +373,7 @@ private struct PasswordStep: View {
 
     private func detail(_ place: PasswordPlace) -> String {
         switch place {
-        case .selancar: say("On this Mac, with your Keychain")
+        case .nua: say("On this Mac, with your Keychain")
         case .apple: model.passwords.canChoose(.apple) ? say("The ones on your iPhone and Mac") : say("Not available yet")
         case .off: say("For an extension, or none")
         }
@@ -381,7 +381,7 @@ private struct PasswordStep: View {
 
     private func symbol(_ place: PasswordPlace) -> String {
         switch place {
-        case .selancar: "key"
+        case .nua: "key"
         case .apple: "apple.logo"
         case .off: "minus.circle"
         }

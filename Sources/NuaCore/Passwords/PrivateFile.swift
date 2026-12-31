@@ -50,7 +50,7 @@ public struct PrivateFile: Sendable {
         isDone = true
     }
 
-    /// Removes what the end of Selancar or of the Mac left in the middle.
+    /// Removes what the end of Nua or of the Mac left in the middle.
     public func cleanUp() {
         for note in all {
             var about = stat()

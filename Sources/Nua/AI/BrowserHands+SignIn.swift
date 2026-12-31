@@ -1,7 +1,7 @@
 import Foundation
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Signing in with a login the person saved. AI hears whether it worked, and nothing else. See docs/stage-4j-findings.md.
 extension BrowserHands {
@@ -102,7 +102,7 @@ extension BrowserHands {
         try mayLook(tab)
         guard let shell = host.shell(of: tab) else { throw BrowserError.TabIsClosed }
         let passwords = shell.space.passwords
-        guard !shell.space.isPrivate, passwords.place == .selancar, passwords.takenBy == nil else { return .failure(.off) }
+        guard !shell.space.isPrivate, passwords.place == .nua, passwords.takenBy == nil else { return .failure(.off) }
         let page = try page(tab)
         for _ in 0..<100 where page.state.isLoading { try await Task.sleep(for: .milliseconds(100)) }
         guard page.state.failure == nil, let url = page.documentURL ?? page.state.url, let origin = SignInRules.origin(of: url),

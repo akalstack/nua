@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Whether links of other apps open here. macOS itself asks the person before it changes.
@@ -102,7 +102,7 @@ final class DefaultBrowser {
         look()
     }
 
-    /// macOS asks before that too. Whatever is answered there, Selancar does not ask again.
+    /// macOS asks before that too. Whatever is answered there, Nua does not ask again.
     func goBack() async {
         guard let earlier = offer.earlier, !isAsking else { return }
         await makeDefault(earlier.id)

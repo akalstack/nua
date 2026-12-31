@@ -7,7 +7,7 @@ import Foundation
 public struct Starter: Equatable, Sendable {
     /// Said by scripts/dev.sh, which people type into a terminal.
     public static let word = "--my-data"
-    /// Said by a site app that was opened while Selancar did not run. Chromium's name for it.
+    /// Said by a site app that was opened while Nua did not run. Chromium's name for it.
     public static let siteApp = "--no-startup-window"
 
     /// macOS itself, as for a double click, the Dock or a link. Otherwise another program ran the file in the app.

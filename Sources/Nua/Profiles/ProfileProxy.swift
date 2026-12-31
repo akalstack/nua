@@ -1,8 +1,8 @@
 import Foundation
 import Network
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import os
 
 /// What the person wrote down for a profile. The password is in the Keychain.

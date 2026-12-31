@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// At the bottom of the page: what just happened, with a way back. Tabs on top also offer groups here, because

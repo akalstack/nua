@@ -1,5 +1,5 @@
-Selancar's AI core uses these crates. Thank you to everybody who made them.
-Made by scripts/licenses.py from core/Cargo.lock cb1980280ad88357
+Nua's AI core uses these crates. Thank you to everybody who made them.
+Made by scripts/licenses.py from core/Cargo.lock 760c76db712da40b
 
 They name their license and bring no text of it. The one of MPL-2.0 is at https://mozilla.org/MPL/2.0/
 uniffi 0.33.0, MPL-2.0, https://github.com/mozilla/uniffi-rs

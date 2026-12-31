@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Whose window this is, before the tabs on top or in the toolbar: a private one, or one of several profiles whose letters

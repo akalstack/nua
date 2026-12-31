@@ -16,7 +16,7 @@ public enum ReturnRule: String, Codable, CaseIterable, Sendable {
     public static func offered(allowsAI: Bool) -> [ReturnRule] { allCases.filter { $0 != .ask || allowsAI } }
 }
 
-/// Where the person sent words when that was not what Selancar had chosen. The same or very similar words go there the next
+/// Where the person sent words when that was not what Nua had chosen. The same or very similar words go there the next
 /// time. It stays on this Mac, in the profile, and goes with the history.
 public struct ReturnHabits: Codable, Equatable, Sendable {
     static let most = 300, longest = 200

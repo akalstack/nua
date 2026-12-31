@@ -1,7 +1,7 @@
 import Foundation
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Whoever stands between a page and what it wants while something works in it.
 protocol PageAsking: AnyObject {

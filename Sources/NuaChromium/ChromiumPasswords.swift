@@ -1,6 +1,6 @@
-import CSelancarBridge
+import CNuaBridge
 import Foundation
-import SelancarEngine
+import NuaEngine
 
 extension ChromiumPage: @MainActor PasswordPage {
     func selectSuggestion(_ index: Int?) { bridge.suggestion_select(id, Int32(index ?? -1)) }
@@ -10,9 +10,9 @@ extension ChromiumPage: @MainActor PasswordPage {
     func reply(_ answer: PasswordQuestion.Answer, to question: PasswordQuestion.ID, username: String) {
         let said =
             switch answer {
-            case .save: SELANCAR_PASSWORD_SAVE
-            case .never: SELANCAR_PASSWORD_NEVER
-            case .later: SELANCAR_PASSWORD_LATER
+            case .save: NUA_PASSWORD_SAVE
+            case .never: NUA_PASSWORD_NEVER
+            case .later: NUA_PASSWORD_LATER
             }
         bridge.password_answer(question, said, username)
     }
@@ -65,9 +65,9 @@ extension ChromiumEngine: PasswordEngine {
     public func setPasswordPlace(_ place: PasswordPlace) {
         let place =
             switch place {
-            case .selancar: SELANCAR_PASSWORDS_OWN
-            case .apple: SELANCAR_PASSWORDS_OTHER
-            case .off: SELANCAR_PASSWORDS_OFF
+            case .nua: NUA_PASSWORDS_OWN
+            case .apple: NUA_PASSWORDS_OTHER
+            case .off: NUA_PASSWORDS_OFF
             }
         whenReady { [bridge, id] in bridge.passwords_set_place(id, place) }
     }
@@ -127,6 +127,6 @@ extension ChromiumEngine: PasswordEngine {
     }
 }
 
-extension SelancarRect {
+extension NuaRect {
     var rect: CGRect { CGRect(x: x, y: y, width: width, height: height) }
 }

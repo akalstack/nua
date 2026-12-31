@@ -1,5 +1,5 @@
 import AppKit
-import SelancarEngine
+import NuaEngine
 
 /// Our own engine, and beside it the one that belongs to the system, for sites that only play there. Everybody else sees
 /// one engine: a tab only knows its page, and what is cleared is cleared in both.

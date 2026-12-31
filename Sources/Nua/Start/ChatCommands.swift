@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What the menu of a chat asks before it does it. A command asks the same.

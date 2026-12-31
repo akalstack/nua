@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The window of a floating video. Chromium draws the video into it, and everything around it is ours: where it stands, how
@@ -339,7 +339,7 @@ final class FloatingWindow: NSPanel {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .participatesInCycle]
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
-        // The video goes on being seen when the rest of Selancar is hidden.
+        // The video goes on being seen when the rest of Nua is hidden.
         canHide = false
         becomesKeyOnlyIfNeeded = true
         isOpaque = false

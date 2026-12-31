@@ -1,6 +1,6 @@
 # Icons of search engines
 
-These icons are trademarks of their owners and are not covered by the license of Selancar. They only show which search engine is which, unchanged and in their own colors. They do not mean that the owners support or approve Selancar, and nobody paid for a place.
+These icons are trademarks of their owners and are not covered by the license of Nua. They only show which search engine is which, unchanged and in their own colors. They do not mean that the owners support or approve Nua, and nobody paid for a place.
 
 They ship with the app, so nothing is loaded to show them. An engine somebody added by hand has a letter instead.
 

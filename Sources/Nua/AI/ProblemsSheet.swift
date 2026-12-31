@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// What is wrong with the page in view, in plain words, with what usually helps. It needs no AI.

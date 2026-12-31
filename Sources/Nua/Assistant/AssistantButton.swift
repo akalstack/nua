@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Stays where the panel's corner will be, so the same spot opens and closes it. Closed, it says what the tasks do.

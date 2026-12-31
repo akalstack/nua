@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// Everything a skill says, to write by hand or to let AI improve. What AI wrote stands beside the old text first.

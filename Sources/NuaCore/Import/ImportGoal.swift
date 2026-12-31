@@ -1,6 +1,6 @@
 import Foundation
 
-/// The profile of Selancar that an import goes into.
+/// The profile of Nua that an import goes into.
 public enum ImportGoal: Hashable, Sendable {
     case profile(Profile.ID)
     /// It is made when the import begins.

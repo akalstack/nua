@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Types in every input, one letter after the other on a clock of its own, and writes down when each could be seen.
 ///
-///     Selancar --type-bench out.json [--much] [--busy] [--only address,chat] [--pages http://127.0.0.1:8124]
+///     Nua --type-bench out.json [--much] [--busy] [--only address,chat] [--pages http://127.0.0.1:8124]
 ///
 /// `--much` makes up 300 tabs, 100,000 pages in history, 2,000 bookmarks and 200 chats. `--busy` has a page that loads
 /// again and again, and an AI that writes.

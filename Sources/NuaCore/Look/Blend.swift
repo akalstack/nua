@@ -16,7 +16,7 @@ public struct Blend: Hashable, Sendable {
     /// Never empty: the accent of the standard look stands in.
     public init(_ colors: [Shade], direction: Double = usualDirection) {
         let colors = colors.prefix(Self.most).map { Shade($0.hex) }
-        self.colors = colors.isEmpty ? [Palette.selancar[.accent].light] : Array(colors)
+        self.colors = colors.isEmpty ? [Palette.nua[.accent].light] : Array(colors)
         self.direction = Self.checked(direction)
     }
     public init(_ color: Shade) { self.init([color]) }

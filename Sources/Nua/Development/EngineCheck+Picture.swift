@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// The live picture of a chat that began on a new tab, on a page that asks to sign in: a real click has to lead to the page,
 /// and the person can type there.

@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// Lies over the whole window and shows the card beside its tile. Only the card takes clicks.
@@ -203,7 +203,7 @@ private struct DayView: View {
                     }
                     Text(EventWords.name(next, isHidden: hidesNames)).words(15, .semibold).foregroundStyle(Theme.ink).lineLimit(1)
                     if let link = next.link {
-                        // The service is named by Selancar, and nothing of the invitation stands on the button.
+                        // The service is named by Nua, and nothing of the invitation stands on the button.
                         Button(say("Join on \(link.service)")) {
                             shell.glance.close()
                             _ = shell.store.open(link.url, from: .pointer)
@@ -300,7 +300,7 @@ private struct GitHubGlanceView: View {
                 Text(isHidden ? "#\(String(item.number))" : AddressTitle.shown(item.title, beside: "") ?? say("Untitled"))
                     .words(12).foregroundStyle(Theme.ink).lineLimit(1)
                 HStack(spacing: 6) {
-                    // What it is comes from Selancar, the rest from its address.
+                    // What it is comes from Nua, the rest from its address.
                     Text(item.isDraft ? say("Draft") : item.isReview ? say("Review") : say("Mention"))
                     if !isHidden { Text("\(item.repository) #\(String(item.number))").truncationMode(.middle) }
                 }

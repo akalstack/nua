@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Importing from another browser: from whom, what, and into which profile. The step in setup and the card over a page are
@@ -177,7 +177,7 @@ final class BringModel {
         return ImportKind.allCases.filter { !$0.isSecret || givesSecrets }
     }
     /// Another place keeps the passwords. Then only they are left out. A new profile keeps its own at first.
-    func canBring(_ kind: ImportKind) -> Bool { kind != .passwords || goalSpace.map { $0.passwords.place == .selancar } ?? true }
+    func canBring(_ kind: ImportKind) -> Bool { kind != .passwords || goalSpace.map { $0.passwords.place == .nua } ?? true }
     func isBringing(_ kind: ImportKind) -> Bool { kinds.contains(kind) && brings.contains(kind) && canBring(kind) }
     /// The primary password of Firefox or Zen, for as long as the person types it.
     var primary = ""

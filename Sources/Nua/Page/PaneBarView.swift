@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The bar above one of several pages: six dots to take it by, its own back, forward and reload, its address, a menu, the

@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Pictures that are kept for Replay, on made-up pages with something private in many places. It is all bright magenta, so
 /// it is found in a finished picture by its color.

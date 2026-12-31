@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The small list beside the input: tabs for the question, or who answers it.
@@ -29,7 +29,7 @@ final class PickerModel {
     fileprivate(set) var rows: [TabPicker.Row] = []
     fileprivate(set) var models: [AIList.Row] = []
     fileprivate(set) var additions: [Addition] = []
-    /// Behind "/": what Selancar does, and skills.
+    /// Behind "/": what Nua does, and skills.
     fileprivate(set) var slash: [SlashRow] = []
     var skills: [SkillItem.Row] { slash.compactMap(\.skillRow) }
     /// The list of skills was opened without a "/".

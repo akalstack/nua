@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// A look at a link: how it opens, that its page is the same one as a tab, and that nothing typed gets lost.
 extension EngineCheck {

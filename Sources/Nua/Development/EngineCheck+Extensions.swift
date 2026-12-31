@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// What an extension gets besides its button: keys, a panel, more permissions, a helper program, the menu of a page.
 extension EngineCheck {
@@ -62,7 +62,7 @@ extension EngineCheck {
         all.set(id, keys: "Ctrl+Command+U", for: "note")
         check("new keys work", await press("u", 32, [.control, .command], says: "command note /page/2"), said)
         check("the old ones do not", !(await press("*", 28, [.option, .shift], says: "command note /page/2")), said)
-        // Selancar itself uses these.
+        // Nua itself uses these.
         all.set(id, keys: "Command+L", for: "bare")
         check("Nua’s own keys stay its own", !(await press("l", 37, [.command], says: "command bare /page/2")), said)
         if shell.bar.isOpen { shell.closeBar(from: .keyboard) }

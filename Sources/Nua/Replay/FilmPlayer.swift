@@ -1,6 +1,6 @@
 import AppKit
 import ImageIO
-import SelancarCore
+import NuaCore
 
 /// What a film shows besides its moments: one entry for each step, and the covered places of each picture.
 struct FilmReel: Equatable {

@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAssistant
-import SelancarCore
+import NuaAssistant
+import NuaCore
 import SwiftUI
 
 /// AI in one profile, for all windows of it: the chats, what works in them, and where in the browser it does. It knows no
@@ -269,7 +269,7 @@ final class ProfileAI {
         } catch { return false }
     }
 
-    /// For good: Selancar quits, the private window closes, or the profile is removed. Chats are saved and AI programs end.
+    /// For good: Nua quits, the private window closes, or the profile is removed. Chats are saved and AI programs end.
     func end() async {
         hasEnded = true
         await closing?.value

@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The rows of the bar and below the input of a new tab. They are found beside the main thread, see `LiveSearch`.

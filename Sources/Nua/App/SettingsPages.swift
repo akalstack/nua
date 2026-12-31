@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Where files go, and other browsers. Part of General.
@@ -251,7 +251,7 @@ struct PrivacySettings: View {
 
 private struct SitePermissionRows: View {
     let sites: SiteSettings
-    /// macOS has its own yes for all of Selancar, and a site that is allowed here shows nothing without it.
+    /// macOS has its own yes for all of Nua, and a site that is allowed here shows nothing without it.
     @State private var macBlocksNews = false
 
     private struct Row: Identifiable {

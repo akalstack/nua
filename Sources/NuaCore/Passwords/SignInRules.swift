@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where Selancar may sign in for AI, and what has to be hidden afterwards. Only rules, without a page and without a password
+/// Where Nua may sign in for AI, and what has to be hidden afterwards. Only rules, without a page and without a password
 /// that is kept.
 public enum SignInRules {
     /// Shorter ones are in too many other words to be hidden well.
@@ -118,7 +118,7 @@ public enum SignInRules {
     }
 }
 
-/// The person lets Selancar sign in for AI on one site, with one login.
+/// The person lets Nua sign in for AI on one site, with one login.
 public struct SignInPermission: Codable, Equatable, Hashable, Identifiable, Sendable {
     /// As in "https://example.com".
     public var site: String
@@ -134,7 +134,7 @@ public struct SignInPermission: Codable, Equatable, Hashable, Identifiable, Send
     public var isDelicate: Bool { DelicateSites.has(URL(string: site)) }
 }
 
-/// One time that Selancar signed in for AI. It has no name and no password.
+/// One time that Nua signed in for AI. It has no name and no password.
 public struct SignInUse: Codable, Equatable, Identifiable, Sendable {
     public var id = UUID()
     public var site: String

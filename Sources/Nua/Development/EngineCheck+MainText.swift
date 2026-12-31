@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarEngine
+import NuaAI
+import NuaEngine
 
 /// What AI gets of a page: the main text of an article, and everything where that is not clear.
 extension EngineCheck {
@@ -51,7 +51,7 @@ extension EngineCheck {
     /// What was given and what was left out go to `--read-into`, to be compared by eye.
     func readSizes() async {
         guard LaunchOptions.value(after: "--parts")?.contains("readsizes") == true else { return }
-        let folder = ProcessInfo.processInfo.environment["SELANCAR_READ_INTO"].map { URL(filePath: $0) }
+        let folder = ProcessInfo.processInfo.environment["NUA_READ_INTO"].map { URL(filePath: $0) }
         for site in Self.readPages {
             guard let url = URL(string: "https://\(site)") else { continue }
             page.engine.load(url)

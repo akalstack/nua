@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Files from the web: their way into our list, stopping and going on, and one that can do harm.
 extension EngineCheck {
@@ -107,7 +107,7 @@ extension EngineCheck {
     private func waiting() async {
         await fetch("slow.bin")
         guard let id = newest?.id, center.canPause(id) else {
-            // Selancar would ask before it ends in the middle of one.
+            // Nua would ask before it ends in the middle of one.
             return check("a longer file arrives", await wait(15) { self.newest?.state == .done }, newest?.detail ?? "")
         }
         let hasBegun = await wait(5) { (self.newest?.received ?? 0) > 0 }

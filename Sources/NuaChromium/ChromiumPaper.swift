@@ -1,6 +1,6 @@
-import CSelancarBridge
+import CNuaBridge
 import Foundation
-import SelancarEngine
+import NuaEngine
 
 extension ChromiumPage: @MainActor PaperPage {
     func paper(withText: Bool) async -> PaperText? {

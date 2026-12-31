@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 enum SettingsPage: String, CaseIterable, Identifiable {

@@ -19,7 +19,7 @@ public struct Look: Equatable, Sendable {
         }
     }
 
-    public var colors = Colors.ready(.selancar)
+    public var colors = Colors.ready(.nua)
     /// The slider **Color**, from a breath to all of it. The standard look has none.
     public var amount = PaletteMaker.usualAmount
     public var style = LookStyle.standard
@@ -67,7 +67,7 @@ public struct Look: Equatable, Sendable {
     }
 
     /// A profile with a theme of its own needs no extra glow.
-    public var hasOwnColors: Bool { colors != .ready(.selancar) || !pictures.isEmpty }
+    public var hasOwnColors: Bool { colors != .ready(.nua) || !pictures.isEmpty }
 
     public var name: String {
         switch colors {
@@ -166,7 +166,7 @@ public struct PlacedPicture: Hashable, Sendable, Codable {
     }
 }
 
-/// Calm backgrounds drawn by Selancar in the colors of the theme.
+/// Calm backgrounds drawn by Nua in the colors of the theme.
 public enum DrawnBackground: String, CaseIterable, Identifiable, Sendable, Codable {
     case dawn, waves, hills, dots
     public var id: Self { self }
@@ -189,7 +189,7 @@ extension Look: Codable {
 
     public init(from decoder: any Decoder) throws {
         let file = try decoder.container(keyedBy: Key.self)
-        // The first one stands alone too, for a Selancar that knows only one.
+        // The first one stands alone too, for a Nua that knows only one.
         let several = ((try? file.decode([Lenient<UInt32>].self, forKey: .colors)) ?? []).compactMap(\.value)
         let one = (try? file.decode(UInt32.self, forKey: .color)).map { [$0] } ?? []
         let shades = (several.isEmpty ? one : several).filter { $0 <= 0xFFFFFF }.map { Shade($0) }

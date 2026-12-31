@@ -63,6 +63,6 @@ public enum GalleryAddress: Hashable, Sendable {
 
 extension URL {
     public var isGallery: Bool { GalleryAddress(self) != nil }
-    /// A page of Selancar itself. It is no website, needs little and never sleeps.
+    /// A page of Nua itself. It is no website, needs little and never sleeps.
     public var isOwnPage: Bool { isSettings || isGallery || isReplay }
 }

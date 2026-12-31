@@ -1,7 +1,7 @@
 import Foundation
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// What `PageScript.checks` found.
 struct PageCheck: Decodable, Equatable, Sendable {

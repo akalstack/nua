@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The window in small, drawn from the same geometry as the real one, so one can turn into the other.

@@ -1,6 +1,6 @@
 import Foundation
 
-/// A card that AI or a connector put together from Selancar's own parts.
+/// A card that AI or a connector put together from Nua's own parts.
 public struct ComposedCard: Equatable, Sendable, Identifiable {
     public struct Option: Equatable, Sendable {
         public var label: String

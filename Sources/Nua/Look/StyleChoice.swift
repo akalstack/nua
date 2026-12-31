@@ -1,12 +1,12 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The letters and corners of the browser. Each choice shows itself.
 struct StyleChoice: View {
     let look: ProfileLook
 
-    /// They ship with Selancar.
+    /// They ship with Nua.
     static let open: [ThemeFont] = ["Space Grotesk", "Quicksand", "Pixelify Sans"].map { .family($0) }
 
     var body: some View {

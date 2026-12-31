@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// A hand on the tabs, in the sidebar and on top: a click opens one, a drag moves it and never the window, and the cross
 /// closes one after the other.

@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Vision
 import VisionKit
 

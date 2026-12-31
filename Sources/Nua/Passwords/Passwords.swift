@@ -1,7 +1,7 @@
 import AppKit
 import LocalAuthentication
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// The passwords of one profile: who keeps them, what is saved, and bringing them from elsewhere. Private windows use the
 /// ones of their profile and never save any.
@@ -11,12 +11,12 @@ import SelancarEngine
 final class Passwords {
     /// Kept with the profile. Never a password, and not where one belongs either.
     nonisolated struct Choices: Codable, Equatable, Sendable {
-        var place = PasswordPlace.selancar
+        var place = PasswordPlace.nua
         /// What Import Again knows of each of them. Optional, because older files do not have it.
         var imports: [String: ImportMemory]?
         /// Extensions the person was asked about.
         var askedAbout: [String] = []
-        /// Each time Selancar signed in for AI, the newest first. Optional, because older files do not have it.
+        /// Each time Nua signed in for AI, the newest first. Optional, because older files do not have it.
         var uses: [SignInUse]?
         /// Sites the person opened in spite of a warning, and when.
         var warned: [String: Date]?
@@ -129,7 +129,7 @@ final class Passwords {
     /// Undo of that. One that came meanwhile stays the first.
     func putBack(_ uses: [SignInUse]) { change { $0.uses = Array((($0.uses ?? []) + uses).prefix(100)) } }
 
-    /// The engine lets such a site through for a week. Selancar signs in nowhere there for a little longer.
+    /// The engine lets such a site through for a week. Nua signs in nowhere there for a little longer.
     func opened(inSpiteOfWarning url: URL?, at date: Date = .now) {
         guard let host = url?.host()?.lowercased() else { return }
         change {

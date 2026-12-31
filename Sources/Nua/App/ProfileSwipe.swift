@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// Two fingers sideways on the sidebar lead to the profile before or after. The tabs follow the hand, can turn back at any
 /// point, and the rest of the window changes in one step once the hand lets go. With a mouse, Shift and one turn of its wheel

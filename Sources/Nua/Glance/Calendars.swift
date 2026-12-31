@@ -1,8 +1,8 @@
 import AppKit
 import EventKit
-import SelancarCore
+import NuaCore
 
-/// Whether Selancar may read the calendars of this Mac.
+/// Whether Nua may read the calendars of this Mac.
 enum CalendarAccess { case notAsked, allowed, refused }
 
 struct CalendarName: Equatable, Identifiable {
@@ -83,7 +83,7 @@ final class MacCalendars: CalendarSource {
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess: .allowed
         case .notDetermined: .notAsked
-        // Only writing is of no use here, and Selancar never writes.
+        // Only writing is of no use here, and Nua never writes.
         default: .refused
         }
     }
@@ -100,7 +100,7 @@ final class MacCalendars: CalendarSource {
     }
 }
 
-/// While somebody only tries Selancar, and in tests: nothing real is read, and macOS asks nothing.
+/// While somebody only tries Nua, and in tests: nothing real is read, and macOS asks nothing.
 final class NoCalendars: CalendarSource {
     let access = CalendarAccess.notAsked
     let changed = Signal()

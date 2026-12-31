@@ -1,6 +1,6 @@
-import SelancarCore
+import NuaCore
 
-/// What AI drew could not be read, so Selancar asks for it once more by itself. After that its text stands in the chat.
+/// What AI drew could not be read, so Nua asks for it once more by itself. After that its text stands in the chat.
 nonisolated enum DrawAgain {
     static let begins = "What you drew could not be shown. "
 

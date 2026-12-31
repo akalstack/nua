@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Keeps the copy of the bookmarks that extensions see like ours. Ours is the one that counts: when the two differ, the
 /// engine gets ours again. Only what an extension does goes the other way.

@@ -1,5 +1,5 @@
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// AI and the pages of extensions share the panel. One of them is in it, and the others keep what they have.
 extension ShellModel {

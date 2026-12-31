@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
-import SelancarLanguage
+import NuaAI
+import NuaCore
+import NuaEngine
+import NuaLanguage
 
-/// Another AI app that works in Selancar: a pretend one, beside this app, with the real small program of the bundle.
+/// Another AI app that works in Nua: a pretend one, beside this app, with the real small program of the bundle.
 extension EngineCheck {
     private struct Heard: Decodable {
         var step: String

@@ -1,10 +1,10 @@
-/// How Selancar reads and uses a page for AI, the same in every engine.
+/// How Nua reads and uses a page for AI, the same in every engine.
 ///
 /// It runs in a world of its own, so a page can neither see nor change it. Everything about an element is read from
 /// the page at the moment it is asked for. When something cannot be known, the careful answer is given.
 enum PageScript {
     /// Runs `body` with `$`, the tools below. They are made once for each document.
-    static func call(_ body: String) -> String { library + "\nconst $ = globalThis.selancarPage;\n" + body }
+    static func call(_ body: String) -> String { library + "\nconst $ = globalThis.nuaPage;\n" + body }
 
     static let read = call("return JSON.stringify($.read());")
     /// The page as Markdown or as plain text, for a person or a program that has no use for numbers.
@@ -58,7 +58,7 @@ enum PageScript {
     static let clickText = call("return $.clickText(text) ? 'yes' : '';")
 
     private static let library = #"""
-        if (!globalThis.selancarPage) globalThis.selancarPage = (() => {
+        if (!globalThis.nuaPage) globalThis.nuaPage = (() => {
           // Numbers of another document never fit this one.
           const known = new WeakMap(), byID = new Map();
           let next = Math.floor(Math.random() * 2 ** 31) * 2 ** 20 + 1;
@@ -740,7 +740,7 @@ enum PageScript {
             if (!navigator.onLine) add('offline', '', '');
             for (const e of document.images) if (e.currentSrc && e.complete && !e.naturalWidth) add('picture', hideIn(e.currentSrc), e.alt);
             for (const e of document.querySelectorAll('link[rel~=stylesheet][href]')) if (!e.sheet && !e.disabled) add('style', hideIn(e.href), '');
-            for (const e of globalThis.selancarTrouble || []) add(e.kind, e.kind === 'error' ? e.what : hideIn(e.what), e.detail);
+            for (const e of globalThis.nuaTrouble || []) add(e.kind, e.kind === 'error' ? e.what : hideIn(e.what), e.detail);
             for (const e of performance.getEntriesByType('resource')) if (e.responseStatus >= 400) add('request', hideIn(e.name), String(e.responseStatus));
             if (!navigator.cookieEnabled) add('cookies', '', '');
             const text = document.body?.innerText.trim() ?? '';

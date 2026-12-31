@@ -1,5 +1,5 @@
 import AppKit
-import SelancarEngine
+import NuaEngine
 
 /// A page takes another size, in one step and laid out once. What is read stays at its height. Until the page has drawn
 /// itself anew, its old picture stays sharp where it is, and what is new beside it has the page's own color.
@@ -116,7 +116,7 @@ extension PageEngine {
     private static var hold: String {
         """
         // The size changed again before the page had the last one. What was read then is still what is read.
-        if (globalThis.selancarPlace && Date.now() - globalThis.selancarPlace.at < 600) return '';
+        if (globalThis.nuaPlace && Date.now() - globalThis.nuaPlace.at < 600) return '';
         for (const part of [0.25, 0.35, 0.15, 0.5, 0.65]) {
           const range = document.caretRangeFromPoint(innerWidth / 2, innerHeight * part);
           if (!range || range.startContainer.nodeType !== Node.TEXT_NODE) continue;
@@ -130,7 +130,7 @@ extension PageEngine {
           scroller ??= document.scrollingElement;
           // At its beginning a page stays at its beginning.
           if (!scroller || scroller.scrollTop < 1) return '';
-          globalThis.selancarPlace = { at: Date.now(), range, scroller, top: range.getBoundingClientRect().top, width: innerWidth, height: innerHeight };
+          globalThis.nuaPlace = { at: Date.now(), range, scroller, top: range.getBoundingClientRect().top, width: innerWidth, height: innerHeight };
           return '';
         }
         return '';
@@ -139,13 +139,13 @@ extension PageEngine {
 
     private static var keep: String {
         """
-        const place = globalThis.selancarPlace, turn = globalThis.selancarTurn = (globalThis.selancarTurn ?? 0) + 1;
+        const place = globalThis.nuaPlace, turn = globalThis.nuaTurn = (globalThis.nuaTurn ?? 0) + 1;
         if (!place) return '';
         for (let waits = 0; waits < 30 && innerWidth === place.width && innerHeight === place.height; waits++)
           await new Promise(done => setTimeout(done, 8));
         // A newer change goes on from here.
-        if (turn !== globalThis.selancarTurn) return '';
-        globalThis.selancarPlace = null;
+        if (turn !== globalThis.nuaTurn) return '';
+        globalThis.nuaPlace = null;
         // The person may have scrolled meanwhile, and nothing else moved.
         if (innerWidth === place.width && innerHeight === place.height) return '';
         const by = place.range.getBoundingClientRect().top - place.top;

@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// One thing that is wrong with a page, in plain words.
 struct PageProblem: Identifiable, Equatable {

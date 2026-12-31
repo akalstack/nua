@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// "Make your own": words for a whole theme, and what is being made for it.

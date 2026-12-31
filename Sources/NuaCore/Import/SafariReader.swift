@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads Safari's own files. macOS only allows it after the person opened the folder to Selancar; without that, Safari
+/// Reads Safari's own files. macOS only allows it after the person opened the folder to Nua; without that, Safari
 /// can save a file for `ExportedFiles`.
 struct SafariReader {
     let library: URL

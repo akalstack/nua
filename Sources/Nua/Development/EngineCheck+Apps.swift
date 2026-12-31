@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// A site as an app. It is made of a page on this Mac, stands in the person's Applications folder for a few seconds as
 /// "Harbour talk", and is taken out again.

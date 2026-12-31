@@ -10,7 +10,7 @@ public struct DefaultBrowserOffer: Codable, Equatable, Sendable {
     }
 
     public enum Line: Equatable, Sendable {
-        /// Selancar is not the default. It says so quietly, until somebody closes the line.
+        /// Nua is not the default. It says so quietly, until somebody closes the line.
         case offer
         /// The week is over.
         case keep(Earlier)
@@ -30,7 +30,7 @@ public struct DefaultBrowserOffer: Codable, Equatable, Sendable {
     public var ends: Date? { since?.addingTimeInterval(Self.week) }
 
     /// - Parameters:
-    ///   - isMine: Selancar is the default now.
+    ///   - isMine: Nua is the default now.
     ///   - isThere: The earlier browser is still on this Mac.
     public func line(isMine: Bool, isThere: Bool, at now: Date) -> Line? {
         if let earlier, let ends {
@@ -40,7 +40,7 @@ public struct DefaultBrowserOffer: Codable, Equatable, Sendable {
         return isMine || isClosed ? nil : .offer
     }
 
-    /// Only after macOS made Selancar the default. Whoever says no there has not begun anything.
+    /// Only after macOS made Nua the default. Whoever says no there has not begun anything.
     public mutating func begin(after earlier: Earlier, at now: Date) { (self.earlier, since) = (earlier, now) }
 
     /// Kept, gone back, or closed.

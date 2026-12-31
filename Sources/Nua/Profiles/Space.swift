@@ -1,7 +1,7 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import SwiftUI
 
 /// Everything that belongs to one profile, or to one private window: the engine with the data of its sites, history,

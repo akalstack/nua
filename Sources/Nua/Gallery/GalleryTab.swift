@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What the Gallery shows. It belongs to the tab of Settings, so it is as it was when that comes back into view.

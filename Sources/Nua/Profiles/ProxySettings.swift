@@ -1,5 +1,5 @@
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The proxy of one profile. It is kept only after it worked once, or when the person says so anyway.

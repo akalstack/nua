@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The picture of a feature on the new tab, drawn for Nua in parts that Core Animation moves by itself.

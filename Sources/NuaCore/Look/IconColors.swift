@@ -14,7 +14,7 @@ public struct IconColors: Hashable, Sendable {
     }
 
     /// From design/logo/nua/README.md.
-    public static let selancar = IconColors(
+    public static let nua = IconColors(
         top: Shade(0x24508F), bottom: Shade(0x0F2A57), lowerTail: Shade(0x3C95FF), lowerHead: Shade(0x97D1FF),
         upperTail: Shade(0x9CC4F5), upperHead: Shade(0xFFFFFF))
     public static let night = IconColors(
@@ -29,7 +29,7 @@ public struct IconColors: Hashable, Sendable {
     /// It takes the colors themselves and not the large areas of the window, which are calmer: an icon is small.
     /// - Parameter amount: The slider **Color**. Like the accent, it has all of the color from the middle on.
     public init(_ blend: Blend, amount: Double = PaletteMaker.usualAmount) {
-        let usual = Self.selancar, colors = blend.colors, share = min(max(0.35 + 1.3 * amount, 0.35), 1)
+        let usual = Self.nua, colors = blend.colors, share = min(max(0.35 + 1.3 * amount, 0.35), 1)
         func like(_ part: Shade, _ color: Shade) -> Shade {
             var seen = SeenColor(color)
             // A grey theme has a grey icon, and no color is louder than the blue of the usual one.
@@ -61,12 +61,12 @@ extension IconColors: Codable {
 /// Which icon the app has while it runs. The one in Finder never changes.
 public enum IconChoice: String, CaseIterable, Identifiable, Sendable, Codable {
     // Saved under this name.
-    case selancar = "selancar", theme, night, paper, forest, sunset, violet
+    case nua = "selancar", theme, night, paper, forest, sunset, violet
 
     public var id: Self { self }
     public var name: String {
         switch self {
-        case .selancar: say("Nua")
+        case .nua: say("Nua")
         case .theme: say("Match the Theme")
         case .night: say("Night")
         case .paper: say("Paper")
@@ -80,7 +80,7 @@ public enum IconChoice: String, CaseIterable, Identifiable, Sendable, Codable {
     /// - Returns: Nil for the icon the app comes with.
     public func colors(_ look: Look) -> IconColors? {
         switch self {
-        case .selancar: nil
+        case .nua: nil
         case .theme: look.colors.blend.map { IconColors($0, amount: look.amount) }
         case .night: .night
         case .paper: .paper

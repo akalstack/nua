@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// What the core says about one chat, as the entries the interface shows.
 ///
@@ -506,7 +506,7 @@ nonisolated struct Transcript: Sendable {
         }
     }
 
-    static func words(_ notice: SelancarAI.Notice) -> String {
+    static func words(_ notice: NuaAI.Notice) -> String {
         switch notice {
         case .shortened: say("Earlier messages were shortened so the chat can go on")
         case .aiChanged(_, let to): say("\(AIModels.name(of: to)) answers from here")

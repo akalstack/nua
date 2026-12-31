@@ -1,6 +1,6 @@
 import AppKit
-import CSelancarBridge
-import SelancarEngine
+import CNuaBridge
+import NuaEngine
 
 /// Our Chromium build. Chromium owns the app's main loop, its tabs, profiles and extensions.
 /// The shell keeps the order of the tabs and Chromium follows it.
@@ -9,7 +9,7 @@ import SelancarEngine
 public final class ChromiumEngine: BrowserEngine {
     /// The tabs of one window. Chromium only borrows the window, so it stays here until it has let go.
     final class Row {
-        let id: SelancarWindowID
+        let id: NuaWindowID
         let window: NSWindow?
         weak var delegate: (any BrowserEngineDelegate)?
         weak var extensionDelegate: (any ExtensionEngineDelegate)?
@@ -23,7 +23,7 @@ public final class ChromiumEngine: BrowserEngine {
         /// What its page shows over the whole screen.
         var fullScreen: ChromiumFullScreen?
 
-        init(id: SelancarWindowID, window: NSWindow?) {
+        init(id: NuaWindowID, window: NSWindow?) {
             self.id = id
             self.window = window
         }
@@ -43,11 +43,11 @@ public final class ChromiumEngine: BrowserEngine {
     public var passwordsChanged: () -> Void = {}
     public var extensionEvent: (ExtensionEvent) -> Void = { _ in }
 
-    let bridge: SelancarEngine
-    let id: SelancarProfileID
+    let bridge: NuaEngine
+    let id: NuaProfileID
     fileprivate let app: Session
     private let isPrivate: Bool
-    private var pages: [SelancarPageID: ChromiumPage] = [:]
+    private var pages: [NuaPageID: ChromiumPage] = [:]
     /// The one used last is the last.
     private var rows: [Row] = []
     /// For pages without a window, when AI looks something up while none is open.
@@ -56,7 +56,7 @@ public final class ChromiumEngine: BrowserEngine {
     /// forward, and the shell answers to that at once.
     private var isListening = false
 
-    fileprivate init(app: Session, bridge: SelancarEngine, id: SelancarProfileID, isPrivate: Bool = false) {
+    fileprivate init(app: Session, bridge: NuaEngine, id: NuaProfileID, isPrivate: Bool = false) {
         (self.app, self.bridge, self.id, self.isPrivate) = (app, bridge, id, isPrivate)
     }
 
@@ -121,7 +121,7 @@ public final class ChromiumEngine: BrowserEngine {
 
     public func setPermission(_ isAllowed: Bool?, _ permission: PagePermission, for site: String) {
         let answer =
-            isAllowed.map { $0 ? SELANCAR_PERMISSION_ALLOW : SELANCAR_PERMISSION_BLOCK } ?? SELANCAR_PERMISSION_ASK
+            isAllowed.map { $0 ? NUA_PERMISSION_ALLOW : NUA_PERMISSION_BLOCK } ?? NUA_PERMISSION_ASK
         whenReady { [bridge, id] in bridge.permission_set(id, site, permission.rawValue, answer) }
     }
 
@@ -194,7 +194,7 @@ public final class ChromiumEngine: BrowserEngine {
     }
 
     public func setMemorySaver(_ level: MemorySaver) {
-        bridge.set_memory_saver(SelancarMemorySaver(UInt32(level.rawValue)))
+        bridge.set_memory_saver(NuaMemorySaver(UInt32(level.rawValue)))
     }
 
     public func recordWork(_ isOn: Bool) { bridge.tasks_record(isOn) }
@@ -253,7 +253,7 @@ public final class ChromiumEngine: BrowserEngine {
     }
 
     func row(_ window: NSWindow) -> Row? { rows.first { $0.window === window } }
-    func row(_ id: SelancarWindowID) -> Row? { rows.first { $0.id == id } }
+    func row(_ id: NuaWindowID) -> Row? { rows.first { $0.id == id } }
 
     public func attach(to window: NSWindow) {
         if let index = rows.firstIndex(where: { $0.window === window }) {
@@ -314,7 +314,7 @@ public final class ChromiumEngine: BrowserEngine {
             let state = page.firstState
             (page.firstURL, page.firstState) = (nil, nil)
             let row = rows.first { row in row.order.contains { $0 === page } } ?? rows.last ?? backstage
-            var id: SelancarPageID = 0
+            var id: NuaPageID = 0
             listen {
                 let isActive = page === row.active
                 if let state {
@@ -378,7 +378,7 @@ public final class ChromiumEngine: BrowserEngine {
     }
 
     private struct RowMessage: Encodable {
-        let order: [SelancarPageID]
+        let order: [NuaPageID]
         let groups: [GroupMessage]
     }
 
@@ -387,7 +387,7 @@ public final class ChromiumEngine: BrowserEngine {
         let name: String
         let color: Int
         let folded: Bool
-        let pages: [SelancarPageID]
+        let pages: [NuaPageID]
     }
 
     /// An extension made something else of them.
@@ -416,7 +416,7 @@ public final class ChromiumEngine: BrowserEngine {
     // MARK: What Chromium reports
 
     fileprivate func opened(
-        _ id: SelancarPageID, in window: SelancarWindowID, opener: SelancarPageID, isActive: Bool, isPeek: Bool
+        _ id: NuaPageID, in window: NuaWindowID, opener: NuaPageID, isActive: Bool, isPeek: Bool
     ) {
         let row = row(window)
         let page = ChromiumPage(engine: self, size: pageSize(in: row))
@@ -432,7 +432,7 @@ public final class ChromiumEngine: BrowserEngine {
         }
     }
 
-    fileprivate func closed(_ id: SelancarPageID) {
+    fileprivate func closed(_ id: NuaPageID) {
         guard let page = pages.removeValue(forKey: id) else { return }
         page.detach()
         // The tabs stay as they were saved.
@@ -441,21 +441,21 @@ public final class ChromiumEngine: BrowserEngine {
     }
 
     /// The tab stays the same for the shell. Only its view is another one.
-    fileprivate func replaced(_ old: SelancarPageID, by new: SelancarPageID) {
+    fileprivate func replaced(_ old: NuaPageID, by new: NuaPageID) {
         guard let page = pages.removeValue(forKey: old) else { return }
         page.detach()
         page.attach(new, in: page.window)
         pages[new] = page
     }
 
-    fileprivate func page(_ id: SelancarPageID) -> ChromiumPage? { pages[id] }
+    fileprivate func page(_ id: NuaPageID) -> ChromiumPage? { pages[id] }
 
-    fileprivate func with(_ id: SelancarPageID, _ body: (ChromiumPage) -> Void) {
+    fileprivate func with(_ id: NuaPageID, _ body: (ChromiumPage) -> Void) {
         guard let page = pages[id] else { return }
         listen { body(page) }
     }
 
-    fileprivate func started(_ download: ChromiumDownload, from id: SelancarPageID) {
+    fileprivate func started(_ download: ChromiumDownload, from id: NuaPageID) {
         listen {
             if let page = pages[id], let delegate = page.delegate {
                 delegate.page(page, didStart: download)
@@ -484,7 +484,7 @@ public final class ChromiumEngine: BrowserEngine {
         listen { for page in pages.values { page.delegate?.page(page, event) } }
     }
 
-    fileprivate func buttonsChanged(in window: SelancarWindowID) {
+    fileprivate func buttonsChanged(in window: NuaWindowID) {
         // Several changes arrive together, for example on every tab switch.
         guard let row = row(window), !row.isButtonUpdatePlanned else { return }
         row.isButtonUpdatePlanned = true
@@ -496,8 +496,8 @@ public final class ChromiumEngine: BrowserEngine {
 }
 
 extension ChromiumEngine: EngineChoices {
-    public func setSpelling(_ isOn: Bool) { choose(SELANCAR_CHOICE_SPELLING, isOn ? 1 : 0) }
-    public func setSmallestText(_ size: Int) { choose(SELANCAR_CHOICE_SMALLEST_TEXT, size) }
+    public func setSpelling(_ isOn: Bool) { choose(NUA_CHOICE_SPELLING, isOn ? 1 : 0) }
+    public func setSmallestText(_ size: Int) { choose(NUA_CHOICE_SMALLEST_TEXT, size) }
 
     public func setSecureNames(_ names: SecureNames) -> Bool {
         switch names {
@@ -507,19 +507,19 @@ extension ChromiumEngine: EngineChoices {
         }
     }
 
-    public func setSecureFirst(_ first: SecureFirst) { choose(SELANCAR_CHOICE_SECURE_FIRST, first.rawValue) }
+    public func setSecureFirst(_ first: SecureFirst) { choose(NUA_CHOICE_SECURE_FIRST, first.rawValue) }
 
-    private func choose(_ choice: SelancarChoice, _ value: Int) {
+    private func choose(_ choice: NuaChoice, _ value: Int) {
         whenReady { [bridge, id] in bridge.profile_choose(id, choice, Int32(value)) }
     }
 
-    public func setBlocksOtherCookies(_ blocks: Bool) { choose(SELANCAR_CHOICE_OTHER_SITES, blocks ? 1 : 0) }
+    public func setBlocksOtherCookies(_ blocks: Bool) { choose(NUA_CHOICE_OTHER_SITES, blocks ? 1 : 0) }
     public func setSitesWithOtherCookies(_ sites: [String]) {
         whenReady { [bridge, id] in bridge.cookies_allow_sites(id, sites.joined(separator: ",")) }
     }
-    public func setAsksNotToSell(_ asks: Bool) { choose(SELANCAR_CHOICE_DO_NOT_SELL, asks ? 1 : 0) }
+    public func setAsksNotToSell(_ asks: Bool) { choose(NUA_CHOICE_DO_NOT_SELL, asks ? 1 : 0) }
     public func setEnergySaver(_ saver: EngineEnergySaver) {
-        bridge.energy_saver_set(SelancarEnergySaver(UInt32(saver.rawValue)))
+        bridge.energy_saver_set(NuaEnergySaver(UInt32(saver.rawValue)))
     }
     public func setLinkOpeners(_ openers: [String: String]) {
         guard let json = try? JSONEncoder().encode(openers) else { return }
@@ -571,18 +571,18 @@ extension ChromiumEngine {
         isWhole: @escaping @Sendable () -> Bool, ready: @escaping (ChromiumEngine) -> Void
     ) -> Int32 {
         guard let library, let handle = dlopen(library, RTLD_NOW | RTLD_LOCAL | RTLD_FIRST),
-            let main = dlsym(handle, "SelancarMain"), let table = dlsym(handle, "SelancarGetEngine")
+            let main = dlsym(handle, "NuaMain"), let table = dlsym(handle, "NuaGetEngine")
         else {
             NSLog("Could not load Chromium: \(dlerror().map { String(cString: $0) } ?? "not found")")
             return 1
         }
         let start = unsafeBitCast(
             main,
-            to: (@convention(c) (Int32, UnsafePointer<UnsafePointer<CChar>?>?, UnsafePointer<SelancarClient>?) -> Int32).self)
+            to: (@convention(c) (Int32, UnsafePointer<UnsafePointer<CChar>?>?, UnsafePointer<NuaClient>?) -> Int32).self)
         // Chromium keeps crashes in the person's folder, wherever its other data is. This is its own way to say another place.
         if isApart { setenv("BREAKPAD_DUMP_LOCATION", folder.appending(path: "Crashpad").path(percentEncoded: false), 1) }
         let session = Session(
-            table: unsafeBitCast(table, to: (@convention(c) () -> UnsafePointer<SelancarEngine>?).self), first: profile,
+            table: unsafeBitCast(table, to: (@convention(c) () -> UnsafePointer<NuaEngine>?).self), first: profile,
             isWhole: isWhole, ready: ready)
         var client = session.client()
         // It stays for as long as the app runs.
@@ -603,11 +603,11 @@ extension ChromiumEngine {
 /// Receives Chromium's calls and hands them to the engine of the profile they are about. C functions cannot capture, so
 /// each finds this through its context.
 private final class Session {
-    private let table: @convention(c) () -> UnsafePointer<SelancarEngine>?
+    private let table: @convention(c) () -> UnsafePointer<NuaEngine>?
     private let first: String
     private let ready: (ChromiumEngine) -> Void
-    private var bridge: SelancarEngine?
-    private var engines: [SelancarProfileID: ChromiumEngine] = [:]
+    private var bridge: NuaEngine?
+    private var engines: [NuaProfileID: ChromiumEngine] = [:]
     /// Not with their engines: the one of a private window is gone before its last file ends.
     private var downloads: [UInt64: ChromiumDownload] = [:]
     var quitAsked: (Bool) -> Void = { _ in }
@@ -616,7 +616,7 @@ private final class Session {
     private let isWhole: @Sendable () -> Bool
 
     init(
-        table: @escaping @convention(c) () -> UnsafePointer<SelancarEngine>?, first: String,
+        table: @escaping @convention(c) () -> UnsafePointer<NuaEngine>?, first: String,
         isWhole: @escaping @Sendable () -> Bool,
         ready: @escaping (ChromiumEngine) -> Void
     ) {
@@ -627,7 +627,7 @@ private final class Session {
     }
 
     private func start() {
-        guard let bridge = table()?.pointee, bridge.version == SELANCAR_BRIDGE_VERSION else {
+        guard let bridge = table()?.pointee, bridge.version == NUA_BRIDGE_VERSION else {
             fatalError("The Chromium in this app does not match it. Build both from the same commit.")
         }
         self.bridge = bridge
@@ -636,7 +636,7 @@ private final class Session {
 
     func engine(folder: String) -> ChromiumEngine { engine(id: bridge!.profile_open(folder), isPrivate: false) }
 
-    func engine(id: SelancarProfileID, isPrivate: Bool) -> ChromiumEngine {
+    func engine(id: NuaProfileID, isPrivate: Bool) -> ChromiumEngine {
         if let known = engines[id] { return known }
         let engine = ChromiumEngine(app: self, bridge: bridge!, id: id, isPrivate: isPrivate)
         engines[id] = engine
@@ -655,7 +655,7 @@ private final class Session {
         Unmanaged<Session>.fromOpaque(context!).takeUnretainedValue()
     }
 
-    private func changed(_ news: SelancarDownload, in profile: SelancarProfileID) {
+    private func changed(_ news: NuaDownload, in profile: NuaProfileID) {
         if downloads[news.id] == nil, !news.isOver, let bridge, let engine = engines[profile] {
             let download = ChromiumDownload(news, bridge: bridge)
             downloads[news.id] = download
@@ -667,25 +667,25 @@ private final class Session {
     }
 
     private let sharing = ChromiumSharing()
-    private func page(_ id: SelancarPageID) -> ChromiumPage? { engines.values.lazy.compactMap { $0.page(id) }.first }
+    private func page(_ id: NuaPageID) -> ChromiumPage? { engines.values.lazy.compactMap { $0.page(id) }.first }
 
-    private static func page(_ context: UnsafeMutableRawPointer?, _ id: SelancarPageID, _ body: (ChromiumPage) -> Void) {
+    private static func page(_ context: UnsafeMutableRawPointer?, _ id: NuaPageID, _ body: (ChromiumPage) -> Void) {
         for engine in from(context).engines.values where engine.page(id) != nil { return engine.with(id, body) }
     }
 
-    private static func tell(_ context: UnsafeMutableRawPointer?, _ id: SelancarPageID, _ event: PasswordEvent) {
+    private static func tell(_ context: UnsafeMutableRawPointer?, _ id: NuaPageID, _ event: PasswordEvent) {
         page(context, id) { $0.delegate?.page($0, event) }
     }
 
     private static func window(
-        _ context: UnsafeMutableRawPointer?, _ id: SelancarWindowID, _ body: (ChromiumEngine, ChromiumEngine.Row) -> Void
+        _ context: UnsafeMutableRawPointer?, _ id: NuaWindowID, _ body: (ChromiumEngine, ChromiumEngine.Row) -> Void
     ) {
         for engine in from(context).engines.values { if let row = engine.row(id) { return body(engine, row) } }
     }
 
-    func client() -> SelancarClient {
-        var client = SelancarClient()
-        client.version = SELANCAR_BRIDGE_VERSION
+    func client() -> NuaClient {
+        var client = NuaClient()
+        client.version = NUA_BRIDGE_VERSION
         client.context = Unmanaged.passUnretained(self).toOpaque()
         client.app_is_whole = { Session.from($0).isWhole() }
         client.ready = { Session.from($0).start() }
@@ -724,7 +724,7 @@ private final class Session {
         client.page_comes_forward = { Session.page($0, $1) { $0.delegate?.pageComesForward($0) } }
         client.page_wanted = { context, profile, address, request in
             let session = Session.from(context)
-            let give = { (id: SelancarPageID) in if !session.isQuitting { session.bridge?.page_give(request, id) } }
+            let give = { (id: NuaPageID) in if !session.isQuitting { session.bridge?.page_give(request, id) } }
             guard let engine = session.engines[profile], let address, let url = URL(string: String(cString: address)) else {
                 return give(0)
             }
@@ -749,8 +749,8 @@ private final class Session {
             guard let extensionID else { return }
             let driving: ExtensionDriving? =
                 switch state {
-                case SELANCAR_DRIVING_BEGAN: .began
-                case SELANCAR_DRIVING_WANTED: .wanted
+                case NUA_DRIVING_BEGAN: .began
+                case NUA_DRIVING_WANTED: .wanted
                 default: nil
                 }
             let driver = PageDriver(
@@ -775,7 +775,7 @@ private final class Session {
         client.page_asks = { context, id, question, kind, url, text in
             let session = Session.from(context)
             guard let page = session.engines.values.lazy.compactMap({ $0.page(id) }).first else {
-                session.bridge?.page_answer(question, SELANCAR_ANSWER_NONE)
+                session.bridge?.page_answer(question, NUA_ANSWER_NONE)
                 return
             }
             page.asked(
@@ -828,10 +828,10 @@ private final class Session {
             let rows = (0..<Int(count)).compactMap { items?[$0] }.map {
                 let kind: PasswordSuggestions.Row.Kind =
                     switch $0.kind {
-                    case SELANCAR_SUGGESTION_PASSKEY: .passkey
-                    case SELANCAR_SUGGESTION_ADDRESS: .address
-                    case SELANCAR_SUGGESTION_CARD: .card
-                    case SELANCAR_SUGGESTION_CHOICE: .choice
+                    case NUA_SUGGESTION_PASSKEY: .passkey
+                    case NUA_SUGGESTION_ADDRESS: .address
+                    case NUA_SUGGESTION_CARD: .card
+                    case NUA_SUGGESTION_CHOICE: .choice
                     default: .password
                     }
                 return PasswordSuggestions.Row(name: String(cString: $0.name), kind: kind, detail: String(cString: $0.detail))
@@ -852,7 +852,7 @@ private final class Session {
         }
         client.form_asks = { context, page, id, kind, isUpdate, text in
             let question = FormQuestion(
-                id: id, kind: kind == SELANCAR_FORM_CARD ? .card : .address, isUpdate: isUpdate,
+                id: id, kind: kind == NUA_FORM_CARD ? .card : .address, isUpdate: isUpdate,
                 lines: String(cString: text!).split(separator: "\n").map(String.init))
             Session.tell(context, page, .asksForm(question))
         }

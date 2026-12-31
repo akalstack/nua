@@ -1,9 +1,9 @@
 /// What the person removed as long as Undo can bring it back: out of sight, and not deleted yet. The names are saved, so
-/// what was left like that when Selancar ended is deleted at the next start, and never comes back by itself.
+/// what was left like that when Nua ended is deleted at the next start, and never comes back by itself.
 struct Leaving {
     private let key: String
     private(set) var ids: Set<String> = []
-    /// From the last time Selancar ran.
+    /// From the last time Nua ran.
     private var left: Set<String>
 
     init(_ key: String) {

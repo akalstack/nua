@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// What a person is asked to paste, and where they make one. The Gallery, a card in a chat and Settings all show it with

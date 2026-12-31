@@ -28,16 +28,16 @@ extension PageScript {
     static let around = call("return JSON.stringify($.around(index, x, y, isFree));")
     /// For a moment, no press reaches this frame. It is not the one that is meant.
     static let hold = """
-        globalThis.selancarHold?.();
+        globalThis.nuaHold?.();
         const kinds = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
         const stop = event => { if (event.isTrusted) { event.preventDefault(); event.stopImmediatePropagation(); } };
         kinds.forEach(kind => addEventListener(kind, stop, true));
         const end = () => { kinds.forEach(kind => removeEventListener(kind, stop, true)); clearTimeout(timer); };
         const timer = setTimeout(end, 1500);
-        globalThis.selancarHold = end;
+        globalThis.nuaHold = end;
         return '';
         """
-    static let release = "globalThis.selancarHold?.(); return '';"
+    static let release = "globalThis.nuaHold?.(); return '';"
 
     static let inputTools = #"""
         // MARK: Real presses and keys

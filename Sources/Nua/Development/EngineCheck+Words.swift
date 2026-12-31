@@ -1,7 +1,7 @@
 import AppKit
 import PDFKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// What a page says in its sound and its pictures, and the page as a file: live captions, Copy Text from Picture, PDF.
 extension EngineCheck {

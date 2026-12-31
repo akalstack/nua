@@ -1,5 +1,5 @@
 import AVFoundation
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The person's own camera and microphone, before a site gets anything from them. It never starts by itself and never
@@ -10,7 +10,7 @@ final class DevicePreview {
     private(set) var level: CGFloat = 0
     private(set) var hasPicture = false
     @ObservationIgnored let session = AVCaptureSession()
-    @ObservationIgnored private let work = DispatchQueue(label: "selancar.preview")
+    @ObservationIgnored private let work = DispatchQueue(label: "nua.preview")
     @ObservationIgnored private var sound: AVCaptureAudioDataOutput?
     @ObservationIgnored private var listening: Task<Void, Never>?
 

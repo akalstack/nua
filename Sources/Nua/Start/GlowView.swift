@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The quiet light under the input. It grows a little with focus and typing, and goes down with the input when a

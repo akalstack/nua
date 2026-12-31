@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Finds out which color a page has at its upper edge: when it is drawn for the first time, a few times while it loads, and
 /// when it says that its ground is another one. Scrolling is no reason to look.

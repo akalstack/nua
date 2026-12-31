@@ -1,11 +1,11 @@
 import Foundation
-import SelancarCore
+import NuaCore
 
-/// Where Selancar keeps its files.
+/// Where Nua keeps its files.
 enum AppFolders {
     /// Tests and measurements have one of their own, and it is gone when they end.
     private static let scratch = FileManager.default.temporaryDirectory.appending(
-        path: "\(LaunchOptions.isCommand ? commandName : "selancar-scratch-")\(ProcessInfo.processInfo.processIdentifier)",
+        path: "\(LaunchOptions.isCommand ? commandName : "nua-scratch-")\(ProcessInfo.processInfo.processIdentifier)",
         directoryHint: .isDirectory)
 
     private nonisolated static let commandName = OldName.commandFolder
@@ -19,7 +19,7 @@ enum AppFolders {
         }
     }
 
-    /// Only `startSelancar` says so. Everything else that has this code in it, such as a test, never gets near what the person
+    /// Only `startNua` says so. Everything else that has this code in it, such as a test, never gets near what the person
     /// has, no matter what it does first.
     static var isTheApp = false
 
@@ -37,9 +37,9 @@ enum AppFolders {
         return usesScratch ? scratch : .applicationSupportDirectory.appending(path: name, directoryHint: .isDirectory)
     }
 
-    /// Where the Selancar that is open has its data, for a command that asks it something. Nothing in there is read.
-    static var ofOpenSelancar: URL {
-        if LaunchOptions.takesAll, let other = ProcessInfo.processInfo.environment["SELANCAR_OPEN_DATA"] {
+    /// Where the Nua that is open has its data, for a command that asks it something. Nothing in there is read.
+    static var ofOpenNua: URL {
+        if LaunchOptions.takesAll, let other = ProcessInfo.processInfo.environment["NUA_OPEN_DATA"] {
             return URL(filePath: other)
         }
         return .applicationSupportDirectory.appending(path: name, directoryHint: .isDirectory)

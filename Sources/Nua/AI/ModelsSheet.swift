@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// Every model of one AI: which are listed, in which order and under which name, and those that were added by their ID.

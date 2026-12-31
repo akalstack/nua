@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// The reader view: the article of a page, in the same tab. The page itself waits behind it and is not loaded again.
 extension BrowserStore {

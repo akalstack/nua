@@ -1,6 +1,6 @@
-import SelancarCore
+import NuaCore
 
-/// Why Selancar did not sign in. AI reads it too, so there is no name of the person in it.
+/// Why Nua did not sign in. AI reads it too, so there is no name of the person in it.
 enum SignInProblem: Error, Equatable {
     case off, notSecure, noForm, newPassword, hidden, sendsElsewhere, short, changed, notThere, notTaken, tooOften, otherWay,
         closed, unclear

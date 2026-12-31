@@ -1,6 +1,6 @@
 import Foundation
 
-/// Steps that Selancar repeats on a site, without AI. A list that a person can read and change.
+/// Steps that Nua repeats on a site, without AI. A list that a person can read and change.
 public struct Macro: Codable, Identifiable, Equatable, Sendable {
     public typealias ID = UUID
 
@@ -11,7 +11,7 @@ public struct Macro: Codable, Identifiable, Equatable, Sendable {
     }
     public enum Origin: Codable, Equatable, Sendable {
         case own, ai
-        /// One that comes with Selancar.
+        /// One that comes with Nua.
         case ready(String)
     }
     /// Something that is asked for before it begins.

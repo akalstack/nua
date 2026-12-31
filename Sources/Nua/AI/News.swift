@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import UserNotifications
 
@@ -32,7 +32,7 @@ enum News {
         }
     }
 
-    /// Whether a line in a window would be seen. Selancar can also be the app in front without any window.
+    /// Whether a line in a window would be seen. Nua can also be the app in front without any window.
     static var isInFront: @MainActor () -> Bool = {
         LaunchOptions.usesScratch
             || NSApp.isActive && NSApp.windows.contains { $0 is BrowserWindow && $0.occlusionState.contains(.visible) }
@@ -68,7 +68,7 @@ enum News {
     final class Clicks: NSObject, UNUserNotificationCenterDelegate {
         weak var center: WindowCenter?
         private weak var engine: (any UNUserNotificationCenterDelegate)?
-        /// Clicks on a website's notification that came before the engine listened, as when a click starts Selancar.
+        /// Clicks on a website's notification that came before the engine listened, as when a click starts Nua.
         private var early: [(any UNUserNotificationCenterDelegate) -> Void] = []
 
         /// Chromium calls this by its name, see mac_notification_service_un.mm.
@@ -101,7 +101,7 @@ enum News {
             if let engine { click(engine) } else { early.append(click) }
         }
 
-        /// A site's shows also while Selancar is in front, as in other browsers. Selancar's own are only sent when no
+        /// A site's shows also while Nua is in front, as in other browsers. Nua's own are only sent when no
         /// window would show them.
         nonisolated func userNotificationCenter(
             _: UNUserNotificationCenter, willPresent _: UNNotification,
@@ -118,7 +118,7 @@ enum News {
 }
 
 extension ShellModel {
-    /// Allowing a site is not enough: macOS has its own yes for all of Selancar.
+    /// Allowing a site is not enough: macOS has its own yes for all of Nua.
     func siteMayNotify() {
         Task {
             guard await News.mayNotify() == false else { return }

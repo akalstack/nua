@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Pages in other languages, translated by the macOS of this Mac. The pages are made up.
 extension EngineCheck {

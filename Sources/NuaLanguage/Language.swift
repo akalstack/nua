@@ -53,7 +53,7 @@ public struct Language: Sendable {
 
     public static let english = Language(code: "en", name: "English", texts: [:], plural: .one)
 
-    /// Chosen once, before the first window: a text that was made stays as it is until Selancar starts again.
+    /// Chosen once, before the first window: a text that was made stays as it is until Nua starts again.
     public nonisolated(unsafe) static var current = english
 
     /// - Parameter region: Whose way to write dates and numbers. Fixed, so that a test finds the same on every Mac; the

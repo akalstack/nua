@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 extension BrowserHands {
     /// Loads a page that nobody sees, takes its text and throws it away. No AI is asked, and nothing is pressed.

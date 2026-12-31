@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// A diagram in an answer. While AI writes it, one quiet line stands in its place, and then it is there as a whole.

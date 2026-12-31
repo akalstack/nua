@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// The words of a skill, or an old and a new text beside each other. What changed is marked with a sign and not with
@@ -129,7 +129,7 @@ struct SkillPowers: View {
     }
 }
 
-/// Things from elsewhere say so until somebody at Selancar has read them.
+/// Things from elsewhere say so until somebody at Nua has read them.
 struct NotReviewed: View {
     var body: some View {
         Text(say("Not reviewed")).words(11, .semibold).foregroundStyle(Theme.warning)

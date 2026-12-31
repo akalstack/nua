@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Over the page: find, saving a password and the rest in its right corner, what a site asks for below its icon, and a
@@ -359,7 +359,7 @@ private struct FindBar: View {
 }
 
 /// The page waits for the answer. It is never given by a key that was meant for the page. Both answers look the same:
-/// Selancar does not say which one is right.
+/// Nua does not say which one is right.
 private struct QuestionCard: View {
     let shell: ShellModel
     let question: SiteQuestion
@@ -372,7 +372,7 @@ private struct QuestionCard: View {
 
     var body: some View {
         PageCard(title: question.name, detail: Self.detail(question), help: question.site, cutsTitle: .head) {
-            // The site asks, and not Selancar.
+            // The site asks, and not Nua.
             if let icon {
                 SitePicture(icon: icon, size: 32)
             } else {

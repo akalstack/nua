@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// A small window over the person's own page, with the part of AI's page that tests whether a person is there. It is the

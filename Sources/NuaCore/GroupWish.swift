@@ -18,7 +18,7 @@ public struct GroupWish: Equatable, Sendable {
     }
 }
 
-/// Extensions know nine colors by their numbers, Selancar has eight.
+/// Extensions know nine colors by their numbers, Nua has eight.
 extension TabGroup.Color {
     public var engineNumber: Int {
         switch self {

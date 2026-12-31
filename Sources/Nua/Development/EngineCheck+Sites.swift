@@ -1,7 +1,7 @@
 import AVFoundation
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// What sites with calls, video, papers and passkeys need. The camera and the microphone are pretend ones, and only the
 /// page itself is ever shared.
@@ -243,7 +243,7 @@ extension EngineCheck {
         check(
             "what goes wrong in a page is kept for whoever asks",
             await eventually {
-                await self.say("return JSON.stringify(globalThis.selancarTrouble || [])", self.page).contains("low tide")
+                await self.say("return JSON.stringify(globalThis.nuaTrouble || [])", self.page).contains("low tide")
             })
 
         store.space.engine.choices?.setSmallestText(20)

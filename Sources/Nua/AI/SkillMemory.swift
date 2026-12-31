@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Where the skills of a profile worked last. Kept only on this Mac, and deleted together with the history.
 @Observable

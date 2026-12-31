@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Several tasks chosen at once in the list, as tabs are. No chat opens by it.

@@ -1,6 +1,6 @@
-import CSelancarBridge
+import CNuaBridge
 import Foundation
-import SelancarEngine
+import NuaEngine
 
 extension ChromiumPage: @MainActor FormPage {
     func reply(_ yes: Bool, to question: FormQuestion.ID) { bridge.form_answer(question, yes) }
@@ -9,10 +9,10 @@ extension ChromiumPage: @MainActor FormPage {
 extension ChromiumPage: @MainActor SheetPage {
     func reply(_ answer: PageSheet.Answer, to sheet: UInt64) {
         switch answer {
-        case .row(let index): bridge.sheet_act(sheet, SELANCAR_SHEET_CHOOSE, Int32(index), "")
-        case .accept(let text): bridge.sheet_act(sheet, SELANCAR_SHEET_ACCEPT, -1, text.value)
-        case .other: bridge.sheet_act(sheet, SELANCAR_SHEET_OTHER, -1, "")
-        case .cancel: bridge.sheet_act(sheet, SELANCAR_SHEET_CANCEL, -1, "")
+        case .row(let index): bridge.sheet_act(sheet, NUA_SHEET_CHOOSE, Int32(index), "")
+        case .accept(let text): bridge.sheet_act(sheet, NUA_SHEET_ACCEPT, -1, text.value)
+        case .other: bridge.sheet_act(sheet, NUA_SHEET_OTHER, -1, "")
+        case .cancel: bridge.sheet_act(sheet, NUA_SHEET_CANCEL, -1, "")
         }
     }
 }

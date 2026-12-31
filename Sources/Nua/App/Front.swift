@@ -1,6 +1,6 @@
 import AppKit
 
-/// How Selancar comes in front of other apps. Since macOS 14 no app can do that by itself: it asks, and macOS says yes where
+/// How Nua comes in front of other apps. Since macOS 14 no app can do that by itself: it asks, and macOS says yes where
 /// the person just did something for it. An app that is opened from the Dock, Finder, Spotlight or by a link comes to the
 /// front without asking, if it is a usual app from its first moment. So it is one, and only a start that nobody sees is not.
 enum Front {

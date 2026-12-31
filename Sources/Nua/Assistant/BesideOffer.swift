@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Two pages that belong together, offered below an answer. Nothing moves before the click.

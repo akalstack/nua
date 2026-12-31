@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The name of a group. A click folds it, a double click changes its name, and dragging it moves the group.

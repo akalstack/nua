@@ -1,6 +1,6 @@
 import AppKit
 import Network
-import SelancarEngine
+import NuaEngine
 import WebKit
 
 /// The temporary engine, until Chromium is ready.
@@ -465,8 +465,8 @@ final class PageWebView: WKWebView {
 private enum TroubleWatch {
     static func install(in controller: WKUserContentController) {
         let script = """
-            if (!globalThis.selancarTrouble) {
-              const kept = globalThis.selancarTrouble = [];
+            if (!globalThis.nuaTrouble) {
+              const kept = globalThis.nuaTrouble = [];
               const add = (kind, what, detail) => { if (kept.length < 30) kept.push({ kind, what: String(what || ''), detail: String(detail || '') }); };
               addEventListener('error', e => {
                 if (e.target && e.target !== window) add('file', e.target.src || e.target.href, e.target.tagName.toLowerCase());
@@ -477,18 +477,18 @@ private enum TroubleWatch {
             }
             """
         controller.addUserScript(
-            WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .selancar))
+            WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .nua))
     }
 
     static func note(_ status: Int, on webView: WKWebView) {
-        let script = "globalThis.selancarTrouble?.unshift({ kind: 'page', what: location.href, detail: '\(status)' })"
-        webView.evaluateJavaScript(script, in: nil, in: .selancar)
+        let script = "globalThis.nuaTrouble?.unshift({ kind: 'page', what: location.href, detail: '\(status)' })"
+        webView.evaluateJavaScript(script, in: nil, in: .nua)
     }
 }
 
 /// Tells a page when the site changed its icon. Some show unread messages that way.
 private final class IconWatch: NSObject, WKScriptMessageHandler {
-    private static let name = "selancarIcon"
+    private static let name = "nuaIcon"
 
     static func install(in controller: WKUserContentController) {
         controller.add(IconWatch(), contentWorld: .defaultClient, name: name)
@@ -496,8 +496,8 @@ private final class IconWatch: NSObject, WKScriptMessageHandler {
 
     static func start(on webView: WKWebView) {
         let script = """
-            if (window.selancarWatches) return;
-            window.selancarWatches = true;
+            if (window.nuaWatches) return;
+            window.nuaWatches = true;
             const icons = () => [...document.querySelectorAll('link[rel~="icon"]')].map(l => l.href).join(' ');
             let last = icons();
             new MutationObserver(() => {
@@ -516,7 +516,7 @@ private final class IconWatch: NSObject, WKScriptMessageHandler {
 extension WebKitPage: PageActions {
     func run(_ script: String, _ values: [String: any Sendable]) async throws -> String? {
         do {
-            return try await webView.callAsyncJavaScript(script, arguments: values, contentWorld: .selancar) as? String
+            return try await webView.callAsyncJavaScript(script, arguments: values, contentWorld: .nua) as? String
         } catch let error as WKError where error.code == .javaScriptExceptionOccurred {
             throw PageScriptError(message: error.userInfo["WKJavaScriptExceptionMessage"] as? String ?? "")
         }
@@ -545,8 +545,8 @@ private nonisolated final class NoOtherAddress: NoProxyQuestions, @unchecked Sen
 }
 
 extension WKContentWorld {
-    /// Apart from the page and from other parts of Selancar that look at pages.
-    fileprivate static let selancar = WKContentWorld.world(name: "selancar")
+    /// Apart from the page and from other parts of Nua that look at pages.
+    fileprivate static let nua = WKContentWorld.world(name: "nua")
 }
 
 extension URLSession {

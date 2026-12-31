@@ -1,7 +1,7 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
-import SelancarAI
+import NuaCore
+import NuaEngine
+import NuaAI
 
 /// Starts macros on one page without a click: when it opens, and when something appears. A page without such a macro has
 /// none of these, and nothing is added to it.

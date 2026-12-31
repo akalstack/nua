@@ -44,7 +44,7 @@ enum FadePace {
 /// screen, because the older movement goes on underneath and dies out. Nothing has to be measured, so this
 /// also holds when the main thread was blocked in between.
 extension NSView {
-    private static let prefix = "selancar."
+    private static let prefix = "nua."
     private static var count = 0
 
     /// - Parameter shift: How far the content seemed to move because it was laid out anew. The layer starts

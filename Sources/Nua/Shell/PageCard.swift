@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// A small card over the page that waits for an answer: what a site asks for, a password to save, an extension to add.
@@ -64,7 +64,7 @@ enum PageCardSize {
     }
 }
 
-/// The sign of a card that Selancar itself shows, and not a site.
+/// The sign of a card that Nua itself shows, and not a site.
 struct PageCardSign: View {
     let symbol: String
 

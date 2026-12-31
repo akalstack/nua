@@ -28,7 +28,7 @@ public struct ProfileList: Equatable, Sendable, Codable {
     /// Sites that always open in one profile, by their name.
     public private(set) var sites: [String: Profile.ID] = [:]
 
-    /// The one Selancar started with, also after it was removed.
+    /// The one Nua started with, also after it was removed.
     private let original: Profile.ID
 
     public init() {

@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Several forms, each in a line: its site, what it is about, and how it stands. A line opens to exactly what stands in the

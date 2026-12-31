@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -241,10 +241,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if center.startsAgain { AppLanguage.openAgain() }
     }
 
-    /// Selancar decides itself, because it may go on without one.
+    /// Nua decides itself, because it may go on without one.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
-    /// Selancar was opened again, from the Dock, Finder or Spotlight.
+    /// Nua was opened again, from the Dock, Finder or Spotlight.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         guard center.background.isActive else { return true }
         center.background.open(nil)

@@ -1,7 +1,7 @@
 import Foundation
 import ImageIO
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Asks Wikimedia Commons, after the person chose it. No cookies and nothing about the person goes along.
 nonisolated enum FreePictures {

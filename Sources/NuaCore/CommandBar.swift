@@ -18,7 +18,7 @@ public struct CommandBarItem: Identifiable, Equatable, Sendable {
         case moveToGroup(TabGroup.ID)
         case openSettings(SettingsPlace)
         case searchWith(SearchEngine)
-        /// One that Selancar suggests. The row also has a way to refuse it.
+        /// One that Nua suggests. The row also has a way to refuse it.
         case addQuickLink(QuickLink)
         /// A question about the page of a code.
         case askAbout(QuickLinkMatch, String)
@@ -365,7 +365,7 @@ public enum CommandBar {
         return recent.lazy.compactMap { id in open.first { $0.id == id } }.first ?? open.first
     }
 
-    /// "selancar, Google" and "selancar, Ask AI".
+    /// "surfing, Google" and "surfing, Ask AI".
     private static func row(to destination: Destination, _ query: String, in sources: Sources) -> CommandBarItem {
         if case .open(let url) = destination, let tab = tab(showing: url, in: sources) {
             return CommandBarItem(

@@ -1,4 +1,4 @@
-import SelancarEngine
+import NuaEngine
 
 /// When a page has something to show. Until then a new tab keeps its ground, so nothing white or empty comes in between.
 extension PageModel {

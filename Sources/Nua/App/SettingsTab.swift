@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// What Settings shows. It belongs to the tab, so what is typed is still there when the tab comes back into view.
@@ -144,7 +144,7 @@ extension ShellModel {
         stage?.focusPage()
     }
 
-    /// A link on that page led to something that Selancar does itself. The page stays where it was.
+    /// A link on that page led to something that Nua does itself. The page stays where it was.
     /// - Returns: False for every other address.
     func leadsToSettings(_ tab: TabID, _ url: URL) -> Bool {
         guard let place = EngineSettingsAddress.place(in: url), store.tabs[tab]?.task == nil else { return false }

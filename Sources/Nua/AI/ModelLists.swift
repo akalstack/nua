@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// Which models of each AI are listed, in which order and under which name. The rule is `ModelChoices`.

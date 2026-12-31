@@ -1,8 +1,8 @@
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
-/// What can be in the panel: Selancar's AI, then every extension that has a page for it. It stands in the head of whatever
+/// What can be in the panel: Nua's AI, then every extension that has a page for it. It stands in the head of whatever
 /// is open, in the same place. Nobody without such an extension sees it.
 struct PanelSwitcher: View {
     let shell: ShellModel

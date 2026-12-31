@@ -1,3 +1,3 @@
-import Selancar
+import Nua
 
-startSelancar()
+startNua()

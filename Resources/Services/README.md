@@ -1,6 +1,6 @@
 # Icons of services
 
-These icons are trademarks of their owners. Selancar uses them only to show which service something works with, unchanged and in their own colors. They do not mean that the owners support or approve Selancar.
+These icons are trademarks of their owners. Nua uses them only to show which service something works with, unchanged and in their own colors. They do not mean that the owners support or approve Nua.
 
 They ship with the app, so nothing is loaded to show them. A connector gets one only when its address is letter for letter the one in the Gallery. Otherwise it has its own picture or its first letter.
 

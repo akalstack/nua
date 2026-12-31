@@ -1,6 +1,6 @@
 import Foundation
 
-/// What runs in a page to find its article, and in the reader to show it. All of it stays in Selancar's own world.
+/// What runs in a page to find its article, and in the reader to show it. All of it stays in Nua's own world.
 nonisolated enum ReaderScript {
     /// An article as the page had it when it was taken. `html` holds only what `take` allows.
     struct Article: Codable, Equatable, Sendable {
@@ -36,7 +36,7 @@ nonisolated enum ReaderScript {
     static let spokenHere =
         speaker + """
 
-            const main = document.querySelector('main[data-selancar-reader] > div');
+            const main = document.querySelector('main[data-nua-reader] > div');
             if (!main) return '';
             return tell(document.title, document.documentElement.lang, main);
             """
@@ -54,13 +54,13 @@ nonisolated enum ReaderScript {
     static let markSpoken =
         speaker + """
 
-            CSS.highlights.delete('selancar-spoken');
-            const main = document.querySelector('main[data-selancar-reader] > div'), nodes = main && spoken(main)[block]?.nodes;
+            CSS.highlights.delete('nua-spoken');
+            const main = document.querySelector('main[data-nua-reader] > div'), nodes = main && spoken(main)[block]?.nodes;
             if (!nodes) return '';
             const range = new Range();
             range.setStart(nodes[0], 0);
             range.setEnd(nodes.at(-1), nodes.at(-1).data.length);
-            CSS.highlights.set('selancar-spoken', new Highlight(range));
+            CSS.highlights.set('nua-spoken', new Highlight(range));
             const box = range.getBoundingClientRect();
             if (box.top < 40 || box.bottom > innerHeight - 40) {
               const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -301,9 +301,9 @@ nonisolated enum ReaderScript {
     private static let shower = #"""
         const restyle = look => { for (const name in look) document.documentElement.style.setProperty(name, look[name]); };
         const show = async (article, look) => {
-          const main = document.querySelector('main[data-selancar-reader]');
+          const main = document.querySelector('main[data-nua-reader]');
           if (!main) return '';
-          if (main.dataset.selancarReader === 'full') return 'yes';
+          if (main.dataset.nuaReader === 'full') return 'yes';
           restyle(look);
           document.title = article.title;
           document.documentElement.lang = article.language;
@@ -340,7 +340,7 @@ nonisolated enum ReaderScript {
             end.append(link);
             main.append(end);
           }
-          main.dataset.selancarReader = 'full';
+          main.dataset.nuaReader = 'full';
           if (article.place) {
             const blocks = [...body.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, pre, blockquote, td')];
             const block = blocks.find(b => b.textContent.replace(/\s+/g, ' ').trim().startsWith(article.place));
@@ -357,7 +357,7 @@ nonisolated enum ReaderScript {
         <meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title></title>
         <style>
         :root { color-scheme: light dark; background: var(--ground); color: var(--ink); scroll-padding-top: 24px }
-        ::selection, ::highlight(selancar-spoken) { background: var(--selection) }
+        ::selection, ::highlight(nua-spoken) { background: var(--selection) }
         body { margin: 0; font: var(--size)/1.65 var(--font); overflow-wrap: break-word; -webkit-font-smoothing: antialiased }
         main { max-width: var(--width); margin: 0 auto; padding: 56px 28px 96px }
         header { margin-bottom: 2em }
@@ -383,6 +383,6 @@ nonisolated enum ReaderScript {
         hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0 }
         footer { border-top: 1px solid var(--line); margin-top: 3em; padding-top: 1.2em; font-size: .9em }
         @media print { main { max-width: none; padding: 0 } :root { background: none; color: #000 } }
-        </style></head><body><main data-selancar-reader></main></body></html>
+        </style></head><body><main data-nua-reader></main></body></html>
         """#
 }

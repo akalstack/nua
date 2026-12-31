@@ -40,6 +40,6 @@ public enum SecureFirst: Int, CaseIterable, Sendable {
 /// few characters of a fingerprint of its address go to Google, which many addresses share.
 public enum SafeBrowsing {
     /// From the settings of the build. Empty when it has none, and then nothing can be warned of.
-    public static let key = Bundle.main.object(forInfoDictionaryKey: "SelancarSafeBrowsingKey") as? String ?? ""
+    public static let key = Bundle.main.object(forInfoDictionaryKey: "NuaSafeBrowsingKey") as? String ?? ""
     public static var hasKey: Bool { !key.isEmpty }
 }

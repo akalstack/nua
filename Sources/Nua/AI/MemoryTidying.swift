@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// Memory that tidies itself. The core decides what of an answer holds, here is only when and who is asked.

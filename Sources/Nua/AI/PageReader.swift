@@ -1,5 +1,5 @@
 import Foundation
-import SelancarAI
+import NuaAI
 
 /// Turns what `PageScript` says into what the core asks for, and back. Pages can be large, so none of this
 /// happens on the main thread.

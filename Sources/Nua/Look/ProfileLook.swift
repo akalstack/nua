@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// How a profile looks, for all its windows. A change shows at once and is kept in the folder of the profile.
 @Observable
@@ -59,7 +59,7 @@ final class ProfileLook {
         pictures = url.map {
             OwnPictures(folder: $0.deletingLastPathComponent().appending(path: "Pictures", directoryHint: .isDirectory))
         }
-        let plain = isPrivate ? Look.privatePalette : .selancar
+        let plain = isPrivate ? Look.privatePalette : .nua
         let palette = DisplayNeeds.shared.reducesTransparency ? plain.solid() : plain
         self.palette = palette
         made = .init(palette: plain)
@@ -116,7 +116,7 @@ final class ProfileLook {
         change { $0 = look }
     }
 
-    /// Back to the look Selancar comes with. The own picture is kept, only not in view.
+    /// Back to the look Nua comes with. The own picture is kept, only not in view.
     func goBackToOriginal() {
         didGoBack()
         change { $0 = original }
@@ -148,7 +148,7 @@ final class ProfileLook {
         change { $0 = $0.wearing(theme) }
     }
 
-    /// The pictures of a theme that comes with Selancar are laid beside the person's own when somebody uses it.
+    /// The pictures of a theme that comes with Nua are laid beside the person's own when somebody uses it.
     private func ready(_ theme: BrowserTheme) async throws(OwnPictures.Problem) -> BrowserTheme {
         guard let pictures, let scene = ThemeScene.allCases.first(where: { $0.theme().id == theme.id }) else { return theme }
         return try await pictures.ready(scene)

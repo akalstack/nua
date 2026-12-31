@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Passwords and sign-ins from made-up browsers, into Chromium's own store. See Tools/demo/browsers.py.
 extension EngineCheck {
@@ -9,7 +9,7 @@ extension EngineCheck {
             let vault = shell.space.passwords.engine
         else { return skip("importing passwords and sign-ins", "no passwords, no --browsers or no --trusted") }
         let space = shell.space, passwords = space.passwords
-        passwords.choose(.selancar)
+        passwords.choose(.nua)
         // Nobody is here to touch the sensor, and the list is empty as long as it is locked.
         let identify = passwords.identify
         passwords.identify = { true }
@@ -135,7 +135,7 @@ extension EngineCheck {
         note("20,000 cookies come", (last - start) * 1000)
         check("the window does not wait for 20,000 cookies", longest < 0.25, "\(Int(longest * 1000)) ms, \(many)")
         let left = (try? FileManager.default.contentsOfDirectory(atPath: FileManager.default.temporaryDirectory.path)) ?? []
-        check("no copy is left", !left.contains { $0.hasPrefix("selancar-import-") })
+        check("no copy is left", !left.contains { $0.hasPrefix("nua-import-") })
         await space.engine.clearData(since: nil)
         // What follows begins with nothing saved, and does not know what was brought here.
         for login in (try? await vault.savedLogins())?.saved ?? [] { vault.deleteLogin(login.id) }
@@ -151,7 +151,7 @@ extension EngineCheck {
         await shell.space.engine.clearData(since: nil)
         for login in (try? await vault.savedLogins())?.saved ?? [] { vault.deleteLogin(login.id) }
         let work = center.addProfile("Work"), other = center.space(of: work)
-        other.passwords.choose(.selancar)
+        other.passwords.choose(.nua)
         other.passwords.browserKey = { _ in Data("made-up".utf8) }
         let model = BringModel(shell: shell, isCard: true)
         model.choose(model.browsers.first { $0.source == .chrome })

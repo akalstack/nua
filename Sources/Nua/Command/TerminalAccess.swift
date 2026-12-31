@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The command `nua`: a link in a folder of the person, and the programs that may use it with their sign-ins.
@@ -71,7 +71,7 @@ final class TerminalAccess {
         try? FileManager.default.destinationOfSymbolicLink(atPath: link.path(percentEncoded: false))
     }
     private var target: String? { target(of: link) }
-    /// Made here once, by this Selancar or by one that lay elsewhere.
+    /// Made here once, by this Nua or by one that lay elsewhere.
     private func isOurs(_ link: URL) -> Bool {
         target(of: link)?.hasSuffix(".app/Contents/Resources/Command/\(link.lastPathComponent)") == true
     }

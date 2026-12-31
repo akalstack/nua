@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAssistant
-import SelancarCore
+import NuaAssistant
+import NuaCore
 
 /// Arguments for measuring and for looking at the app. None of them is needed to use it.
 enum LaunchOptions {
@@ -30,7 +30,7 @@ enum LaunchOptions {
         UserDefaults.standard.setVolatileDomain([:], forName: UserDefaults.argumentDomain)
     }
 
-    /// Typed as `selancar` in a terminal. It never has anything of the person around it, whatever else it was given.
+    /// Typed as `nua` in a terminal. It never has anything of the person around it, whatever else it was given.
     static let isCommand = CommandLine.arguments.dropFirst().first == "--command"
 
     static func has(_ name: String) -> Bool { arguments.contains(name) }
@@ -41,7 +41,7 @@ enum LaunchOptions {
         return arguments.firstIndex(of: name).flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil }
     }
 
-    /// A site app was opened and needs Selancar behind it, without a window of ours.
+    /// A site app was opened and needs Nua behind it, without a window of ours.
     static var isForSiteApp: Bool { has(Starter.siteApp) }
 
     /// Addresses to open. One after an option belongs to that option.
@@ -76,7 +76,7 @@ enum LaunchOptions {
     static let dataFolder = isCommand ? nil : value(after: "--data").map { URL(filePath: $0, directoryHint: .isDirectory) }
 
     /// A folder with made-up browsers, such as Tools/demo/browsers.py makes. The real ones are not looked at then.
-    /// Never beside the person's own data, or another program could start Selancar with somebody else's sign-ins.
+    /// Never beside the person's own data, or another program could start Nua with somebody else's sign-ins.
     static let browsersFolder = value(after: "--browsers").map { path in
         let own = URL.applicationSupportDirectory.resolvingSymlinksInPath().path
         let isReal =
@@ -123,7 +123,7 @@ enum LaunchOptions {
         }
         if has("--demo") || has("--bench") || has("--type-bench") { return nil }
         // An update starts the app without options, so the test build of scripts/try-update.sh carries this one with it.
-        if AppFolders.isTestBuild, let api = Bundle.main.object(forInfoDictionaryKey: "SelancarTestAI") as? String {
+        if AppFolders.isTestBuild, let api = Bundle.main.object(forInfoDictionaryKey: "NuaTestAI") as? String {
             var home = AICenter.Home.temporary(api: api)
             (home.folder, home.isTemporary) = (AppFolders.root.appending(path: "AI"), false)
             return home

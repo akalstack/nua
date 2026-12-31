@@ -65,7 +65,7 @@ public enum StartChoice: String, CaseIterable, Sendable, Identifiable {
 /// Every window that was open. Private ones are never in here.
 public struct SavedSession: Equatable, Sendable, Codable {
     public var windows: [SavedWindow] = []
-    /// False while Selancar runs. Still false at the next start, it crashed.
+    /// False while Nua runs. Still false at the next start, it crashed.
     public var endedWell = true
     /// Crashes in a row, soon after the start.
     public var crashes = 0
@@ -77,7 +77,7 @@ public struct SavedSession: Equatable, Sendable, Codable {
     /// Pinned tabs of an older version that did not stay when they were closed.
     public var isFromBeforePins: Bool { windows.contains(where: \.tabs.isFromBeforePins) }
 
-    /// What to open now. A page that crashes Selancar every time must not come into view again, so after two crashes in a
+    /// What to open now. A page that crashes Nua every time must not come into view again, so after two crashes in a
     /// row it stays asleep behind a new tab.
     public func start(_ choice: StartChoice) -> (windows: [SavedWindow], crashes: Int, opensNewTab: Bool) {
         let crashes = endedWell ? 0 : crashes + 1

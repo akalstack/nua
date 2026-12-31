@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// The packages for a kind of work, wider than those of single apps: what each is good for, and the tools it works with.

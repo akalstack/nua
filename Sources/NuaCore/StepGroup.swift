@@ -210,7 +210,7 @@ public struct StepGroup: Equatable, Sendable {
         }
     }
 
-    /// What AI does with Selancar itself is of many kinds, so one is named and several are only looks when all of them are.
+    /// What AI does with Nua itself is of many kinds, so one is named and several are only looks when all of them are.
     private static func words(for action: WorkStep.Action, times count: Int, _ steps: [WorkStep]) -> String {
         guard action == .look else { return WorkStep.words(for: action, times: count) }
         let own = steps.filter { $0.action == .look && $0.state != .failed }

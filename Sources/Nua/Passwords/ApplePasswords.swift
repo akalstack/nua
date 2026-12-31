@@ -1,15 +1,15 @@
 import CryptoKit
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Apple Passwords, through the helper program of macOS. There is one for all profiles, because macOS shows its six
-/// digits about once for every start of Selancar. Nothing that comes from there is kept.
+/// digits about once for every start of Nua. Nothing that comes from there is kept.
 @Observable
 final class ApplePasswords {
     enum State: Equatable {
         case unknown
-        /// Apple has not added Selancar to the browsers that may use it, or this macOS has none.
+        /// Apple has not added Nua to the browsers that may use it, or this macOS has none.
         case notAvailable
         /// The six digits are missing.
         case locked

@@ -1,7 +1,7 @@
-import CSelancarBridge
+import CNuaBridge
 import CoreGraphics
 import Foundation
-import SelancarEngine
+import NuaEngine
 
 /// Carries a value or a waiting task through a C function's context.
 final class Box<Value> {
@@ -23,7 +23,7 @@ final class Box<Value> {
 }
 
 /// Waits for an answer that comes as text or as an error.
-func answer(_ ask: (SelancarTextDone, UnsafeMutableRawPointer) -> Void) async throws(PageControlError) -> String {
+func answer(_ ask: (NuaTextDone, UnsafeMutableRawPointer) -> Void) async throws(PageControlError) -> String {
     typealias Waiting = CheckedContinuation<Result<String, PageControlError>, Never>
     let result = await withCheckedContinuation { (waiting: Waiting) in
         ask(
@@ -36,7 +36,7 @@ func answer(_ ask: (SelancarTextDone, UnsafeMutableRawPointer) -> Void) async th
     return try result.get()
 }
 
-extension SelancarImage {
+extension NuaImage {
     /// A copy, because the pixels are only borrowed.
     var image: CGImage? {
         guard let pixels, width > 0, height > 0,

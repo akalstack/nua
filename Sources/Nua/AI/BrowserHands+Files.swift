@@ -1,8 +1,8 @@
 import AppKit
 import PDFKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Files in Downloads, and what is wrong with a page.
 extension BrowserHands {

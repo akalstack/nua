@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Something in an answer that is not words: code, a diagram, a chart. The text keeps room for it, and it lies there.

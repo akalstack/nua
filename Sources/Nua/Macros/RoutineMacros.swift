@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Macros that a routine does without AI. Each works in a tab of its own that no list shows. Before a step that counts
 /// it waits, and the person answers on the page itself.

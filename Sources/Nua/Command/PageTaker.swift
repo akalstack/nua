@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Loads one page that nobody sees and writes it out as a `WebCommand` says. The page may not open windows, load files or
 /// ask for anything. It does what AI's reading does, so both see the same.

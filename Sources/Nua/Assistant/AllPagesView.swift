@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Up to four pages of one task beside each other, over the place of the page. Each one is the page itself, laid out once

@@ -101,7 +101,7 @@ final class InputTextView: NSTextView, NSTextStorageDelegate {
     // MARK: What came from the keyboard
 
     /// On every character that nobody typed here: pasted, dropped, brought back by Undo or put there by the app.
-    private static let notTyped = NSAttributedString.Key("selancar.notTyped")
+    private static let notTyped = NSAttributedString.Key("nua.notTyped")
     private var isTyping = false
 
     override func insertText(_ string: Any, replacementRange: NSRange) {

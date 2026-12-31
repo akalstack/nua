@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Macros on made-up pages whose buttons come, move, hide and lie.
 extension EngineCheck {
@@ -38,7 +38,7 @@ extension EngineCheck {
         check("a page without a macro has no watcher and no mark", page.macros == nil && !shell.showsMacroMark)
         check(
             "and nothing was added to it",
-            await say("return String(globalThis.selancarPage === undefined || !globalThis.selancarPage.appears)", page) != "never"
+            await say("return String(globalThis.nuaPage === undefined || !globalThis.nuaPage.appears)", page) != "never"
         )
 
         // By itself.
@@ -178,7 +178,7 @@ extension EngineCheck {
             if page.macros != nil { watched += 1 }
             let cost = await say(
                 """
-                const { count, spent, since } = globalThis.selancarPage.looking;
+                const { count, spent, since } = globalThis.nuaPage.looking;
                 return count + ' ' + spent / (performance.now() - since);
                 """, page
             ).split(separator: " ").compactMap { Double($0) }

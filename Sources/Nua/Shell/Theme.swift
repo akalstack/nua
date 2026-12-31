@@ -1,7 +1,7 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
-/// Every color in Selancar by what it is for. Views never write one themselves. The values are in `Palette` and `Tone`.
+/// Every color in Nua by what it is for. Views never write one themselves. The values are in `Palette` and `Tone`.
 ///
 /// Navy tints the frame. The accent is only for what is active and for the main action.
 enum Theme {

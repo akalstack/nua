@@ -1,14 +1,14 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
-/// The icon in the Dock and in the app switcher while Selancar runs. The app itself on the disk is never changed, so its
+/// The icon in the Dock and in the app switcher while Nua runs. The app itself on the disk is never changed, so its
 /// signature stays whole, and after it was quit it has its own icon again.
 @Observable
 final class AppIcon {
     static let shared = AppIcon()
 
-    private(set) var choice = IconChoice.selancar
+    private(set) var choice = IconChoice.nua
     /// The profile in the front window.
     @ObservationIgnored private weak var look: ProfileLook?
     @ObservationIgnored private var shown: IconColors?
@@ -16,7 +16,7 @@ final class AppIcon {
 
     /// Before the first window: the colors it had last. A profile is read only later.
     func start() {
-        choice = Preferences.store.string(forKey: "appIcon").flatMap(IconChoice.init) ?? .selancar
+        choice = Preferences.store.string(forKey: "appIcon").flatMap(IconChoice.init) ?? .nua
         show(choice == .theme ? Preferences.load("appIconColors", IconColors?.none) : choice.colors(.standard))
     }
 
@@ -75,7 +75,7 @@ nonisolated enum AppIconDrawing {
         guard let real else { return nil }
         guard let colors else { return withShadow(real, side: side) }
         guard let glass = pixels(side, { $0.draw(real, in: CGRect(x: 0, y: 0, width: side, height: side)) }),
-            let usual = pixels(side, { draw(.selancar, $0, side: side) }),
+            let usual = pixels(side, { draw(.nua, $0, side: side) }),
             let new = pixels(side, { draw(colors, $0, side: side) }), let context = canvas(side), let data = context.data
         else { return nil }
         let result = data.assumingMemoryBound(to: UInt8.self)

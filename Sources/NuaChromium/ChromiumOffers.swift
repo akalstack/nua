@@ -1,9 +1,9 @@
-import CSelancarBridge
+import CNuaBridge
 import Foundation
-import SelancarEngine
+import NuaEngine
 
 /// Chromium 160 knows WebMCP as `document.modelContext`, and gives it out through its DevTools domain "WebMCP". Look at
-/// this file and at chromium/selancar/bridge/offers.cc with every new version.
+/// this file and at chromium/nua/bridge/offers.cc with every new version.
 extension ChromiumPage: @MainActor OfferingPage {
     /// Longer ones are left out as a whole. A schema that is cut is none.
     private static let longestSchema = 20_000

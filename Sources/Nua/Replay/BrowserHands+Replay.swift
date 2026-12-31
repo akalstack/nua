@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import UniformTypeIdentifiers
 
 /// Pictures for Replay. They are small, they are made while AI thinks about its next step, and what is private is painted

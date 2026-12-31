@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The words of one answer. All of it can be selected as one text, also while it is still being written.

@@ -1,6 +1,6 @@
-import SelancarAI
-import SelancarAssistant
-import SelancarCore
+import NuaAI
+import NuaAssistant
+import NuaCore
 import SwiftUI
 
 /// What stands below the input of a new tab: up to four things, each with a picture and a word. The person chooses them.

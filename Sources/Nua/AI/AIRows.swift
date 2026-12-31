@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Who can answer: each AI with its models and how much of its plan is used. Below, how long the chosen one thinks.

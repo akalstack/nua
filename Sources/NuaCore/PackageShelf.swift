@@ -20,7 +20,7 @@ public struct Package: Identifiable, Hashable, Codable, Sendable {
     public var skills: [String]
     /// Only of a package from elsewhere. Those in the Gallery name services instead.
     public var connectors: [String] = []
-    /// A file or an address. Nil for one in the Gallery, and only that was read by Selancar.
+    /// A file or an address. Nil for one in the Gallery, and only that was read by Nua.
     public var source: String?
     /// As it calls itself.
     public var maker = ""

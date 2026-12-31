@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// Several letters on several sites, sent with one yes.
 extension EngineCheck {

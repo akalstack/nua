@@ -2,14 +2,14 @@ import CoreImage
 import CoreGraphics
 import Foundation
 import ImageIO
-import SelancarCore
+import NuaCore
 import UniformTypeIdentifiers
 
 /// Makes the pictures of themes small, one after the other on a thread of its own. macOS waits for the graphics card while
 /// it reads one, and a list of themes would take every thread that searches and pages share.
 private actor SmallThemes {
     static let shared = SmallThemes()
-    private let queue = DispatchSerialQueue(label: "selancar.small-themes", qos: .userInitiated)
+    private let queue = DispatchSerialQueue(label: "nua.small-themes", qos: .userInitiated)
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
     func pictures(of theme: BrowserTheme, in folder: OwnPictures) -> SmallPictures {

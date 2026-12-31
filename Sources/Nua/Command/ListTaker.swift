@@ -1,6 +1,6 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Many pages in one go: a few sites at once, one page of a site at a time with a pause after it, and nothing that the site
 /// asks programs to leave alone.

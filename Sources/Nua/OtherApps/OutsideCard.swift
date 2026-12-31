@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// The one card of a first connection: who comes, where it works and what it may do. Nothing of the other app stands on
@@ -128,7 +128,7 @@ final class OutsideWindow: NSObject, NSWindowDelegate {
 }
 
 extension WindowCenter {
-    /// The first card of an app, also when Selancar has no window. The next one comes when it is answered.
+    /// The first card of an app, also when Nua has no window. The next one comes when it is answered.
     func showAsk() {
         guard let apps = otherApps else { return }
         guard let ask = apps.ask else { return outsideWindow.hide() }

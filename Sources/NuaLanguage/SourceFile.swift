@@ -8,6 +8,6 @@ import Foundation
 public func sourceFile(_ path: String = #filePath) -> URL {
     let folder = "/^src/"
     guard path.hasPrefix(folder) else { return URL(filePath: path) }
-    let checkout = ProcessInfo.processInfo.environment["SELANCAR_SOURCES"] ?? FileManager.default.currentDirectoryPath
+    let checkout = ProcessInfo.processInfo.environment["NUA_SOURCES"] ?? FileManager.default.currentDirectoryPath
     return URL(filePath: checkout).appending(path: path.dropFirst(folder.count))
 }

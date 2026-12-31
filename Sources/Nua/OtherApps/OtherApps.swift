@@ -1,8 +1,8 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
-/// The AI apps on this Mac that the person let into Selancar: Settings shows them, and the first connection of each asks
+/// The AI apps on this Mac that the person let into Nua: Settings shows them, and the first connection of each asks
 /// with one card. What they do is in their chats.
 @Observable
 final class OtherApps {
@@ -134,7 +134,7 @@ final class OtherApps {
         } catch { return error.words }
     }
 
-    /// Out of the other app too, when Selancar put it there.
+    /// Out of the other app too, when Nua put it there.
     /// - Returns: False when the entry in the other app is still there. It leads nowhere then.
     @discardableResult
     func remove(_ app: OutsideApp) async -> Bool {

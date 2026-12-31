@@ -3,7 +3,7 @@ import Foundation
 /// Who saves and fills in the passwords of a profile.
 public enum PasswordPlace: String, Codable, CaseIterable, Sendable {
     /// The store of the engine. Saved under this name.
-    case selancar = "selancar"
+    case nua = "selancar"
     case apple
     case off
 }
@@ -169,7 +169,7 @@ public protocol PasswordEngine: AnyObject {
     /// - Parameter id: Nil for a new one.
     func saveLogin(_ login: NewLogin, replacing id: SavedLogin.ID?) async throws(PageControlError)
     func deleteLogin(_ id: SavedLogin.ID)
-    /// Selancar may ask there again.
+    /// Nua may ask there again.
     func forgetNever(_ site: String)
     /// Adds what is new.
     /// - Parameter replaces: Also changes the ones that are saved here with another password.

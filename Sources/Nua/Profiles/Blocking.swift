@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Ads and trackers in one profile. Only the person changes it: no page, no AI and no macro has a way here.
@@ -84,7 +84,7 @@ final class Blocking {
 final class BlockLists {
     static let shared = BlockLists()
 
-    /// For the window about Selancar, as their licenses ask for it.
+    /// For the window about Nua, as their licenses ask for it.
     static let credits: [(name: String, by: String, address: String)] = [
         ("EasyList", "The EasyList authors", "https://easylist.to/"),
         ("EasyPrivacy", "The EasyList authors", "https://easylist.to/"),
@@ -202,8 +202,8 @@ struct BlockingSettings: View {
 }
 
 extension NSApplication {
-    /// The window about Selancar, with those whose lists it uses.
-    @objc func showAboutSelancar(_ sender: Any?) {
+    /// The window about Nua, with those whose lists it uses.
+    @objc func showAboutNua(_ sender: Any?) {
         let text = NSMutableAttributedString()
         let style = NSMutableParagraphStyle()
         style.alignment = .center

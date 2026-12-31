@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The icon in the menu bar, there only while Selancar runs without a window. It never moves and never takes a color, so
+/// The icon in the menu bar, there only while Nua runs without a window. It never moves and never takes a color, so
 /// macOS can draw it for light, dark and tinted menu bars.
 final class StatusIcon: NSObject, NSMenuDelegate {
     nonisolated enum Sign: CaseIterable {

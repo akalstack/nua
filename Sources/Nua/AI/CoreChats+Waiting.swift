@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// Messages that wait in the core until AI is done.
 extension CoreChats {

@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// The little of HTTP and WebSocket (RFC 6455) that `selancar serve` needs. Who may come in is decided here.
+/// The little of HTTP and WebSocket (RFC 6455) that `nua serve` needs. Who may come in is decided here.
 public enum ToolSocket {
     public enum Answer: Equatable, Sendable {
         /// The answer that begins the conversation.

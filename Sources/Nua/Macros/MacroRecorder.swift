@@ -1,7 +1,7 @@
 import Foundation
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Follows what the person does in one tab until they stop it. Nothing is sent or saved while it does.
 @Observable

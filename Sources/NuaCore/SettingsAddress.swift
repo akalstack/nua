@@ -14,9 +14,9 @@ public enum SettingsAddress {
     }
 }
 
-/// The pages of Chromium for the rare settings. They open in a tab beside Selancar's Settings.
+/// The pages of Chromium for the rare settings. They open in a tab beside Nua's Settings.
 public enum EngineSettingsAddress {
-    /// What Selancar does itself is hidden there. A link that still leads to it goes to Selancar's own Settings.
+    /// What Nua does itself is hidden there. A link that still leads to it goes to Nua's own Settings.
     public static func place(in url: URL?) -> SettingsPlace? {
         guard let url, url.scheme == "chrome", let host = url.host() else { return nil }
         switch host {

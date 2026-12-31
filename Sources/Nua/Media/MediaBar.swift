@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// How far something is: one slim bar in the color of the text. Core Animation moves it, so nothing of the app runs while it

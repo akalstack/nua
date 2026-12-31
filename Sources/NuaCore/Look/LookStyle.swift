@@ -33,7 +33,7 @@ extension LookStyle {
 public enum ThemeFont: Hashable, Sendable {
     /// They come with macOS.
     case system, rounded, serif, typewriter
-    /// A family of this Mac, or one that ships with Selancar. Where it is missing, the one of the system takes its place.
+    /// A family of this Mac, or one that ships with Nua. Where it is missing, the one of the system takes its place.
     case family(String)
 
     public static let ofSystem: [ThemeFont] = [.system, .rounded, .serif, .typewriter]

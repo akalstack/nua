@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// The packages of a profile: what was set up, and which service the person has for each role. Kept only on this Mac.
 @Observable

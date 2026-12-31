@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// What AI did, as a film: the page with the pointer of AI on the left, the story on the right, and one line for all of it.
@@ -441,7 +441,7 @@ private struct ReplaySteps: View {
         .buttonStyle(MomentStyle(isHere: isHere)).accessibilityAddTraits(isHere ? .isSelected : [])
     }
 
-    /// What Selancar asked, and the answer. It leads to the moment when it was asked.
+    /// What Nua asked, and the answer. It leads to the moment when it was asked.
     private func question(_ card: ReplayFrame.Card, isHere: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {

@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// One click does one thing, on made-up pages: see Tools/demo/clicks.py.
 extension EngineCheck {
@@ -15,7 +15,7 @@ extension EngineCheck {
 
     func clicks() async {
         guard let engine = store.space.engine.blocking else { return lacks("one click") }
-        let folder = FileManager.default.temporaryDirectory.appending(path: "selancar-clicks-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appending(path: "nua-clicks-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? Data("[Adblock Plus 2.0]\n! Version: 2\n||ads.example^\n".utf8).write(to: folder.appending(path: "easylist.txt"))

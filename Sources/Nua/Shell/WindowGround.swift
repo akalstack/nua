@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The gradient of the theme behind one part of the window: the part of the gradient that lies there, under the layer of
@@ -73,7 +73,7 @@ struct FrameGround: View {
 }
 
 extension View {
-    /// Behind a page of Selancar, which has cards on it. In a theme with colors the tab has its ground already.
+    /// Behind a page of Nua, which has cards on it. In a theme with colors the tab has its ground already.
     func pageGround() -> some View { modifier(PageGround()) }
 }
 

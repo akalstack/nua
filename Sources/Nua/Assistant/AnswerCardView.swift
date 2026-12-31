@@ -1,7 +1,7 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
-/// A result as a card. It has the calm ground of everything AI makes, and never the frame and the shield of what Selancar
+/// A result as a card. It has the calm ground of everything AI makes, and never the frame and the shield of what Nua
 /// asks. Nothing on it does anything but open a page, be copied, or become a message.
 struct AnswerCardView: View {
     let card: AnswerCard

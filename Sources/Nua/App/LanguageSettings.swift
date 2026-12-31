@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// The language of the app. macOS keeps the choice, in the same place as System Settings › Language & Region › Applications,
@@ -32,7 +32,7 @@ enum AppLanguage {
     /// What is used after the next start.
     static var next: String { Languages.best(for: Preferences.store.stringArray(forKey: key) ?? []) }
 
-    /// Waits until this Selancar is gone and opens it again, with what it was told at its start.
+    /// Waits until this Nua is gone and opens it again, with what it was told at its start.
     static func openAgain() {
         let wait = Process()
         wait.executableURL = URL(filePath: "/bin/sh")

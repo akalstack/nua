@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Apple Passwords, with Tools/demo/apple_helper.py in the place of the program of macOS.
 extension EngineCheck {
@@ -25,7 +25,7 @@ extension EngineCheck {
         await apple.check()
         check("Apple Passwords can be chosen when macOS allows it", passwords.canChoose(.apple), "\(apple.state)")
         passwords.choose(.apple)
-        defer { passwords.choose(.selancar) }
+        defer { passwords.choose(.nua) }
 
         var page = await visit("tides.localhost")
         await enter("user", of: page)

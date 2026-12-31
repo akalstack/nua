@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The list of all tasks and past chats, in the place of the panel. Like the chat it is one surface, so it moves the same

@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// Brings out a hidden sidebar when the pointer rests at the edge of the window, and puts it back when the

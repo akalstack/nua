@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The pages of tasks whose tabs are closed, in one file of the profile. A private window keeps them in memory.

@@ -1,6 +1,6 @@
-import CSelancarBridge
+import CNuaBridge
 import Foundation
-import SelancarEngine
+import NuaEngine
 
 /// A file that Chromium brings. Chromium chooses its name in the folder, checks it, and marks it for macOS.
 final class ChromiumDownload: PageDownload {
@@ -8,9 +8,9 @@ final class ChromiumDownload: PageDownload {
     weak var delegate: (any PageDownloadDelegate)?
     var isKeptByEngine: Bool { true }
     private let id: UInt64
-    private let bridge: SelancarEngine
+    private let bridge: NuaEngine
 
-    init(_ download: SelancarDownload, bridge: SelancarEngine) {
+    init(_ download: NuaDownload, bridge: NuaEngine) {
         (id, source, self.bridge) = (download.id, URL(string: String(cString: download.url)), bridge)
     }
 
@@ -20,8 +20,8 @@ final class ChromiumDownload: PageDownload {
     func keep() { bridge.download_keep(id) }
 }
 
-extension SelancarDownload {
-    var isOver: Bool { state == SELANCAR_DOWNLOAD_DONE || state == SELANCAR_DOWNLOAD_CANCELLED }
+extension NuaDownload {
+    var isOver: Bool { state == NUA_DOWNLOAD_DONE || state == NUA_DOWNLOAD_CANCELLED }
 
     var news: PageDownloadNews {
         PageDownloadNews(
@@ -30,15 +30,15 @@ extension SelancarDownload {
 
     private var phase: PageDownloadNews.Phase {
         switch state {
-        case SELANCAR_DOWNLOAD_DONE: return .done
-        case SELANCAR_DOWNLOAD_CANCELLED: return .cancelled
-        case SELANCAR_DOWNLOAD_FAILED: return .failed(String(cString: problem), canResume: can_resume)
+        case NUA_DOWNLOAD_DONE: return .done
+        case NUA_DOWNLOAD_CANCELLED: return .cancelled
+        case NUA_DOWNLOAD_FAILED: return .failed(String(cString: problem), canResume: can_resume)
         default: break
         }
         switch danger {
-        case SELANCAR_DOWNLOAD_SAFE: return state == SELANCAR_DOWNLOAD_PAUSED ? .paused : .running
-        case SELANCAR_DOWNLOAD_INSECURE: return .held(.insecure)
-        case SELANCAR_DOWNLOAD_HARMFUL: return .held(.harmful)
+        case NUA_DOWNLOAD_SAFE: return state == NUA_DOWNLOAD_PAUSED ? .paused : .running
+        case NUA_DOWNLOAD_INSECURE: return .held(.insecure)
+        case NUA_DOWNLOAD_HARMFUL: return .held(.harmful)
         // Also one that this version does not know.
         default: return .held(.unusual)
         }

@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// One AI app: its name, who pays, and a switch. A click opens it in place, to choose between its own login and a key.

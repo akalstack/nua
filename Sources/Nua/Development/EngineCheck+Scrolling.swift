@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Two fingers on a page always move it: right after it loaded, after a change of tabs, and after everything that can lie over
 /// it is gone. The events are made up and go the way of real ones, through the window, but the pointer of the person stays.
@@ -56,14 +56,14 @@ extension EngineCheck {
             const root = document.scrollingElement || document.documentElement;
             let can = root.scrollHeight > innerHeight + 40 && ![root, document.body].some(e => e && getComputedStyle(e).overflowY === 'hidden');
             for (let e = at; e && e !== root; e = e.parentElement) if (moves(e)) can = true;
-            if (!window.selancarScrolls) { window.selancarScrolls = { n: 0, wheel: 0, scroll: 0, frames: 0 };
-              const at = () => performance.timeOrigin + performance.now(), said = selancarScrolls;
+            if (!window.nuaScrolls) { window.nuaScrolls = { n: 0, wheel: 0, scroll: 0, frames: 0 };
+              const at = () => performance.timeOrigin + performance.now(), said = nuaScrolls;
               addEventListener('scroll', () => { said.n++; said.scroll ||= at(); }, true);
               addEventListener('wheel', () => { said.wheel ||= at(); }, { capture: true, passive: true });
             }
-            Object.assign(window.selancarScrolls, { wheel: 0, scroll: 0 });
+            Object.assign(window.nuaScrolls, { wheel: 0, scroll: 0 });
             const down = root.scrollTop + innerHeight < root.scrollHeight - 40 || root.scrollTop < 40;
-            return [selancarScrolls.n, can, down, document.visibilityState, innerWidth + 'x' + innerHeight].join('|')
+            return [nuaScrolls.n, can, down, document.visibilityState, innerWidth + 'x' + innerHeight].join('|')
             """, page)
         result.answered = CACurrentMediaTime() - asked
         let parts = said.components(separatedBy: "|")
@@ -92,10 +92,10 @@ extension EngineCheck {
             if index < 7 { await pause(0.012) }
         }
         while CACurrentMediaTime() - start < 3 {
-            if let now = Int(await say("return String(window.selancarScrolls ? selancarScrolls.n : -1)", page)), now != before {
+            if let now = Int(await say("return String(window.nuaScrolls ? nuaScrolls.n : -1)", page)), now != before {
                 // Another document came in the middle, which has its own count.
                 if now < before { return await scroll(page) }
-                let times = await say("return selancarScrolls.wheel + '|' + selancarScrolls.scroll", page)
+                let times = await say("return nuaScrolls.wheel + '|' + nuaScrolls.scroll", page)
                     .components(separatedBy: "|").compactMap(Double.init)
                 if times.count == 2, times[0] > 0 { result.arrived = (times[0] - sent) / 1000 }
                 result.after = times.count == 2 && times[1] > 0 ? (times[1] - sent) / 1000 : CACurrentMediaTime() - start

@@ -1,5 +1,5 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// One thing in the Gallery, whether it can be added, was added from there, or is the person's own.

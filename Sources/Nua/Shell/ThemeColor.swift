@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import os
 
@@ -140,11 +140,11 @@ nonisolated final class LiveColors: Sendable {
     func set(_ style: LookStyle) { value.withLock { $0.style = style } }
 
     /// For what belongs to no profile.
-    static let standard = LiveColors(.selancar)
+    static let standard = LiveColors(.nua)
 }
 
 nonisolated extension EnvironmentValues {
-    @Entry var palette = Palette.selancar
+    @Entry var palette = Palette.nua
     /// The look of the profile, for views of AppKit inside of SwiftUI. Nil for what belongs to none.
     @Entry var look: ProfileLook?
     @Entry fileprivate(set) var placeColors: LiveColors?

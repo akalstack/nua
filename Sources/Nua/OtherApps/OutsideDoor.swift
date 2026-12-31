@@ -1,6 +1,6 @@
 import Foundation
 import Security
-import SelancarAI
+import NuaAI
 
 /// What macOS says about the programs that come to the way in, and what the core tells about them.
 nonisolated final class OutsideDoor: OutsideWatcher {
@@ -77,7 +77,7 @@ nonisolated final class OutsideDoor: OutsideWatcher {
         return parents.first { !["versions", "bin", "MacOS"].contains($0) } ?? file
     }
 
-    /// Who signed the Selancar that runs, and so must have signed its small program.
+    /// Who signed the Nua that runs, and so must have signed its small program.
     static var ownTeam: String? {
         var me: SecCode?
         guard SecCodeCopySelf([], &me) == errSecSuccess, let me else { return nil }

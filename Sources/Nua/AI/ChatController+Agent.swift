@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// How the work of AI shows in the window: which tab it is in, its pointer, and whether the view goes along.

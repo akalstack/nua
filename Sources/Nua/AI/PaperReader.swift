@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarEngine
+import NuaAI
+import NuaEngine
 
 /// How AI reads a PDF. Each page begins with its number, so an answer can name the page and lead there.
 nonisolated enum PaperReader {

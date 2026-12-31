@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarLanguage
+import NuaCore
+import NuaEngine
+import NuaLanguage
 
-/// What Selancar keeps and the engine gets a copy of: bookmarks, history, and the choices about sites. A made-up extension
+/// What Nua keeps and the engine gets a copy of: bookmarks, history, and the choices about sites. A made-up extension
 /// from `Tools/demo/extensions.py` looks at the engine's side.
 extension EngineCheck {
     private struct Seen: Decodable {
@@ -64,7 +64,7 @@ extension EngineCheck {
         let full = shelf.bookmarks
         _ = await same("clear", "it can take all away")
         check(
-            "the person hears of it", shell.notice?.action?.title == SelancarLanguage.say("Undo"),
+            "the person hears of it", shell.notice?.action?.title == NuaLanguage.say("Undo"),
             shell.notice?.text ?? "no notice")
         shell.notice?.action?.run()
         check("Undo brings them back", shelf.bookmarks == full, ours(shelf.bookmarks.items))

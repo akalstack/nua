@@ -1,7 +1,7 @@
 import Foundation
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Real presses and keys in a page, and what lies in frames of other sites. Only Chromium can do it. With macOS's own
 /// engine, a script does the step, and such frames stay closed.

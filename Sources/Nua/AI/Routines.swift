@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// A plan that is open to be changed. Nothing of it counts before the person saves it.
@@ -29,7 +29,7 @@ final class Routines {
     /// Why the last click did not work, below the routine it was about.
     var problem: (id: String, text: String)?
     @ObservationIgnored private var reading: Task<Void, Never>?
-    /// While a run works, macOS must not slow Selancar down.
+    /// While a run works, macOS must not slow Nua down.
     @ObservationIgnored private var activity: (any NSObjectProtocol)?
     @ObservationIgnored private var clocks: [(NotificationCenter, any NSObjectProtocol)] = []
 

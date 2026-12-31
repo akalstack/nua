@@ -1,8 +1,8 @@
 import AppKit
 import class MediaPlayer.MPNowPlayingInfoCenter
 import let MediaPlayer.MPMediaItemPropertyTitle
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// The player with pages that really play: a song, a sound without a word about it, a film, something live and a call. All
 /// made-up, and Chromium sends none of it to the speakers.

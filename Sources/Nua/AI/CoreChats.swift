@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// What AI does with a tab right now, for its mark.
@@ -117,14 +117,14 @@ final class CoreChats {
         guard let all = try? await engine.chats() else { return }
         let files = center.shared.replays.files, ids = Set(all.map(\.id)), profile = host.id
         Task { await files?.tidy(now: .now, chats: [profile: ids]) }
-        var chats: [SelancarCore.Chat] = [], ais: [(ChatID, AIChoice)] = []
+        var chats: [NuaCore.Chat] = [], ais: [(ChatID, AIChoice)] = []
         for summary in all where appIDs[summary.id] == nil && !gone.contains(summary.id) {
             let id = ChatID(summary.id)
             connect(id, summary.id)
             if summary.routine != nil { controller.keepApart(id) }
             if let app = summary.outside { controller.setOutside(id, app) }
             chats.append(
-                SelancarCore.Chat(
+                NuaCore.Chat(
                     id: id, title: summary.title.isEmpty ? say("Chat") : summary.title, startedAt: Self.date(summary.createdAt),
                     updatedAt: Self.date(summary.updatedAt)))
             ais.append((id, summary.ai))
@@ -199,7 +199,7 @@ final class CoreChats {
         controller.keepApart(id)
         transcripts[id] = Transcript()
         controller.put(
-            SelancarCore.Chat(id: id, title: say("Routine"), startedAt: .now, updatedAt: .now))
+            NuaCore.Chat(id: id, title: say("Routine"), startedAt: .now, updatedAt: .now))
         Task { [host, controller] in
             defer { keep(host, controller) }
             await refresh(id)
@@ -278,7 +278,7 @@ final class CoreChats {
         }
         let id = known ?? ChatID()
         if known == nil {
-            controller.put(SelancarCore.Chat(id: id, title: Self.title(question), startedAt: .now, updatedAt: .now))
+            controller.put(NuaCore.Chat(id: id, title: Self.title(question), startedAt: .now, updatedAt: .now))
             if let tab { controller.attach(tab, to: id) }
             transcripts[id] = Transcript()
         }
@@ -845,7 +845,7 @@ final class CoreChats {
         let title = info?.title.isEmpty == false ? info!.title : controller.book[id]?.title ?? say("Chat")
         controller.models[id]?.setPaused(transcript.isPaused || transcript.isHeld || info?.isHeld == true)
         controller.put(
-            SelancarCore.Chat(
+            NuaCore.Chat(
                 id: id, title: title, entries: transcript.entries, status: transcript.words,
                 startedAt: transcript.isExpecting ? controller.book[id]?.startedAt ?? .now : asked,
                 updatedAt: transcript.isWorking ? .now : info.map { Self.date($0.updatedAt) } ?? .now,

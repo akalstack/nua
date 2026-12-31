@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Addresses and cards in forms, all made-up. A card is only offered here: filling one in would ask for a real finger.
 extension EngineCheck {

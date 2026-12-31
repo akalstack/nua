@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// Pages side by side: what the lines, the handles and the shortcuts do.
 extension ShellModel {

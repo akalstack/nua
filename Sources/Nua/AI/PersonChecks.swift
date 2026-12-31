@@ -1,7 +1,7 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// Tests of sites that wait for the person, of all chats of a profile. It notices when one is done, and the task goes on
 /// without another click.

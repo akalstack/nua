@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 
 /// The steps before the first new tab. Every choice takes effect at once, so skipping keeps what is there:
@@ -80,7 +80,7 @@ final class SetupModel {
 
     // MARK: Search
 
-    /// The same order for as long as the person has Selancar.
+    /// The same order for as long as the person has Nua.
     let engines = SearchSettings.order
     var engine: SearchEngine? { shell.space.search.choice.engine }
     /// The search engine is the one thing that needs an answer.
@@ -134,7 +134,7 @@ final class SetupModel {
     enum DefaultChoice: CaseIterable { case make, week, notNow }
     /// None in advance.
     private(set) var defaultChoice: DefaultChoice?
-    /// It is not asked when Selancar is the default already.
+    /// It is not asked when Nua is the default already.
     @ObservationIgnored private(set) lazy var asksForDefault = shell.defaultBrowser.canAsk && !shell.defaultBrowser.isMine
 
     /// macOS asks right away. When the answer there is no, nothing is chosen.

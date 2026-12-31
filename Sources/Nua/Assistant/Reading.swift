@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// How one chat is read in one window. What is being read never moves by itself: the question glides near the top once, the

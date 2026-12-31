@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The main window. AppKit, so the shell controls the title bar and the order of keyboard shortcuts.

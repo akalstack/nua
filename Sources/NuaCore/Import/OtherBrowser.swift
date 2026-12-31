@@ -1,6 +1,6 @@
 import Foundation
 
-/// A browser whose data Selancar can read by itself.
+/// A browser whose data Nua can read by itself.
 public struct OtherBrowser: Equatable, Sendable, Identifiable {
     /// How it keeps its data. Many share one way.
     enum Format: Sendable { case chromium, arc, firefox, safari }

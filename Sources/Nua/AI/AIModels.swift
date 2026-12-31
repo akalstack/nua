@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// Someone who can answer: an AI app with one of its logins, or an API.
 nonisolated struct AISource: Codable, Identifiable, Equatable, Sendable {
@@ -43,7 +43,7 @@ nonisolated struct AISource: Codable, Identifiable, Equatable, Sendable {
     var connection: String?
     var name: String
     var version: String?
-    /// Nil when nobody has looked since an older Selancar.
+    /// Nil when nobody has looked since an older Nua.
     var isInstalled: Bool?
     var isReady = false
     /// One line on how to fix it.
@@ -58,7 +58,7 @@ nonisolated struct AISource: Codable, Identifiable, Equatable, Sendable {
     var isUsedUp = false
 
     enum Way: String, Codable, Sendable { case signIn, key, off }
-    /// How the person uses it. Nil, as an older Selancar remembered it, is with its login.
+    /// How the person uses it. Nil, as an older Nua remembered it, is with its login.
     var way: Way?
     /// There is a key, whether it is used or not.
     var hasKey: Bool?
@@ -106,7 +106,7 @@ nonisolated enum AIModels {
         }
     }
 
-    /// The model a person picked. An older Selancar also saved "default", which nobody picked.
+    /// The model a person picked. An older Nua also saved "default", which nobody picked.
     static func picked(in choice: AiChoice) -> String? {
         choice.kind != .api && choice.model == "default" ? nil : choice.model
     }
@@ -145,7 +145,7 @@ nonisolated enum AIModels {
     }
 }
 
-// What was remembered by an older Selancar does not have everything yet.
+// What was remembered by an older Nua does not have everything yet.
 nonisolated extension AISource.Model {
     init(from decoder: any Decoder) throws {
         let saved = try decoder.container(keyedBy: CodingKeys.self)

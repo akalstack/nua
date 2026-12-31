@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Draws one moment of a film with layers. The view and the saved video use the same one, so both show the same, and a

@@ -1,7 +1,7 @@
-import struct SelancarAI.OfOutside
-import SelancarAssistant
-import SelancarCore
-import SelancarEngine
+import struct NuaAI.OfOutside
+import NuaAssistant
+import NuaCore
+import NuaEngine
 import QuartzCore
 import SwiftUI
 

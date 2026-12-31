@@ -1,6 +1,6 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
 /// Whether pictures of what AI does are kept, and where. One for all profiles, and none for a private window.
 @Observable

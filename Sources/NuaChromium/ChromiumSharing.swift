@@ -1,7 +1,7 @@
-import CSelancarBridge
+import CNuaBridge
 import CoreGraphics
 import Foundation
-import SelancarEngine
+import NuaEngine
 
 /// What sites want to see, and what they see, in all profiles.
 final class ChromiumSharing {
@@ -15,7 +15,7 @@ final class ChromiumSharing {
         let screenSound: Bool
     }
 
-    func asks(_ page: ChromiumPage?, _ id: UInt64, _ about: String, _ bridge: SelancarEngine) {
+    func asks(_ page: ChromiumPage?, _ id: UInt64, _ about: String, _ bridge: NuaEngine) {
         guard let page, let about = try? JSONDecoder().decode(About.self, from: Data(about.utf8)) else {
             return bridge.share_answer(id, nil, false)
         }
@@ -37,7 +37,7 @@ final class ChromiumSharing {
         delegate.page(page, asksToSee: question)
     }
 
-    func found(_ id: UInt64, _ kind: SelancarShareKind, _ list: String) {
+    func found(_ id: UInt64, _ kind: NuaShareKind, _ list: String) {
         guard let kind = ShareKind(rawValue: Int(kind.rawValue)),
             let all = try? JSONDecoder().decode([ShareSource].self, from: Data(list.utf8))
         else { return }
@@ -48,7 +48,7 @@ final class ChromiumSharing {
 
     func ended(question id: UInt64) { questions.removeValue(forKey: id)?.end() }
 
-    func began(_ id: UInt64, _ kind: SelancarShareKind, page: ChromiumPage?, tab: ChromiumPage?, _ bridge: SelancarEngine) {
+    func began(_ id: UInt64, _ kind: NuaShareKind, page: ChromiumPage?, tab: ChromiumPage?, _ bridge: NuaEngine) {
         let share = PageShare(id: id, kind: ShareKind(rawValue: Int(kind.rawValue)) ?? .screen, page: page, tab: tab) {
             bridge.share_stop(id)
         }
@@ -60,5 +60,5 @@ final class ChromiumSharing {
 }
 
 extension ShareKind {
-    fileprivate var known: SelancarShareKind { SelancarShareKind(UInt32(rawValue)) }
+    fileprivate var known: NuaShareKind { NuaShareKind(UInt32(rawValue)) }
 }

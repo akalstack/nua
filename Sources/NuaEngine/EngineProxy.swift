@@ -21,7 +21,7 @@ nonisolated public struct EngineProxy: Equatable, Sendable {
     /// Such as "socks5://proxy.example:1080".
     public var server: String { "\(kind.rawValue)://\(host):\(port)" }
 
-    /// For what macOS loads: pages of its own engine, and what Selancar loads for this profile.
+    /// For what macOS loads: pages of its own engine, and what Nua loads for this profile.
     public var configuration: ProxyConfiguration { configuration(tls: NWProtocolTLS.Options()) }
 
     /// - Parameter tls: Who vouches for an HTTPS proxy. Only a check brings a certificate that nobody knows.

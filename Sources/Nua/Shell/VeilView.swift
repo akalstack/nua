@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// Darkens the page a little while the command window lies over it. It never moves, and never takes a click: the window

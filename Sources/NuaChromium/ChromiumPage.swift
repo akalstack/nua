@@ -1,6 +1,6 @@
 import AppKit
-import CSelancarBridge
-import SelancarEngine
+import CNuaBridge
+import NuaEngine
 
 /// A tab in Chromium. Before its first address, and after it closed, there is only an empty view.
 final class ChromiumPage: @MainActor ReaderPage {
@@ -17,7 +17,7 @@ final class ChromiumPage: @MainActor ReaderPage {
     weak var delegate: (any PageEngineDelegate)?
     weak var linkCatcher: (any PageLinkCatcher)?
 
-    private(set) var id: SelancarPageID = 0
+    private(set) var id: NuaPageID = 0
     var isControlled = false { didSet { control() } }
     /// What it asked and still waits for.
     var questions: [UInt64: Task<Void, Never>] = [:]
@@ -27,7 +27,7 @@ final class ChromiumPage: @MainActor ReaderPage {
     /// Somebody other than the person works in it, so it runs at full speed also when it is not in view.
     var isInUse: Bool { isControlled || guardian != nil }
     let engine: ChromiumEngine
-    var bridge: SelancarEngine { engine.bridge }
+    var bridge: NuaEngine { engine.bridge }
 
     /// Until Chromium has made the page.
     var firstURL: String?
@@ -63,18 +63,18 @@ final class ChromiumPage: @MainActor ReaderPage {
     }
 
     /// The one its tab is in.
-    var window: SelancarWindowID = 0
+    var window: NuaWindowID = 0
 
-    private var hopes: [(SelancarPageID) -> Void] = []
+    private var hopes: [(NuaPageID) -> Void] = []
     /// Once Chromium has made the page. 0 when it never will.
-    func whenThere(_ body: @escaping (SelancarPageID) -> Void) { if id == 0 { hopes.append(body) } else { body(id) } }
+    func whenThere(_ body: @escaping (NuaPageID) -> Void) { if id == 0 { hopes.append(body) } else { body(id) } }
     private func fulfil() {
         let all = hopes
         hopes = []
         all.forEach { $0(id) }
     }
 
-    func attach(_ id: SelancarPageID, in window: SelancarWindowID) {
+    func attach(_ id: NuaPageID, in window: NuaWindowID) {
         self.id = id
         self.window = window
         if isInUse { control() }
@@ -140,7 +140,7 @@ final class ChromiumPage: @MainActor ReaderPage {
         delegate?.pageDidChange(self)
     }
 
-    func changed(_ new: SelancarPageState) {
+    func changed(_ new: NuaPageState) {
         state.url = new.url.flatMap { URL(string: String(cString: $0)) } ?? state.url
         documentURL = new.document_url.flatMap { URL(string: String(cString: $0)) }
         previousURL = new.previous_url.flatMap { URL(string: String(cString: $0)) }
@@ -152,11 +152,11 @@ final class ChromiumPage: @MainActor ReaderPage {
         state.canGoForward = new.can_go_forward
         state.failure =
             switch new.failure {
-            case SELANCAR_FAILURE_LOAD:
+            case NUA_FAILURE_LOAD:
                 .couldNotLoad(state.url, reason: new.failure_reason.map { String(cString: $0) } ?? "")
-            case SELANCAR_FAILURE_WARNING:
+            case NUA_FAILURE_WARNING:
                 .stopped(state.url, PageWarning(Self.kind(new.warning), canOpen: new.can_open_anyway))
-            case SELANCAR_FAILURE_CRASH: .crashed
+            case NUA_FAILURE_CRASH: .crashed
             default: nil
             }
         state.isAsleep = new.is_asleep
@@ -178,15 +178,15 @@ final class ChromiumPage: @MainActor ReaderPage {
         delegate?.pageDidChange(self)
     }
 
-    private static func kind(_ warning: SelancarWarning) -> PageWarning.Kind {
+    private static func kind(_ warning: NuaWarning) -> PageWarning.Kind {
         switch warning {
-        case SELANCAR_WARNING_PHISHING: .phishing
-        case SELANCAR_WARNING_HARMFUL: .harmful
-        case SELANCAR_WARNING_BILLING: .billing
-        case SELANCAR_WARNING_LOOKALIKE: .lookalike
-        case SELANCAR_WARNING_NOT_ENCRYPTED: .notEncrypted
-        case SELANCAR_WARNING_CLOCK: .clock
-        case SELANCAR_WARNING_SIGN_IN_TO_NETWORK: .networkSignIn
+        case NUA_WARNING_PHISHING: .phishing
+        case NUA_WARNING_HARMFUL: .harmful
+        case NUA_WARNING_BILLING: .billing
+        case NUA_WARNING_LOOKALIKE: .lookalike
+        case NUA_WARNING_NOT_ENCRYPTED: .notEncrypted
+        case NUA_WARNING_CLOCK: .clock
+        case NUA_WARNING_SIGN_IN_TO_NETWORK: .networkSignIn
         default: .notPrivate
         }
     }

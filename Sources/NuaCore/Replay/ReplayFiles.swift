@@ -224,7 +224,7 @@ public actor ReplayFiles {
 
     /// A crash can leave a picture whose step was not written yet. Nobody would ever see it, or could delete it.
     private func removeStray(in place: URL, steps: [ReplayStep]) {
-        // A list that cannot be read, such as one of a newer Selancar, says nothing about its pictures. They go by their age.
+        // A list that cannot be read, such as one of a newer Nua, says nothing about its pictures. They go by their age.
         let file = place.appending(path: "steps.json")
         guard !steps.isEmpty || !FileManager.default.fileExists(atPath: file.path) else { return }
         let used = Set(steps.flatMap(\.pictures))

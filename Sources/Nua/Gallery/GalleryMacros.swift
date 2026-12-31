@@ -1,7 +1,7 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
-/// The part **Macros** of the Gallery. Discover has those that come with Selancar, Added the person's own. They work without AI.
+/// The part **Macros** of the Gallery. Discover has those that come with Nua, Added the person's own. They work without AI.
 struct GalleryMacros: View {
     let shell: ShellModel
     let model: GalleryModel

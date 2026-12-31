@@ -1,1 +1,1 @@
-@_exported import SelancarLanguage
+@_exported import NuaLanguage

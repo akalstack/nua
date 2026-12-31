@@ -1,8 +1,8 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 
-/// How a `selancar --my-profile` in a terminal speaks to the Selancar that is open. A socket in a private folder: nothing
+/// How a `nua --my-profile` in a terminal speaks to the Nua that is open. A socket in a private folder: nothing
 /// listens on the network, and no website can reach it. One line of JSON each way, and then what was asked for.
 nonisolated enum CommandWire {
     struct Question: Codable {
@@ -76,7 +76,7 @@ nonisolated enum CommandWire {
     }
 
     /// The side of the terminal. Waits as long as the person needs for a yes.
-    /// - Returns: Nil when no Selancar is open that lets commands in.
+    /// - Returns: Nil when no Nua is open that lets commands in.
     static func ask(_ words: [String], at path: String) -> (answer: Answer, data: Data)? {
         guard let socket = socket(at: path, { connect($0, $1, $2) }) else { return nil }
         defer { close(socket) }
@@ -92,7 +92,7 @@ nonisolated enum CommandWire {
 nonisolated enum CommandCaller {
     enum Found: Equatable {
         case program(OutsideProgram)
-        /// An AI that Selancar itself started. It has tools of its own, with their own questions.
+        /// An AI that Nua itself started. It has tools of its own, with their own questions.
         case ours
         case unknown
     }
@@ -121,7 +121,7 @@ nonisolated enum CommandCaller {
             program: { door.program(pid: UInt32($0), token: Data()) }, parent: parent)
     }
 
-    /// - Parameter isOurs: Only Selancar's own program speaks here, so nobody else can say which pages it wants.
+    /// - Parameter isOurs: Only Nua's own program speaks here, so nobody else can say which pages it wants.
     static func who(
         command: OutsideProgram, of process: pid_t, isOurs: (OutsideProgram) -> Bool, own: pid_t,
         program: (pid_t) -> OutsideProgram?, parent: (pid_t) -> pid_t?

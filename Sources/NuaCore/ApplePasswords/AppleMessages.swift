@@ -7,7 +7,7 @@ public struct AppleLogin: Equatable, Sendable {
     public let sites: [String]
     public init(username: String, sites: [String]) { (self.username, self.sites) = (username, sites) }
 
-    /// Apple also offers what was saved for relatives of a site. Selancar only fills in where it was saved.
+    /// Apple also offers what was saved for relatives of a site. Nua only fills in where it was saved.
     public func belongs(to host: String) -> Bool { sites.contains { Self.host($0) == host.lowercased() } }
 
     private static func host(_ site: String) -> String? {

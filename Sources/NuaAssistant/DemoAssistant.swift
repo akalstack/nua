@@ -1,5 +1,5 @@
 import Foundation
-import SelancarCore
+import NuaCore
 
 /// Plays prepared answers. It calls no AI service and starts no AI tool.
 public final class DemoAssistant: Assistant {

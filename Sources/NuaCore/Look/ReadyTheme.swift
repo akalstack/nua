@@ -1,14 +1,14 @@
 import os
 
-/// The themes that come with Selancar. Few, and each one with a light and a dark side that belong together.
+/// The themes that come with Nua. Few, and each one with a light and a dark side that belong together.
 public enum ReadyTheme: String, CaseIterable, Identifiable, Sendable, Codable {
     // Saved under this name.
-    case selancar = "selancar", graphite, teal, forest, sand, copper, rose, violet
+    case nua = "selancar", graphite, teal, forest, sand, copper, rose, violet
 
     public var id: Self { self }
     public var name: String {
         switch self {
-        case .selancar: say("Nua")
+        case .nua: say("Nua")
         case .graphite: say("Graphite")
         case .teal: say("Teal")
         case .forest: say("Forest")
@@ -22,7 +22,7 @@ public enum ReadyTheme: String, CaseIterable, Identifiable, Sendable, Codable {
     /// What it is made from. The standard look is made by hand.
     public var blend: Blend? {
         switch self {
-        case .selancar: nil
+        case .nua: nil
         case .graphite: Blend(Shade(0x5E6672))
         case .teal: Blend([Shade(0x0F7C78), Shade(0x2A6FB0)])
         case .forest: Blend([Shade(0x2C6E49), Shade(0x6A7F3C)])
@@ -37,7 +37,7 @@ public enum ReadyTheme: String, CaseIterable, Identifiable, Sendable, Codable {
     public var palette: Palette { made(PaletteMaker.usualAmount).palette }
 
     public func made(_ amount: Double) -> PaletteMaker.Made {
-        guard let blend else { return .init(palette: .selancar) }
+        guard let blend else { return .init(palette: .nua) }
         guard amount == PaletteMaker.usualAmount else { return PaletteMaker.make(from: blend, amount: amount) }
         return Self.known.withLock { known in
             if let made = known[self] { return made }

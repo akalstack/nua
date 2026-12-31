@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The panel over the page. It is laid out once at its full size. What moves is its layer, from the link and back to it.

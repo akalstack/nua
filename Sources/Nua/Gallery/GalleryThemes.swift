@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The part **Themes** of the Gallery: whole ones that come with Selancar, and the person's own.
+/// The part **Themes** of the Gallery: whole ones that come with Nua, and the person's own.
 struct GalleryThemes: View {
     let shell: ShellModel
     let model: GalleryModel
@@ -233,7 +233,7 @@ struct GalleryThemePage: View {
 // MARK: Doing it
 
 extension UTType {
-    static let selancarTheme = UTType(filenameExtension: ThemeFile.ending, conformingTo: .json) ?? .json
+    static let nuaTheme = UTType(filenameExtension: ThemeFile.ending, conformingTo: .json) ?? .json
 }
 
 extension ShellModel {
@@ -245,7 +245,7 @@ extension ShellModel {
 
     func saveThemeFile(_ theme: BrowserTheme) {
         let panel = NSSavePanel()
-        panel.allowedContentTypes = [.selancarTheme]
+        panel.allowedContentTypes = [.nuaTheme]
         panel.nameFieldStringValue = theme.name
         panel.message = say("The file has the colors, the pictures and the names of the letters. Nothing about you.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -258,7 +258,7 @@ extension ShellModel {
 
     func openThemeFile() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.selancarTheme, .json]
+        panel.allowedContentTypes = [.nuaTheme, .json]
         panel.prompt = say("Use")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         Task { await openTheme(at: url) }

@@ -90,7 +90,7 @@ final class Database {
     static func withCopy<Result>(of original: URL, _ body: (Database) throws -> Result) throws -> Result? {
         let files = FileManager.default
         guard files.fileExists(atPath: original.path) else { return nil }
-        let place = files.temporaryDirectory.appending(path: "selancar-import-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let place = files.temporaryDirectory.appending(path: "nua-import-\(UUID().uuidString)", directoryHint: .isDirectory)
         // Only this person may read it, and it is gone right after.
         try files.createDirectory(at: place, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         defer { try? files.removeItem(at: place) }

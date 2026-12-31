@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Suggestions while typing, seen from the made-up search engine: what it is asked, and with what.
 extension EngineCheck {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// What somebody typed after `selancar` in a terminal. It takes a page without a window and writes it out.
+/// What somebody typed after `nua` in a terminal. It takes a page without a window and writes it out.
 public struct WebCommand: Equatable, Sendable {
     public enum Kind: String, CaseIterable, Sendable { case markdown, text, html, links, screenshot, pdf, extract }
 
@@ -25,7 +25,7 @@ public struct WebCommand: Equatable, Sendable {
         case tooLate = 5
         /// The site tests whether a person is there.
         case needsPerson = 6
-        /// Selancar warns of the site and did not open it.
+        /// Nua warns of the site and did not open it.
         case dangerous = 7
         /// An address or a profile that was not allowed.
         case notAllowed = 8
@@ -45,7 +45,7 @@ public struct WebCommand: Equatable, Sendable {
     public var size = CGSize(width: 1280, height: 800)
     /// Pages of this Mac and of the network at home.
     public var mayBeLocal = false
-    /// With the sign-ins of the person, after a yes in Selancar.
+    /// With the sign-ins of the person, after a yes in Nua.
     public var usesMyProfile = false
     public var spec: PullSpec?
     /// A file with one address in each line, instead of `url`. "-" is what comes from the program before.

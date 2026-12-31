@@ -1,5 +1,5 @@
 import AppKit
-import SelancarCore
+import NuaCore
 
 /// The rows that the search engine adds below what this Mac finds. Only for words, and only from the input of a new tab and
 /// the address bar.

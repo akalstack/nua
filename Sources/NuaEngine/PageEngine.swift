@@ -183,7 +183,7 @@ public protocol PageEngine: AnyObject {
     func printPage()
 
     /// Where the page is: its history, how far it is scrolled, and what is typed in it, as far as the engine keeps that.
-    /// Asked before a tab sleeps or Selancar quits.
+    /// Asked before a tab sleeps or Nua quits.
     func savedState() -> Data?
     /// Loads the page again as it was. Used once, instead of `load`.
     func restore(_ state: Data, url: URL)
@@ -253,7 +253,7 @@ public protocol PageEngineDelegate: AnyObject {
     func placesForLink(in page: any PageEngine) -> [(title: String, open: (URL) -> Void)]
     /// A script closed its own window, an extension closed the page, or a new page turned out to be only a download.
     func pageDidClose(_ page: any PageEngine)
-    /// What Selancar adds to the menu of a right click on selected text.
+    /// What Nua adds to the menu of a right click on selected text.
     func menuForSelection(in page: any PageEngine) -> [NSMenuItem]
     /// The same where there is neither a link nor selected text.
     func menuForPage(_ page: any PageEngine) -> [NSMenuItem]
@@ -616,7 +616,7 @@ public enum EngineEnergySaver: Int, Sendable {
 }
 
 /// The engine's copy of the bookmarks, which its extensions read and change. Lists and news are JSON, as
-/// `selancar_bridge.h` says.
+/// `nua_bridge.h` says.
 public protocol BookmarkEngine: AnyObject {
     /// An extension changed something. The answer is always `setBookmarks`, also when nothing is different then.
     var bookmarkNews: (Data) -> Void { get set }

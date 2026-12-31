@@ -1,7 +1,7 @@
 import Foundation
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 
 /// AI runs macros of the person. It hears their names, and one call does all steps. What it does itself meanwhile is
 /// noted, to repair a step that found nothing and to notice what comes again and again.

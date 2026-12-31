@@ -1,6 +1,6 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 
 /// The icon of a service, wherever it stands: the Gallery, a list, a label, a card or a step. Its own icon comes with the

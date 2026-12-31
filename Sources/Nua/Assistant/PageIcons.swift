@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// The pages AI works on in one task, small: the icon of each site with a mark for what goes on there. Each mark has a

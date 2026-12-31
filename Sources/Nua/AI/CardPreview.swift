@@ -1,6 +1,6 @@
 import AppKit
 import PDFKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// A look at a file, a picture or a text before it is sent. Only what is on this Mac, and nothing in it runs.

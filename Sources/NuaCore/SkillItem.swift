@@ -7,7 +7,7 @@ public struct SkillItem: Identifiable, Hashable, Sendable {
     public var name: String
     public var title: String
     public var about: String
-    /// Selancar offers it by itself on these only, and AI cannot leave them while it follows it. Empty means everywhere.
+    /// Nua offers it by itself on these only, and AI cannot leave them while it follows it. Empty means everywhere.
     public var sites: [String]
     /// Where it begins, instead of the front pages of its sites.
     public var starts: [URL]
@@ -46,7 +46,7 @@ public struct SkillItem: Identifiable, Hashable, Sendable {
     /// It is made for the site in view, and not for every page.
     public func isMade(for url: URL?) -> Bool { hasPlace && fits(url) }
 
-    /// What Selancar offers by itself: those that fit the page in view, and first those made for it.
+    /// What Nua offers by itself: those that fit the page in view, and first those made for it.
     public static func offered(_ all: [SkillItem], on url: URL?) -> [SkillItem] {
         all.filter { $0.isMade(for: url) } + all.filter { !$0.hasPlace }
     }

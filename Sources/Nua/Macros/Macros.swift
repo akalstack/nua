@@ -1,5 +1,5 @@
 import Foundation
-import SelancarCore
+import NuaCore
 
 /// Every macro of the person, the same for all profiles.
 @Observable

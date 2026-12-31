@@ -33,7 +33,7 @@ public struct AIPageView: Equatable, Sendable {
     public mutating func didCome() { cameIn = true }
 }
 
-/// What a request says about pages, in the languages of Selancar. Where it is not clear, the answer is no.
+/// What a request says about pages, in the languages of Nua. Where it is not clear, the answer is no.
 public enum PageWish {
     /// "Open my GitHub issues", "buka halaman pesanan saya".
     public static func asksToSee(_ text: String) -> Bool {

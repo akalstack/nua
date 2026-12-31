@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 
-/// The Selancar window in small, in the real colors of a theme: a new tab with its light, and the sidebar.
+/// The Nua window in small, in the real colors of a theme: a new tab with its light, and the sidebar.
 struct SmallWindow: View {
     /// What lies behind its sidebar and its page.
     var pictures = SmallPictures()

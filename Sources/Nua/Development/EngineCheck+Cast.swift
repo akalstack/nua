@@ -1,6 +1,6 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 
 /// Google Cast with a receiver that is a program on this Mac, from the same source as Chromium. It has to be built first, so
 /// this only runs when it is asked for by name: `--parts cast`.

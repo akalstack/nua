@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import SwiftUI
 
 /// What is typed in one tab, and where Enter would take it.
@@ -21,7 +21,7 @@ final class InputModel {
     var sharedTabs: [TabID] = [] { didSet { if sharedTabs != oldValue { Self.anyChanged() } } }
     /// What AI follows for the next question. The person may add words, or send it as it is.
     private(set) var skill: SkillItem?
-    /// The tab the person picked for it, or that its site is opened. Nil while Selancar finds the place.
+    /// The tab the person picked for it, or that its site is opened. Nil while Nua finds the place.
     var skillPlace: SkillPlace?
     /// Files, pictures and long texts for the next question.
     var drafts: [Draft] = [] { didSet { if drafts != oldValue { Self.anyChanged() } } }
@@ -64,7 +64,7 @@ final class InputModel {
     var leftOut: Set<String> = []
     /// Services of the skill, the one visited last first. Nil until the history was asked.
     var visitedServices: [String]?
-    /// Selancar cannot know which service is meant. Asked before anything is sent.
+    /// Nua cannot know which service is meant. Asked before anything is sent.
     var placeQuestion: PlaceQuestion?
 
     struct PlaceQuestion {
