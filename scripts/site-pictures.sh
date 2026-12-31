@@ -47,10 +47,23 @@ for look in ${LOOKS:-light dark}; do
   take "setup;wait:1.6;enter;wait:0.6;right;wait:0.6;right;wait:0.9;$(shot ai)"
 done
 python3 - "$work" "$to" <<'END'
+import io
 import pathlib
 import sys
 
-from PIL import Image
+from PIL import Image, ImageCms
+
+
+def in_srgb(file):
+    """macOS saves a picture in the colors of the screen. WebP goes out without its profile, so the colors are changed to
+    the ones a browser takes for granted, or all of them come out dull."""
+    picture = Image.open(file)
+    profile = picture.info.get("icc_profile")
+    picture = picture.convert("RGB")
+    if not profile:
+        return picture
+    return ImageCms.profileToProfile(picture, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile("sRGB"))
+
 
 work, to = map(pathlib.Path, sys.argv[1:])
 PHONE = {
@@ -62,11 +75,11 @@ files = sorted(work.glob("*.png"))
 blurred = [file.name for file in files if Image.open(file).size != LARGE]
 if blurred or not files:
     sys.exit(f"Not sharp, so nothing was changed: {blurred or 'no pictures'}")
-black = [file.name for file in files if max(high for _, high in Image.open(file).convert("RGB").getextrema()) < 100]
+black = [file.name for file in files if max(high for _, high in in_srgb(file).getextrema()) < 100]
 if black:
     sys.exit(f"The display was asleep, so nothing was changed: {black}")
 for file in files:
-    picture = Image.open(file).convert("RGB")
+    picture = in_srgb(file)
     def save(part, name, quality=82):
         part.save(to / f"{name}.webp", quality=quality, method=6)
     def cut(box):
