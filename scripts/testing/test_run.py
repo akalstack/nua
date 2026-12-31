@@ -309,6 +309,16 @@ class Quiet(unittest.TestCase):
             watch.once()
         return watch.failures
 
+    def test_a_message_of_macos_is_seen_also_before_a_check_has_begun(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(run.running, {}, clear=True):
+            log = os.path.join(folder, "core.log")
+            open(log, "w").close()
+            watch = run.Watch(look=list)
+            watch.look = lambda: [self.window(1, "UserNotificationCenter", 8)]
+            with mock.patch.dict(run.running, {mock.Mock(pid=1): (log, None)}):
+                watch.once()
+            self.assertEqual(len(watch.failures), 1)
+
     def test_a_message_of_macos_is_a_failure_that_names_the_check(self):
         with tempfile.TemporaryDirectory() as folder:
             log = os.path.join(folder, "engine-proxy.log")

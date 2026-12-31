@@ -559,7 +559,7 @@ def doing(log, events):
         return ""
     part = re.findall(r"^part (\w+) begins$", text, re.M)
     checks = re.findall(r"^(?:ok|FAILED|SKIPPED) +(.*)$", text, re.M)
-    return ", ".join([f"in the part {part[-1]}"] * bool(part) + [f"after the check \"{checks[-1]}\""] * bool(checks))
+    return ", ".join([f"in the part {name}" for name in part[-1:]] + [f"after the check \"{name}\"" for name in checks[-1:]])
 
 
 class Watch:
