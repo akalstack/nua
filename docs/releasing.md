@@ -88,7 +88,7 @@ Then put the link into the website and deploy it, see [its README](../website/RE
 Online since 2026-12-30, see [what was looked at](release-0.1.0.md#the-counter). Again only when `counter/` changed. Only with the owner's yes. **The website goes online first**, because its privacy page says what is counted. People load files while it is changed: look at everything below right after the deploy, and take it back at once when anything differs.
 
 ```sh
-node --test counter/                                                   # what is written down, pieces, and a counter that fails
+node --test counter/*.test.js                                               # what is written down, pieces, and a counter that fails
 cd counter
 WRANGLER_SEND_METRICS=false wrangler deploy --dry-run                  # only checks
 WRANGLER_SEND_METRICS=false wrangler deploy

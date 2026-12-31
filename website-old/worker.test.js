@@ -1,4 +1,4 @@
-// node --test website-old/
+// node --test website-old/*.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import worker from './worker.js'

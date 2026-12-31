@@ -1,4 +1,4 @@
-// node --test counter/
+// node --test counter/*.test.js
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import worker, { counted } from './worker.js'

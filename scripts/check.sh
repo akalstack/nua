@@ -25,7 +25,7 @@ for path in sys.argv[1:]: compile(open(path).read(), path, "exec")' scripts/*.py
   python3 -B scripts/testing/test_gallery.py >"$said/7" 2>&1 & seven=$!
   python3 -B scripts/testing/test_counts.py >"$said/8" 2>&1 & eight=$!
   # The counter in front of our downloads. Only this needs Node.
-  if command -v node >/dev/null; then node --test counter/; else echo "NOT RUN, because Node is missing: node --test counter/"; fi >"$said/9" 2>&1 & nine=$!
+  if command -v node >/dev/null; then node --test counter/*.test.js website-old/*.test.js; else echo "NOT RUN, because Node is missing: node --test counter/*.test.js"; fi >"$said/9" 2>&1 & nine=$!
   failed=0
   for check in $one $two $three $four $five $six $seven $eight $nine; do wait "$check" || failed=1; done
   cat "$said"/*
