@@ -6,7 +6,7 @@ The rules every view follows. The values are in the code, in one place each, and
 
 A window is **one ground with sheets on it**. The ground belongs to the theme. The sidebar is glass on that ground, so its color shines through. The page is a solid sheet, and the toolbar is the upper part of it, because back, reload and the address belong to the page. The AI panel is a second sheet of the same kind. Nothing else has an outline.
 
-What is nearer is lighter. In the light that is a soft shadow, in the dark a little more light on the surface, because nobody sees a shadow on black. A line is the last choice, not the first.
+What is nearer is lighter. In the light that is a soft shadow, in the dark a little more light on the surface, because nobody sees a shadow on black. A line is the last choice, not the first: a hairline goes around a card and between two of its rows, and that is all.
 
 ## Space
 
@@ -44,18 +44,20 @@ A shape inside another one follows its corner: the outer radius less the space b
 | What | Radius | Where |
 | --- | --- | --- |
 | Sheets: sidebar, page, AI panel, and small panels such as the one of a site | 14 | `Theme.sheetRadius` |
-| In a sheet: buttons, tabs, the address, cards | 8 | `Theme.buttonRadius`, `Theme.tabRadius` |
+| Cards, and what is as large as one | 12 | `Theme.cardRadius` |
+| In a sheet: buttons, tabs, the address, fields | 8 | `Theme.buttonRadius`, `Theme.tabRadius` |
+| Small things inside those: a chip, a key, a mark | 6 | `Theme.smallRadius` |
 | Pages side by side, 3 points inside their sheet | 11 | `Theme.paneRadius` |
 | Inputs | 23 | `Theme.inputRadius` |
 | Inputs of one line: the command window, and the input without AI | 28 | `Theme.lineRadius` |
 
 The button that sends is a circle, `Rounded.circle`, and the only one that is always filled. The box follows it: the radius of the button and the space around it, which is the same to both edges (`Corner.radius(around:gap:)`).
 
-A theme can make all of them rounder or square. So a view draws `Rounded`, never a shape of SwiftUI.
+A theme can make all of them rounder or square. So a view draws `Rounded`, never a shape of SwiftUI, and names one of these sizes. Only rings around a picture, marks of a few points and small pictures of a window have numbers of their own.
 
 ## Letters
 
-The system's font in 11, 12, 13, 15 and 20, always with `.words(size, weight)`, so the font of a theme reaches them. Regular for reading, medium for what is chosen, semibold for a heading. Large titles use the font of the logo with `Theme.title`.
+The system's font in 11, 12, 13, 15 and 20, always with `.words(size, weight)`, so the font of a theme reaches them. Regular for reading and for the title of a row, medium for what is chosen and for buttons, semibold for a heading. Large titles use the font of the logo with `Theme.title`.
 
 A title that is too long fades out at its end. It has no dots.
 
@@ -78,6 +80,7 @@ What has no shadow is as far from its ground in every theme as in the standard l
 | `chrome` | The ground of the window |
 | `surface` | Every sheet |
 | `input` | What lies on a sheet and can be typed in, and what floats |
+| `card`, `cardGround` | A card, in the color of the input, and the sheet below it. In the light that sheet is a little darker than a page, so a white card can be seen on it. In the dark the card is the lighter one |
 | `highlight` | Behind the one that is chosen: white in the light, a lighter grey in the dark, never a large blue area |
 | `field`, `hover` | Quiet places to click, and the one below the pointer. Both are thin layers over what lies below: a little lighter in dark, a little darker in light, on the input, the page and a panel alike |
 | `accent` | The main action and what is active, in small areas only |
@@ -86,13 +89,15 @@ What has no shadow is as far from its ground in every theme as in the standard l
 
 ## Tabs
 
-Pinned tabs are tiles of one size at the top of the sidebar. Until the first one there is an empty tile with a dashed edge and a short hint beside it, which a cross closes for good. While a tab is held, the next free tile has the dashed edge in the accent color, but only where it fits beside the others, so no row moves for it.
+Pinned tabs are tiles of one size at the top of the sidebar. Without one nothing stands there. A tab that is pulled above the first row makes a tile appear with a dashed edge in the accent color and the words "Let go to pin". With pins there already, the next free tile has that edge, but only where it fits beside the others, so no row moves for it.
 
-A group is one card: its name with the arrow and its tabs on one soft field of its color, the tabs 12 further in (`groupInset`). New Tab is a row below the last tab.
+A group is a dot in its color with its name in quiet ink, and one thin line in that color below the dot, beside its tabs (`GroupMark`). The tabs stand 24 further in (`groupInset`). There is no box around it, except while it is held.
+
+New Tab is a row below the last tab, in quiet ink. While an empty new tab is open it would be there twice, so the row hides and its place stays. The word "Tabs" above the list is only seen with the pointer or the arrow keys there, when the list is folded, and always with Increase Contrast. VoiceOver finds it at any time. Its line is 16 high (`headingHeight`) and is itself the space below the pinned tabs, 18 in all, so the word comes up without moving a row.
 
 | Tab | Look |
 | --- | --- |
-| Open | A card of its own (`highlight`) with a hairline around it |
+| Open | A card of its own (`highlight`) with a soft shadow. With Increase Contrast an edge in the accent color |
 | Below the pointer | A soft wash (`hover`), without an edge |
 | Selected with others | The wash of the accent color, with a line in it (`Palette.selectedLine`) |
 
@@ -102,7 +107,9 @@ The toolbar has two ends. At the start: the window, back, forward and reload. At
 
 ## The new tab
 
-The shortcuts are small pictures with a word below, in one row, at most four (`StartShortcuts.most`), each 92 wide (`FeaturePictureView`, `StartShortcutLabel`). There are ten, and all are made the same way on 48 by 48 points: a soft shape in the accent color behind, a light card with a small shadow in front, quiet lines, and one thing in the full accent color. That one moves, once, in half a second, when the pointer or the keyboard comes. Every theme shows them. Arcade has its own versions on 16 by 16 pixels (`FeaturePixels`), which move in steps. A skill, routine or macro of the person's own shows the icon of its service when there is exactly one.
+The shortcuts are drawn pictures of 48 points with a word in quiet ink below, in one row, at most four (`StartShortcuts.most`), each 92 wide (`FeaturePictureView`, `StartShortcutLabel`). There is no tile or box around them.
+
+There are ten, all made the same way: a pale shape in the accent color behind (`behind`, 18 %), a light card with a hairline and a small shadow in front, quiet lines of 2.2, and one thing in the full accent color. Each reaches from about 6 to 42, so all look equally large and stand on one line. The one thing in the accent color moves, once, in half a second, when the pointer or the keyboard comes. Cards are as round as the theme wants, and a circle stays a circle. With Increase Contrast the quiet lines get all of the quiet ink. The glow below the input is the only color on the page besides the logo, and it is faint. Every theme shows them. Arcade has its own versions on 16 by 16 pixels (`FeaturePixels`), which move in steps. A skill, routine or macro of the person's own shows the icon of its service when there is exactly one.
 
 A narrow window has pictures of 34 points, and the words go last.
 
@@ -116,6 +123,8 @@ The line about the default browser stands 12 above the lower edge, in quiet ink 
 
 Words and choices lie on a sheet at the left. The picture of the window begins right beside it, runs off the right edge and fades into the ground over the last sixth of what is seen (`SetupView.picture`). It is the same picture on every step, and only its parts change. The main button has a small Return sign behind its word.
 
+The choices of a step lie on one card (`SetupChoices`) with a hairline between two of them. The dot at the end says which one is chosen, so it has no outline. The card is as wide as the row of buttons below.
+
 ## Lists
 
 A row of a list that floats is 40 high. Its icon stands 16 from the edge of the panel and its words 44, below the words in the input above. The row lights up in one shape with 6 around it. Beside the title stands what tells two of them apart, in the quiet ink. At the end stands one thing: the keys of a command (`KeyCaps`), a small sign, or one word. There are no lines between rows: a heading or 8 points of space say what belongs together.
@@ -124,9 +133,11 @@ What lies behind the command window gets half of the veil, so that it stays read
 
 ## Cards
 
-In Settings and in everything that is filled in, rows that belong together lie on one card: `card()`, a `field` 12 round, with words 14 from its edge. There are no lines between the rows. A heading of 13 points stands above, a note of 11 below, both on the same edge as the words.
+In Settings and in everything that is filled in, rows that belong together lie on one card: `card()`, 12 round with a hairline, on a sheet of `cardGround`. Rows are at least 42 high, their words begin 14 from the edge, and between two rows is a hairline that begins where the words do. A heading of 13 points stands above, a note of 11 below, both on the same edge as the words.
 
-On a card, what can be clicked or typed in is lighter than the card (`QuietField`). Two or three short choices stand side by side (`ChoiceBar`), more are a menu (`ChoiceMenu`), and on or off is a switch. No control is the one of macOS, so all of them follow a theme.
+A note is one line. What takes more to explain opens from the small "i" beside the heading (`SettingsHeading`). What a person must know before they decide, such as access to the terminal, is never put away there.
+
+On a card, what can be clicked or typed in is a quiet `field` (`QuietField`), and on a field it is lighter instead. Two or three short choices stand side by side (`ChoiceBar`), more are a menu (`ChoiceMenu`): the word with two small arrows, without a box. On or off is a switch. No control is the one of macOS, so all of them follow a theme.
 
 ## Pages with parts
 
@@ -152,7 +163,9 @@ Before AI clicks or types for the first time on this Mac, five short lines stand
 
 What the person wrote is a bubble (18 round, 16 by 9 around the words). What AI writes has none: it is text on the sheet, 13 points with 5 between the lines. Headings are 20, 17, 15 and 14. Code, tables, charts and diagrams lie on `field`, 12 round, and have a quiet head at most.
 
-What needs an answer stands out from everything else: an approval card floats above the sheet, with an edge and a shield in the accent color, on solid ground. Once answered it folds into one line that opens again with a click. A question of AI itself has no shield and lies on `field`, so nobody takes one for the other.
+What needs an answer stands out from everything else: an approval card floats above the sheet, with a shield in the accent color, a hairline and a shadow, on solid ground. With Increase Contrast its edge has the accent color too. Three answers are equally wide where their words have room.
+
+While AI works beside a page, one row at the top of the chat says what it does, with the live picture, its pages and the way back (`WorkRow`). Nothing else lies below its words. The arrow at its end opens the tabs of the task right below it, and the question begins below the row too. Once answered it folds into one line that opens again with a click. A question of AI itself has no shield and lies on `field`, so nobody takes one for the other.
 
 ## Symbols
 

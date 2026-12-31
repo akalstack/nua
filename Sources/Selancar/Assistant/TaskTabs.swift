@@ -29,13 +29,16 @@ struct TaskTabs: View {
     @Environment(MotionSettings.self) private var motion
     @State private var isHovering = false
 
-    private static let fold = "tabs"
+    static let fold = "tabs"
     private static let rowHeight: CGFloat = 32
 
     var body: some View {
         let _ = WorkCount.built("TaskTabs")
         let tabs = chats.openedTabs(of: chat.id), closed = chats.closedPages(of: chat.id)
         if !tabs.isEmpty || !closed.isEmpty {
+            // The row of AI's work lies over the line then, and has its arrow and the way back. The line keeps its room, so what
+            // is read does not move when the work ends, and the list opens below that row.
+            let isCovered = shell.workRow?.id == chat.id
             let isOpen = chat.folds.isOpen(Self.fold)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
@@ -54,6 +57,8 @@ struct TaskTabs: View {
                     Spacer(minLength: 0)
                     if shell.view == .page, let page = shell.ownPage { WayBack(shell: shell, page: page) }
                 }
+                .opacity(isCovered ? 0 : 1).allowsHitTesting(!isCovered).accessibilityHidden(isCovered).disabled(isCovered)
+                .frame(height: isCovered && isOpen ? ShellLayout.workRowHeight : nil, alignment: .top)
                 if isOpen {
                     FadingScroll {
                         VStack(spacing: 1) {
@@ -67,6 +72,8 @@ struct TaskTabs: View {
             }
             .padding(.horizontal, 8).padding(.bottom, 4)
             .frame(maxWidth: shell.view == .page ? .infinity : TranscriptView.columnWidth + 32)
+            // The text leaves room for the row by itself, so below the open list it would be there twice.
+            .padding(.bottom, isCovered && isOpen ? -ShellLayout.workRowHeight : 0)
             .animation(motion.morph(.entry), value: isOpen)
         }
     }
@@ -93,7 +100,7 @@ struct TaskTabs: View {
                     .rotationEffect(.degrees(isOpen ? 90 : 0))
             }
             .padding(.horizontal, 8).frame(height: 26)
-            .background(Rounded(8).fill(isHovering ? Theme.hover : .clear))
+            .background(Rounded(Theme.buttonRadius).fill(isHovering ? Theme.hover : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.98))
@@ -111,6 +118,8 @@ struct TaskTabs: View {
 struct WayBack: View {
     let shell: ShellModel
     let page: BrowserTab
+    /// Only as wide as this, beside other words.
+    var most: CGFloat?
 
     /// Written by the page, so without signs that turn text around.
     private var name: String {
@@ -126,7 +135,7 @@ struct WayBack: View {
                 TabIcon(shell: shell, id: page.id, name: name, size: 15)
                 Text(say("Back to \(name)")).words(12, .medium).foregroundStyle(Theme.accent).lineLimit(1)
             }
-            .padding(.horizontal, 8).frame(height: 26)
+            .padding(.horizontal, 8).frame(maxWidth: most, alignment: .trailing).frame(height: 26)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.97))
@@ -157,7 +166,7 @@ private struct ClosedTabRow: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8).frame(height: 32)
-            .background(Rounded(8).fill(isHovering ? Theme.hover : .clear))
+            .background(Rounded(Theme.buttonRadius).fill(isHovering ? Theme.hover : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 1))
@@ -214,7 +223,7 @@ private struct TaskTabRow: View {
             .animation(motion.effects == .reduced ? nil : .easeOut(duration: 0.1), value: isHovering)
             .padding(.leading, 8).padding(.trailing, 4).frame(height: 32)
             .background(
-                Rounded(8)
+                Rounded(Theme.buttonRadius)
                     .fill(id == shell.store.activeID ? Theme.selected : isHovering ? Theme.hover : .clear)
             )
             .opacity(isHeld ? 0.4 : 1)

@@ -194,7 +194,9 @@ private struct MacroQuestionCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
                 Sign("checkmark.shield").font(.system(size: 18)).foregroundStyle(Theme.accent)
-                    .frame(width: PageCardSize.icon, height: PageCardSize.icon).background(Rounded(8).fill(Theme.field))
+                    .frame(width: PageCardSize.icon, height: PageCardSize.icon).background(
+                        Rounded(Theme.buttonRadius).fill(Theme.field)
+                    )
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(asked.question.text).words(13, .semibold).foregroundStyle(Theme.ink)

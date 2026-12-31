@@ -65,13 +65,15 @@ struct BringRows: View {
                 VStack(alignment: .leading, spacing: 6) {
                     if model.importer.outcomes.isEmpty {
                         if model.showsGoal { side(say("From")) }
-                        ForEach(model.browsers) { browser in
-                            SetupChoice(title: browser.name, isChosen: browser == model.browser, height: 42) {
-                                withAnimation(model.shell.motion.morph(.setupStep)) { model.choose(browser) }
-                            } icon: {
-                                Image(nsImage: browser.icon).resizable().frame(width: 24, height: 24)
-                            } more: {
-                                more(browser)
+                        SetupChoices {
+                            ForEach(model.browsers) { browser in
+                                SetupChoice(title: browser.name, isChosen: browser == model.browser, height: 42) {
+                                    withAnimation(model.shell.motion.morph(.setupStep)) { model.choose(browser) }
+                                } icon: {
+                                    Image(nsImage: browser.icon).resizable().frame(width: 24, height: 24)
+                                } more: {
+                                    more(browser)
+                                }
                             }
                         }
                         if case .problem(let text) = model.importer.state { warning(text) }
@@ -136,8 +138,7 @@ struct BringRows: View {
                 .disabled(model.isWorking)
             }
             .padding(.leading, 13).padding(.trailing, 8).frame(height: 44)
-            .background(Rounded(Theme.cardRadius).fill(Theme.field))
-            .environment(\.isOnCard, true)
+            .card()
             if let note = model.note { self.note(note) }
         }
     }
@@ -228,7 +229,7 @@ private struct OutcomeRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 mark.frame(width: 18)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(kind.title).words(13, .medium).foregroundStyle(Theme.ink)
+                    Text(kind.title).words(13).foregroundStyle(Theme.ink)
                     if let detail {
                         Text(detail).words(12).foregroundStyle(isProblem ? Theme.warning : Theme.quiet).lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -307,7 +308,9 @@ private struct ExportSteps: View {
             } label: {
                 Text(say("Drop the file here, or click to choose it")).words(12, .medium).foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity).frame(height: 44)
-                    .background { if isTarget { Rounded(8).fill(Theme.accent.opacity(0.13)) } else { QuietField() } }
+                    .background {
+                        if isTarget { Rounded(Theme.buttonRadius).fill(Theme.accent.opacity(0.13)) } else { QuietField() }
+                    }
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle(scale: 0.98))

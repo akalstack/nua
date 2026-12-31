@@ -1,25 +1,14 @@
 import SelancarCore
 import SwiftUI
 
-/// What opens at the start, where files go, and other browsers. Part of General.
+/// Where files go, and other browsers. Part of General.
 struct EverydaySettings: View {
     let shell: ShellModel
     let center: WindowCenter
-    @State private var start = Preferences.startChoice
     @State private var folder = DownloadCenter.folder
     @State private var asks = DownloadCenter.asksWhere
 
     var body: some View {
-        Section {
-            SettingPicker(say("When Nua starts"), selection: $start) {
-                Text(say("Open my last tabs")).tag(StartChoice.lastTabs)
-                Text(say("Open a new tab")).tag(StartChoice.newTab)
-            }
-            .onChange(of: start) { Preferences.startChoice = start }
-        } footer: {
-            Text(say("Pinned tabs always come back, and after a crash everything does.")).modifier(SettingsFooter())
-        }
-        .settings(.start)
         Section(say("Downloads")) {
             SettingRow(say("Save to")) {
                 Button(FileManager.default.displayName(atPath: folder.path)) { chooseFolder() }.help(folder.path)
@@ -312,14 +301,13 @@ private struct SitePermissionRows: View {
                 .setting("\(row.name) \(row.kind.title)")
             }
         } header: {
-            Text(say("What sites may use"))
-        } footer: {
-            Text(
-                say(
-                    "A site asks before it uses your camera, microphone or location, sends notifications, or needs something else of your Mac."
-                )
+            SettingsHeading(
+                say("What sites may use"),
+                about:
+                    say(
+                        "A site asks before it uses your camera, microphone or location, sends notifications, or needs something else of your Mac."
+                    )
             )
-            .modifier(SettingsFooter())
         }
         .settings(.permissions)
         .task { macBlocksNews = await News.isBlocked() }

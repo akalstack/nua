@@ -8,7 +8,7 @@ struct PressStyle: ButtonStyle {
     /// 1 for a row with a name, which looks the same whatever happens to it.
     var scale: CGFloat = 0.9
     /// The corners of the ring that shows where the keyboard is.
-    var radius: CGFloat = 8
+    var radius = Theme.buttonRadius
     /// How much larger the button is than what is drawn. The ring goes around what is drawn.
     var reach: CGFloat = 0
 
@@ -23,9 +23,9 @@ struct PressStyle: ButtonStyle {
 }
 
 extension EnvironmentValues {
-    /// It lies on a card. What can be clicked or typed in there is lighter than the card, and elsewhere a little darker than
-    /// the sheet.
-    @Entry var isOnCard = false
+    /// It lies on something colored. What can be clicked or typed in there is lighter, and elsewhere a little darker than the
+    /// sheet or the card.
+    @Entry var isOnField = false
     /// It lies on a small card over the page, which is as light as anything can be. There the ground is made of the ink.
     @Entry var isFloating = false
 }
@@ -33,22 +33,24 @@ extension EnvironmentValues {
 /// Below something to click or to type in, one step away from what it lies on.
 struct QuietField: View {
     var radius: CGFloat = Theme.buttonRadius
-    @Environment(\.isOnCard) private var isOnCard
+    @Environment(\.isOnField) private var isOnField
     @Environment(\.isFloating) private var isFloating
 
     var body: some View {
         let shape = Rounded(radius)
-        shape.fill(isFloating ? Theme.ink.opacity(0.07) : isOnCard ? Theme.highlight : Theme.field)
+        shape.fill(isFloating ? Theme.ink.opacity(0.07) : isOnField ? Theme.highlight : Theme.field)
         if DisplayNeeds.shared.increasesContrast { shape.strokeBorder(Theme.hairline) }
     }
 }
 
 extension View {
-    /// Things that belong together, on one quiet field without lines between them.
-    func card() -> some View { background(Rounded(Theme.cardRadius).fill(Theme.field)).environment(\.isOnCard, true) }
+    /// Things that belong together, on one quiet card.
+    func card() -> some View {
+        background(Rounded(Theme.cardRadius).fill(Theme.card).strokeBorder(Theme.hairline)).environment(\.isOnField, false)
+    }
 
     /// A sheet that a row opens is not on the card of that row, and has rows of its own.
-    func asSheet() -> some View { labeledContentStyle(.automatic).environment(\.isOnCard, false) }
+    func asSheet() -> some View { labeledContentStyle(.automatic).environment(\.isOnField, false) }
 
     /// A field to type in, in a row.
     func quietField(height: CGFloat = 28) -> some View {
@@ -61,12 +63,17 @@ extension View {
 /// button of macOS. A window has one main button at most.
 struct WordButtonStyle: ButtonStyle {
     var isMain = false
+    /// Only words at rest, for a menu. What it is on ends where the words do.
+    var isBare = false
 
-    func makeBody(configuration: Configuration) -> some View { Drawn(configuration: configuration, isMain: isMain) }
+    func makeBody(configuration: Configuration) -> some View {
+        Drawn(configuration: configuration, isMain: isMain, isBare: isBare)
+    }
 
     private struct Drawn: View {
         let configuration: Configuration
         let isMain: Bool
+        let isBare: Bool
         @Environment(\.isEnabled) private var isEnabled
         @State private var isHovering = false
 
@@ -75,10 +82,14 @@ struct WordButtonStyle: ButtonStyle {
         var body: some View {
             let shape = Rounded(Theme.buttonRadius)
             PressStyle(scale: 0.97, radius: Theme.buttonRadius).makeBody(configuration: configuration)
-                .words(12.5, .medium).foregroundStyle(ink).lineLimit(1)
-                .padding(.horizontal, 12).frame(height: 28)
+                .words(12.5, isBare ? .regular : .medium).foregroundStyle(ink).lineLimit(1)
+                .padding(.horizontal, isBare ? 8 : 12).frame(height: 28)
                 .background {
-                    if isMain { shape.fill(Theme.accent) } else { QuietField() }
+                    if isMain {
+                        shape.fill(Theme.accent)
+                    } else if !isBare || DisplayNeeds.shared.increasesContrast {
+                        QuietField()
+                    }
                     if !isMain, isHovering, isEnabled { shape.fill(Theme.hover) }
                 }
                 .opacity(isEnabled ? 1 : 0.45)
@@ -91,6 +102,8 @@ struct WordButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == WordButtonStyle {
     static var quiet: WordButtonStyle { WordButtonStyle() }
+    /// A menu in a row of Settings.
+    static var plainWords: WordButtonStyle { WordButtonStyle(isBare: true) }
     static var main: WordButtonStyle { WordButtonStyle(isMain: true) }
 }
 

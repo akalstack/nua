@@ -9,6 +9,13 @@
 - AI apps you connected go on working. New connections are called "nua" in their settings
 - If you load Nua yourself and still have the old one, it offers to keep only the new one
 
+**A calmer look**
+- Settings, the first setup and small windows have white cards with fine lines, and longer explanations open from a small "i"
+- The sidebar is quieter: a group is held together by one thin line, and the word "Tabs" with Clear comes up when you point at it. It takes less room below the pinned tabs
+- There is no empty box for pinned tabs any more. Pull a tab above the first row to pin it, or use its menu
+- The pictures of the shortcuts on a new tab are finer and equally large, Skills has a new one, and the glow below the input is softer
+- While AI works, the panel says what it does in one row, and nothing lies below its words
+
 **Fixed**
 - "Back to safety" on a warning, with no page before it, no longer closes Nua. You get a new tab. Chromium's own new tab page did the same when you typed its address
 - "Relaunch" on a settings page, or among the experiments of Chromium, starts Nua again. It only closed it

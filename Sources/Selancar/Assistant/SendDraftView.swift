@@ -36,7 +36,7 @@ struct SendDraftView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).padding(12)
                 }
-                .background(Rounded(8).fill(Theme.field))
+                .background(Rounded(Theme.buttonRadius).fill(Theme.field))
             }
             ForEach(Array(draft.totals.enumerated()), id: \.offset) { _, part in
                 HStack(alignment: .firstTextBaseline) {

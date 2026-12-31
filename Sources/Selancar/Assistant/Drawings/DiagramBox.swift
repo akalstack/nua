@@ -208,7 +208,7 @@ private struct DiagramButton: View {
             symbol: "arrow.up.left.and.arrow.down.right", label: say("Open the diagram large"), size: 26, iconSize: 11, reach: 0,
             action: open
         )
-        .background(Rounded(8).fill(Theme.surface.opacity(0.85)))
+        .background(Rounded(Theme.buttonRadius).fill(Theme.surface.opacity(0.85)))
         .focused($isFocused)
         .animation(motion.fade) { $0.opacity(nearness.isNear || isFocused ? 1 : 0) }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -14,9 +14,12 @@ struct GroupHeading: View {
     let isRow: Bool
     let reach: EdgeReach
     @Environment(MotionSettings.self) private var motion
+    @Environment(\.profileColor) private var profileColor
     @State private var isHovering = false
     /// Around the label on top.
     static let labelEdge: CGFloat = 4
+    /// Of the dot, from the left end of the row. The line of the group stands below it.
+    static let dotMiddle: CGFloat = 19
 
     private var group: TabGroup? { shell.store.tabs[group: id] }
     private var mark: AgentMark? { shell.chats?.mark(in: id) }
@@ -25,7 +28,7 @@ struct GroupHeading: View {
         let _ = WorkCount.built("GroupHeading")
         let color = Theme.group(group?.color ?? .blue)
         HStack(spacing: isRow ? 8 : 6) {
-            if isRow { Circle().fill(color).frame(width: 9, height: 9).frame(width: 20) }
+            if isRow { Circle().fill(color).frame(width: 8, height: 8).frame(width: 20) }
             if !isRow, shell.store.renamedGroup != id {
                 // On top it is a small label in the color of the group.
                 HStack(spacing: 5) {
@@ -33,12 +36,12 @@ struct GroupHeading: View {
                     if isFolded { Text("\(count)").words(11, .medium).monospacedDigit().fixedSize().opacity(0.85) }
                 }
                 .foregroundStyle(Theme.onAccent)
-                .padding(.horizontal, 8).frame(height: 20).background(Rounded(6).fill(color))
+                .padding(.horizontal, 8).frame(height: 20).background(Rounded(Theme.smallRadius).fill(color))
                 if isFolded, let mark { AgentMarkView(mark: mark, size: 12).transition(.opacity) }
             } else if shell.store.renamedGroup == id {
                 NameField(name: group?.name ?? "") { shell.finishRenaming($0) }
             } else {
-                Text(name).words(12.5, .semibold).foregroundStyle(Theme.ink.opacity(0.86))
+                Text(name).words(13, .medium).foregroundStyle(isHovering ? Theme.ink : Theme.quiet)
                     .lineLimit(1)
                 Sign("chevron.right").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.symbol)
                     .rotationEffect(.degrees(isFolded ? 0 : 90))
@@ -55,7 +58,7 @@ struct GroupHeading: View {
         .padding(.leading, isRow ? 9 : Self.labelEdge).padding(.trailing, isRow ? 10 : Self.labelEdge)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(
-            Rounded(corner).fill(isHovering ? color.opacity(0.1) : .clear)
+            Rounded(corner).fill(isHovering ? isRow ? Theme.hover(of: profileColor) : color.opacity(0.1) : .clear)
         )
         .contentShape(Reaching(reach))
         .pointed { isHovering = $0 }
@@ -87,7 +90,7 @@ private struct NameField: View {
 
     var body: some View {
         TextField(say("Name"), text: $name)
-            .textFieldStyle(.plain).words(12.5, .semibold).foregroundStyle(Theme.ink)
+            .textFieldStyle(.plain).words(13, .medium).foregroundStyle(Theme.ink)
             .focused($isFocused)
             .onAppear { isFocused = true }
             .onSubmit { end(name) }
@@ -183,8 +186,8 @@ private struct ClearButton: View {
             Text(say("Clear", meaning: "the open tabs")).words(12, .medium).lineLimit(1).fixedSize()
                 .foregroundStyle(isOver ? Theme.ink : Theme.quiet)
                 .opacity(isAwake ? 1 : 0)
-                .padding(.horizontal, 7).frame(height: 20)
-                .background(Rounded(6).fill(isOver ? Theme.hover(of: profileColor) : .clear))
+                .padding(.horizontal, 7).frame(maxHeight: 20)
+                .background(Rounded(Theme.smallRadius).fill(isOver ? Theme.hover(of: profileColor) : .clear))
                 .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
@@ -196,8 +199,9 @@ private struct ClearButton: View {
     }
 }
 
-/// The quiet line over the tabs in the sidebar. At rest it is one word, and what it can do shows when the pointer or the arrow
-/// keys are on it. The room for that is always there, so nothing moves.
+/// The line over the tabs in the sidebar. At rest it is only the space above them: its name and what it can do show when the
+/// pointer or the arrow keys are on it, while the list is folded, and always with Increase Contrast. The room for that is
+/// always there, so nothing moves.
 struct TabsHeading: View {
     let shell: ShellModel
     let isFolded: Bool
@@ -223,6 +227,7 @@ struct TabsHeading: View {
                         .opacity(isAwake || isFolded ? 1 : 0)
                 }
                 .foregroundStyle(isAwake ? Theme.ink : Theme.quiet)
+                .opacity(isAwake || isFolded || DisplayNeeds.shared.increasesContrast ? 1 : 0)
                 .padding(.leading, 9)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .contentShape(Reaching(EdgeReach(top: reach.top, left: reach.left, bottom: reach.bottom)))
@@ -234,8 +239,10 @@ struct TabsHeading: View {
             )
             if canClear { ClearButton(shell: shell, command: .clearTabs, isAwake: isAwake) }
             if isFolded {
-                RowButton(symbol: "plus", label: say("New Tab")) { shell.perform(.newTab, from: .pointer) }
-                    .transition(.opacity)
+                RowButton(symbol: "plus", label: say("New Tab"), size: RowButton.compact) {
+                    shell.perform(.newTab, from: .pointer)
+                }
+                .transition(.opacity)
             }
         }
         .padding(.trailing, 5)

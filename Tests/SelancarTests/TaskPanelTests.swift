@@ -572,6 +572,59 @@ extension AppTests {
             await finish()
         }
 
+        @Test func `a question slips out from under the row when AI's work begins`() async throws {
+            _ = try await open("page/1")
+            try await ai.will(.call("open_page", ["url": ai.pages.appending(path: "page/2").absoluteString]), .endless)
+            shell.showPagePanel(from: .keyboard)
+            shell.input?.includesPage = true
+            shell.ask("Look around")
+            let chat = try #require(shell.chat), reading = shell.reading(of: chat)
+            var question: CGFloat? {
+                guard let turn = chat.turns.last?.id, let mark = reading.marks[turn]?.view, mark.window != nil else { return nil }
+                return mark.convert(CGPoint.zero, to: stage).y
+            }
+            try await until("the row") { stage.workRow?.isHidden == false && !chats.openedTabs(of: chat.id).isEmpty }
+            let row = stage.layout.workRow
+            try await until("the question below the row") { question.map { $0 >= row.maxY } == true }
+            shell.stopAnswer()
+            try await until("the end of the work") { shell.workRow == nil }
+            await window.rest()
+            #expect(question.map { $0 >= row.maxY } == true, "it stays there")
+            await finish()
+        }
+
+        /// Both stood at the top of the chat once, one over the other.
+        @Test func `while the row of AI's work is there, no other line lies below its words`() async throws {
+            AccessibilityTree.listen()
+            let mine = try await open("page/1")
+            let (chat, page) = try await beginTask()
+            func names(_ view: NSView?) -> [String] { view.map { AccessibilityTree($0).names("Button") } ?? [] }
+            let surface = try #require(stage.chat)
+            try await until("the row") { stage.workRow?.isHidden == false && shell.rowChat == chat.id }
+            try await until("the tabs of the task make way for it") {
+                !chats.openedTabs(of: chat.id).isEmpty && !names(surface).isEmpty
+                    && !names(surface).contains { $0.contains("of this task") }
+            }
+            // The arrow in the row opens the same list, below it.
+            #expect(names(stage.workRow).contains { $0.contains("of this task") })
+            chat.folds.toggle(TaskTabs.fold)
+            try await until("the list of tabs") { names(surface).contains { $0.hasPrefix("Muted") } }
+            chat.folds.toggle(TaskTabs.fold)
+            // On AI's own page the way back is there once, whichever of the two is seen.
+            shell.showPage(ofTask: page, from: .pointer)
+            try await until("the way back") {
+                shell.ownPage?.id == mine
+                    && (names(surface) + (shell.workRow == nil ? [] : names(stage.workRow))).count { $0.hasPrefix("Back to ") }
+                        == 1
+            }
+            shell.showOwnPage(from: .pointer)
+            shell.stopAnswer()
+            try await until("the line again, after the work") {
+                shell.workRow == nil && names(surface).contains { $0.contains("of this task") }
+            }
+            await finish()
+        }
+
         @Test func `the pages of a task are icons, and beside each other they keep to the place of the page`() async throws {
             window.setContentSize(CGSize(width: 1500, height: 900))
             let mine = try await open("page/1")

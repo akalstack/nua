@@ -65,7 +65,7 @@ struct ComposedCardView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Rounded(14).fill(Theme.field))
+        .background(Rounded(Theme.cardRadius).fill(Theme.field))
     }
 
     // MARK: Parts
@@ -224,7 +224,8 @@ struct ComposedCardView: View {
                 axis: isLong ? .vertical : .horizontal
             )
             .textFieldStyle(.plain).words(13).foregroundStyle(Theme.ink).lineLimit(isLong ? 3...8 : 1...1)
-            .accessibilityLabel(label).padding(.horizontal, 12).padding(.vertical, 9).background(Rounded(8).fill(Theme.highlight))
+            .accessibilityLabel(label).padding(.horizontal, 12).padding(.vertical, 9).background(
+                Rounded(Theme.buttonRadius).fill(Theme.highlight))
         }
     }
 
@@ -264,13 +265,13 @@ private struct CardPicture: View {
     var body: some View {
         if let url, !isMissing {
             ZStack {
-                Rounded(10).fill(Theme.highlight)
+                Rounded(Theme.cardRadius).fill(Theme.highlight)
                 if let picture {
                     Image(decorative: picture, scale: 1).resizable().scaledToFill()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
-            .frame(maxWidth: 360).frame(height: 160).clipShape(Rounded(10))
+            .frame(maxWidth: 360).frame(height: 160).clipShape(Rounded(Theme.cardRadius))
             .accessibilityElement().accessibilityLabel(about.isEmpty ? say("Picture") : about).accessibilityAddTraits(.isImage)
             .task(id: url) {
                 picture = await load(url)

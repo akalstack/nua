@@ -213,13 +213,14 @@ struct ShareCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 5) {
                 ZStack {
-                    Rounded(8).fill(Theme.field)
+                    Rounded(Theme.buttonRadius).fill(Theme.field)
                     if let picture = choice.picture {
-                        Image(decorative: picture, scale: 1).resizable().scaledToFit().clipShape(Rounded(6)).padding(3)
+                        Image(decorative: picture, scale: 1).resizable().scaledToFit().clipShape(Rounded(Theme.smallRadius))
+                            .padding(3)
                     }
                 }
                 .frame(height: Self.picture)
-                .overlay { Rounded(8).strokeBorder(Theme.accent, lineWidth: 2).opacity(isChosen ? 1 : 0) }
+                .overlay { Rounded(Theme.buttonRadius).strokeBorder(Theme.accent, lineWidth: 2).opacity(isChosen ? 1 : 0) }
                 Text(choice.name.isEmpty ? say("Untitled") : choice.name).words(12).foregroundStyle(Theme.ink)
                     .lineLimit(1).truncationMode(.middle)
             }

@@ -114,7 +114,7 @@ private struct SavedNameRow: View {
             }
             .padding(.horizontal, 10)
             .frame(maxHeight: .infinity)
-            .background(Rounded(8).fill(isSelected ? Theme.hover : .clear))
+            .background(Rounded(Theme.buttonRadius).fill(isSelected ? Theme.hover : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

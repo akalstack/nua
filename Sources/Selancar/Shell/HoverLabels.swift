@@ -91,7 +91,7 @@ struct HoverLabelArea: View {
     @Environment(MotionSettings.self) private var motion
 
     var body: some View {
-        let label = labels.label, shape = Rounded(7)
+        let label = labels.label, shape = Rounded(Theme.smallRadius)
         NearPlace(anchor: labels.anchor, isBeside: labels.isBeside) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {

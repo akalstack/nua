@@ -151,8 +151,10 @@ struct OnlineThemePage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            OnlineThemePicture(shell: shell, item: item).frame(height: layout.isNarrow ? 170 : 300).clipShape(Rounded(14))
-                .overlay(Rounded(14).strokeBorder(Theme.hairline)).accessibilityHidden(true)
+            OnlineThemePicture(shell: shell, item: item).frame(height: layout.isNarrow ? 170 : 300).clipShape(
+                Rounded(Theme.cardRadius)
+            )
+            .overlay(Rounded(Theme.cardRadius).strokeBorder(Theme.hairline)).accessibilityHidden(true)
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title).words(20, .semibold).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
@@ -185,7 +187,7 @@ struct ThemeUpdateRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            OnlineThemePicture(shell: shell, item: item).frame(width: 48, height: 32).clipShape(Rounded(6))
+            OnlineThemePicture(shell: shell, item: item).frame(width: 48, height: 32).clipShape(Rounded(Theme.smallRadius))
             VStack(alignment: .leading, spacing: 2) {
                 Text(theme.name).words(13, .medium).foregroundStyle(Theme.ink).lineLimit(1)
                 Text(say("New version of this theme")).words(12).foregroundStyle(Theme.quiet).lineLimit(1)

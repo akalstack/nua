@@ -24,21 +24,20 @@ struct QuickLinkSettings: View {
                 }
                 .setting(link.name)
             }
-            SettingRow("") { Button(say("Add Quick Link…")) { links.draft = .init() } }
             SwitchRow(
                 title: say("Suggest Quick Links"),
                 detail: say("When you change the same part of an address again and again, at most once a day"),
                 isOn: links.book.suggests
             ) { isOn in links.change { $0.suggests = isOn } }
+            SettingRow(say("Your own")) { Button(say("Add Quick Link…")) { links.draft = .init() } }
         } header: {
-            Text(say("Quick Links"))
-        } footer: {
-            Text(
-                say(
-                    "Type the code of a ticket, such as PROJ-300, to open it. Nua learns a code after one visit, on this Mac only and never in a private window."
-                )
+            SettingsHeading(
+                say("Quick Links"),
+                about:
+                    say(
+                        "Type the code of a ticket, such as PROJ-300, to open it. Nua learns a code after one visit, on this Mac only and never in a private window."
+                    )
             )
-            .modifier(SettingsFooter())
         }
         .settings(.quickLinks)
         .sheet(item: Bindable(links).draft) { QuickLinkForm(shell: shell, draft: $0) }

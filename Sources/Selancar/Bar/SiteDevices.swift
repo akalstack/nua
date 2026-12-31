@@ -129,14 +129,14 @@ struct QuestionDevicesView: View {
         VStack(alignment: .leading, spacing: 0) {
             if devices.showsPicture {
                 ZStack {
-                    Rounded(10).fill(Theme.field)
+                    Rounded(Theme.cardRadius).fill(Theme.field)
                     if devices.preview.hasPicture {
                         CameraPicture(session: devices.preview.session)
                     } else {
                         Sign("video").font(.system(size: 20)).foregroundStyle(Theme.quiet)
                     }
                 }
-                .frame(height: Self.picture).clipShape(Rounded(10)).padding(.bottom, 8)
+                .frame(height: Self.picture).clipShape(Rounded(Theme.cardRadius)).padding(.bottom, 8)
                 .accessibilityElement().accessibilityLabel(say("Picture of your camera. The site does not see it yet."))
             }
             ForEach(devices.kinds, id: \.self) { kind in

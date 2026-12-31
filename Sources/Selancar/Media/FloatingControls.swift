@@ -108,7 +108,7 @@ struct FloatingControls: View {
                 )
                 .frame(height: MediaBar.height).padding(.leading, 6).padding(.trailing, 4)
             } else {
-                Text(say("Live")).words(11.5, .semibold).foregroundStyle(Theme.onVideo).padding(.leading, 6)
+                Text(say("Live")).words(12, .semibold).foregroundStyle(Theme.onVideo).padding(.leading, 6)
                     .frame(maxWidth: .infinity, alignment: .leading).allowsHitTesting(false)
             }
             if video.canSkipAd {

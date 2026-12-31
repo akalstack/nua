@@ -195,7 +195,7 @@ struct MediaRow: View {
                 Spacer()
                 Text("-" + MediaColor.time(position.length - now))
             }
-            .words(10.5).monospacedDigit().foregroundStyle(Theme.quiet)
+            .words(11).monospacedDigit().foregroundStyle(Theme.quiet)
         }
         .accessibilityHidden(true)
     }

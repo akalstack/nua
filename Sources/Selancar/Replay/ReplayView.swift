@@ -251,7 +251,7 @@ private struct FilmLine: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let name = frame.kept?.picture, let shot = model.player.pictures.small[name] {
                     Image(decorative: shot.image, scale: 1).resizable().aspectRatio(contentMode: .fill)
-                        .frame(width: room - 16, height: 104, alignment: .top).clipShape(Rounded(6))
+                        .frame(width: room - 16, height: 104, alignment: .top).clipShape(Rounded(Theme.smallRadius))
                 }
                 Text(frame.title).words(12, .medium).foregroundStyle(Theme.ink).lineLimit(2)
                 if let gap = film.gaps.first(where: { $0.step == step }) {
@@ -260,7 +260,7 @@ private struct FilmLine: View {
                 }
             }
             .padding(8).frame(width: room, alignment: .leading)
-            .background(Rounded(10).fill(Theme.input).strokeBorder(Theme.hairline))
+            .background(Rounded(Theme.cardRadius).fill(Theme.input).strokeBorder(Theme.hairline))
             .shadow(color: Theme.shadow.opacity(0.18), radius: 8, y: 2)
             // Its lower edge stands above the line.
             .frame(height: 0, alignment: .bottom)
@@ -374,7 +374,7 @@ private struct ReplaySteps: View {
         switch line.content {
         case .question(let text):
             Text(text).words(13).foregroundStyle(Theme.ink).lineLimit(4)
-                .padding(.horizontal, 12).padding(.vertical, 8).background(Rounded(14).fill(Theme.bubble))
+                .padding(.horizontal, 12).padding(.vertical, 8).background(Rounded(Theme.cardRadius).fill(Theme.bubble))
                 .padding(.vertical, 7).padding(.horizontal, 10).accessibilityLabel(say("You asked: \(text)"))
         case .answer(let text):
             Text(text).words(13).foregroundStyle(Theme.ink).lineLimit(6).padding(.horizontal, 18).padding(.vertical, 11)
@@ -468,7 +468,7 @@ private struct MomentStyle: ButtonStyle {
         configuration.label
             .padding(.horizontal, 8).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                Rounded(8).fill(
+                Rounded(Theme.buttonRadius).fill(
                     isHere ? Theme.highlight : configuration.isPressed ? Theme.selected : isHovering ? Theme.hover : .clear)
             )
             .padding(.horizontal, 10).padding(.vertical, 1).contentShape(.rect)

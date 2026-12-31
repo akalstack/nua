@@ -48,22 +48,34 @@ enum AppLanguage {
     }
 }
 
-struct LanguageSettings: View {
+/// What opens at the start and in which language. Part of General.
+struct StartSettings: View {
     let center: WindowCenter
     @State private var chosen = AppLanguage.chosen
+    @State private var start = Preferences.startChoice
 
     var body: some View {
         Section {
+            SettingPicker(say("When Nua starts"), selection: $start) {
+                Text(say("Open my last tabs")).tag(StartChoice.lastTabs)
+                Text(say("Open a new tab")).tag(StartChoice.newTab)
+            }
+            .onChange(of: start) { Preferences.startChoice = start }
             LanguagePicker(chosen: $chosen)
             if AppLanguage.next != Language.current.code {
                 SettingRow(say("Nua changes its language when it starts again")) {
                     Button(say("Restart Nua")) { center.startAgain() }
                 }
             }
-        } footer: {
-            Text(say("Pages keep their own language. Your tabs come back after a restart.")).modifier(SettingsFooter())
+        } header: {
+            SettingsHeading(
+                say("Start and language"),
+                about: [
+                    say("Pinned tabs always come back, and after a crash everything does."),
+                    say("Pages keep their own language. Your tabs come back after a restart."),
+                ].joined(separator: "\n\n"))
         }
-        .settings(.language)
+        .settings(.start, .language)
         .onChange(of: chosen) { AppLanguage.chosen = chosen }
     }
 }

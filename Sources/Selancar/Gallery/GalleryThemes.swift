@@ -180,8 +180,8 @@ struct GalleryThemePage: View {
             HStack(spacing: 14) {
                 ForEach([Appearance.light, .dark]) { side in
                     ThemePreview(look: shell.space.look, theme: theme, sides: side)
-                        .frame(height: layout.isNarrow ? 150 : 260).clipShape(Rounded(14))
-                        .overlay(Rounded(14).strokeBorder(Theme.hairline))
+                        .frame(height: layout.isNarrow ? 150 : 260).clipShape(Rounded(Theme.cardRadius))
+                        .overlay(Rounded(Theme.cardRadius).strokeBorder(Theme.hairline))
                         .accessibilityElement().accessibilityLabel("\(theme.name), \(side.rawValue)")
                 }
             }

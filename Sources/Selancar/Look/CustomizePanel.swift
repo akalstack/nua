@@ -280,7 +280,11 @@ struct ChoiceRow<Value: Hashable>: View {
                     .foregroundStyle(isChosen || isHovering ? Theme.ink : Theme.quiet)
                     .frame(maxWidth: .infinity).frame(height: 26)
                     .background {
-                        if isChosen { Rounded(6).fill(Theme.highlight) } else if isHovering { Rounded(6).fill(Theme.hover) }
+                        if isChosen {
+                            Rounded(Theme.smallRadius).fill(Theme.highlight)
+                        } else if isHovering {
+                            Rounded(Theme.smallRadius).fill(Theme.hover)
+                        }
                     }
                     .contentShape(Rectangle())
             }

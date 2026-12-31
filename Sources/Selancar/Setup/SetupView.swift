@@ -45,6 +45,7 @@ struct SetupView: View {
                 .accessibilityHidden(true)
 
                 Rounded(Theme.sheetRadius).fill(Theme.pageLayer)
+                    .overlay { Rounded(Theme.sheetRadius).fill(Theme.cardGround) }
                     .shadow(color: Theme.shadow.opacity(0.08), radius: 10, y: 2)
                     .frame(width: sheet.width, height: sheet.height)
                     .offset(x: sheet.minX - (isWelcome && isMoving ? 60 : 0), y: sheet.minY)
@@ -277,7 +278,20 @@ struct StepText: View {
     }
 }
 
-/// One of several choices. The chosen one can hold more, inside the same card.
+/// Several choices on one card, with a hairline between two of them.
+struct SetupChoices<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) { content }
+            // Each has its line above it. The first one would lie on the edge of the card.
+            .padding(.top, -1)
+            .clipShape(Rounded(Theme.cardRadius))
+            .card()
+    }
+}
+
+/// One of several choices, in `SetupChoices`. The chosen one can hold more.
 struct SetupChoice<Icon: View, More: View>: View {
     static var inset: CGFloat { 13 }
     let title: String
@@ -290,13 +304,13 @@ struct SetupChoice<Icon: View, More: View>: View {
     @State private var isHovering = false
 
     var body: some View {
-        let shape = Rounded(Theme.cardRadius)
         VStack(spacing: 0) {
+            Theme.hairline.frame(height: 1).padding(.leading, Self.inset)
             Button(action: action) {
                 HStack(spacing: 11) {
                     icon()
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title).words(13, .medium).foregroundStyle(Theme.ink)
+                        Text(title).words(13).foregroundStyle(Theme.ink)
                         if !detail.isEmpty { Text(detail).words(12).foregroundStyle(Theme.quiet).lineLimit(1) }
                     }
                     Spacer(minLength: 0)
@@ -312,19 +326,8 @@ struct SetupChoice<Icon: View, More: View>: View {
         }
         // While it grows and closes, its rows are only uncovered.
         .frame(maxWidth: .infinity, alignment: .top)
-        .clipShape(shape)
-        .background {
-            shape.fill(Theme.field)
-            if isHovering, !isChosen { shape.fill(Theme.hover) }
-        }
-        .environment(\.isOnCard, true)
-        .overlay {
-            if isChosen {
-                shape.strokeBorder(Theme.accent, lineWidth: 2).allowsHitTesting(false)
-            } else if DisplayNeeds.shared.increasesContrast {
-                shape.strokeBorder(Theme.hairline).allowsHitTesting(false)
-            }
-        }
+        .clipped()
+        .background { if isHovering, !isChosen { Theme.hover.opacity(0.6) } }
         .pointed { isHovering = $0 }
     }
 }
@@ -349,7 +352,7 @@ private struct PasswordStep: View {
                 title: say("Keep your passwords"),
                 detail: say("One place saves them and fills them in. You can change it in Settings."))
             FadingScroll {
-                VStack(alignment: .leading, spacing: 6) {
+                SetupChoices {
                     ForEach(PasswordPlace.allCases, id: \.self) { place in
                         let canChoose = passwords.canChoose(place)
                         SetupChoice(title: place.title, detail: detail(place), isChosen: passwords.place == place) {
@@ -406,7 +409,7 @@ private struct AIStep: View {
                 detail: say("On means ready to use, not running. What you turn off disappears from the window."))
             ScrollViewReader { scroll in
                 FadingScroll {
-                    VStack(spacing: 6) {
+                    SetupChoices {
                         option(.all, say("All AI features"), say("Chat, browsing and small helpers"))
                         SetupChoice(
                             title: say("Choose what I want"), detail: say("Turn single features on or off"),
@@ -455,7 +458,7 @@ private struct LookStep: View {
         VStack(alignment: .leading, spacing: 0) {
             StepText(
                 title: say("Make it yours"), detail: say("Both keep every tab and pin. You can switch at any time in Settings."))
-            VStack(spacing: 6) {
+            SetupChoices {
                 SetupChoice(
                     title: say("Tabs in the sidebar"), detail: say("Room for many tabs and long titles"),
                     isChosen: look.tabs == .vertical
@@ -473,9 +476,10 @@ private struct LookStep: View {
             }
             VStack(spacing: 0) {
                 AppearanceRow(look: look)
+                Theme.hairline.frame(height: 1).padding(.leading, 13)
                 ThemeDots(look: model.shell.space.look)
             }
-            .padding(.vertical, 3).card().padding(.top, 6)
+            .card().padding(.top, 12)
         }
     }
 }
@@ -486,7 +490,7 @@ private struct ThemeDots: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(say("Theme")).words(13, .medium).foregroundStyle(Theme.ink)
+            Text(say("Theme")).words(13).foregroundStyle(Theme.ink)
             Spacer(minLength: 8)
             ForEach(ReadyTheme.allCases) { theme in
                 let isChosen = look.look.colors == .ready(theme)
@@ -511,7 +515,7 @@ private struct AppearanceRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(say("Appearance")).words(13, .medium).foregroundStyle(Theme.ink)
+            Text(say("Appearance")).words(13).foregroundStyle(Theme.ink)
             Spacer(minLength: 8)
             ChoiceBar(say("Light or dark"), selection: Binding(get: { look.appearance }, set: { look.set($0) })) {
                 ForEach(Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -554,21 +558,18 @@ private struct PinChoice: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 SiteTile(name: site.name, size: 22)
-                Text(verbatim: site.name).words(13, .medium).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(verbatim: site.name).words(13).foregroundStyle(Theme.ink).lineLimit(1)
                 Spacer(minLength: 0)
                 Sign("checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.accent)
                     .opacity(isChosen ? 1 : 0)
             }
             .padding(.horizontal, 11).frame(height: 44)
             .background {
-                shape.fill(Theme.field)
-                if isHovering, !isChosen { shape.fill(Theme.hover) }
-            }
-            .overlay {
+                shape.fill(Theme.card).strokeBorder(Theme.hairline)
                 if isChosen {
-                    shape.strokeBorder(Theme.accent, lineWidth: 2)
-                } else if DisplayNeeds.shared.increasesContrast {
-                    shape.strokeBorder(Theme.hairline)
+                    shape.fill(Theme.selected).strokeBorder(Theme.accent.opacity(Theme.presence(Palette.selectedLine)))
+                } else if isHovering {
+                    shape.fill(Theme.hover)
                 }
             }
             .contentShape(Rectangle())
@@ -596,7 +597,7 @@ private struct ReadyStep: View {
             if model.asksForDefault {
                 Text(say("Default browser")).words(13, .semibold).foregroundStyle(Theme.ink)
                     .padding(.top, 8).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
-                VStack(spacing: 6) {
+                SetupChoices {
                     choice(.make, say("Make Default"), say("Links from other apps open in Nua"))
                     choice(.week, say("Try It for a Week"), say("After that Nua asks once if you want to keep it"))
                     choice(.notNow, say("Not Now"), say("You can change it in Settings"))
@@ -612,7 +613,7 @@ private struct ReadyStep: View {
                         isOn: blocking.isOn, inset: 13
                     ) { blocking.set($0) }
                 }
-                .padding(.vertical, 3).card().padding(.top, 8)
+                .padding(.vertical, 3).card().padding(.top, 12)
             }
         }
     }

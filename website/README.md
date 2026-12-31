@@ -12,7 +12,7 @@ Online at https://nua.akalstack.com. Plain files, without tracking or anything f
   ```
 
 - **The words have to be true.** When the app changes, check the list of what does not work yet and every connection on the privacy page, then deploy. The privacy page has to name every connection of the app.
-- **Pictures** come from the real app with `scripts/site-pictures.sh`. Take new ones when the interface changes. Nothing in them is drawn; some are cut to a part of the window. The pages in them are made up, in `Tools/demo`.
+- **Pictures** come from the real app with `scripts/site-pictures.sh`. Take new ones when the interface changes. Nothing in them is drawn; some are cut to a part of the window. Each large one is there twice, `-2x` with 2400 by 1536 pixels and the other with half of that, and the browser takes the one that fits. The pages in them are made up, in `Tools/demo`.
 - **Movement** follows the scrolling and is CSS. Only the sea needs `page.js`, which draws the waves and lets the window float on them. Where a browser cannot do that, with reduced motion and on a small window, everything stands still and is complete. Look at both after a change.
 - **Colors** are those of the app. The font is Plus Jakarta Sans under the [SIL Open Font License](fonts/PlusJakartaSans-OFL.txt).
 - **The download** is linked since 2026-12-30, see below.

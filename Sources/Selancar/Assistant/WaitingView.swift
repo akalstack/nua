@@ -217,7 +217,7 @@ private struct WaitingRow: View {
         .padding(.leading, 14).padding(.trailing, 10)
         .frame(maxHeight: .infinity)
         .background(
-            Rounded(9).fill(isHeld ? Theme.input : isHovering ? Theme.hover : .clear)
+            Rounded(Theme.buttonRadius).fill(isHeld ? Theme.input : isHovering ? Theme.hover : .clear)
                 .shadow(color: isHeld ? Theme.shadow.opacity(0.18) : .clear, radius: 6, y: 2)
                 .padding(.horizontal, 5)
         )

@@ -513,7 +513,7 @@ private struct HeldDownload: View {
             }
         }
         .padding(12)
-        .background(Rounded(10).fill(Theme.warning.opacity(0.08)))
+        .background(Rounded(Theme.cardRadius).fill(Theme.warning.opacity(0.08)))
         .padding(.vertical, 5)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(say("Nua held back \(download.name)"))

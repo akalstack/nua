@@ -73,7 +73,7 @@ private struct PackageGround: ViewModifier {
 
     func body(content: Content) -> some View {
         content.background {
-            Rounded(Theme.cardRadius).fill(Theme.field)
+            Rounded(Theme.cardRadius).fill(Theme.card).strokeBorder(Theme.hairline)
             if isHovering { Rounded(Theme.cardRadius).fill(Theme.hover) }
         }
         .contentShape(Rectangle())
@@ -479,7 +479,8 @@ private struct PackageTool<Mark: View>: View {
                 if let role {
                     // What it is for. The services stand beside it, to choose from.
                     Sign(Self.symbol(role.id)).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.symbol)
-                        .frame(width: 32, height: 32).background(Rounded(8).fill(Theme.field)).accessibilityHidden(true)
+                        .frame(width: 32, height: 32).background(Rounded(Theme.buttonRadius).fill(Theme.field))
+                        .accessibilityHidden(true)
                 } else if let service {
                     ServiceIcon(
                         mark: ServiceMark.service(ofItem: service.id).map(ServiceMark.service) ?? .letter(service.name), size: 32,

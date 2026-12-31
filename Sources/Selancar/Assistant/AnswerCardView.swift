@@ -61,7 +61,7 @@ struct AnswerCardView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Rounded(14).fill(Theme.field))
+        .background(Rounded(Theme.cardRadius).fill(Theme.field))
     }
 
     // MARK: One thing
@@ -69,7 +69,7 @@ struct AnswerCardView: View {
     private func single(_ item: AnswerCard.Item) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.name).words(16, .semibold).foregroundStyle(Theme.ink)
+                Text(item.name).words(15, .semibold).foregroundStyle(Theme.ink)
                 if !item.note.isEmpty { Text(item.note).words(13).foregroundStyle(Theme.quiet) }
                 if !item.when.isEmpty { Text(item.when).words(13).foregroundStyle(Theme.ink) }
             }
@@ -227,7 +227,7 @@ struct AnswerCardView: View {
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 9)
-        .background(Rounded(8).fill(isHovering == item.name && sent == nil ? Theme.hover : Theme.highlight))
+        .background(Rounded(Theme.buttonRadius).fill(isHovering == item.name && sent == nil ? Theme.hover : Theme.highlight))
         .contentShape(Rectangle())
     }
 

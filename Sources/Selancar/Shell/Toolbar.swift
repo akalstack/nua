@@ -91,9 +91,7 @@ struct TabArea: View {
         let layout = shell.layout(in: CGSize(width: shell.windowWidth, height: 0))
         switch layout.tabs {
         case .vertical:
-            var list = VerticalTabArrangement(width: layout.sidebar.width - ShellLayout.tabInset * 2, size: layout.tabSize)
-            list.showsEmptyTile = !shell.look.knowsPins && !shell.space.isPrivate
-            return list
+            return VerticalTabArrangement(width: layout.sidebar.width - ShellLayout.tabInset * 2, size: layout.tabSize)
         case .horizontal:
             return HorizontalTabArrangement(
                 width: max(0, layout.tabBar.width), size: layout.tabSize, extra: shell.canTidy ? TidyButton.width : 0,

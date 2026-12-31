@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One of several as a menu: the chosen one in words, on the same quiet ground as a button.
+/// One of several as a menu: the chosen one in words. Its ground comes with the pointer, so a page of them stays calm.
 struct ChoiceMenu<Value: Hashable, Choices: View>: View {
     let title: String
     let selection: Binding<Value>
@@ -17,7 +17,7 @@ struct ChoiceMenu<Value: Hashable, Choices: View>: View {
             Menu {
                 Picker(title, selection: selection) { choices }.pickerStyle(.inline).labelsHidden()
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     Group(subviews: choices) { all in
                         all.first { $0.containerValues.tag(for: Value.self) == selection.wrappedValue }
                     }
@@ -25,7 +25,7 @@ struct ChoiceMenu<Value: Hashable, Choices: View>: View {
                         .accessibilityHidden(true)
                 }
             }
-            .menuStyle(.button).buttonStyle(.quiet).menuIndicator(.hidden).fixedSize()
+            .menuStyle(.button).buttonStyle(.plainWords).menuIndicator(.hidden).fixedSize()
             .accessibilityLabel { chosen in
                 Text(title)
                 chosen
@@ -61,7 +61,7 @@ struct ChoiceBar<Value: Hashable, Choices: View>: View {
                             choice.words(12.5, isChosen ? .medium : .regular)
                                 .foregroundStyle(isChosen ? Theme.ink : Theme.quiet).lineLimit(1).fixedSize()
                                 .padding(.horizontal, 11).frame(height: 24)
-                                .background { if isChosen { Rounded(6).fill(Theme.highlight) } }
+                                .background { if isChosen { Rounded(Theme.smallRadius).fill(Theme.highlight) } }
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(PressStyle(scale: 0.98, radius: 6))
@@ -88,7 +88,11 @@ struct TickStyle: ToggleStyle {
         } label: {
             HStack(spacing: 10) {
                 ZStack {
-                    if configuration.isOn { Rounded(5).fill(Theme.accent) } else { Rounded(5).strokeBorder(Theme.strongEdge) }
+                    if configuration.isOn {
+                        Rounded(Theme.smallRadius).fill(Theme.accent)
+                    } else {
+                        Rounded(Theme.smallRadius).strokeBorder(Theme.strongEdge)
+                    }
                     Sign("checkmark").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.onAccent)
                         .opacity(configuration.isOn ? 1 : 0)
                 }

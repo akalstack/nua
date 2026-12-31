@@ -5,8 +5,8 @@ import SwiftUI
 extension ContainerValues {
     /// What the search finds a row by.
     @Entry var settingWords = ""
-    /// Where a link into Settings leads, on a section.
-    @Entry var settingsPlace: SettingsPlace?
+    /// Where links into Settings lead, on a section. One card can be the place of several.
+    @Entry var settingsPlaces: [SettingsPlace] = []
 }
 
 extension View {
@@ -17,8 +17,8 @@ extension View {
 
     /// The command bar, AI and the search know this part by the same name and words.
     @ViewBuilder
-    func settings(_ place: SettingsPlace) -> some View {
-        if #available(macOS 15, *) { containerValue(\.settingsPlace, place) } else { self }
+    func settings(_ places: SettingsPlace...) -> some View {
+        if #available(macOS 15, *) { containerValue(\.settingsPlaces, places) } else { self }
     }
 }
 
@@ -73,6 +73,36 @@ struct SettingPicker<Value: Hashable, Choices: View>: View {
     }
 }
 
+/// The heading of a part that has more to know about it than a line. It opens from the small "i", so that the page stays
+/// calm and nothing is lost.
+struct SettingsHeading: View {
+    let title: String
+    let about: String
+    @State private var isOpen = false
+
+    init(_ title: String, about: String) { (self.title, self.about) = (title, about) }
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text(title)
+            Button {
+                isOpen.toggle()
+            } label: {
+                Sign("info.circle").font(.system(size: 12)).foregroundStyle(isOpen ? Theme.accent : Theme.symbol)
+                    .frame(width: 20, height: 20).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle(radius: Theme.smallRadius))
+            // The heading keeps the height it has without it.
+            .padding(.vertical, -3)
+            .accessibilityLabel(say("About \(title)")).accessibilityHint(about)
+            .popover(isPresented: $isOpen, arrowEdge: .bottom) {
+                Text(about).words(12).foregroundStyle(Theme.ink).lineSpacing(2).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true).frame(width: 280, alignment: .leading).padding(14)
+            }
+        }
+    }
+}
+
 /// One page of Settings, or what a search found on it.
 struct SettingsForm<Content: View>: View {
     let page: SettingsPage
@@ -118,7 +148,7 @@ enum SettingsSearch {
 
     static func finds(_ query: String, in page: SettingsPage) -> Bool { finds(query, in: words(of: page)) }
 
-    static func words(of place: SettingsPlace?) -> String { place.map { "\($0.title) \($0.words)" } ?? "" }
+    static func words(of place: SettingsPlace) -> String { "\(place.title) \(place.words)" }
 
     private static func words(of page: SettingsPage) -> String {
         ([page.title] + SettingsPlace.allCases.filter { SettingsPage($0) == page }.map { words(of: $0) }).joined(separator: " ")
@@ -131,7 +161,7 @@ struct FoundSettings: PreferenceKey {
     static func reduce(value: inout Int, nextValue: () -> Int) { value += nextValue() }
 }
 
-/// What belongs together lies on one card, without lines between the rows.
+/// What belongs together lies on one card, with a hairline between two rows.
 @available(macOS 15, *)
 private struct CalmFormStyle: FormStyle {
     /// Nil is not a page of Settings.
@@ -145,13 +175,13 @@ private struct CalmFormStyle: FormStyle {
                 if query != nil, !found.isEmpty {
                     // What a search finds on a page is one card.
                     heading { Text(page?.title ?? "") }
-                    VStack(spacing: 0) { ForEach(found, id: \.section.id) { rows($0.rows) } }.padding(.vertical, 4).card()
+                    VStack(spacing: 0) { rows(found.flatMap(\.rows)) }.card()
                 }
                 ForEach(query == nil ? found : [], id: \.section.id) { part in
                     let section = part.section
-                    if let place = section.containerValues.settingsPlace { Color.clear.frame(height: 0).id(place) }
+                    ForEach(section.containerValues.settingsPlaces, id: \.self) { Color.clear.frame(height: 0).id($0) }
                     if section.header.isEmpty { Color.clear.frame(height: 16) } else { heading { section.header } }
-                    VStack(spacing: 0) { rows(part.rows) }.padding(.vertical, 4).card()
+                    VStack(spacing: 0) { rows(part.rows) }.card()
                     section.footer.padding(.top, 8).padding(.horizontal, Self.inset)
                 }
             }
@@ -166,14 +196,19 @@ private struct CalmFormStyle: FormStyle {
 
     private func rows(_ all: [Subview]) -> some View {
         ForEach(all) { row in
-            row.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 6).frame(minHeight: 40)
+            row.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8).frame(minHeight: 42)
                 .padding(.horizontal, Self.inset)
+                .overlay(alignment: .top) {
+                    // It begins where the words do.
+                    if row.id != all.first?.id { Theme.hairline.frame(height: 1).padding(.leading, Self.inset) }
+                }
         }
     }
 
     private func rows(of section: SectionConfiguration) -> [Subview] {
         guard let query else { return Array(section.content) }
-        let about = "\(page?.title ?? "") \(SettingsSearch.words(of: section.containerValues.settingsPlace))"
+        let places = section.containerValues.settingsPlaces.map(SettingsSearch.words(of:))
+        let about = ([page?.title ?? ""] + places).joined(separator: " ")
         return section.content.filter { SettingsSearch.finds(query, in: "\(about) \($0.containerValues.settingWords)") }
     }
 
@@ -190,8 +225,8 @@ private struct CalmRowStyle: LabeledContentStyle {
             VStack(alignment: .leading, spacing: 2) {
                 // The first text is the name, and what follows is about it.
                 Group(subviews: configuration.label) { parts in
-                    parts.first.words(13, .medium).foregroundStyle(Theme.ink)
-                    ForEach(parts.dropFirst()) { $0.words(12).foregroundStyle(Theme.quiet) }
+                    parts.first.words(13).foregroundStyle(Theme.ink)
+                    ForEach(parts.dropFirst()) { $0.words(11).foregroundStyle(Theme.quiet) }
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

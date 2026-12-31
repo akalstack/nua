@@ -11,8 +11,9 @@ private struct Slim: ViewModifier {
     @State private var isSlim = false
 
     func body(content: Content) -> some View {
-        // SwiftUI kept room for the wide one, and looks again only when something changes for it.
-        content.contentMargins(.trailing, isSlim ? 0 : 0.01, for: .scrollContent)
+        // SwiftUI kept room for the wide one, and looks again only when something changes for it. In a list
+        // longer than its room, less than a point is not enough.
+        content.contentMargins(.trailing, isSlim ? 0 : 1, for: .scrollContent)
             .background(SlimScrollBar { isSlim = true })
     }
 }
@@ -50,9 +51,8 @@ private struct SlimScrollBar: NSViewRepresentable {
             while let view = parent {
                 if let scroll = Self.scrollView(in: view, at: place) {
                     found = scroll
-                    let wasWide = scroll.scrollerStyle != .overlay
                     scroll.scrollerStyle = .overlay
-                    if wasWide { changed() }
+                    changed()
                     // macOS sets it back when a mouse is connected.
                     watch = scroll.observe(\.scrollerStyle) { scroll, _ in
                         MainActor.assumeIsolated { if scroll.scrollerStyle != .overlay { scroll.scrollerStyle = .overlay } }

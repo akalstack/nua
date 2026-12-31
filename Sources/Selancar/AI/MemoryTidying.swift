@@ -178,7 +178,7 @@ struct TidyReview: View {
             Button(say("All of them")) { Task { await memory.answer(question, nil) } }
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Rounded(10).fill(Theme.field))
+        .background(Rounded(Theme.cardRadius).fill(Theme.field))
         .padding(.bottom, 8)
         .accessibilityElement(children: .contain)
     }

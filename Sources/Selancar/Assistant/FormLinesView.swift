@@ -23,8 +23,8 @@ struct FormLinesView: View {
                 }
             }
         }
-        .background(Rounded(10).fill(Theme.field))
-        .clipShape(Rounded(10))
+        .background(Rounded(Theme.cardRadius).fill(Theme.field))
+        .clipShape(Rounded(Theme.cardRadius))
     }
 
     private func line(_ form: FormLine) -> some View {

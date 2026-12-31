@@ -73,13 +73,15 @@ struct FrameGround: View {
 }
 
 extension View {
-    /// Behind a page of Selancar. In a theme with colors the tab has its ground already.
+    /// Behind a page of Selancar, which has cards on it. In a theme with colors the tab has its ground already.
     func pageGround() -> some View { modifier(PageGround()) }
 }
 
 private struct PageGround: ViewModifier {
     @Environment(\.palette) private var palette
-    func body(content: Content) -> some View { content.background(palette.isColored ? .clear : Theme.surface) }
+    func body(content: Content) -> some View {
+        content.background(Theme.cardGround).background(palette.isColored ? .clear : Theme.surface)
+    }
 }
 
 extension ThemeColor {

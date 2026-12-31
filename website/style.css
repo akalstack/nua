@@ -290,7 +290,7 @@ figure img { display: block; width: 100%; height: auto; }
         position: sticky; top: calc(50vh - var(--w) * 0.32 + 30px); width: var(--w); margin-inline: auto;
       }
       .cover, .loose { display: block; position: absolute; animation: gone linear both; animation-timeline: --gather; animation-range: contain 76% contain 84%; }
-      .cover { left: calc(9 * var(--u)); top: calc(46 * var(--u)); width: calc(222 * var(--u)); height: calc(266 * var(--u)); background: #f6faff; }
+      .cover { left: calc(9 * var(--u)); top: calc(46 * var(--u)); width: calc(222 * var(--u)); height: calc(264 * var(--u)); background: #f7fbff; }
       .loose { inset: 0; pointer-events: none; }
       .loose span {
         position: absolute; display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(32 * var(--u)); padding-inline: calc(8 * var(--u));
@@ -303,10 +303,10 @@ figure img { display: block; width: 100%; height: auto; }
       .loose .pin { padding-inline: calc(17.5 * var(--u)); height: calc(38 * var(--u)); top: calc(50 * var(--u)); }
       .loose span:nth-child(1) { left: calc(12 * var(--u)); --c: #c2472b; --x: 960; --y: 70; --r: 17deg; --s: 2.6; animation-range: contain 2% contain 40%; }
       .loose span:nth-child(2) { left: calc(67 * var(--u)); --c: #385a9d; --x: 300; --y: 480; --r: -21deg; --s: 2.3; animation-range: contain 8% contain 47%; }
-      .loose span:nth-child(3) { left: calc(27 * var(--u)); top: calc(163 * var(--u)); --c: #8c5b00; --x: 640; --y: 330; --r: -9deg; --s: 3; animation-range: contain 14% contain 54%; }
-      .loose span:nth-child(4) { left: calc(27 * var(--u)); top: calc(199 * var(--u)); --c: #6c4b92; --x: 330; --y: -60; --r: 11deg; --s: 2.7; animation-range: contain 20% contain 60%; }
-      .loose span:nth-child(5) { left: calc(15 * var(--u)); top: calc(239 * var(--u)); --c: #2c7d3c; --x: 880; --y: 390; --r: 13deg; --s: 2.5; animation-range: contain 26% contain 66%; }
-      .loose span:nth-child(6) { left: calc(15 * var(--u)); top: calc(275 * var(--u)); --c: #b5522a; --x: 560; --y: -40; --r: -6deg; --s: 2.8; animation-range: contain 32% contain 72%; }
+      .loose span:nth-child(3) { left: calc(39 * var(--u)); top: calc(159 * var(--u)); --c: #8c5b00; --x: 640; --y: 330; --r: -9deg; --s: 3; animation-range: contain 14% contain 54%; }
+      .loose span:nth-child(4) { left: calc(39 * var(--u)); top: calc(195 * var(--u)); --c: #6c4b92; --x: 330; --y: -60; --r: 11deg; --s: 2.7; animation-range: contain 20% contain 60%; }
+      .loose span:nth-child(5) { left: calc(15 * var(--u)); top: calc(235 * var(--u)); --c: #2c7d3c; --x: 880; --y: 390; --r: 13deg; --s: 2.5; animation-range: contain 26% contain 66%; }
+      .loose span:nth-child(6) { left: calc(15 * var(--u)); top: calc(271 * var(--u)); --c: #b5522a; --x: 560; --y: -40; --r: -6deg; --s: 2.8; animation-range: contain 32% contain 72%; }
     }
 
     /* The next theme comes over everything like a swell. The swell moves to the left and what is in it stays in place, so

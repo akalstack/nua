@@ -49,7 +49,7 @@ struct SkillCompare: View {
             }
             .padding(10).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Rounded(8).fill(Theme.field))
+        .background(Rounded(Theme.buttonRadius).fill(Theme.field))
         .accessibilityLabel(label ?? (old == nil ? say("The text of the skill") : say("Old and new text")))
     }
 
@@ -113,7 +113,7 @@ struct SkillCompare: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 4).padding(.vertical, 1)
-            .background(Rounded(4).fill(side == .new ? Theme.accent.opacity(0.12) : .clear))
+            .background(Rounded(Theme.smallRadius).fill(side == .new ? Theme.accent.opacity(0.12) : .clear))
             .frame(maxWidth: .infinity, alignment: .topLeading)
         } else {
             Color.clear.frame(maxWidth: .infinity).frame(height: 1)
@@ -134,7 +134,7 @@ struct NotReviewed: View {
     var body: some View {
         Text(say("Not reviewed")).words(11, .semibold).foregroundStyle(Theme.warning)
             .padding(.horizontal, 7).frame(height: 20)
-            .background(Rounded(5).fill(Theme.warning.opacity(0.13)))
+            .background(Rounded(Theme.smallRadius).fill(Theme.warning.opacity(0.13)))
             .help(say("Nobody at Nua has read this one"))
     }
 }
@@ -162,7 +162,7 @@ struct ListRow: View {
             .opacity(isPale ? 0.6 : 1)
             .padding(.horizontal, 10).padding(.vertical, 7)
             .background(
-                Rounded(8)
+                Rounded(Theme.buttonRadius)
                     .fill(isChosen ? Theme.field : isHovering ? Theme.hover : .clear)
             )
             .contentShape(.rect)

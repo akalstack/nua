@@ -17,6 +17,11 @@ public enum ButtonFoot {
     ///   - main: The one that is the next thing to do.
     /// - Returns: In the order of the buttons.
     public static func places(_ widths: [CGFloat], main: Int?, in room: CGFloat) -> [Place] {
+        // Several answers look equally important where each has the room for it.
+        let equal = (room - gap * CGFloat(widths.count - 1)) / CGFloat(max(1, widths.count))
+        if widths.count > 2, room.isFinite, widths.allSatisfy({ $0 <= equal }) {
+            return widths.indices.map { Place(index: $0, row: 0, x: CGFloat($0) * (equal + gap), width: equal) }
+        }
         let needed = widths.reduce(0, +) + gap * CGFloat(max(0, widths.count - 1))
         if needed <= room {
             var x: CGFloat = 0

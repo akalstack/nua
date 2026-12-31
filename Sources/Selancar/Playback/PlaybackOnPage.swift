@@ -263,14 +263,13 @@ struct PlaybackSettings: View {
                 PlaybackLists.isOn = $0
             }
         } header: {
-            Text(PlaybackMark.title)
-        } footer: {
-            Text(
-                say(
-                    "Plays protected video and music with what macOS brings along. Nua knows sites such as Spotify and Apple TV by itself. Here are only the ones you chose."
-                )
+            SettingsHeading(
+                PlaybackMark.title,
+                about:
+                    say(
+                        "Plays protected video and music with what macOS brings along. Nua knows sites such as Spotify and Apple TV by itself. Here are only the ones you chose."
+                    )
             )
-            .modifier(SettingsFooter())
         }
         // The names of services are the same in every language.
         .setting("\(PlaybackMark.title) Spotify Apple TV Netflix Disney+ DRM Widevine FairPlay")

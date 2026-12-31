@@ -98,7 +98,7 @@ private struct PaneDots: View {
         }
         .opacity(pane.isActive || pane.isGripLit ? 1 : Theme.presence(0.7))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Rounded(5).fill(pane.isGripLit ? Theme.hover : .clear).padding(.vertical, 3))
+        .background(Rounded(Theme.smallRadius).fill(pane.isGripLit ? Theme.hover : .clear).padding(.vertical, 3))
         .accessibilityHidden(true)
     }
 

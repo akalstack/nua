@@ -301,7 +301,10 @@ struct SmallChoice<Value: Hashable>: View {
                     .lineLimit(1).fixedSize()
                     .padding(.horizontal, 6).frame(height: 24)
                     // Under the pointer weaker than the chosen one.
-                    .background(Rounded(6).fill(isChosen ? Theme.selected : isHovering ? Theme.hover.opacity(0.6) : .clear))
+                    .background(
+                        Rounded(Theme.smallRadius).fill(
+                            isChosen ? Theme.selected : isHovering ? Theme.hover.opacity(0.6) : .clear)
+                    )
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle(scale: 0.97))
@@ -426,7 +429,7 @@ struct GoButton: ButtonStyle {
             .words(13, .medium)
             .foregroundStyle(isEnabled ? Theme.onAccent : Theme.quiet)
             .padding(.horizontal, 12).frame(height: 30)
-            .background(Rounded(8).fill(isEnabled ? Theme.accent : Theme.field))
+            .background(Rounded(Theme.buttonRadius).fill(isEnabled ? Theme.accent : Theme.field))
             .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(Rectangle())
     }

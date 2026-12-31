@@ -421,7 +421,7 @@ private struct LargeDiagramFoot: View {
                 .textFieldStyle(.plain).words(13).foregroundStyle(Theme.ink).onSubmit(model.change)
                 .accessibilityLabel(say("What to change in the diagram"))
                 .padding(.horizontal, 12).frame(height: 36)
-                .background(Rounded(10).fill(Theme.field))
+                .background(Rounded(Theme.cardRadius).fill(Theme.field))
             if model.isChanging || model.status != nil {
                 Text(model.isChanging ? say("Changing the diagram") : model.status ?? "").words(12)
                     .foregroundStyle(Theme.quiet).lineLimit(1).fixedSize()

@@ -25,6 +25,8 @@ nonisolated struct ThemeColor: ShapeStyle, View, Hashable, Sendable {
         /// A quiet ground for rows, and for what can be clicked. It is a thin layer over whatever lies below, so it can be
         /// seen as well on the input as on a panel. On the dark side it has no color of its own.
         case field
+        /// Below cards. In the light half of a field, so that a white card can be seen on it. In the dark nothing.
+        case cardGround
     }
 
     private let source: Source
@@ -73,6 +75,7 @@ nonisolated struct ThemeColor: ShapeStyle, View, Hashable, Sendable {
             // is made of ink already.
             let layer = palette[.field][side], isPlain = side.isDark && !palette.isColored && palette.pageGround == nil
             shade = isPlain ? palette[.ink][side].opacity(layer.alpha * 0.65) : layer
+        case .cardGround: shade = side.isDark ? .clear : palette[.field][side].opacity(0.5)
         case .glow(let tone):
             // On the dark side it is a deeper color, so it shows without making the ground lighter than text can bear.
             shade = side.isDark ? tone[side].blended(0.4, with: .black).opacity(0.4) : tone[side].opacity(0.17)

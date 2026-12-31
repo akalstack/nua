@@ -265,7 +265,7 @@ private struct GeneralSettings: View {
         DefaultBrowserSettings(look: shell.look)
         SearchEngineSettings(shell: shell)
         QuickLinkSettings(shell: shell)
-        LanguageSettings(center: center)
+        StartSettings(center: center)
         EverydaySettings(shell: shell, center: center)
         PageSettings(engine: shell.space.engine)
         TranslationSettings(sites: shell.space.sites)
@@ -368,7 +368,7 @@ private struct ToolbarChoice: View {
             HStack(spacing: 8) {
                 Sign(button.command.symbol).font(.system(size: 13)).frame(width: 18)
                     .foregroundStyle(isOn ? Theme.accent : Theme.symbol)
-                Text(button.title).words(13, isOn ? .medium : .regular).lineLimit(1)
+                Text(button.title).words(13).lineLimit(1)
                     .foregroundStyle(isOn ? Theme.ink : Theme.quiet)
                 Spacer(minLength: 0)
                 // Not only by its color.
@@ -376,7 +376,7 @@ private struct ToolbarChoice: View {
                     .opacity(isOn ? 1 : 0)
             }
             .padding(.horizontal, 11).frame(height: 34)
-            .background(shape.fill(isOn ? Theme.highlight : isHovering ? Theme.hover : .clear))
+            .background(shape.fill(isOn ? Theme.field : isHovering ? Theme.hover : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

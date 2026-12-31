@@ -37,14 +37,13 @@ struct OtherAppsSettings: View {
             }
             if let problem = apps.problem { Text(problem).foregroundStyle(Theme.warning) }
         } header: {
-            Text(say("Other AI apps in Nua"))
-        } footer: {
-            Text(
-                say(
-                    "An app you connect can work here in tabs of its own, with the same cards as Nua's AI. Only apps on this Mac can connect, and none can before you say yes."
-                )
+            SettingsHeading(
+                say("Other AI apps in Nua"),
+                about:
+                    say(
+                        "An app you connect can work here in tabs of its own, with the same cards as Nua's AI. Only apps on this Mac can connect, and none can before you say yes."
+                    )
             )
-            .modifier(SettingsFooter())
         }
         .settings(.otherApps)
         .task { await apps.look() }
@@ -351,6 +350,6 @@ private struct AddedLines: View {
         Text(text).font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Theme.ink)
             .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10).background(Rounded(8).fill(Theme.field))
+            .padding(10).background(Rounded(Theme.buttonRadius).fill(Theme.field))
     }
 }
