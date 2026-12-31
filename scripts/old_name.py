@@ -47,7 +47,7 @@ RULES = [
     ("The command of before, which who has it keeps", r"Command/selancar\b|in \[\"selancar\", \"nua\"\]|links / \"selancar\"|path: \"selancar\"\)|\"selancar\" and \"Selancar\"", r"scripts/build\.sh|Tools/demo/try_update\.py|Tests/NuaTests/TerminalAccessTests\.swift"),
     ("Our entry in the settings of other AI apps", r'mcp_servers\.\\?"?selancar\b|"selancar"|\\"selancar\\"', r"Tests/NuaCoreTests/SettingsTextTests\.swift|Tests/NuaTests/OtherAppsTests\.swift"),
 
-    ("Endings and heads of files that people have", r'\.selancar(theme|action)\b|"selancar(theme|action)"|<string>selancaraction</string>|\\?"selancar(Theme|Macro)\\?"', None),
+    ("Endings and heads of files that people have", r'Selancar App action|\.selancar(theme|action)\b|"selancar(theme|action)"|<string>selancaraction</string>|\\?"selancar(Theme|Macro)\\?"', None),
     ("What our skills say about themselves", r"\bselancar-(title|category|version|sites|connectors|roles|needs(-app)?|start|open|words|example|starter)\b|selancar-\{name\}", r"gallery/.*|core/.*|scripts/gallery\.py|docs/.*"),
     ("Who made what is ours. 0.1.x would take it for somebody else's", r'"maker": "Selancar"|author: Selancar|OURS = "Selancar"|\("selancar", "nua", "akalstack"\)|by Selancar\b', r"gallery/.*|scripts/gallery\.py|scripts/testing/test_gallery\.py"),
     ("The names of the themes that come with the app", r"\bselancar-(paper|night-city|\$theme)\b|wear:selancar-", r"Tests/.*|scripts/site-pictures\.sh|Sources/Nua/Development/Rehearsal\.swift"),

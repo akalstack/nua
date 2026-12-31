@@ -24,7 +24,7 @@ First only what people see was renamed, because the inner name changes nothing f
 | The program file `Contents/MacOS/Selancar` | The Dock, macOS and installed sites lead to it, and so do scripts of people |
 | Folder `~/Applications/Selancar Apps.localized` | Sites installed as apps. Finder shows it as "Nua Apps" |
 | The update key, the feed `selancar-downloads.akalstack.com/appcast.xml`, the Gallery's address and key | Every installed version asks there |
-| `.selancartheme`, `.selancaraction` and its type, `selancarTheme` and `selancarMacro` inside files, `selancar-…` in skills | Files that people have |
+| `.selancartheme`, `.selancaraction` and its type, `selancarTheme`, `selancarMacro` and the line `Selancar App action` inside files, `selancar-…` in skills | Files that people have |
 | `selancar:` addresses | Bookmarks, history and the tabs of the last time |
 | `selancar` as the saved value of the standard theme, the standard icon, and of passwords that Nua keeps | The choice would fall back or not be read. In code it is `case nua = "selancar"` |
 | `selancar-` before the names of our themes | The chosen theme is saved with it |

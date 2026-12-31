@@ -148,6 +148,8 @@ enum Rehearsal {
                 shell.space.sites.setPermission(!name.hasPrefix("-"), [kind], for: origin)
             }
         case "wait": await pause(Double(value) ?? 1)
+        // What this folder of data brought back: "kept"
+        case "kept": await listKept(shell)
         // One made-up entry in a part of the Keychain that only Nua may use, for scripts/check-keychain.sh.
         case "guarded":
             let words = value.split(separator: ",").map(String.init)

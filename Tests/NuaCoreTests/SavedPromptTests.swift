@@ -20,6 +20,11 @@ struct SavedPromptTests {
         #expect(action.title == "Helper" && action.text == "Do it." && action.sites == ["github.com"])
     }
 
+    @Test func `a file from before the new name still opens`() throws {
+        let action = try SavedPrompt(file: "Selancar App action\nName: Weekly report\nSites: github.com\n\nMake it short.\n")
+        #expect(action.title == "Weekly report" && action.text == "Make it short." && action.sites == ["github.com"])
+    }
+
     @Test func `what cannot be seen is taken out`() throws {
         let hidden = "Read\u{200B} this.\u{202E}\u{E0041}\u{E0042}\u{0007} Then stop."
         let action = try SavedPrompt(file: "Nua App action\r\nName: A\u{2066}\r\nSites: everywhere\r\n\r\n\(hidden)")

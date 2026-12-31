@@ -28,6 +28,8 @@ public enum OldName {
 
     /// Endings of files that people have.
     public static let themeFile = "selancartheme", actionFile = "selancaraction"
+    /// The first line of such an action file.
+    static let actionLine = "Selancar App action"
     /// Before the names of the themes that come with the app. The chosen one is saved with it.
     static let themeID = "selancar-"
 

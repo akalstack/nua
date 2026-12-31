@@ -2,7 +2,7 @@ import Foundation
 
 /// An App action, which earlier versions wrote as a small text file:
 ///
-///     Nua App action
+///     Selancar App action
 ///     Name: Weekly report
 ///     Sites: github.com, linear.app
 ///
@@ -13,7 +13,8 @@ extension SavedPrompt {
     public static let fileType = OldName.actionFile
     /// More than anyone reads through before adding it.
     public static let longestFile = 20_000
-    private static let firstLine = say("Nua App action"), everywhere = "everywhere"
+    /// The old one is in every file that people have. The new one was only ever read.
+    private static let firstLines = [OldName.actionLine, "Nua App action"], everywhere = "everywhere"
 
     public enum FileProblem: Error, Equatable {
         case noAction, tooLong, badSite(String)
@@ -31,7 +32,9 @@ extension SavedPrompt {
         guard file.utf8.count <= Self.longestFile else { throw .tooLong }
         // What cannot be seen could tell AI something that the person did not read.
         let lines = Self.visible(file).split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
-        guard lines.first?.trimmingCharacters(in: .whitespaces) == Self.firstLine else { throw .noAction }
+        guard let first = lines.first, Self.firstLines.contains(first.trimmingCharacters(in: .whitespaces)) else {
+            throw .noAction
+        }
         let head = lines.dropFirst().prefix { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         func field(_ name: String) -> String? {
             head.first { $0.lowercased().hasPrefix(name + ":") }.map {
