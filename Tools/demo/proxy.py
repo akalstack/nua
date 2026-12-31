@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """A made-up proxy, for looking at what goes through one. Every name leads to the pages of this Mac, so nothing leaves it.
 Usage: proxy.py <port> <port of the pages> <log>. HTTP is on the port, and wants reef / tide-made-up-secret when the name of
-the site begins with "locked". SOCKS5 is on the next port. Each line of the log is "kind host:port path"."""
+the site begins with "locked". SOCKS5 is on the next port, the first one behind TLS after it, with a certificate that nobody
+vouches for, and then a SOCKS5 that lets nobody in without a password. Each line of the log is "kind host:port path"."""
 import base64
 import http.server
+import os
 import select
 import socket
 import socketserver
+import ssl
+import subprocess
 import sys
+import tempfile
 import threading
 
 from quick import QuickServer
@@ -115,9 +120,32 @@ class Socks(socketserver.BaseRequestHandler):
             pass
 
 
+class Refusing(socketserver.BaseRequestHandler):
+    """Takes only those who bring a password, which macOS and Chromium cannot do here."""
+
+    def handle(self):
+        if self.request.recv(300)[:1] == b"\x05":
+            self.request.sendall(b"\x05\xff")
+
+
+def behind_tls(port):
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(log))) as folder:
+        key, certificate = os.path.join(folder, "key.pem"), os.path.join(folder, "certificate.pem")
+        subprocess.run(
+            ["/usr/bin/openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", certificate, "-days", "2", "-subj",
+             "/CN=127.0.0.1"], capture_output=True, check=True)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(certificate, key)
+    made = QuickServer(("127.0.0.1", port), Proxy)
+    made.socket = context.wrap_socket(made.socket, server_side=True)
+    return made
+
+
 class Server(socketserver.ThreadingTCPServer):
     allow_reuse_address = daemon_threads = True
 
 
 threading.Thread(target=Server(("127.0.0.1", port + 1), Socks).serve_forever, daemon=True).start()
+threading.Thread(target=behind_tls(port + 2).serve_forever, daemon=True).start()
+threading.Thread(target=Server(("127.0.0.1", port + 3), Refusing).serve_forever, daemon=True).start()
 QuickServer(("127.0.0.1", port), Proxy).serve_forever()

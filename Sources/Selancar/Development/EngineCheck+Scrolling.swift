@@ -119,6 +119,7 @@ extension EngineCheck {
             check("the page scrolls \(name)", result.isFine && !result.isShort && result.cover == nil, result.words)
         }
         await expect("after it loaded")
+        let frame = window.frame
         let covers: [(String, () -> Void, () -> Void)] = [
             ("the address bar", { self.shell.openBar(.address, from: .keyboard) }, { self.shell.closeBar(from: .keyboard) }),
             ("the command window", { self.shell.openBar(.commands, from: .keyboard) }, { self.shell.closeBar(from: .keyboard) }),
@@ -152,13 +153,17 @@ extension EngineCheck {
                 { self.shell.closeTabs([self.store.activeID!], from: .keyboard) }
             ),
             ("a notice", { self.shell.notify(Notice(text: "Something was put away", action: ("Undo", {}))) }, {}),
-            ("full screen", { self.window.toggleFullScreen(nil) }, { self.window.toggleFullScreen(nil) }),
+            // Real full screen takes the whole display, so it is a part of its own: "fullscreen".
+            (
+                "the window was as large as the screen",
+                { self.window.setFrame(self.window.screen?.frame ?? frame, display: true) },
+                { self.window.setFrame(frame, display: true) }
+            ),
         ]
         for (name, open, close) in covers {
             open()
-            await pause(name == "full screen" ? 1.5 : 0.25)
+            await pause(0.25)
             close()
-            if name == "full screen" { await pause(1.5) }
             if store.activeID != second, let second { store.select(second, from: .pointer) }
             // At once, while the last of it still moves away, and at rest.
             let early = await scroll()
@@ -182,6 +187,20 @@ extension EngineCheck {
             }
         }
         await expect("after twenty quick changes of tabs")
+    }
+
+    /// Takes the whole display for some seconds, so it only runs when it is asked for: `make test-screen`.
+    func fullScreen() async {
+        await show("waves")
+        for (name, isFull) in [("in full screen", true), ("after full screen", false)] {
+            window.toggleFullScreen(nil)
+            check(
+                "the window is \(isFull ? "in" : "out of") full screen",
+                await wait(8) { self.window.styleMask.contains(.fullScreen) == isFull })
+            await pause(1.5)
+            let result = await scroll()
+            check("the page scrolls \(name)", result.isFine && !result.isShort && result.cover == nil, result.words)
+        }
     }
 
     /// Reaches the internet, so it only runs when it is asked for by name: `--parts realscroll`.

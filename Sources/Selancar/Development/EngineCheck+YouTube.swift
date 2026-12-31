@@ -208,7 +208,7 @@ extension EngineCheck {
             let areKnown = await wait(10) { self.player.floating?.captions != nil }
             let button = await say(
                 "const b = document.querySelector('.ytp-subtitles-button'); return document.hidden + ' | ' + b?.getAttribute('aria-label') + ' | ' + b?.dataset.tooltipTitle + ' | ' + b?.getAttribute('style') + ' | ' + document.querySelector('.html5-video-player').className + ' | lines ' + document.querySelectorAll('.caption-visual-line').length + ' | floats ' + (document.pictureInPictureElement?.className ?? 'none')",
-                store.models[talk]!.page!)
+                page(of: talk))
             check("YouTube: its subtitles are known", areKnown, button)
             if player.floating?.captions?.isOn == false { player.floating?.toggleCaptions() }
             let isRead = await wait(20) { self.player.floating?.captions?.words.isEmpty == false }
@@ -235,7 +235,7 @@ extension EngineCheck {
             _ = await floats(song, "leaving it")
             // An ad ends while it floats, and the video itself begins.
             await pause(hadAd ? 22 : 3)
-            tell("YouTube: \(hadAd ? "with" : "without") an ad", await say("return document.title", store.models[song]!.page!))
+            tell("YouTube: \(hadAd ? "with" : "without") an ad", await say("return document.title", page(of: song)))
             check(
                 "YouTube: still floats a little later", player.items[song]?.media.isFloating == true,
                 player.items[song]?.facts ?? "")

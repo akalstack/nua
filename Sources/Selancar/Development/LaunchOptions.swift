@@ -93,12 +93,17 @@ enum LaunchOptions {
     }
 
     private static var isMeasuring: Bool {
-        ["--bench", "--type-bench", "--steps", "--check-engine", "--watch-memory-saver", "--time-start"].contains(where: has)
+        ["--bench", "--type-bench", "--steps", "--check-engine", "--watch-memory-saver", "--time-start", handsOff].contains(
+            where: has)
     }
 
     /// Runs that go on beside a person, who must not notice their windows.
     static var isMeasured: Bool { isMeasuring }
-    static var staysBehind: Bool { has("--steps") || has("--check-engine") }
+    static var staysBehind: Bool { !has(onScreen) && (has("--steps") || has("--check-engine") || has(handsOff)) }
+    /// For an app that such a run starts again.
+    static let handsOff = "--hands-off"
+    /// For the few checks that need the real screen. scripts/testing/map.ini names them, and nothing else runs them.
+    static let onScreen = "--on-screen"
 
     static var skipsSetup: Bool { isMeasuring && !has("--setup") }
 

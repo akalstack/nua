@@ -157,7 +157,12 @@ struct HandsOffTrait: SuiteTrait, TestTrait, TestScoping {
             DisplayNeeds.shared.forgetTheMac()
             Self.keepSizes()
         }
-        func end() async { await MainActor.run { NSApp.windows.filter(\.isVisible).forEach { $0.orderOut(nil) } } }
+        func end() async {
+            await MainActor.run {
+                NSApp.windows.filter(\.isVisible).forEach { $0.orderOut(nil) }
+                for question in HandsOff.takeUnanswered() { Issue.record("A question opened that nobody answers: \(question)") }
+            }
+        }
         do { try await run() } catch {
             await end()
             throw error

@@ -15,6 +15,7 @@ Which tests belong to which files is in map.ini. How to use all this is in docs/
 """
 import argparse
 import configparser
+import contextlib
 import ctypes
 import datetime
 import difflib
@@ -145,7 +146,7 @@ class Map:
             if not glob.glob(os.path.join(self.root, "Tests/*", name + ".swift")):
                 found.append(f"[alone] {name} is gone")
         there = engine_parts()
-        found += [f"[engine] {name} is no part of the engine check" for key in ("own start", "measures", "by name") for name in self.engine[key] if name not in there]
+        found += [f"[engine] {name} is no part of the engine check" for key in ("own start", "measures", "by name", "on the screen") for name in self.engine[key] if name not in there]
         for name in self.awake:
             suite, _, test = name.partition("/")
             files = glob.glob(os.path.join(self.root, "Tests/*", suite + ".swift"))
@@ -320,21 +321,116 @@ def screen(alone=False):
     return Lock([f"{SHARED}/screen{end}.lock" for end in (ends if alone else ends[:LANES])], "the screen", takes_all=alone)
 
 
+# ---------------------------------------------------------------- Room on this Mac
+
+GB = 1_000_000_000
+# Below this macOS itself gets into trouble, and a build needs a few.
+LEAST_ROOM = 5 * GB
+# A whole browser with its processes.
+MEMORY_OF_AN_APP = 1.5 * GB
+
+
+def check_room():
+    for path in (ROOT, "/", temporary()):
+        free = shutil.disk_usage(path).free
+        if free < LEAST_ROOM:
+            raise Problem(f"The disk of {path} has only {free / GB:.1f} GB free. Nothing was built or tested. Make room first.")
+
+
+def free_memory():
+    """What programs can still get without others being pushed out to the disk. None when macOS does not say."""
+    if not shutil.which("memory_pressure"):
+        return None
+    said = subprocess.run(["memory_pressure", "-Q"], capture_output=True, text=True).stdout
+    whole, free = re.search(r"system has (\d+)", said), re.search(r"free percentage: (\d+)%", said)
+    return int(whole[1]) * int(free[1]) / 100 if whole and free else None
+
+
+class Places:
+    """So many at the same time, and fewer when memory is short. One may always run."""
+
+    def __init__(self, most, memory=free_memory, look_again=3):
+        self.most, self.memory, self.look_again = most, memory, look_again
+        self.taken, self.turn = 0, threading.Condition()
+
+    def __enter__(self):
+        with self.turn:
+            while self.taken and not (self.taken < self.most and (self.memory() or 0) > MEMORY_OF_AN_APP * 2):
+                self.turn.wait(self.look_again)
+            self.taken += 1
+
+    def __exit__(self, *_):
+        with self.turn:
+            self.taken -= 1
+            self.turn.notify_all()
+
+
+# ---------------------------------------------------------------- Folders of a run
+
+
+def temporary():
+    """The folder that macOS gives programs, whatever TMPDIR says."""
+    try:
+        # Python knows no name for it: _CS_DARWIN_USER_TEMP_DIR.
+        return os.confstr(65537) or "/tmp"
+    except (ValueError, OSError):
+        return "/tmp"
+
+
+FOLDERS = "nua-tests-"
+
+
+@contextlib.contextmanager
+def own_folder(name):
+    """A temporary folder for one program and all it starts, and what to set for it. Nothing of it stays."""
+    folder = os.path.join(temporary(), f"{FOLDERS}{os.getpid()}-{re.sub(r'[^a-z0-9]+', '-', name)}")
+    # macOS makes it too, but then nobody can take it away any more.
+    os.makedirs(folder, exist_ok=True)
+    try:
+        yield folder, {"DIRHELPER_USER_DIR_SUFFIX": os.path.basename(folder), "TMPDIR": folder + "/"}
+    finally:
+        remove_folder(folder)
+
+
+def remove_folder(folder):
+    """With every program that works in it, also one that left its parents."""
+    kill_all(those_with(folder))
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+def those_with(words):
+    """The programs that were started with these words, but not this one."""
+    listed = subprocess.run(["ps", "-axww", "-o", "pid=,command="], capture_output=True, text=True).stdout.splitlines()
+    return [int(line.split()[0]) for line in listed if words in line and int(line.split()[0]) != os.getpid()]
+
+
+def kill_all(ids):
+    for one in ids:
+        try:
+            os.kill(one, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+
 # ---------------------------------------------------------------- Running programs
 
-running = set()
+# With the log of each, and for tests in Swift the file with their events.
+running = {}
 
 
 def stop_all(*_):
     for process in list(running):
+        kill_all(all_started_by(process.pid)[1:])
         try:
             os.killpg(process.pid, signal.SIGKILL)
         # Over already. macOS says "not permitted" of a group in which only the dead are left.
         except (ProcessLookupError, PermissionError):
             pass
+    for folder in glob.glob(os.path.join(temporary(), f"{FOLDERS}{os.getpid()}-*")):
+        remove_folder(folder)
 
 
-def program(command, log, silence=SILENCE, env=None, beat=(), waits=False):
+def program(command, log, silence=SILENCE, env=None, beat=(), waits=False, events=None):
     """Runs it with everything it says in a log. Ends it, and all it started, after a long silence.
 
     beat: other files that show it is alive, as patterns, because they can appear later.
@@ -346,7 +442,7 @@ def program(command, log, silence=SILENCE, env=None, beat=(), waits=False):
         process = subprocess.Popen(
             [*first, *command], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True,
             env={**os.environ, **(env or {})})
-    running.add(process)
+    running[process] = log, events
 
     def size():
         total = 0
@@ -371,17 +467,13 @@ def program(command, log, silence=SILENCE, env=None, beat=(), waits=False):
                     return None
     finally:
         # Also helpers that stayed behind, and what has a group of its own.
-        for one in all_started_by(process.pid)[1:] if process.poll() is None else []:
-            try:
-                os.kill(one, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
+        kill_all(all_started_by(process.pid)[1:] if process.poll() is None else [])
         try:
             os.killpg(process.pid, signal.SIGKILL)
         except (ProcessLookupError, PermissionError):
             pass
         process.wait()
-        running.discard(process)
+        running.pop(process, None)
 
 
 def all_started_by(first):
@@ -412,6 +504,108 @@ def fresh(name):
     if os.path.exists(path):
         os.remove(path)
     return path
+
+
+# ---------------------------------------------------------------- What the person sees
+
+# Programs of macOS that ask the person something or tell them that an app is gone.
+ASKERS = {
+    "UserNotificationCenter": "a message or a question of macOS", "SecurityAgent": "a question for a password",
+    "coreautha": "a question for Touch ID", "LocalAuthenticationRemoteService": "a question for Touch ID",
+    "CoreServicesUIAgent": "a message about an app or a file", "NetAuthAgent": "a question for a password",
+    "Problem Reporter": "a message that an app quit unexpectedly", "universalAccessAuthWarn": "a question for a permission",
+}
+
+
+def windows_on_screen():
+    """Number, owner, its process and level of each window that macOS shows. Needs no permission. Empty where there are none."""
+    try:
+        graphics = ctypes.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+        core = ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+    except OSError:
+        return []
+    pointer = ctypes.c_void_p
+    graphics.CGWindowListCopyWindowInfo.restype = pointer
+    graphics.CGWindowListCopyWindowInfo.argtypes = [ctypes.c_uint32, ctypes.c_uint32]
+    core.CFPropertyListCreateData.restype = core.CFDataGetBytePtr.restype = pointer
+    core.CFPropertyListCreateData.argtypes = [pointer, pointer, ctypes.c_long, ctypes.c_ulong, pointer]
+    core.CFDataGetBytePtr.argtypes = core.CFDataGetLength.argtypes = core.CFRelease.argtypes = [pointer]
+    core.CFDataGetLength.restype = ctypes.c_long
+    listed = graphics.CGWindowListCopyWindowInfo(1, 0)
+    if not listed:
+        return []
+    data = core.CFPropertyListCreateData(None, listed, 200, 0, None)
+    core.CFRelease(listed)
+    if not data:
+        return []
+    found = plistlib.loads(ctypes.string_at(core.CFDataGetBytePtr(data), core.CFDataGetLength(data)))
+    core.CFRelease(data)
+    return found
+
+
+def doing(log, events):
+    """What a program of ours is at, as it says itself."""
+    if events:
+        at = [re.sub(r"^\w+\.(AppTests/)?|/[\w+]+\.swift:.*$", "", test) for test in read_events(events)[2]]
+        return f"in the test {' and '.join(at)}".replace("`", "") if at else "between two tests"
+    try:
+        with open(log, errors="replace") as file:
+            text = file.read()
+    except OSError:
+        return ""
+    part = re.findall(r"^part (\w+) begins$", text, re.M)
+    checks = re.findall(r"^(?:ok|FAILED|SKIPPED) +(.*)$", text, re.M)
+    return ", ".join([f"in the part {part[-1]}"] * bool(part) + [f"after the check \"{checks[-1]}\""] * bool(checks))
+
+
+class Watch:
+    """Looks at the screen while tests run. What appears there because of them is a failure, with the name of who was at it."""
+
+    def __init__(self, look=windows_on_screen, started=None):
+        self.look, self.started = look, started or (lambda: {pid: process for process in list(running) for pid in all_started_by(process.pid)})
+        self.failures, self.over = [], threading.Event()
+        # What stands there already is not ours.
+        self.known = {window["kCGWindowNumber"] for window in look()}
+        self.thread = threading.Thread(target=self.work, daemon=True)
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *_):
+        self.over.set()
+        self.thread.join(10)
+
+    def work(self):
+        while not self.over.wait(0.5):
+            self.once()
+
+    def once(self):
+        new = [window for window in self.look() if window["kCGWindowNumber"] not in self.known]
+        ours = None
+        for window in new:
+            owner, size = window.get("kCGWindowOwnerName", ""), window.get("kCGWindowBounds", {})
+            # Ours lie behind the desktop. One comes up there a moment before it is seen, so it is looked at again.
+            if window.get("kCGWindowLayer", 0) < -1000 or window.get("kCGWindowAlpha", 1) == 0:
+                continue
+            self.known.add(window["kCGWindowNumber"])
+            if owner in ASKERS:
+                who = [(log, events) for log, events in list(running.values())]
+                what = ASKERS[owner]
+            else:
+                ours = self.started() if ours is None else ours
+                process = ours.get(window.get("kCGWindowOwnerPID"))
+                if not process or min(size.get("Width", 0), size.get("Height", 0)) <= 1:
+                    continue
+                who, what = [running[process]] if process in running else [], f"a window of {owner}"
+            at = [f"{os.path.basename(log).removesuffix('.log')}: {doing(log, events)}" for log, events in who]
+            place = f"{size.get('Width', 0):.0f} x {size.get('Height', 0):.0f}, level {window.get('kCGWindowLayer', 0)}"
+            self.failures.append(Failure(
+                f"On the person's screen appeared {what}", lines=[f"{owner}, {place}, at {datetime.datetime.now():%H:%M:%S}", *at],
+                more="If you did that yourself while the tests ran, run them again."))
+
+    def result(self):
+        return Result("screen", "nothing appeared" if not self.failures else "", 0, self.failures)
 
 
 # ---------------------------------------------------------------- Results
@@ -685,12 +879,16 @@ def run_swift(tests_map, groups, choice, scratch, name, files, without=()):
     live = f"{glob.escape(scratch)}/swiftpm-test-output-*/event-stream-*.jsonl"
     # A test with many films says nothing for minutes, so each film writes a line here.
     alive = fresh(f"{name}-alive.log")
-    env = {"TMPDIR": scratch + "/", "SELANCAR_TEST_PICTURES": pictures, "SELANCAR_SOURCES": ROOT, "SELANCAR_TEST_ALIVE": alive}
+    env = {"SELANCAR_TEST_PICTURES": pictures, "SELANCAR_SOURCES": ROOT, "SELANCAR_TEST_ALIVE": alive}
     chosen, start = swift_filter(files, choice), time.time()
     skips = [part for entry in without for part in ("--skip", re.escape(entry.replace("/", "/`", 1)))]
     direct = test_command("SelancarCoreTests" if groups == ["rules"] else "SelancarTests", chosen, events, skips)
     whole = ["swift", "test", "--skip-build", "--disable-keychain", "--filter", chosen, *skips, "--event-stream-output-path", events]
-    code = program(direct or whole, log, beat=[glob.escape(events), live, glob.escape(alive)], waits=name != "rules", env=env)
+    with own_folder(name) as (_, temporary_folder):
+        # `swift test` writes its events into TMPDIR, and what it starts takes the other one.
+        code = program(
+            direct or whole, log, beat=[glob.escape(events), live, glob.escape(alive)], waits=name != "rules",
+            env={**env, **temporary_folder, "TMPDIR": scratch + "/"}, events=events)
     took = time.time() - start
     if not os.path.exists(events) and glob.glob(live):
         # It was ended or died. The events so far say in which test.
@@ -720,6 +918,7 @@ def run_swift(tests_map, groups, choice, scratch, name, files, without=()):
     for old in sorted(glob.glob(os.path.join(LOGS, "pictures/*")))[:-5]:
         shutil.rmtree(old, ignore_errors=True)
     slow = sorted(((s, t) for t, s in tests.items()), reverse=True)[:10]
+    SLOW.extend((seconds, re.sub(r"^\w+\.(AppTests/)?|/[\w+]+\.swift:.*$", "", test).replace("`", "")) for seconds, test in slow[:5])
     with open(os.path.join(LOGS, f"{name}-slowest.txt"), "w") as file:
         file.writelines(f"{seconds:7.1f} s  {test}\n" for seconds, test in slow)
     # Of a file that ran only in part this says nothing.
@@ -748,7 +947,8 @@ def run_core(choice, has_company=False):
     names = ["--", "--test-threads", "4"] if has_company else []
     if choice and choice.rust is not None:
         names = ["--", "--exact", *[f"{module}::{test}" for _, module, test in choice.rust]]
-    code = program(["scripts/core.sh", "--test", *names], log)
+    with own_folder("core") as (_, temporary_folder):
+        code = program(["scripts/core.sh", "--test", *names], log, env=temporary_folder)
     with open(log, errors="replace") as file:
         text = file.read()
     done = re.findall(r"^test (\S+) \.\.\. (ok|FAILED|ignored)", text, re.M)
@@ -1055,19 +1255,30 @@ def run_engine(tests_map, app, wanted=None):
     for old in glob.glob(os.path.join(LOGS, "engine*.log")):
         os.remove(old)
 
-    def start(parts):
-        first = parts[0].replace(":", "-")
+    def start(parts, attempt=0):
+        # A log of its own, or the one that says what went wrong would be gone.
+        first, rest = parts[0].replace(":", "-") + (f"-again-{attempt}" if attempt else ""), []
         command, name = ["scripts/check-engine.sh", f"engine-{first}"], f"engine-{first}"
         more = ["--parts", ",".join(part.split(":")[0] for part in parts)]
         if ":" in parts[0]:
             more += ["--language-window", parts[0].split(":")[1]]
         begun, log = time.time(), fresh(f"{name}.log")
-        code = program([*command, *more], log, silence=300, env={"APP": app, "CHECK_PORT": str(free_ports())}, waits=True)
+        if set(parts) & set(tests_map.engine["on the screen"]):
+            more.append("--on-screen")
+        elif parts[0] in tests_map.engine["by name"]:
+            # The internet takes as long as it takes.
+            more += ["--part-limit", "1800"]
+        with own_folder(name) as (folder, temporary_folder):
+            # The app ends a part that hangs after five minutes. This is for one that cannot even do that.
+            code = program(
+                [*command, *more], log, silence=1900 if "--part-limit" in more else 400, waits=True,
+                env={"APP": app, "CHECK_PORT": str(free_ports()), "CHECK_FOLDER": folder, **temporary_folder})
         with open(log, errors="replace") as file:
             text = file.read()
         found = re.findall(r"^part (\w+) took ([\d.]+) s$", text, re.M)
         window = ":" + parts[0].split(":")[1] if ":" in parts[0] else ""
         keep_times({f"engine/{part}{window}": float(took) for part, took in found if part != "loading"})
+        SLOW.extend((float(took), f"engine/{part}{window}") for part, took in found)
         passed = re.findall(r"^(\d+) of (\d+) checks passed", text, re.M)
         count = f"{passed[-1][1]} checks" if passed else ""
         # A check that fails comes after another part when the parts are to blame together, so all of the start is run again.
@@ -1075,15 +1286,19 @@ def run_engine(tests_map, app, wanted=None):
         wrong = [line[6:].strip() for line in text.splitlines() if line.startswith("FAILED")]
         failures = [Failure(line, again=again, more=f"log: {os.path.relpath(log, ROOT)}") for line in wrong]
         done = {part for part, _ in found}
+        missing = [part for part in parts if part.split(":")[0] not in done]
+        if code != 0 and not passed and missing and attempt < len(parts):
+            # It is over for this part, and not for those after it.
+            rest = missing[1:]
         if code != 0 and (not failures or not passed):
-            missing = [part for part in parts if part.split(":")[0] not in done]
             failures.append(Failure(f"It {'hangs' if code is None else 'ended'} in the part {missing[0]}" if missing else "It did not end well", lines=tail(log, 6), again=again, more=f"log: {os.path.relpath(log, ROOT)}"))
         elif not failures and not passed:
             failures.append(Failure("Nothing ran", lines=tail(log, 6), again=again))
-        return Result(name, count, time.time() - begun, failures, log)
+        results = [Result(name, count, time.time() - begun, failures, log)]
+        return results + (start(rest, attempt + 1) if rest else [])
 
-    # Each is a whole browser with its processes, so fewer than window tests: about 1 GB of memory for each.
-    places = threading.Semaphore(max(1, min(4, LANES - 1)))
+    # Each is a whole browser with its processes, so fewer than window tests.
+    places = Places(max(1, min(4, LANES - 1)))
 
     def take(parts):
         with places:
@@ -1093,6 +1308,11 @@ def run_engine(tests_map, app, wanted=None):
     for parts in alone:
         results += side_by_side([lambda: start(parts)])
     return results
+
+
+def on_screen(tests_map, choice):
+    """Somebody asked for a part that comes to the front."""
+    return bool(choice and choice.named and set(choice.named[1:]) & set(tests_map.engine["on the screen"]))
 
 
 def takes_options(app):
@@ -1143,6 +1363,24 @@ def keep_awake():
             time.sleep(0.1)
 
 
+# How long the slowest tests and parts took, of all that ran.
+SLOW = []
+
+
+def last_words(results, quarantine):
+    """The end of every run, short enough that nothing cuts it off: each failure in one line, and what took longest."""
+    if SLOW:
+        say("Slowest: " + ", ".join(f"{name} {seconds:.0f} s" for seconds, name in sorted(set(SLOW), reverse=True)[:5]))
+    failed = [(result.name, failure.name) for result in results for failure in result.failures if failure.name.split("(")[0] not in quarantine]
+    lines = [f"  {number}. {group}: {name}"[:220] for number, (group, name) in enumerate(failed, 1)]
+    with open(os.path.join(LOGS, "failures.txt"), "w") as file:
+        file.writelines(line + "\n" for line in lines)
+    if lines:
+        say(f"{plural(len(lines), 'failure')}, also in .build/test/failures.txt:")
+        for line in lines:
+            say(line)
+
+
 def report(results, quarantine, start):
     failures = [(result, failure) for result in results for failure in result.failures]
     real = [pair for pair in failures if pair[1].name.split("(")[0] not in quarantine]
@@ -1167,12 +1405,15 @@ def report(results, quarantine, start):
 
 
 def clean_leftovers():
-    """Folders of runs that were killed."""
-    for folder in glob.glob(f"{SHARED}/run-*"):
+    """Folders of runs that were killed, and what still works in them."""
+    for folder in [*glob.glob(f"{SHARED}/run-*"), *glob.glob(os.path.join(temporary(), f"{FOLDERS}*"))]:
+        number = re.search(r"/(?:run|nua-tests)-(\d+)(?:-[^/]*)?$", folder)
+        if not number:
+            continue
         try:
-            os.kill(int(folder.rsplit("-", 1)[1]), 0)
-        except (ProcessLookupError, ValueError):
-            shutil.rmtree(folder, ignore_errors=True)
+            os.kill(int(number[1]), 0)
+        except ProcessLookupError:
+            remove_folder(folder)
         except PermissionError:
             pass
 
@@ -1235,15 +1476,24 @@ def main():
 
     os.makedirs(LOGS, exist_ok=True)
     clean_leftovers()
+    check_room()
     scratch = f"{SHARED}/run-{os.getpid()}"
     os.makedirs(scratch)
     try:
         with Lock([os.path.join(LOGS, "run.lock")], "the tests of this checkout"):
-            if choice and choice.named:
-                results, built = run_named(tests_map, choice.named), 0.0
-            else:
-                checks = quick_checks(asked.all, files) if files or asked.all else []
-                results, built = run_groups(tests_map, groups, choice, scratch, checks, asked.all)
+            shows = set(choice.named if choice and choice.named else groups) & {"engine", *APP_GROUPS}
+            if on_screen(tests_map, choice):
+                say("This takes the screen of this Mac for about a minute: windows come to the front.")
+                shows = False
+            with Watch() if shows else contextlib.nullcontext() as watch:
+                if choice and choice.named:
+                    results, built = run_named(tests_map, choice.named), 0.0
+                else:
+                    checks = quick_checks(asked.all, files) if files or asked.all else []
+                    results, built = run_groups(tests_map, groups, choice, scratch, checks, asked.all)
+            if watch:
+                results.append(watch.result())
+                results[-1].show()
     finally:
         stop_all()
         shutil.rmtree(scratch, ignore_errors=True)
@@ -1253,7 +1503,9 @@ def main():
     skipped = [group for group in groups if group not in {result.name for result in results}] if not choice or not choice.named else []
     if not is_fine:
         say(f"FAILED in {took}." + (f" Not run because of that: {', '.join(skipped)}." if skipped else ""))
+        last_words(results, tests_map.quarantine)
         return 1
+    last_words(results, tests_map.quarantine)
     if asked.all:
         if LEFT:
             say(f"The rest passed in {took}. It is not remembered as a full run without those above.")

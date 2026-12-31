@@ -37,8 +37,12 @@ enum AppLanguage {
         let wait = Process()
         wait.executableURL = URL(filePath: "/bin/sh")
         let script =
-            #"while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.1; done; app="$2"; shift 2; exec /usr/bin/open -n "$app" --args "$@""#
-        let words = LaunchOptions.usesScratch ? ["--scratch"] : Array(CommandLine.arguments.dropFirst())
+            #"while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.1; done; app="$2"; shift 2; exec /usr/bin/open $OPEN "$app" --args "$@""#
+        let words =
+            LaunchOptions.usesScratch
+            ? ["--scratch"] + (HandsOff.isOn ? [LaunchOptions.handsOff] : []) : Array(CommandLine.arguments.dropFirst())
+        // In the background where nobody may notice it.
+        wait.environment = ProcessInfo.processInfo.environment.merging(["OPEN": HandsOff.isOn ? "-gn" : "-n"]) { $1 }
         wait.arguments = ["-c", script, "sh", String(getpid()), Bundle.main.bundlePath] + words
         try? wait.run()
     }

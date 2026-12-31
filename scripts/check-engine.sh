@@ -10,11 +10,26 @@ name="${1:-engine}"; [ $# -gt 0 ] && shift
 mkdir -p build/check
 # Without --parts everything is tried in our own engine. The runner shares the parts between several starts side by side.
 case " $name $* " in *" --parts "* | *" --webkit "* | " language "*) ;; *) exec python3 -B scripts/testing/run.py --only engine ;; esac
+# The runner gives a folder that it takes away itself, also when this script is killed. mktemp would not use TMPDIR.
+place="${CHECK_FOLDER:-${TMPDIR:-/tmp}}"; place="${place%/}"
 python3 Tools/demo/server.py ${CHECK_PORT:-8126} & server=$!
-profile="$(mktemp -d)"
+profile="$(mktemp -d "$place/profile.XXXXXX")"
 # A home of its own, with a made-up helper program in it for extensions, as apps put theirs there for Chrome.
-home="$(mktemp -d)"
-trap 'kill $server ${vault:-} ${locked:-} ${proxy:-} ${pretend:-} ${other:-} 2>/dev/null || true; rm -rf "$profile" "$home"' EXIT INT TERM
+home="$(mktemp -d "$place/home.XXXXXX")"
+# The app too: its processes all have the folder of their profile in their words. And the failures once more, at the end.
+end() {
+  code=$?
+  trap - EXIT INT TERM
+  kill $server ${vault:-} ${locked:-} ${proxy:-} ${pretend:-} ${other:-} 2>/dev/null || true
+  pkill -f -- "--user-data-dir=$profile" 2>/dev/null || true
+  [ -z "${again:-}" ] || pkill -f -- "$again" 2>/dev/null || true
+  rm -rf "$profile" "$home"
+  [ "$code" = 0 ] || echo "The check $name did not pass. See build/check/$name.log and what begins with FAILED above."
+  exit "$code"
+}
+trap end EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 Tools/demo/helper.py --install "$home"
 # A made-up Chrome to import from. The real one is never opened.
 python3 Tools/demo/browsers.py "$home/library" > /dev/null
@@ -128,7 +143,7 @@ CFFIXED_USER_HOME="$home" arch -"${ENGINE_ARCH:-arm64}" "${APP:-build/Selancar.a
 # This part ends the app, which has to start again by itself. It opens again as a test copy does, empty, and is then no
 # program of this script.
 case " $* " in *relaunch*)
-  again="$(cd "${APP:-build/Selancar.app}" && pwd -P)/Contents/MacOS/Selancar --scratch\$"
+  again="$(cd "${APP:-build/Selancar.app}" && pwd -P)/Contents/MacOS/Selancar --scratch --hands-off\$"
   wait_for=30
   until pgrep -f -- "$again" > /dev/null; do
     [ $wait_for -gt 0 ] || { echo "FAILED   Nua comes back after Chromium's Relaunch"; exit 1; }

@@ -335,7 +335,7 @@ final class FloatingWindow: NSPanel {
         super.init(
             contentRect: CGRect(x: 0, y: 0, width: 384, height: 216), styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered, defer: false)
-        level = HandsOff.staysBehind ? HandsOff.level : .floating
+        level = .floating
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .participatesInCycle]
         isReleasedWhenClosed = false
         hidesOnDeactivate = false

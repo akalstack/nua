@@ -13,8 +13,10 @@ extension EngineCheck {
             return check("files go to a folder of this check", false, DownloadCenter.folder.path)
         }
         await show("files")
+        await clicked()
         await small()
         await waiting()
+        await quitting()
         await stopping()
         await breakingOff()
         // The system's engine looks at no file. macOS does when it is opened.
@@ -40,6 +42,49 @@ extension EngineCheck {
     private func leftovers() -> [String] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: DownloadCenter.folder.path)) ?? []
         return names.filter { $0.hasSuffix(".crdownload") || $0.contains("Unconfirmed") }
+    }
+
+    /// With the pointer on a link in the tab.
+    private func clicked() async {
+        let script = """
+            const r = document.querySelector('a[href="/file/tides.txt"]').getBoundingClientRect();
+            return [r.left + r.width / 2, r.top + r.height / 2].join()
+            """
+        let text = (try? await (page.engine as? any PageActions)?.run(script, [:])) ?? ""
+        let place = text.split(separator: ",").compactMap { Double($0) }
+        guard place.count == 2 else { return check("a click on a link brings a file", false, text) }
+        let before = center.list.all.count, view = page.engine.view
+        mouse(at: view.convert(CGPoint(x: place[0], y: view.isFlipped ? place[1] : view.bounds.height - place[1]), to: nil))
+        let isDone = await wait { self.center.list.all.count > before && self.newest?.state == .done }
+        check("a click on a link brings a file", isDone && isThere(newest?.file), newest?.detail ?? "none")
+        // The next one is to be the first of its name again.
+        if let entry = newest {
+            entry.file.map { try? FileManager.default.removeItem(at: $0) }
+            center.remove([entry.id])
+        }
+    }
+
+    /// Command-Q while a file is still coming. Nua asks, and a no leaves everything as it is.
+    private func quitting() async {
+        await fetch("slow.bin")
+        _ = await wait(5) { (self.newest?.received ?? 0) > 0 }
+        guard DownloadCenter.isBusy, let entry = newest else {
+            return check("quitting asks while a file is coming", false, newest?.detail ?? "none")
+        }
+        let answer = HandsOff.answer
+        defer { HandsOff.answer = answer }
+        var asked: [String] = []
+        HandsOff.answer = { alert in
+            asked.append(alert.messageText)
+            return .alertSecondButtonReturn
+        }
+        key("q", 12, .command)
+        let isAsked = await wait(5) { !asked.isEmpty }
+        await pause(0.5)
+        check("quitting asks once while a file is coming", isAsked && asked.count == 1, asked.joined(separator: ", "))
+        check("and after a no the tab and the file are still there", store.activePage != nil && DownloadCenter.isBusy)
+        center.cancel(entry.id)
+        _ = await wait(5) { !DownloadCenter.isBusy }
     }
 
     private func small() async {

@@ -62,7 +62,7 @@ final class SetupModel {
     }
 
     func skip() {
-        if !canGoOn { return NSSound.beep() }
+        if !canGoOn { return HandsOff.beep() }
         if isLeaving { return leave() }
         guard let next = neighbor(1) else { return leave() }
         move(to: next)
@@ -95,7 +95,7 @@ final class SetupModel {
     /// Ends setup from any step.
     func leave() {
         guard engine == nil else { return end() }
-        guard step != .search else { return NSSound.beep() }
+        guard step != .search else { return HandsOff.beep() }
         isLeaving = true
         move(to: .search)
     }

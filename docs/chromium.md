@@ -100,7 +100,7 @@ The pages that try it are in `Tools/demo/clicks.py`. Add one there for each tric
 
 ## Sites as apps
 
-`bridge/site_apps.cc` asks Chromium to install, list, open and remove them, and Chromium makes the app shim. We changed four things: the name of the folder, the name of the browser in their menus, that a link to another site goes to a window of ours, and that links are never caught by an app (`PwaNavigationCapturing` is off). `ONLY=engine/siteapps` makes one in an empty home folder and removes it again. A build that is started by hand needs `CFFIXED_USER_HOME` for that, `HOME` alone still leads to the real one.
+`bridge/site_apps.cc` asks Chromium to install, list, open and remove them, and Chromium makes the app shim. We changed four things: the name of the folder, the name of the browser in their menus, that a link to another site goes to a window of ours, and that links are never caught by an app (`PwaNavigationCapturing` is off). `make test-screen` makes one in an empty home folder and removes it again. A build that is started by hand needs `CFFIXED_USER_HOME` for that, `HOME` alone still leads to the real one.
 
 ## Take back a change to a header
 

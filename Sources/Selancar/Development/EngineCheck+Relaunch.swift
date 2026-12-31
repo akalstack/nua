@@ -15,10 +15,11 @@ extension EngineCheck {
         }
         defer { line.close() }
         // The button only comes with a change that needs it.
-        let press =
+        let find =
             "(() => { const all = []; const walk = r => r.querySelectorAll('*').forEach(e => { all.push(e); "
             + "if (e.shadowRoot) walk(e.shadowRoot) }); walk(document); const b = all.find(WHICH); "
-            + "if (!b) return ''; setTimeout(() => b.click()); return 'yes' })()"
+            + "if (!b) return ''; b.scrollIntoView({block: 'center'}); const r = b.getBoundingClientRect(); "
+            + "return r.width ? (r.left + r.width / 2) + ',' + (r.top + r.height / 2) : '' })()"
         for which in [
             "e => e.tagName === 'CR-TOGGLE' && e.closest('settings-toggle-button, div')",
             "e => e.tagName === 'CR-BUTTON' && e.textContent.trim() === 'Relaunch'",
@@ -28,7 +29,15 @@ extension EngineCheck {
             var isPressed = false
             let began = Date.now
             while !isPressed, Date.now.timeIntervalSince(began) < 10 {
-                isPressed = await line.value(press.replacingOccurrences(of: "WHICH", with: which), asPerson: true) == "yes"
+                let text = await line.value(find.replacingOccurrences(of: "WHICH", with: which)) ?? ""
+                let place = text.split(separator: ",").compactMap { Double($0) }
+                await pause(0.5)
+                guard place.count == 2 else { continue }
+                // With the pointer in the tab, as a person does it.
+                let view = page.engine.view
+                let inView = CGPoint(x: place[0], y: view.isFlipped ? place[1] : view.bounds.height - place[1])
+                mouse(at: view.convert(inView, to: nil))
+                isPressed = true
                 await pause(0.5)
             }
             guard isPressed else { return check(name, false, "no button for \(which)") }

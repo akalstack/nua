@@ -16,6 +16,7 @@ final class StatusIcon: NSObject, NSMenuDelegate {
     init(background: Background) {
         self.background = background
         super.init()
+        item.isVisible = !HandsOff.isOn
         menu.delegate = self
         menu.autoenablesItems = false
         item.menu = menu

@@ -35,6 +35,7 @@ One line for each group. After a failure: the test, its file and line, what was 
 - "waiting for the screen": other checkouts run window tests, or one measures. Let it wait.
 - "NOT RUN, because the display stays dark": not a failure, but not tested either. Say so, and run the line below it when the display is on. A locked screen is fine.
 - "macOS does not know who is logged in": the Mac needs a restart. It is not your change. Say so, do not work around it.
+- The last lines name every failure again. "On the person's screen appeared …" means that a test bothered the person: find out which, it is a bug.
 - A test that fails now and then is broken. Find out why. Never run it again until it happens to pass.
 
 ## Writing a test
@@ -59,6 +60,7 @@ Tests do not see that something is ugly. After a change to how something looks o
 
 - Weaken, skip or delete a test to get green. If a test is wrong, say why in the commit.
 - Read real data: browsers, passwords, chats, the Keychain. `python3 Tools/demo/browsers.py <folder>` makes up browsers.
+- Let a test show anything on this Mac, see [Nobody notices a run](docs/testing.md#nobody-notices-a-run). `make test-screen` does, so ask the person first.
 - Start the app with the person's data. It begins empty when a script or an AI starts it. Never work around that, and still say `--scratch`.
 - Run a plain `swift test` or `swift build`. They can ask the Keychain, and nothing keeps two window tests apart.
 - Say that something passes that you did not run.

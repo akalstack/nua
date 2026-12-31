@@ -291,6 +291,99 @@ class Engine(unittest.TestCase):
             tests.find("engine/nothere")
 
 
+class Quiet(unittest.TestCase):
+    """Nothing of a run reaches the person, and nothing of it stays."""
+
+    def window(self, number, owner, level=0, process=1):
+        return {"kCGWindowNumber": number, "kCGWindowOwnerName": owner, "kCGWindowOwnerPID": process, "kCGWindowLayer": level,
+                "kCGWindowAlpha": 1.0, "kCGWindowBounds": {"Width": 260.0, "Height": 268.0}}
+
+    def watched(self, before, after, log):
+        with open(log, "w") as file:
+            file.write("part proxy begins\nok       a page comes through the proxy (x)\n")
+        shown, process = list(before), mock.Mock(pid=1)
+        with mock.patch.dict(run.running, {process: (log, None)}, clear=True):
+            watch = run.Watch(look=lambda: shown, started=lambda: {7: process})
+            shown += after
+            watch.once()
+            watch.once()
+        return watch.failures
+
+    def test_a_message_of_macos_is_a_failure_that_names_the_check(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log = os.path.join(folder, "engine-proxy.log")
+            found = self.watched([], [self.window(1, "UserNotificationCenter", 8)], log)
+            self.assertEqual(len(found), 1)
+            self.assertIn("engine-proxy: in the part proxy, after the check \"a page comes through the proxy (x)\"", found[0].lines)
+            # The person had this one open before, that is another app, and that is ours behind the desktop.
+            self.assertEqual(self.watched([self.window(1, "UserNotificationCenter", 8)], [], log), [])
+            self.assertEqual(self.watched([], [self.window(2, "Mail"), self.window(3, "Nua", -2147483643, 7)], log), [])
+            self.assertEqual(len(self.watched([], [self.window(4, "Nua", 0, 7)], log)), 1)
+
+    def test_the_windows_of_this_mac_can_be_read(self):
+        if sys.platform == "darwin":
+            self.assertTrue(all("kCGWindowNumber" in window for window in run.windows_on_screen()))
+
+    def test_a_folder_goes_with_all_that_works_in_it(self):
+        with run.own_folder("a test") as (folder, _):
+            left = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", folder], start_new_session=True)
+        self.assertNotEqual(left.wait(5), 0)
+        self.assertFalse(os.path.exists(folder))
+
+    def test_what_a_killed_run_left_goes_with_the_next_one(self):
+        gone = subprocess.Popen(["true"])
+        gone.wait()
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(run, "temporary", lambda: folder), mock.patch.object(run, "SHARED", folder):
+            mine, old = (os.path.join(folder, f"nua-tests-{number}-app-1") for number in (os.getpid(), gone.pid))
+            os.makedirs(mine), os.makedirs(old)
+            run.clean_leftovers()
+            self.assertEqual((os.path.exists(mine), os.path.exists(old)), (True, False))
+
+    def test_with_little_memory_one_runs_after_the_other(self):
+        for memory, most in [(1 * run.GB, 1), (9 * run.GB, 3)]:
+            places, now, seen = run.Places(3, memory=lambda memory=memory: memory, look_again=0.01), [], []
+
+            def work():
+                with places:
+                    now.append(1)
+                    seen.append(len(now))
+                    time.sleep(0.05)
+                    now.pop()
+
+            run.side_by_side([lambda: (work(), run.Result("x"))[1]] * 6, quiet=True)
+            self.assertEqual(max(seen), most)
+
+    def test_every_failure_stands_at_the_end(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(run, "LOGS", folder), mock.patch.object(run, "say") as say:
+            many = [run.Result("engine-a", failures=[run.Failure(f"check {number}") for number in range(30)]), run.Result("engine-b", failures=[run.Failure("the last")])]
+            run.last_words(many, {})
+        said = [call.args[0] for call in say.call_args_list]
+        self.assertEqual(sum("check " in line for line in said), 30)
+        self.assertEqual(said[-1], "  31. engine-b: the last")
+
+    def test_after_a_part_that_crashes_the_app_starts_again_for_the_rest(self):
+        asked = []
+
+        def program(command, log, **_):
+            parts = command[command.index("--parts") + 1].split(",")
+            asked.append(parts)
+            with open(log, "w") as file:
+                for part in parts:
+                    file.write(f"part {part} begins\n")
+                    if part == "links":
+                        return 133
+                    file.write(f"part {part} took 1.0 s\n")
+                file.write("2 of 2 checks passed\n")
+            return 0
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(run, "LOGS", folder), mock.patch.object(run, "program", program), \
+                mock.patch.object(run, "say"), mock.patch.object(run, "engine_starts", lambda *_: ([["peek", "links", "input"]], [])), \
+                mock.patch.object(run, "free_ports", lambda: 1), mock.patch.object(run, "own_folder", lambda _: contextlib.nullcontext(("", {}))):
+            results = run.run_engine(run.Map(), "app")
+        self.assertEqual(asked, [["peek", "links", "input"], ["input"]])
+        self.assertEqual([failure.name for result in results for failure in result.failures], ["It ended in the part links"])
+
+
 class Remembering(unittest.TestCase):
     def test_after_a_merge_only_what_came_in_is_new(self):
         passed = [("on Monday", {"mine": "1", "theirs": "1", "gone": "1"})]

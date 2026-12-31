@@ -535,8 +535,10 @@ extension WebKitPage: PageActions {
     }
 }
 
-private final class NoOtherAddress: NSObject, URLSessionTaskDelegate {
-    nonisolated func urlSession(
+private nonisolated final class NoOtherAddress: NoProxyQuestions, @unchecked Sendable {
+    // By its name: only the class above says that it is a delegate, so macOS would not find it.
+    @objc(URLSession:task:willPerformHTTPRedirection:newRequest:completionHandler:)
+    func urlSession(
         _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
         newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void
     ) { completionHandler(nil) }
@@ -558,7 +560,7 @@ extension URLSession {
         configuration.httpShouldSetCookies = false
         configuration.urlCache = nil
         configuration.urlCredentialStorage = nil
-        return URLSession(configuration: configuration)
+        return URLSession(configuration: configuration, delegate: NoProxyQuestions(), delegateQueue: nil)
     }
 }
 
@@ -640,6 +642,8 @@ extension WebKitPage: WKNavigationDelegate {
     ) {
         let space = challenge.protectionSpace
         let methods = [NSURLAuthenticationMethodHTTPBasic, NSURLAuthenticationMethodHTTPDigest]
+        // Of a page without a window nobody can be asked. For a proxy macOS would then do it.
+        if space.isProxy(), webView.window == nil { return (.cancelAuthenticationChallenge, nil) }
         guard methods.contains(space.authenticationMethod), let window = webView.window else {
             return (.performDefaultHandling, nil)
         }

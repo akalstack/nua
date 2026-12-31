@@ -263,7 +263,7 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
 
     /// One that runs, or that ended while nobody looked, comes back.
     func showImport(again: Bool = false, from browsers: [InstalledBrowser]? = nil) {
-        guard setup == nil, attachedSheet == nil else { return NSSound.beep() }
+        guard setup == nil, attachedSheet == nil else { return HandsOff.beep() }
         let center = shell.windows
         let model =
             center?.bringing

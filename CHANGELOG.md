@@ -11,6 +11,7 @@
 
 **Fixed**
 - "Relaunch" on a settings page, or among the experiments of Chromium, starts Nua again. It only closed it
+- Testing a proxy that wants a password, or a page icon through one, no longer opens a message of macOS that sends you to System Settings. Nua says itself whether the password is missing or wrong
 
 ## 0.1.2
 

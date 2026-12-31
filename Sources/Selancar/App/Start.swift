@@ -13,6 +13,7 @@ public func startSelancar() {
     } else if let folder = LaunchOptions.dataFolder {
         Preferences.use(folder)
     }
+    if LaunchOptions.staysBehind { HandsOff.dieQuietly() }
     AppLanguage.start()
     if LaunchOptions.isCommand { CommandLineMode.run() }
     // Not for the ones we try things with. Those are started by a script, and take options.

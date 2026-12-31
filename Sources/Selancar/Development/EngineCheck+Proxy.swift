@@ -1,3 +1,4 @@
+import Network
 import SelancarCore
 import SelancarEngine
 import SwiftUI
@@ -32,7 +33,9 @@ extension EngineCheck {
         let tested = await ProfileProxy.test(mine.engineProxy!, with: URL(string: "https://tested.sea.test/")!)
         check("the test asks the proxy", tested != .works && seen().contains { $0.contains("tested.sea.test") }, "\(tested)")
         let refused = await ProfileProxy.test(mine.engineProxy!, with: URL(string: "https://locked.sea.test/")!)
-        check("and does not say that it works without its password", refused != .works, "\(refused)")
+        // Nua says it itself. Without that macOS asks the person for the password, in a window of its own.
+        check("and says that it wants a password", refused == .wantsPassword, "\(refused)")
+        await othersThanHTTP(place)
         await arrives("one", "a page comes through the proxy")
         check("the proxy saw it", seen().contains { $0.contains("one.sea.test") }, seen().suffix(5).joined(separator: " | "))
 
@@ -84,5 +87,36 @@ extension EngineCheck {
             "without it everything is as before", await wait { self.page.failure?.trouble == .notFound },
             "\(String(describing: page.failure)) \(page.title)")
         await show("page/1")
+    }
+    /// What the button Test in Settings says about every kind of proxy, and what else macOS loads through one.
+    private func othersThanHTTP(_ place: Int) async {
+        let secret = "tide-made-up-secret", locked = URL(string: "https://locked.sea.test/")!
+        // The certificate of the made-up proxy is one that nobody vouches for.
+        let tls = NWProtocolTLS.Options()
+        sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { @Sendable _, _, done in done(true) }, .global())
+        func proxy(_ kind: EngineProxy.Kind, _ port: Int, _ password: String? = nil) -> EngineProxy {
+            EngineProxy(
+                kind: kind, host: "127.0.0.1", port: port, name: password == nil ? "" : "reef", password: Secret(password ?? ""))
+        }
+        for (kind, port) in [(EngineProxy.Kind.http, place), (.https, place + 2)] {
+            func says(_ password: String?, _ address: URL) async -> ProfileProxy.Answer {
+                await ProfileProxy.test(proxy(kind, port, password), with: address, tls: tls)
+            }
+            let none = await says(nil, locked), wrong = await says("wrong-made-up-secret", locked)
+            check("\(kind.rawValue): no password is not taken for a silent proxy", none == .wantsPassword, "\(none)")
+            check("\(kind.rawValue): neither is a wrong one", wrong == .wrongPassword, "\(wrong)")
+            let right = await says(secret, URL(string: "http://locked.sea.test/page/2")!)
+            check("\(kind.rawValue): the right one works", right == .works, "\(right)")
+        }
+        let open = await ProfileProxy.test(proxy(.socks5, place + 1), with: URL(string: "http://open.sea.test/page/2")!)
+        check("socks5: one without a password works", open == .works, "\(open)")
+        let closed = await ProfileProxy.test(proxy(.socks5, place + 3), with: locked)
+        check("socks5: one that wants a password says so", closed == .wantsPassword, "\(closed)")
+
+        // Pictures from Wikimedia take the way of the profile too, and have nobody to ask.
+        for password in [nil, "wrong-made-up-secret"] {
+            let picture = await FreePictures.small(locked.appending(path: "tide.png"), through: proxy(.http, place, password))
+            check("a free picture does not come through a locked proxy", picture == nil)
+        }
     }
 }

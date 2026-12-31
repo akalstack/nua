@@ -5,6 +5,7 @@
 - [What there is](#what-there-is)
 - [How tests are chosen](#how-tests-are-chosen)
 - [What a run does](#what-a-run-does)
+- [Nobody notices a run](#nobody-notices-a-run)
 - [Write a test](#write-a-test)
 - [Look at it](#look-at-it)
 - [Measure it](#measure-it)
@@ -54,15 +55,46 @@ The groups of `scripts/testing/map.ini` are files, so a new test file or a new f
 
 **You go first.** Builds and tests run at a lower priority than the apps you use, and take half the jobs while another checkout builds (`scripts/gently.sh`). Window tests hardly compute and mostly wait for a moment, so they run at the usual one: at the priority of a build macOS lets a wait of 20 ms take 150 ms, which made them take twice as long. `make bench`, `idle`, `memory` and the app of `make dev` do not.
 
-**Nothing hangs.** A window test ends after two minutes. Any other is ended, with all it started, when nothing was heard of it for three minutes.
+**Nothing hangs.** A window test ends after two minutes. Any other is ended, with all it started, when nothing was heard of it for three minutes. A part of the engine check has five minutes. Then the app writes down what its threads were doing and ends, and the runner starts it again for the parts that are left. The same happens after a crash, so one bad part never hides the others.
 
-**Nothing stays.** Each run has a temporary folder of its own for files, settings and chats, which is removed at the end. What a killed run left is removed by the next one. The pretend AI and the pages take a free port, and end with the test.
+**Nothing stays.** Each program of a run has a temporary folder of its own (`DIRHELPER_USER_DIR_SUFFIX`, because macOS ignores `TMPDIR`). At the end everything that still works in it is ended and the folder is removed, also after a failure or Ctrl+C. What a killed run left is removed by the next one.
+
+**Room.** With less than 5 GB free on a disk nothing starts. A further app for the engine check starts only while there are 3 GB of free memory. One always runs.
+
+**The end tells everything.** The last lines are the slowest tests, and every failure with a number, also in `.build/test/failures.txt`. The command fails when there is one. Read the end, and never only that it ended: `| tail` takes the exit code away. The pretend AI and the pages take a free port, and end with the test.
 
 **A run that passed is remembered** by `make test-all`, for a hash of every file but words, the versions of Swift, Rust, macOS and the installed AI apps. The same code in another checkout counts too. `make test-all FORCE=1` runs it anyway. A run that failed, was only a part, or had files change meanwhile is never remembered.
 
 **One part of the engine check** is `make test ONLY=engine/peek`, and several in one start are `ONLY=engine/peek+links`. The parts of one start share one window, so a part begins with what the ones before it left open. The runner starts the servers a part needs and ends them with it.
 
 Logs, pictures and the ten slowest tests of each process are in `.build/test/`.
+
+## Nobody notices a run
+
+Somebody works on this Mac while tests run. Nothing of them may appear, sound, or take the front, the keyboard or the clipboard. [`HandsOff`](../Sources/Selancar/Development/HandsOff.swift) sees to that for window tests, the engine check and `--steps`, at the places in macOS that everything goes through, so it also holds for Chromium:
+
+| What | In a run |
+| --- | --- |
+| Windows, menus, panels | Behind the picture of the desktop, without clicks. Never in front, no full screen |
+| Dock, menu bar | No icon |
+| Clipboard | One of the run. The person's is never read or changed |
+| Sounds and voices | None |
+| Links, Finder, other apps, default browser | Not opened, and noted in `HandsOff.opened` |
+| Questions of Nua, panels for files | Refused at once, and the test or check fails. One that is about a question sets `HandsOff.answer` |
+| Touch ID, notifications | Refused, or not sent |
+| Keychain | Pretend keys, see `LaunchOptions.usesPretendKeychain` |
+| A crash | Prints where it was and ends, without "quit unexpectedly" |
+
+**The runner looks at the screen meanwhile.** A message of macOS, or a window of ours that is in front, fails the run and names the check that was at it.
+
+**What needs the real screen has a command of its own**: `make test-screen` for full screen and for a site as an app in the Dock. `make bench`, `make typing` and `make test ONLY=updates` show windows too, and `ONLY=engine/cast` may make macOS ask about the network. Nothing else runs these. Tell the person first.
+
+Rules for a new check:
+
+- **What a person does is checked in a real tab of Nua, with the real control**: the pointer on the button, the key of the shortcut. `element.click()` in a script, `page.engine.load` or a window that Chromium draws by itself prove something else, and missed a crash on 2026-12-31.
+- **Something new that macOS could ask or show** gets a stand-in in `HandsOff` first.
+- **What macOS loads for Nua through a proxy** (`URLSession`) takes `NoProxyQuestions` as its delegate, or macOS asks the person for the password.
+- **`page` and `page(of:)`** never end the run. A page that is missing fails that one check.
 
 ## Write a test
 

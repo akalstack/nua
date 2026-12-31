@@ -1,5 +1,6 @@
 import Foundation
 import SelancarCore
+import SelancarEngine
 
 /// Selancar's list of players that need protected playback: the copy in the app, or a newer one from the repository. The
 /// same file for everybody, so nobody learns which sites a person opens.
@@ -106,8 +107,10 @@ final class PlaybackLists {
 }
 
 /// Whoever answers cannot send us somewhere else.
-final class SameHost: NSObject, URLSessionTaskDelegate {
-    // With a closure: the compiler of Xcode 27 crashes on the async one here.
+nonisolated final class SameHost: NoProxyQuestions, @unchecked Sendable {
+    // With a closure: the compiler of Xcode 27 crashes on the async one here. By its name: only the class above says that it is
+    // a delegate, so macOS would not find it.
+    @objc(URLSession:task:willPerformHTTPRedirection:newRequest:completionHandler:)
     func urlSession(
         _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
         newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void

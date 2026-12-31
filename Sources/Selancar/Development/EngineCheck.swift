@@ -46,7 +46,20 @@ final class EngineCheck {
     func tell(_ what: String, _ words: String) { report.notes[what] = words }
 
     var store: BrowserStore { shell.store }
-    var page: PageModel { store.activePage! }
+    /// The page in view. When there is none, that is a failure of this one check, and the ones after it get a new page.
+    var page: PageModel {
+        if let page = store.activePage { return page }
+        check("a page is open", false, "there was none")
+        store.open(pages.appending(path: "page/0"), from: .keyboard)
+        if let page = store.activePage { return page }
+        clock.giveUp("no page can be opened")
+    }
+    func page(of id: TabID) -> PageModel {
+        if let page = store.models[id]?.page { return page }
+        check("a tab has a page", false, "there was none")
+        return page
+    }
+    private let clock = PartClock()
 
     /// Leaves a hidden tab alone until Chromium's own Memory Saver unloads it, which takes two hours:
     ///   Selancar --watch-memory-saver <report.json>
@@ -63,7 +76,7 @@ final class EngineCheck {
         var heavy = URLComponents(url: pages.appending(path: "heavy"), resolvingAgainstBaseURL: false)!
         heavy.host = "localhost"
         let id = store.open(heavy.url!, from: .keyboard)
-        let model = store.models[id]!.page!
+        let model = page(of: id)
         _ = await wait { !model.isLoading && model.title.hasPrefix("Heavy") }
         let start = CACurrentMediaTime()
         store.open(pages.appending(path: "page/1"), from: .keyboard)
@@ -97,7 +110,8 @@ final class EngineCheck {
             ("claude", claudeCode), ("signin", signInForAI), ("import", importSecrets), ("suggestions", suggestions),
             ("replay", replays), ("tools", developerTools),
             ("input", input),
-            ("resizing", resizing), ("scrolling", scrolling), ("realscroll", realScroll), ("reallocks", realLocks),
+            ("resizing", resizing), ("scrolling", scrolling), ("fullscreen", fullScreen), ("realscroll", realScroll),
+            ("reallocks", realLocks),
             ("windows", windows), ("profiles", profiles), ("passwords", passwords), ("forms", forms), ("apple", apple),
             ("control", control),
             ("actions", actions),
@@ -115,15 +129,28 @@ final class EngineCheck {
         ]
         // `--parts input,crash` runs only these, after the first page has loaded.
         let wanted = LaunchOptions.value(after: "--parts").map { ["loading"] + $0.split(separator: ",").map(String.init) }
+        let limit = LaunchOptions.value(after: "--part-limit").flatMap(Double.init) ?? 300
         for (name, part) in parts where wanted?.contains(name) ?? true {
             let start = CACurrentMediaTime()
+            clock.begin(name, limit)
+            print("part \(name) begins")
+            fflush(stdout)
             await part()
+            nobodyWasAsked()
             // The runner shares the parts between several starts by these.
             print("part \(name) took \(String(format: "%.1f", CACurrentMediaTime() - start)) s")
             fflush(stdout)
         }
         save()
-        shell.windows?.quit()
+        clock.begin("quitting", 40)
+        // Downloads that go on would be asked about, and routines would keep the app.
+        HandsOff.answer = { _ in .alertFirstButtonReturn }
+        if let center = shell.windows { center.background.end() }
+    }
+
+    /// A question of the app that a check did not expect was refused, or it would stand there for ever.
+    private func nobodyWasAsked() {
+        for question in HandsOff.takeUnanswered() { check("nothing is asked that nobody answers", false, question) }
     }
 
     // MARK: Checks
@@ -357,7 +384,7 @@ final class EngineCheck {
         let person = store.tabs.activeID!
         let personPage = page
         let id = store.open(pages.appending(path: "clock"), activate: false, from: .keyboard)
-        let hidden = store.models[id]!.page!
+        let hidden = page(of: id)
         guard let engine = hidden.engine as? any PageControl else { return }
         _ = await wait { !hidden.isLoading && hidden.title != "" }
         await pause(6)
@@ -511,7 +538,7 @@ final class EngineCheck {
         var heavy = URLComponents(url: pages.appending(path: "heavy"), resolvingAgainstBaseURL: false)!
         heavy.host = "localhost"
         let id = store.open(heavy.url!, from: .keyboard)
-        let model = store.models[id]!.page!
+        let model = page(of: id)
         _ = await wait { !model.isLoading && model.title.hasPrefix("Heavy") && model.favicon != nil }
         let engine = model.engine as? any PageControl
         engine?.isControlled = true
@@ -556,7 +583,7 @@ final class EngineCheck {
 
     private func typedTextStaysAwake(_ first: TabID) async {
         let id = store.open(pages.appending(path: "typing"), from: .keyboard)
-        let model = store.models[id]!.page!
+        let model = page(of: id)
         _ = await wait { !model.isLoading && model.title != "" }
         window.stage.focusPage()
         await pause(0.3)
@@ -744,6 +771,7 @@ final class EngineCheck {
 
     func check(_ name: String, _ isFine: Bool, _ detail: String = "") {
         report.checks.append(Check(name: name, isFine: isFine, detail: detail))
+        clock.last(name)
         print(isFine ? "ok      " : "FAILED  ", name, detail.isEmpty ? "" : "(\(detail))")
         fflush(stdout)
     }

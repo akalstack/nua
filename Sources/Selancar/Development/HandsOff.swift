@@ -19,10 +19,18 @@ enum HandsOff {
         ignorePointer()
         stayInactive()
         takeFirstClick()
+        keepLevel()
+        stayOutOfDock()
+        stayQuiet()
+        keepClipboard()
+        // A site as an app is one of the few things that are tried on the real screen.
+        if staysBehind { openNothing() }
+        askNobody()
+        tellNobody()
     }
 
-    /// Behind the windows of all other apps, and still above the desktop.
-    static let level = NSWindow.Level(rawValue: NSWindow.Level.normal.rawValue - 1)
+    /// Behind the picture of the desktop, so nobody sees them, also when no other window is open. macOS still draws them.
+    static let level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 20)
 
     private static func ignorePointer() {
         let selector = #selector(NSWindow.init(contentRect:styleMask:backing:defer:))
@@ -31,7 +39,9 @@ enum HandsOff {
         typealias Make = @convention(c) (UnsafeMutableRawPointer, Selector, CGRect, UInt, UInt, Bool) -> UnsafeMutableRawPointer?
         let usual = unsafeBitCast(method_getImplementation(method), to: Make.self)
         let makes: @convention(block) (UnsafeMutableRawPointer, CGRect, UInt, UInt, Bool) -> UnsafeMutableRawPointer? = {
-            let made = usual($0, selector, $1, $2, $3, $4)
+            // A panel of this kind would take the keyboard from the app that the person writes in.
+            let panel = NSWindow.StyleMask.nonactivatingPanel.rawValue
+            let made = usual($0, selector, $1, staysBehind ? $2 & ~panel : $2, $3, $4)
             if let made { calm(made) }
             return made
         }

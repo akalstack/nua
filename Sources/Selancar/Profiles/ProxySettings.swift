@@ -75,6 +75,12 @@ struct ProxyEditor: View {
         if let problem { return (problem, true) }
         return switch answer {
         case .works: (say("It works."), false)
+        case .wantsPassword:
+            (
+                tested?.kind == .socks5
+                    ? say("It wants a password. Only a SOCKS5 proxy without one can be used.")
+                    : say("It wants a name and a password."), true
+            )
         case .wrongPassword: (say("It did not take the name and the password."), true)
         case .silent(let reason):
             (

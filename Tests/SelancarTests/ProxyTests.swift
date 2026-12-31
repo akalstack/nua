@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import SelancarAI
 import SelancarEngine
 import Testing
@@ -24,6 +25,48 @@ private final class ClosedKeys: KeyStorage, @unchecked Sendable {
     func read(id: String) -> String? { nil }
     func write(id: String, key: String) -> Bool { false }
     func remove(id: String) {}
+}
+
+nonisolated private final class NoSender: NSObject, URLAuthenticationChallengeSender {
+    func use(_ credential: URLCredential, for challenge: URLAuthenticationChallenge) {}
+    func continueWithoutCredential(for challenge: URLAuthenticationChallenge) {}
+    func cancel(_ challenge: URLAuthenticationChallenge) {}
+}
+
+/// Answers the first words of each connection, on this Mac only.
+nonisolated private final class Door: Sendable {
+    static let wantsPassword = Data(
+        "HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm=\"reef\"\r\nContent-Length: 0\r\n\r\n".utf8
+    )
+    let port: Int
+    private let listener: NWListener
+
+    init(_ answer: @escaping @Sendable (Data) -> Data?) async throws {
+        let settings = NWParameters.tcp
+        settings.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        let listener = try NWListener(using: settings)
+        self.listener = listener
+        listener.newConnectionHandler = { line in
+            @Sendable func next() {
+                line.receive(minimumIncompleteLength: 1, maximumLength: 4_000) { data, _, isOver, _ in
+                    if let data, let words = answer(data) { line.send(content: words, completion: .contentProcessed { _ in }) }
+                    if isOver { line.cancel() } else if data != nil { next() }
+                }
+            }
+            line.start(queue: .global())
+            next()
+        }
+        port = await withCheckedContinuation { waiting in
+            listener.stateUpdateHandler = { [weak listener] state in
+                guard case .ready = state else { return }
+                listener?.stateUpdateHandler = nil
+                waiting.resume(returning: Int(listener?.port?.rawValue ?? 0))
+            }
+            listener.start(queue: .global())
+        }
+    }
+
+    deinit { listener.cancel() }
 }
 
 struct ProxyTests {
@@ -69,6 +112,46 @@ struct ProxyTests {
         proxy.lead(hidden)
         try await proxy.change(to: ProxyChoice(kind: .socks5, host: "sea.example", port: 1080, name: "ann"), password: nil)
         #expect(profile.ways == ["none", "socks5://sea.example:1080  "] && hidden.ways == profile.ways)
+    }
+
+    @Test func `a proxy that does not take the password is not called silent`() async throws {
+        let door = try await Door { $0.starts(with: Data("CONNECT".utf8)) ? Door.wantsPassword : nil }
+        let proxy = EngineProxy(kind: .http, host: "127.0.0.1", port: door.port, name: "ann", password: Secret("wrong-made-up"))
+        #expect(await ProfileProxy.test(proxy, with: URL(string: "https://sea.example/")!) == .wrongPassword)
+    }
+
+    @Test func `a SOCKS5 proxy that wants a password says so`() async throws {
+        let door = try await Door { $0.first == 5 ? Data([5, 0xFF]) : nil }
+        let proxy = EngineProxy(kind: .socks5, host: "127.0.0.1", port: door.port)
+        #expect(await ProfileProxy.test(proxy, with: URL(string: "https://sea.example/")!) == .wantsPassword)
+    }
+
+    /// Without this answer macOS asks the person, so it is tried without a real proxy.
+    @Test(arguments: [true, false])
+    func `macOS is never asked for the password of a profile's proxy, only for that of the whole Mac`(isOfProfile: Bool) async {
+        let settings = URLSessionConfiguration.ephemeral
+        if isOfProfile { settings.proxyConfigurations = [EngineProxy(kind: .http, host: "127.0.0.1", port: 9).configuration] }
+        let session = URLSession(configuration: settings)
+        defer { session.invalidateAndCancel() }
+        let space = URLProtectionSpace(
+            proxyHost: "127.0.0.1", port: 9, type: NSURLProtectionSpaceHTTPProxy, realm: "reef",
+            authenticationMethod: NSURLAuthenticationMethodHTTPBasic)
+        let challenge = URLAuthenticationChallenge(
+            protectionSpace: space, proposedCredential: nil, previousFailureCount: 0, failureResponse: nil, error: nil,
+            sender: NoSender())
+        let questions = SameHost()
+        let answer = await withCheckedContinuation { waiting in
+            questions.urlSession(
+                session, task: session.dataTask(with: URL(string: "https://sea.example/")!), didReceive: challenge
+            ) { answer, _ in waiting.resume(returning: answer) }
+        }
+        #expect(answer == (isOfProfile ? .cancelAuthenticationChallenge : .performDefaultHandling))
+        #expect(questions.wasAsked == isOfProfile)
+    }
+
+    @Test func `macOS still finds the rule that nobody sends us elsewhere`() {
+        let rule = NSSelectorFromString("URLSession:task:willPerformHTTPRedirection:newRequest:completionHandler:")
+        #expect(SameHost().responds(to: rule))
     }
 
     @Test(arguments: [

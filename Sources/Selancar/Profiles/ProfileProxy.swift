@@ -1,7 +1,9 @@
 import Foundation
+import Network
 import SelancarAI
 import SelancarCore
 import SelancarEngine
+import os
 
 /// What the person wrote down for a profile. The password is in the Keychain.
 struct ProxyChoice: Codable, Equatable {
@@ -106,27 +108,65 @@ final class ProfileProxy {
 
     // MARK: Test
 
-    enum Answer: Equatable { case works, wrongPassword, silent(String) }
+    enum Answer: Equatable { case works, wantsPassword, wrongPassword, silent(String) }
 
     /// Opens one page through it, without cookies and without keeping anything.
-    static func test(_ proxy: EngineProxy, with address: URL = URL(string: "https://example.com/")!) async -> Answer {
+    /// - Parameter tls: Who vouches for an HTTPS proxy.
+    static func test(
+        _ proxy: EngineProxy, with address: URL = URL(string: "https://example.com/")!,
+        tls: NWProtocolTLS.Options = NWProtocolTLS.Options()
+    ) async -> Answer {
         let settings = URLSessionConfiguration.ephemeral
-        settings.proxyConfigurations = [proxy.configuration]
+        settings.proxyConfigurations = [proxy.configuration(tls: tls)]
         settings.httpCookieStorage = nil
         settings.urlCredentialStorage = nil
         settings.urlCache = nil
         settings.timeoutIntervalForRequest = 15
         settings.timeoutIntervalForResource = 20
-        let session = URLSession(configuration: settings)
+        let questions = NoProxyQuestions()
+        let session = URLSession(configuration: settings, delegate: questions, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         do {
             let (_, response) = try await session.data(from: address)
             return (response as? HTTPURLResponse)?.statusCode == 407 ? .wrongPassword : .works
         } catch {
-            let code = (error as NSError).code
-            // What macOS says when a proxy wants a name or another password.
-            let isRefused = code == URLError.userAuthenticationRequired.rawValue || code == 311
-            return isRefused ? .wrongPassword : .silent(error.localizedDescription)
+            if questions.wasAsked { return .wantsPassword }
+            let error = error as NSError
+            // What macOS says when a proxy did not take the name and the password.
+            let isRefused =
+                error.domain == NSPOSIXErrorDomain
+                ? error.code == EAUTH : error.code == URLError.userAuthenticationRequired.rawValue || error.code == 311
+            if isRefused { return .wrongPassword }
+            if proxy.kind == .socks5, await takesNobody(proxy) { return .wantsPassword }
+            return .silent(error.localizedDescription)
+        }
+    }
+
+    /// A SOCKS5 proxy says in its first answer that it lets nobody in without a password. macOS only calls that a bad address.
+    @concurrent private static func takesNobody(_ proxy: EngineProxy) async -> Bool {
+        guard let port = NWEndpoint.Port(rawValue: UInt16(clamping: proxy.port)) else { return false }
+        let line = NWConnection(host: NWEndpoint.Host(proxy.host), port: port, using: .tcp)
+        defer { line.cancel() }
+        return await withCheckedContinuation { waiting in
+            let once = OSAllocatedUnfairLock(initialState: false)
+            let answer: @Sendable (Bool) -> Void = { isSo in
+                if once.withLock({ was in
+                    defer { was = true }; return !was
+                }) {
+                    waiting.resume(returning: isSo)
+                }
+            }
+            line.stateUpdateHandler = { state in
+                switch state {
+                case .failed, .cancelled, .waiting: answer(false)
+                default: break
+                }
+            }
+            line.start(queue: .global())
+            // Version 5, and one way to sign in: none.
+            line.send(content: Data([5, 1, 0]), completion: .contentProcessed { _ in })
+            line.receive(minimumIncompleteLength: 2, maximumLength: 2) { data, _, _, _ in answer(data == Data([5, 0xFF])) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 5) { answer(false) }
         }
     }
 }

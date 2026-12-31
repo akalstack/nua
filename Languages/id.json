@@ -1517,6 +1517,8 @@
     "It waits until an AI is ready.": "Menunggu sampai ada AI yang siap.",
     "It waits: {0}": "Menunggu: {0}",
     "It wants to open an address that is not on its sites.": "Makro ini ingin membuka alamat yang bukan situsnya.",
+    "It wants a name and a password.": "Proxy ini meminta nama dan kata sandi.",
+    "It wants a password. Only a SOCKS5 proxy without one can be used.": "Proxy ini meminta kata sandi. Hanya proxy SOCKS5 tanpa kata sandi yang bisa dipakai.",
     "It wants to run commands on this Mac first. Nua never does that, so parts of it may not work.": "Skill ini ingin menjalankan perintah di Mac ini dulu. Nua tidak pernah melakukannya, jadi sebagian mungkin tidak berfungsi.",
     "It was cut off": "Terputus",
     "It was kept out. Allow it only if you know why, for example after you installed the app anew.": "Program itu ditolak. Izinkan hanya jika Anda tahu sebabnya, misalnya setelah memasang ulang app itu.",

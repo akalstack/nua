@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help core core-check dev build test test-all check lint format bench typing memory idle writes try-update release demo clean
+.PHONY: help core core-check dev build test test-all check lint format test-screen bench typing memory idle writes try-update release demo clean
 
 TESTS := python3 -B scripts/testing/run.py
 
@@ -23,6 +23,9 @@ test: ## Test what your change touches. One part: make test ONLY=RoutineTests. O
 
 test-all: ## Test everything, once when a part of the work is done. Knows when exactly this code has passed. Again anyway: FORCE=1
 	@$(TESTS) --all $(if $(FORCE),--force) $(if $(PLAN),--plan)
+
+test-screen: ## The few checks that take the real screen: full screen, and a site as an app in the Dock. Tell the person first
+	@$(TESTS) --only engine/siteapps+fullscreen
 
 check: ## Compile and check that the layers stay apart
 	scripts/check.sh
