@@ -105,10 +105,11 @@ extension EngineCheck {
             let none = await says(nil, locked), wrong = await says("wrong-made-up-secret", locked)
             check("\(kind.rawValue): no password is not taken for a silent proxy", none == .wantsPassword, "\(none)")
             check("\(kind.rawValue): neither is a wrong one", wrong == .wrongPassword, "\(wrong)")
-            let right = await says(secret, URL(string: "http://locked.sea.test/page/2")!)
+            // macOS lets an app load a plain page only from a name without a dot. This one exists only behind the proxy too.
+            let right = await says(secret, URL(string: "http://locked-reef/page/2")!)
             check("\(kind.rawValue): the right one works", right == .works, "\(right)")
         }
-        let open = await ProfileProxy.test(proxy(.socks5, place + 1), with: URL(string: "http://open.sea.test/page/2")!)
+        let open = await ProfileProxy.test(proxy(.socks5, place + 1), with: URL(string: "http://open-reef/page/2")!)
         check("socks5: one without a password works", open == .works, "\(open)")
         let closed = await ProfileProxy.test(proxy(.socks5, place + 3), with: locked)
         check("socks5: one that wants a password says so", closed == .wantsPassword, "\(closed)")
