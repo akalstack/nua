@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// What lights up below a pointer that comes the way of the real one.

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Made-up days, at a time that each test chooses.
 @Suite struct DayGlanceTests {

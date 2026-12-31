@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// How a skill reaches the services it names: a connector that is ready, a page, or nothing.
 struct SkillRouteTests {

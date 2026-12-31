@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Against Tools/demo/apple_helper.py, which has its own mathematics. The real one is never started here.
 @Suite struct ApplePasswordTests {
@@ -9,7 +9,7 @@ import Testing
         .deletingLastPathComponent().appending(path: "Tools/demo/apple_helper.py")
 
     private struct Pretend {
-        let file = FileManager.default.temporaryDirectory.appending(path: "selancar-\(UUID().uuidString).json")
+        let file = FileManager.default.temporaryDirectory.appending(path: "nua-\(UUID().uuidString).json")
         let helper: AppleHelper
 
         init(base64: Bool = true, lies: Bool = false) throws {

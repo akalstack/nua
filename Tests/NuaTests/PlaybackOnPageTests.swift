@@ -1,10 +1,10 @@
 import AppKit
 import Network
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// One of the two engines, with made-up pages.
 private final class PretendEngine: BrowserEngine {
@@ -130,8 +130,8 @@ extension AppTests {
             #expect(!shell.airPlay.isOn && shell.store.activeID == id)
         }
 
-        /// The owner on 2026-12-29: Spotify and Apple TV belong to Selancar, and the sites in Settings are the person's own choices.
-        @Test func `Settings has only what the person chose, also after a visit to a site Selancar knows`() async throws {
+        /// The owner on 2026-12-29: Spotify and Apple TV belong to Nua, and the sites in Settings are the person's own choices.
+        @Test func `Settings has only what the person chose, also after a visit to a site Nua knows`() async throws {
             _ = try await open(player)
             let playback = try playback
             #expect(playback.choices.used == ["open.spotify.com"] && playback.sites.isEmpty)

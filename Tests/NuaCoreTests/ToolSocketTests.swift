@@ -1,9 +1,9 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
-/// Who may come in through `selancar serve`, and what is said there.
+/// Who may come in through `nua serve`, and what is said there.
 struct ToolSocketTests {
     private let token = "abc123"
 

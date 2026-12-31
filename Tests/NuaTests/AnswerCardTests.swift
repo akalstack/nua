@@ -1,9 +1,9 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 struct AnswerCardTests {
     private static func message(_ id: String, _ author: Author, _ parts: [MessagePart], card: String? = nil) -> CoreMessage {

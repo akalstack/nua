@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct StepGroupTests {
     private let start = Date(timeIntervalSinceReferenceDate: 0)

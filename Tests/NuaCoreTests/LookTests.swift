@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 @Suite struct LookTests {
     private func again(_ look: Look) throws -> Look {
@@ -27,7 +27,7 @@ import Testing
              "picture": {"file": "../../secret", "scale": 1, "x": 0, "y": 0}}}
             """
         let look = try JSONDecoder().decode(Look.self, from: Data(file.utf8))
-        #expect(look.colors == .ready(.selancar) && look.amount == PaletteMaker.usualAmount)
+        #expect(look.colors == .ready(.nua) && look.amount == PaletteMaker.usualAmount)
         #expect(look.newTab.background == .glow && look.newTab.picture == nil && !look.newTab.showsLogo)
         #expect(look.newTab.showsShortcuts)
     }
@@ -94,8 +94,8 @@ import Testing
     @Test func `a picture that needs no veil gets none`() throws {
         let night = try #require(
             PlacedPicture(file: "a.jpg", reading: PictureReading(pixels: Self.pixels { _ in Shade(0x0A1020) })))
-        #expect(Palette.selancar.veil(over: ThemePicture(night, opacity: 1), at: .newTab, Side(isDark: true)) == 0)
-        #expect(Palette.selancar.veil(over: ThemePicture(night), at: .newTab, Side(isDark: false)) > 0.3)
+        #expect(Palette.nua.veil(over: ThemePicture(night, opacity: 1), at: .newTab, Side(isDark: true)) == 0)
+        #expect(Palette.nua.veil(over: ThemePicture(night), at: .newTab, Side(isDark: false)) > 0.3)
     }
 
     @Test func `a theme takes the color of a picture, and none of a grey one`() throws {
@@ -247,7 +247,7 @@ import Testing
     }
 
     @Test func `a moon gets darker and keeps its shape, and the night around it stays`() {
-        let veils = Veils(.selancar, at: .sidebar, Side(isDark: true))
+        let veils = Veils(.nua, at: .sidebar, Side(isDark: true))
         #expect(veils.over(Shade(0x0B0B22)).hex == 0x0B0B22)
         let (moon, crater) = (veils.over(Shade(0xFFF4E0)).luminance, veils.over(Shade(0xC98BA8)).luminance)
         #expect(moon < 0.2 && moon > crater * 1.05)
@@ -256,8 +256,8 @@ import Testing
     @Test func `a picture that fits its side can really be seen`() throws {
         let night = try Self.picture(0x05060F, 0x3A3266), day = try Self.picture(0xE8D8E6, 0xFFFFFF)
         func seen(_ picture: ThemePicture) -> ThemePicture { ThemePicture(picture.light, opacity: 1) }
-        #expect(Palette.selancar.veil(over: seen(night), at: .sidebar, Side(isDark: true)) < 0.35)
-        #expect(Palette.selancar.veil(over: seen(day), at: .sidebar, Side(isDark: false)) < 0.35)
+        #expect(Palette.nua.veil(over: seen(night), at: .sidebar, Side(isDark: true)) < 0.35)
+        #expect(Palette.nua.veil(over: seen(day), at: .sidebar, Side(isDark: false)) < 0.35)
     }
 
     @Test func `pictures, their dark side and the figure come back from the file`() throws {
@@ -276,7 +276,7 @@ import Testing
         #expect(PicturePlace.allCases.map { picture.opacity(at: $0) } == [0.5, 0.5, 0.5, 0.8])
         let night = try #require(
             PlacedPicture(file: "a.jpg", reading: PictureReading(pixels: Self.pixels { _ in Shade(0x0A1020) })))
-        let veil = Palette.selancar.veil(over: ThemePicture(night), at: .newTab, Side(isDark: true))
+        let veil = Palette.nua.veil(over: ThemePicture(night), at: .newTab, Side(isDark: true))
         #expect(abs(veil - 0.2) < 0.001)
         // All of it is a choice too, and has to be there the next time.
         for chosen in [1, 0.5, 0.15] {

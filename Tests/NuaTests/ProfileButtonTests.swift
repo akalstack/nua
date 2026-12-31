@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// One click and the other profile is there: letters at the bottom of the sidebar, or in the toolbar without one.
 extension AppTests {

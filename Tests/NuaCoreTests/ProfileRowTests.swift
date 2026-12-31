@@ -1,7 +1,7 @@
 import CoreGraphics
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct ProfileRowTests {
     private let ids = (0..<9).map { _ in Profile.ID() }

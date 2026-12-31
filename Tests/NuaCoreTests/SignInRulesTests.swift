@@ -1,9 +1,9 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
-/// Where Selancar may sign in for AI. Every site and password is made up.
+/// Where Nua may sign in for AI. Every site and password is made up.
 struct SignInRulesTests {
     private func url(_ text: String) -> URL { URL(string: text)! }
 

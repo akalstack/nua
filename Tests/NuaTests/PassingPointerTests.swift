@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// Nothing new appears while the pointer only passes, and what shows somewhere else does not travel there.

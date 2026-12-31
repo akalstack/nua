@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The still speaker on a tab: a click on it is for the sound, and one beside it is for the tab.
 extension AppTests {

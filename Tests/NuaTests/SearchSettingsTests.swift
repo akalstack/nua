@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Which search engine gets the words, and that somebody chose it.
 extension AppTests {
@@ -99,7 +99,7 @@ extension AppTests {
             center.windows.forEach { $0.shell.shutDown() }
         }
 
-        @Test func `who used Selancar before keeps DuckDuckGo and is not asked`() async throws {
+        @Test func `who used Nua before keeps DuckDuckGo and is not asked`() async throws {
             Preferences.useScratch()
             Preferences.hasSeenSetup = true
             let center = WindowCenter()
@@ -145,7 +145,7 @@ extension AppTests {
             return shell
         }
 
-        @Test func `Selancar learns where words belong after one correction, and forgets it with the history`() async {
+        @Test func `Nua learns where words belong after one correction, and forgets it with the history`() async {
             let shell = withAI(), words = "tide lamp shelf ideas"
             _ = shell.store.open(URL(string: "https://a.example/")!, from: .keyboard)
             typing(words, in: shell)

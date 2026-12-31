@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SelancarCore
+@testable import NuaCore
 
 struct EnterRoutingTests {
     private func enter(_ text: String, sites: [String] = [], ai: Bool = true) -> Destination.Kind? {

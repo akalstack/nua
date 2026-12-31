@@ -1,10 +1,10 @@
 import AppKit
 import PictureMaths
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Films from one tab to another: what is there at once, and what must not be seen on the way.
 extension AppTests {

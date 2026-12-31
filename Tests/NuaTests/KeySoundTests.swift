@@ -1,12 +1,12 @@
 import AppKit
 import ObjectiveC
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Counts the alert sound macOS makes for a key nobody wanted, without making it.
 @MainActor private enum KeySound {

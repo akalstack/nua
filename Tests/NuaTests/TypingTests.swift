@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// A letter comes first, and what is looked for because of it comes later, beside the main thread. How long a letter takes
 /// depends on the Mac, so these count: searches on the main thread, views built again, and rows of an older text.
@@ -182,10 +182,10 @@ extension AppTests {
             store.openNewTab(from: .keyboard)
             await window.rest()
             window.makeFirstResponder(text)
-            text.insertText("selancar", replacementRange: text.selectedRange())
+            text.insertText("surfing", replacementRange: text.selectedRange())
             let name = shell.space.search.engine.name
             try await until("the rows") { shell.inputRows.count >= 2 && shell.inputKind == .search }
-            #expect(shell.inputRows.prefix(2).map(\.title) == ["selancar", "selancar"])
+            #expect(shell.inputRows.prefix(2).map(\.title) == ["surfing", "surfing"])
             #expect(shell.inputRows.prefix(2).map(\.detail) == [name, "Ask AI"])
             #expect(shell.returnButton(nil, shell.inputKind, shell.inputTitle).title == "Search with \(name)")
             #expect(shell.inputRows.home(shell.inputKind) == 0)

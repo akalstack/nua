@@ -1,9 +1,9 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// A theme from words. Nobody here has an AI that makes pictures, so the pretend one draws them with shapes.
 extension AppTests {
@@ -19,7 +19,7 @@ extension AppTests {
             Preferences.useScratch()
             ThemeMaker.chosen = nil
             // Its pictures are files.
-            let folder = FileManager.default.temporaryDirectory.appending(path: "selancar-maker-\(UUID().uuidString)")
+            let folder = FileManager.default.temporaryDirectory.appending(path: "nua-maker-\(UUID().uuidString)")
             (shell, window) = testWindow(ai: .temporary(api: ai.api), folder: folder)
             center = try #require(shell.center)
             _ = try await center.open()
@@ -27,7 +27,7 @@ extension AppTests {
         }
 
         private let drawing = ##"<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#223355"/></svg>"##
-        private func wish(_ pictures: String...) -> Selancar.ThemeWish {
+        private func wish(_ pictures: String...) -> Nua.ThemeWish {
             .init(name: "Harbor", colors: ["#336699"], pictures: Dictionary(pictures.map { ($0, "A calm sea") }) { $1 })
         }
 
@@ -110,14 +110,14 @@ extension AppTests {
 
         @Test func `an AI in a chat makes one with Undo, and a private window keeps its look`() async throws {
             let hands = try #require(shell.center?.hands), before = look.look, known = Facts(targetSignedIn: false)
-            let wish = SelancarAI.ThemeWish(
+            let wish = NuaAI.ThemeWish(
                 name: "Harbor", colors: ["#336699"], direction: nil, amount: nil, font: nil, corners: nil,
                 pictures: [])
             let outcome = try await hands.perform("x", .makeTheme(wish: wish), known)
             #expect(look.look.colors == .own(Blend(Shade(0x336699))))
             #expect(outcome.undo != nil && outcome.note?.contains("#336699") == true)
             look.goBack(to: before)
-            let nothing = SelancarAI.ThemeWish(
+            let nothing = NuaAI.ThemeWish(
                 name: nil, colors: ["red;"], direction: nil, amount: nil, font: nil, corners: nil, pictures: [])
             await #expect(throws: BrowserError.self) { try await hands.perform("x", .makeTheme(wish: nothing), known) }
             #expect(look.look == before)

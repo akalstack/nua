@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct FirstActTests {
     private let one = ChatID(), two = ChatID()

@@ -1,12 +1,12 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
-import SelancarEngine
-import SelancarWebKit
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Routines as a person meets them: with the window, real pages and the core, and a pretend AI that also tries bad things.
 extension AppTests {
@@ -45,7 +45,7 @@ extension AppTests {
 
         private func until(_ what: Comment, _ isTrue: () async -> Bool, at place: SourceLocation = #_sourceLocation) async throws
         {
-            try await SelancarTests.until(
+            try await NuaTests.until(
                 what, sees: { (routines.all, shell.chats?.models.values.map(\.entries) ?? []) }, at: place, isTrue)
         }
 
@@ -252,12 +252,12 @@ extension AppTests {
             mine.draft = nil
             let id = try #require(mine.chosenID)
             mine.start(id)
-            try await SelancarTests.until("it ends", sees: { mine.all }) { mine[id]?.runs.first?.endedAt != nil }
+            try await NuaTests.until("it ends", sees: { mine.all }) { mine[id]?.runs.first?.endedAt != nil }
             #expect(mine[id]?.runs.first?.result == "Read it" && mine[id]?.runs.first?.chat == nil)
             #expect(try await ai.seen() == seen)
             #expect(shell.store.tabs.aside.isEmpty)
             mine.remove(id)
-            try await SelancarTests.until("nothing of it is left") { shell.profile.resting == nil }
+            try await NuaTests.until("nothing of it is left") { shell.profile.resting == nil }
             await finish()
         }
 
@@ -268,7 +268,7 @@ extension AppTests {
             routines.draft = nil
             shell.ai.set(.chat, false)
             let mine = try #require(shell.profile.routines)
-            try await SelancarTests.until("both are there") { mine.all.count == 2 }
+            try await NuaTests.until("both are there") { mine.all.count == 2 }
             let resting = try #require(mine[id])
             #expect(mine.restsBecause(resting.routine.plan) == "Paused, because AI is off")
             #expect(mine.all.count { mine.restsBecause($0.routine.plan) == nil } == 1)

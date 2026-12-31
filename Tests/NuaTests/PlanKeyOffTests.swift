@@ -1,9 +1,9 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Each AI with its plan, with a key, or off.
 extension AppTests {

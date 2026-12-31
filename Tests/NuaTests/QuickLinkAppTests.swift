@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// What Return and AI do with Quick Links, and what a private window leaves behind.
 extension AppTests {

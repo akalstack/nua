@@ -1,8 +1,8 @@
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 struct SiteDevicesTests {
     private let all = PageDevices(

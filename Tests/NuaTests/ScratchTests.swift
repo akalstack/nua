@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// No test may ever read or write what the person has. These only compare paths, so they are safe even when they fail.
 extension AppTests {

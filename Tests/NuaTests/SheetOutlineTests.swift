@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The one thin line around the toolbar and what is below it.
 extension AppTests {

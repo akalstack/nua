@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 private final class ExtensionBrowser: BrowserEngine {
     let pretend = PretendExtensions()

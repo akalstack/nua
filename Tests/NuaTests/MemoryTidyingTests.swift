@@ -1,9 +1,9 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Memory that tidies itself, as a person sees it. What of an answer holds is tested in the core.
 extension AppTests {

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// When the tabs AI opened are old enough to close, and what is still known of them after that.
 struct TaskTabAgeTests {

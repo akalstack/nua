@@ -1,5 +1,5 @@
 import CoreGraphics
-import SelancarCore
+import NuaCore
 import Testing
 
 struct MiddlePlaceTests {

@@ -1,9 +1,9 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
-/// What people and scripts type after `selancar`.
+/// What people and scripts type after `nua`.
 struct WebCommandTests {
     private func taken(_ words: String...) throws -> WebCommand {
         guard case .take(let command) = WebCommand.read(words) else {

@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Importing and choosing a search engine over the page, and into the right profile.
 extension AppTests {

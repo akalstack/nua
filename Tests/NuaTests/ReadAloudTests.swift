@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// Reading aloud, captions and the words in a picture. No test makes a sound or downloads anything.
@@ -58,7 +58,7 @@ extension AppTests {
             #expect(shell.aloud.isOn, "the reader shows the same article")
             shell.aloud.skip(forward: true)
             let reader = try #require(shell.store.activePage?.engine as? any PageActions)
-            let words = "const h = CSS.highlights.get('selancar-spoken'); return h ? [...h][0].toString().trim() : '';"
+            let words = "const h = CSS.highlights.get('nua-spoken'); return h ? [...h][0].toString().trim() : '';"
             var marked = ""
             try await until("the mark") {
                 marked = (try? await reader.run(words, [:])) ?? ""

@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Diagrams as different AIs write them.
 struct DiagramTests {

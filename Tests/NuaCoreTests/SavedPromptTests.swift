@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// App actions that were shared before there were skills. They are still read.
 struct SavedPromptTests {

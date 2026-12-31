@@ -1,12 +1,12 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// A folder of its own for each test, gone afterwards.
 final class TestFolder {
     let url = FileManager.default.temporaryDirectory.appending(
-        path: "selancar-test-\(UUID().uuidString)", directoryHint: .isDirectory)
+        path: "nua-test-\(UUID().uuidString)", directoryHint: .isDirectory)
     init() { try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
     deinit { try? FileManager.default.removeItem(at: url) }
 }

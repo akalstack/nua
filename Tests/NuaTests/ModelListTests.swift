@@ -1,9 +1,9 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Which models of an AI are listed, and how.
 extension AppTests {

@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// The letters of a tab look the same whatever happens to it. What lies behind them changes, and the end of a long name
@@ -96,7 +96,7 @@ extension AppTests {
         init() { (shell, window) = Self.room() }
 
         private func color(of id: TabID) throws -> Shade {
-            try #require(shell.store.models[id]?.page?.engine.ground.map { ThemeColor($0).shade(.selancar, Side(isDark: false)) })
+            try #require(shell.store.models[id]?.page?.engine.ground.map { ThemeColor($0).shade(.nua, Side(isDark: false)) })
         }
         private func isNear(_ one: Shade?, _ other: Shade) -> Bool {
             guard let one else { return false }

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The groups of tabs as an extension changes them in the web engine.
 @Suite struct TabGroupFollowTests {

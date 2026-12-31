@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Connectors as a person meets them: added in the Gallery, chosen for one chat, asked about before anything changes.
 extension AppTests {

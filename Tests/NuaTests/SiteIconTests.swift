@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// Which icon of a site is shown, and whether it can be seen.

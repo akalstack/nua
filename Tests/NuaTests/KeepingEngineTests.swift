@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// An engine that keeps the zoom, the list of visits and the sites that stay awake itself, as Chromium does.
 final class KeepingEngine: BrowserEngine, EngineChoices {

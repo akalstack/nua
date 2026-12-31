@@ -1,12 +1,12 @@
 import AppKit
-import SelancarAI
-import SelancarAssistant
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaAssistant
+import NuaCore
+import NuaEngine
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Opens the real window with an engine that shows nothing, and goes through everything a person can reach.
 extension AppTests {

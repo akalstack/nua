@@ -1,12 +1,12 @@
 import AppKit
 import PDFKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaAI
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// What AI asks of the person, and what it can do for them beside pages: in a real window, with real pages.
 extension AppTests {
@@ -39,7 +39,7 @@ extension AppTests {
 
         private func until(_ what: Comment, _ isTrue: () async -> Bool, at place: SourceLocation = #_sourceLocation) async throws
         {
-            try await SelancarTests.until(what, sees: { shell.chat?.entries.suffix(4).map(\.content) ?? [] }, at: place, isTrue)
+            try await NuaTests.until(what, sees: { shell.chat?.entries.suffix(4).map(\.content) ?? [] }, at: place, isTrue)
         }
 
         private func open(_ path: String) async throws {

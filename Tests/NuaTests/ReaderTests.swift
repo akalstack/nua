@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// The reader view on real pages, all of them made up.

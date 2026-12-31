@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 @Suite struct FloatingPlaceTests {
     private let screen = CGRect(x: 0, y: 40, width: 1600, height: 900)

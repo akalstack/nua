@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Settings in a tab, as a person uses it.
 extension AppTests {
@@ -165,7 +165,7 @@ extension AppTests {
             #expect(inside != settings && store.tabs[inside]?.groupID == group)
         }
 
-        @Test func `a link there to what Selancar does itself brings Settings to the front`() async throws {
+        @Test func `a link there to what Nua does itself brings Settings to the front`() async throws {
             shell.openSettings(.privacy)
             let settings = try #require(store.activeID)
             shell.openEngineSettings()

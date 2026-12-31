@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct MacroTests {
     private let button = MacroTarget(role: "button", names: ["Skip"])

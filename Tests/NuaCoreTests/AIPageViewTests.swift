@@ -1,6 +1,6 @@
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// When a page of AI comes into view by itself.
 struct AIPageViewTests {

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Tabs AI opens for a task lie beside the list and never in it, until the person wants to have them.
 struct TaskTabTests {

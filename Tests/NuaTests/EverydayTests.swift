@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// Sleeping, bookmarks, zoom, questions of sites, private windows and what a restart brings back.

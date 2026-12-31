@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Whoever sends an invitation writes the link, so only exact addresses of known services count.
 @Suite struct CallLinkTests {

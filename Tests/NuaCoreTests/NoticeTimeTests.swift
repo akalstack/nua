@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import Testing
 
 /// How long a line at the bottom of the page stays, with a clock that is only a number.

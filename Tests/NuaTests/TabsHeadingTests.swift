@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The heading over the open tabs in the sidebar: it folds the list, and Clear closes what nobody uses.
 extension AppTests {

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The app's icon in the colors of a theme.
 @Suite struct IconColorTests {
@@ -22,7 +22,7 @@ import Testing
 
     @Test func `it keeps the icon of the app in the standard look, and follows any other`() {
         let rose = Look(colors: .ready(.rose))
-        #expect(IconChoice.selancar.colors(rose) == nil && IconChoice.theme.colors(.standard) == nil)
+        #expect(IconChoice.nua.colors(rose) == nil && IconChoice.theme.colors(.standard) == nil)
         let pink = IconChoice.theme.colors(rose), green = IconChoice.theme.colors(Look(colors: .ready(.forest)))
         #expect(pink != nil && green != nil && pink != green)
         // A fixed one is the same with every theme.
@@ -30,7 +30,7 @@ import Testing
     }
 
     @Test func `it has the color of the theme itself, and not the calm one of the large areas`() throws {
-        for theme in ReadyTheme.allCases where theme != .selancar && theme != .graphite {
+        for theme in ReadyTheme.allCases where theme != .nua && theme != .graphite {
             var look = Look(colors: .ready(theme))
             let color = SeenColor(try #require(theme.blend).first)
             let icon = SeenColor(try #require(IconChoice.theme.colors(look)).top)

@@ -1,6 +1,6 @@
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 @Suite struct SendDraftTests {
     @Test func `who gets it stands together, and copies have a line of their own`() {

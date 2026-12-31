@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// What is drawn on top is what the pointer reaches. Pictures of each part of the window say what is drawn, so nothing here
 /// believes what the code says about itself.

@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Small deletes happen at once, and the button and Command-Z bring back all of it.
 extension AppTests {
@@ -117,7 +117,7 @@ extension AppTests {
             await end()
         }
 
-        @Test func `what was still leaving when Selancar ended is deleted at the next start`() {
+        @Test func `what was still leaving when Nua ended is deleted at the next start`() {
             var leaving = Leaving("test.leaving")
             leaving.insert("one")
             leaving.insert("two")

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 @Suite struct TranslationTests {
     private let german = "Der Fischer brachte seine frischen Makrelen noch vor dem Sonnenaufgang zum Hafen."

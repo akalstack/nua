@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import SelancarCore
+@testable import NuaCore
 
 struct SplitLayoutTests {
     let ids = (0..<6).map { _ in TabID() }

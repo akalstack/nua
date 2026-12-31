@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarWebKit
+import NuaAI
+import NuaCore
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Messages sent while AI works: now or when it is done, the keys for both, and the list above the input.
 extension AppTests {

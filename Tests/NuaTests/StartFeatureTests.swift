@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// What stands below the input of a new tab.
@@ -234,7 +234,7 @@ extension AppTests {
 
         /// What a Mac would say, without touching this one.
         private final class PretendMac {
-            var current = "chrome", installed: Set = ["chrome", "selancar"], says = true, asked: [String] = []
+            var current = "chrome", installed: Set = ["chrome", "nua"], says = true, asked: [String] = []
             /// How long the question stays open, and how long macOS then goes on saying the old one.
             var answers = Duration.zero, isLate = false
             var now = Date(timeIntervalSinceReferenceDate: 0)
@@ -256,7 +256,7 @@ extension AppTests {
                             self.current = next
                         }
                         return true
-                    }, ownID: "selancar")
+                    }, ownID: "nua")
             }
         }
 
@@ -273,7 +273,7 @@ extension AppTests {
             browser.look()
             #expect(browser.line == .keep(.init(name: "Chrome", id: "chrome")))
             await browser.goBack()
-            #expect(mac.current == "chrome" && browser.line == nil && mac.asked == ["selancar", "selancar", "chrome"])
+            #expect(mac.current == "chrome" && browser.line == nil && mac.asked == ["nua", "nua", "chrome"])
         }
 
         /// The owner on 2026-12-29: "single click make default show the dialog twice on macos".
@@ -284,10 +284,10 @@ extension AppTests {
             async let second: Void = browser.ask()
             async let third: Void = browser.tryForAWeek()
             _ = await (first, second, third)
-            #expect(mac.asked == ["selancar"] && !browser.isMine)
+            #expect(mac.asked == ["nua"] && !browser.isMine)
             (mac.says, mac.isLate) = (true, true)
             await browser.ask()
-            #expect(mac.asked == ["selancar", "selancar"] && browser.isMine && browser.line == nil)
+            #expect(mac.asked == ["nua", "nua"] && browser.isMine && browser.line == nil)
         }
 
         @Test func `pins chosen in setup are in the picture at once and in the window at its end`() throws {

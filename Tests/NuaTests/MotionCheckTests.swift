@@ -1,11 +1,11 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Movements that are stopped, turned around or not seen, and what lights up below the pointer. The list of all movements is
 /// in docs/motion-check.md.
@@ -185,7 +185,7 @@ extension AppTests {
             func drag(_ name: String, _ widths: [CGFloat], _ step: (CGFloat) -> Void, end: () -> Void) async throws {
                 for width in widths {
                     step(width)
-                    #expect(animations().filter { $0.name.contains("selancar") }.map(\.name) == [], "\(name) at \(width)")
+                    #expect(animations().filter { $0.name.contains("nua") }.map(\.name) == [], "\(name) at \(width)")
                     #expect(all(SnapshotView.self).filter { !$0.isHidden }.isEmpty, "\(name) at \(width)")
                     #expect(all(PageHostView.self).filter { !$0.isHidden && $0.isFitting }.isEmpty, "\(name) at \(width)")
                     try await Task.sleep(for: .milliseconds(8))

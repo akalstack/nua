@@ -1,13 +1,13 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 import UniformTypeIdentifiers
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     @Suite struct NewTabPaceTests {
-        private let folder = FileManager.default.temporaryDirectory.appending(path: "selancar-pace-\(UUID().uuidString)")
+        private let folder = FileManager.default.temporaryDirectory.appending(path: "nua-pace-\(UUID().uuidString)")
 
         /// As large as one from a camera.
         private func picture() throws -> URL {

@@ -1,10 +1,10 @@
 import AppKit
 import PictureMaths
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Films of the sidebar and the panel, beside a page, a new tab and a full chat.
 extension AppTests {

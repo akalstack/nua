@@ -1,11 +1,11 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 import WebKit
 
-@testable import Selancar
+@testable import Nua
 
 /// Work and personal in one window: each comes back as it was left, and nothing crosses over.
 extension AppTests {

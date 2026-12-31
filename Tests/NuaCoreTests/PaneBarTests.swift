@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The bar above each of several pages.
 struct PaneBarTests {

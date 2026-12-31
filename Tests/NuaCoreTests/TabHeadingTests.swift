@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The heading over the tabs in the sidebar: what stays when the list is folded, and what Clear may close.
 struct TabHeadingTests {

@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 private final class BlockingPretender: BlockingEngine {
     /// "on" or "off", with the sites where it is off.

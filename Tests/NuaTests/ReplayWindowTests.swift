@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Replay as the page of a tab: where it opens, what its buttons lead to, and what is left when it goes.
 extension AppTests {

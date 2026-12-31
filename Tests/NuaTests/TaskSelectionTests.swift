@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Several tasks chosen with Shift, Command and the keys, and deleted together.
 extension AppTests {

@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Text needs 4.5 to 1 against what is behind it, controls and marks 3 to 1. Worked out from the colors themselves, in
 /// both themes, also on glass that lies over a black and over a white page.

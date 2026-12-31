@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// The small label of what the pointer rests on.

@@ -3,7 +3,7 @@ import CryptoKit
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Files with made-up passwords for other apps.
 struct PasswordMovingTests {
@@ -61,7 +61,7 @@ struct PasswordMovingTests {
 }
 
 struct PrivateFileTests {
-    private let folder = FileManager.default.temporaryDirectory.appending(path: "selancar-\(UUID().uuidString)")
+    private let folder = FileManager.default.temporaryDirectory.appending(path: "nua-\(UUID().uuidString)")
     private var files: PrivateFile { PrivateFile(notes: folder.appending(path: "notes.json")) }
     private var target: URL { folder.appending(path: "Moved.json") }
     private var names: [String] { ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted() }

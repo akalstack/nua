@@ -1,11 +1,11 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// What opens below the icon of the site in the address bar.

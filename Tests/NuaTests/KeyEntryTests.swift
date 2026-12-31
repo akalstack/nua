@@ -1,9 +1,9 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// What a person is told where they paste a key.
 @Suite struct KeyEntryTests {

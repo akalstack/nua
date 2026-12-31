@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Keeps made-up passwords in memory.
 private final class PretendPasswords: PasswordEngine {
@@ -84,7 +84,7 @@ extension AppTests {
         }
 
         private func file(_ text: String) throws -> URL {
-            let url = FileManager.default.temporaryDirectory.appending(path: "selancar-\(UUID().uuidString).csv")
+            let url = FileManager.default.temporaryDirectory.appending(path: "nua-\(UUID().uuidString).csv")
             try Data(text.utf8).write(to: url)
             return url
         }
@@ -107,7 +107,7 @@ extension AppTests {
             #expect(passwords.offersToLeave(to: bitwarden) && !passwords.offersToLeave(to: bitwarden))
             passwords.choose(.off)
             #expect(!passwords.offersToLeave(to: "another"))
-            passwords.choose(.selancar)
+            passwords.choose(.nua)
             await passwords.refresh()
             #expect(!passwords.offersToLeave(to: "another"), "one has taken them already")
         }
@@ -146,8 +146,8 @@ extension AppTests {
             passwords.add(hidden)
             passwords.choose(.off)
             #expect(engine.place == .off && hidden.place == .off && engine.saved.count == 1)
-            passwords.choose(.selancar)
-            #expect(engine.place == .selancar && hidden.place == .selancar)
+            passwords.choose(.nua)
+            #expect(engine.place == .nua && hidden.place == .nua)
         }
 
         @Test func `an imported password that differs waits for an answer`() async throws {
@@ -265,7 +265,7 @@ extension AppTests {
         // MARK: Apple Passwords, always with a pretend helper
 
         private struct Apple {
-            let file = FileManager.default.temporaryDirectory.appending(path: "selancar-\(UUID().uuidString).json")
+            let file = FileManager.default.temporaryDirectory.appending(path: "nua-\(UUID().uuidString).json")
             let all: ApplePasswords
             var code: String { get throws { try #require(try state()["code"] as? String) } }
 
@@ -347,9 +347,9 @@ extension AppTests {
             let with = setup(PasswordBrowser(engine))
             with.next()
             with.skip()
-            #expect(with.step == .passwords && with.passwords.place == .selancar)
+            #expect(with.step == .passwords && with.passwords.place == .nua)
             with.choose(PasswordPlace.apple)
-            #expect(with.passwords.place == .selancar, "not available yet")
+            #expect(with.passwords.place == .nua, "not available yet")
             with.choose(PasswordPlace.off)
             with.next()
             #expect(with.step == .ai && with.passwords.place == .off && with.passwords.importing == .idle)

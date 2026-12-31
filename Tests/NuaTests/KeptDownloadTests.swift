@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// A file that the engine keeps, as Chromium does. It writes down what it was asked to do.
 final class KeptDownload: PageDownload {

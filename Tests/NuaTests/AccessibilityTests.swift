@@ -1,11 +1,11 @@
 import AppKit
-import SelancarAssistant
-import SelancarCore
-import SelancarEngine
+import NuaAssistant
+import NuaCore
+import NuaEngine
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AccessibilityTree {
     /// What holds everywhere: a control says what it is and has a place that can be pointed at.
@@ -43,7 +43,7 @@ extension AccessibilityTree {
     }
 
     func write(_ place: String) {
-        guard let folder = ProcessInfo.processInfo.environment["SELANCAR_TREES"] else { return }
+        guard let folder = ProcessInfo.processInfo.environment["NUA_TREES"] else { return }
         try? description.write(toFile: "\(folder)/\(place).txt", atomically: true, encoding: .utf8)
     }
 
@@ -170,7 +170,7 @@ extension AppTests {
             _ = open(1)
             await window.rest()
             #expect(await tree("toolbar with a download").has("Button", "Downloads"))
-            // Selancar waits for downloads before it ends, also in the tests after this one.
+            // Nua waits for downloads before it ends, also in the tests after this one.
             downloads.downloadDidEnd(running, problem: "It was stopped")
 
             shell.openFind()

@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 @MainActor @Suite struct CopyButtonTests {
     @Test func `a copied text is on the clipboard, and nothing of the one before`() {

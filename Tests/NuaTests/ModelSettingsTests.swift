@@ -1,9 +1,9 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// One model for everything, or one for each kind of work.
 extension AppTests {

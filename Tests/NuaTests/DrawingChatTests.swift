@@ -1,9 +1,9 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// With the core and a pretend AI.

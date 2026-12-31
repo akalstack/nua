@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The settings files of other apps: one entry goes in and comes out, and nothing else changes.
 @Suite struct SettingsTextTests {

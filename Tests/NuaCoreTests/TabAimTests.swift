@@ -1,5 +1,5 @@
 import CoreGraphics
-import SelancarCore
+import NuaCore
 import Testing
 
 /// Order, target or nothing: what a tab held over the list is about to do.

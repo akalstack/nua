@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// A link from another app opens alone, and becomes a tab when the person wants to keep it.
 extension AppTests {

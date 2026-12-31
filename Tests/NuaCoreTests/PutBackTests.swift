@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct PutBackTests {
     @Test func `what was taken out is back between its neighbors, and what came meanwhile stays`() {

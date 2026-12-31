@@ -1,4 +1,4 @@
-import SelancarCore
+import NuaCore
 import Testing
 
 struct TabUseTests {

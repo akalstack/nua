@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Drawings come from an AI or in the file of a stranger.
 @Suite struct ThemeDrawingTests {

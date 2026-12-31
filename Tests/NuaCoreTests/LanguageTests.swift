@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarLanguage
+@testable import NuaLanguage
 
 /// How a text finds its translation. Every test makes its own language, because the one of the app is chosen only once.
 struct LanguageTests {

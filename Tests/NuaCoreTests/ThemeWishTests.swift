@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// A theme in the words of an AI, which may say anything.
 @Suite struct ThemeWishTests {

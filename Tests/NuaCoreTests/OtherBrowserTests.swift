@@ -2,7 +2,7 @@ import Compression
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 private func page(_ text: String) -> URL { URL(string: text)! }
 

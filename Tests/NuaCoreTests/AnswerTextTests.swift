@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct LinePaceTests {
     @Test func `a burst of lines is spread out and never too late`() throws {

@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// AI with several windows and profiles: one set of chats for each profile, work that goes on when a window closes or a
 /// tab moves, and nothing that gets from one profile into another.
@@ -26,7 +26,7 @@ extension AppTests {
 
         private func until(_ what: Comment, _ isTrue: () async -> Bool, at place: SourceLocation = #_sourceLocation) async throws
         {
-            try await SelancarTests.until(
+            try await NuaTests.until(
                 what, sees: { center.profileAIs.values.flatMap { $0.chats?.models.values.map(\.entries) ?? [] } }, at: place,
                 isTrue)
         }

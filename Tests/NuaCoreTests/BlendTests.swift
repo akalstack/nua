@@ -1,12 +1,12 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Themes that color the whole window, from one to five colors.
 @Suite struct BlendTests {
     @Test func `a theme colors the large areas, and the standard look does not`() {
-        for theme in ReadyTheme.allCases where theme != .selancar && theme != .graphite {
+        for theme in ReadyTheme.allCases where theme != .nua && theme != .graphite {
             for isDark in [false, true] {
                 let side = Side(isDark: isDark), palette = theme.palette
                 for role in [Palette.Role.chrome, .panel, .surface] {
@@ -16,7 +16,7 @@ import Testing
                 }
             }
         }
-        #expect(!Palette.selancar.isColored && Palette.selancar[.panelLayer] == Palette.selancar[.panel])
+        #expect(!Palette.nua.isColored && Palette.nua[.panelLayer] == Palette.nua[.panel])
     }
 
     @Test func `the gradient under a layer is what is seen of both`() {
@@ -56,7 +56,7 @@ import Testing
     }
 
     @Test func `the layers can be told apart from the frame`() {
-        for theme in ReadyTheme.allCases where theme != .selancar {
+        for theme in ReadyTheme.allCases where theme != .nua {
             for isDark in [false, true] {
                 let side = Side(isDark: isDark), palette = theme.palette
                 func light(_ role: Palette.Role) -> Double { SeenColor(palette[role][side]).lightness }
@@ -69,7 +69,7 @@ import Testing
     /// What has no shadow of its own: cards, the row below the pointer, the chosen tab, what the person said.
     @Test(arguments: [0, 0.25, 0.5, 0.75, 1])
     func `cards, rows and the chosen tab stand apart in every theme, with little color and with all of it`(amount: Double) {
-        for theme in ReadyTheme.allCases where theme != .selancar {
+        for theme in ReadyTheme.allCases where theme != .nua {
             let palette = theme.made(amount).palette
             for side in [Side(isDark: false), Side(isDark: true)] {
                 func step(_ role: Palette.Role, on ground: Palette.Role) -> Double {

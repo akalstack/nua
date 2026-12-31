@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SelancarCore
+@testable import NuaCore
 
 struct ChatTests {
     private let wave = URL(string: "https://example.com/wave")!

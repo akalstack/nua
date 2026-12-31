@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The Gallery in Settings, as a person uses it.
 extension AppTests {
@@ -16,10 +16,10 @@ extension AppTests {
 
         init() {
             Preferences.useScratch()
-            // Nothing of what Selancar brings along is added yet. What packages add is what these are about.
+            // Nothing of what Nua brings along is added yet. What packages add is what these are about.
             Preferences.save(false, "readyPrompts")
             // The pictures of a theme are files.
-            let folder = FileManager.default.temporaryDirectory.appending(path: "selancar-gallery-\(UUID().uuidString)")
+            let folder = FileManager.default.temporaryDirectory.appending(path: "nua-gallery-\(UUID().uuidString)")
             (shell, window) = testWindow(ai: .temporary(api: PretendAI.shared.api), folder: folder)
             shell.ai.set(.all)
         }
@@ -146,7 +146,7 @@ extension AppTests {
             shell.requestApp("Willow notes")
             #expect(
                 store.activePage?.url?.absoluteString
-                    == "https://github.com/akalstack/selancar/issues/new?title=App:%20Willow%20notes")
+                    == "https://github.com/akalstack/nua/issues/new?title=App:%20Willow%20notes")
             await shell.profile.end()
         }
 
@@ -307,7 +307,7 @@ extension AppTests {
 
         private var github: Package { get throws { try #require(shell.package("github")) } }
 
-        /// Its skills are among those that come with Selancar. Here the person has removed them.
+        /// Its skills are among those that come with Nua. Here the person has removed them.
         private func removeSkills(of package: Package) async throws {
             for id in package.skills { if let skill = shell.skill(ofGallery: id) { skills.remove(skill.id) } }
             try await until("they are gone") { package.skills.allSatisfy { shell.skill(ofGallery: $0) == nil } }

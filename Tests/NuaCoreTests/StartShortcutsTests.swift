@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Which pictures stand below the input of a new tab, and in which order.
 @Suite struct StartShortcutsTests {

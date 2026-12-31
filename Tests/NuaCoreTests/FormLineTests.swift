@@ -1,6 +1,6 @@
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 @Suite struct FormLineTests {
     private func line(_ state: FormLine.State, _ parts: [SendDraft.Part]? = nil, isPartial: Bool = false) -> FormLine {

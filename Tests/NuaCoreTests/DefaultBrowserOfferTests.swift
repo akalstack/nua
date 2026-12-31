@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The line about the default browser at the bottom of a new tab.
 struct DefaultBrowserOfferTests {
@@ -9,7 +9,7 @@ struct DefaultBrowserOfferTests {
     private let chrome = DefaultBrowserOffer.Earlier(name: "Chrome", id: "com.example.chrome")
     private func day(_ days: Double) -> Date { start.addingTimeInterval(days * 24 * 60 * 60) }
 
-    @Test func `it is only there while Selancar is not the default, and closed it stays away`() {
+    @Test func `it is only there while Nua is not the default, and closed it stays away`() {
         var offer = DefaultBrowserOffer()
         #expect(offer.line(isMine: false, isThere: true, at: start) == .offer)
         #expect(offer.line(isMine: true, isThere: true, at: start) == nil)
@@ -36,7 +36,7 @@ struct DefaultBrowserOfferTests {
         for isMine in [true, false] { #expect(offer.line(isMine: isMine, isThere: true, at: day(8)) == nil) }
     }
 
-    @Test func `it is the same after Selancar was closed`() throws {
+    @Test func `it is the same after Nua was closed`() throws {
         var offer = DefaultBrowserOffer()
         offer.begin(after: chrome, at: start)
         let again = try JSONDecoder().decode(DefaultBrowserOffer.self, from: JSONEncoder().encode(offer))

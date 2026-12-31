@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// What a question comes with: what is dragged into the chat, cards, favorite models, and what a restart brings back.
 extension AppTests {
@@ -85,12 +85,12 @@ extension AppTests {
             #expect(input.text == "Waves  are nice https://waves.example/a?b=1")
             #expect(drop { board.setString(String(repeating: "A long line\n", count: 60), forType: .string) })
             #expect(input.drafts.count == 1 && input.text.hasSuffix("b=1"))
-            let file = FileManager.default.temporaryDirectory.appending(path: "selancar-drop.txt")
+            let file = FileManager.default.temporaryDirectory.appending(path: "nua-drop.txt")
             try Data("Hello".utf8).write(to: file)
             defer { try? FileManager.default.removeItem(at: file) }
             #expect(drop { board.writeObjects([file as NSURL]) })
             try await until("the card of the file") { input.drafts.count == 2 }
-            #expect(input.drafts.last?.name == "selancar-drop.txt")
+            #expect(input.drafts.last?.name == "nua-drop.txt")
 
             // Beside the chat it is not ours.
             let away = PretendDrag(board, at: inWindow(CGPoint(x: 500, y: 400)), in: window)
@@ -142,7 +142,7 @@ extension AppTests {
             #expect(AIModels.name(of: choice(nil)) == "Claude" && AIModels.name(of: choice("default")) == "Claude")
             #expect(AIModels.name(of: choice("opus")) == "Claude · Opus")
             #expect(AIModels.name(of: choice("claude-haiku-4-5-20251001")) == "Claude · Haiku 4.5")
-            // What an older Selancar remembered is still read.
+            // What an older Nua remembered is still read.
             let old = Data(
                 #"{"id": "opus", "name": "Opus", "efforts": [], "fast": false, "readsPictures": true, "canAct": true}"#.utf8)
             #expect(try !JSONDecoder().decode(AISource.Model.self, from: old).isDefault)

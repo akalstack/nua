@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// The line at the bottom of the page, and what can be undone in it.

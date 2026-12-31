@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Where the developer tools stand, and what the rest of the window makes of a page that has them beside it.
 struct DeveloperToolsTests {
@@ -95,7 +95,7 @@ struct DeveloperToolsTests {
         #expect(page.onPage(CGPoint(x: 10, y: 290)) == CGPoint(x: 10, y: 10))
     }
 
-    @Test func `their keys and those of Selancar are told apart`() {
+    @Test func `their keys and those of Nua are told apart`() {
         #expect(Shortcut.ofDeveloperTools.contains(Shortcut("d", [.shift, .command])))
         // What closes the tab, opens one or closes the tools works everywhere.
         for keys in [Shortcut("w"), Shortcut("t"), Shortcut("l"), Shortcut("r"), Shortcut("i", [.option, .command])] {

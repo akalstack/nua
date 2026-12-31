@@ -1,6 +1,6 @@
 import AppKit
 
-@testable import Selancar
+@testable import Nua
 
 /// A pointer that takes the way of the real one: AppKit itself finds out what is below it, puts into the queue of the app who
 /// it came to and who it left, and the app hands that out. What is covered hears that the pointer came, and nothing after

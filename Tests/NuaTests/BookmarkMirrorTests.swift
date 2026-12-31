@@ -1,9 +1,9 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Has bookmarks as Chromium does, and can change them as an extension would.
 private final class MarkedEngine: BrowserEngine, BookmarkEngine {

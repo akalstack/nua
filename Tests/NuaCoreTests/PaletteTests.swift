@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 @Suite struct PaletteTests {
     private func problems(_ palette: Palette) -> [String] {
@@ -12,7 +12,7 @@ import Testing
         }
     }
 
-    @Test func `the standard look can be read`() { #expect(problems(.selancar) == []) }
+    @Test func `the standard look can be read`() { #expect(problems(.nua) == []) }
 
     @Test(arguments: ReadyTheme.allCases)
     func `every ready theme can be read`(theme: ReadyTheme) { #expect(problems(theme.palette) == []) }
@@ -32,8 +32,8 @@ import Testing
     /// Since 2026-12-24 every other theme colors the large areas, see BlendTests.
     @Test func `the dark side of the standard look is near black and the light side almost white`() {
         for role in [Palette.Role.chrome, .surface, .panel] {
-            #expect(Palette.selancar[role].dark.luminance < 0.005, "\(role)")
-            #expect(Palette.selancar[role].light.luminance > 0.8, "\(role)")
+            #expect(Palette.nua[role].dark.luminance < 0.005, "\(role)")
+            #expect(Palette.nua[role].light.luminance > 0.8, "\(role)")
         }
     }
 

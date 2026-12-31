@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// What is closed takes its memory with it. A closure that holds a window or a tab for good shows here.
 extension AppTests {
@@ -28,7 +28,7 @@ extension AppTests {
 
             /// Who holds what is left, as a tree next to the pictures. This failed once in 40 runs, and nothing said why.
             private func writeHolder() async {
-                guard let folder = ProcessInfo.processInfo.environment["SELANCAR_TEST_PICTURES"],
+                guard let folder = ProcessInfo.processInfo.environment["NUA_TEST_PICTURES"],
                     let address = items.last(where: { $0.object != nil })?.object.map({ Unmanaged.passUnretained($0).toOpaque() })
                 else { return }
                 let file = URL(filePath: folder).appending(path: "held.txt")

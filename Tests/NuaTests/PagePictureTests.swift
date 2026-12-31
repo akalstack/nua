@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 struct PagePictureTests {
     private func picture() throws -> CGImage {

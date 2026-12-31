@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct SkillItemTests {
     // MARK: Sites
@@ -58,7 +58,7 @@ struct SkillItemTests {
         #expect(rows.map(\.id) == ["6", "5", "4", "1", "2", "3"] && rows[3].heading == "All skills")
     }
 
-    @Test func `what Selancar offers by itself keeps to the page`() {
+    @Test func `what Nua offers by itself keeps to the page`() {
         #expect(SkillItem.offered(all, on: mail).map(\.id) == ["2", "1", "3"])
         #expect(SkillItem.offered(all, on: other).map(\.id) == ["1", "3"])
     }

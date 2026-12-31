@@ -1,8 +1,8 @@
 import Foundation
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     @Suite struct MoveToApplicationsTests {

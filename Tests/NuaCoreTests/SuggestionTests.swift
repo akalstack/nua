@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// What may leave the Mac before Return, and what comes back.
 struct SuggestionTests {

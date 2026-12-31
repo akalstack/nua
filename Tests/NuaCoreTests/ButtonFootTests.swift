@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The buttons at the foot of a card, from the narrowest panel to the full chat.
 struct ButtonFootTests {

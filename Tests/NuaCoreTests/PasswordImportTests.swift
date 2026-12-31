@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Everything here is made up. No test opens a real browser or the Keychain.
 struct PasswordImportTests {
@@ -63,7 +63,7 @@ struct PasswordImportTests {
 
     /// Chrome with the passwords of this Mac in one file, and those of a Google account in another.
     private func madeUpChromeWithAccount(mac: [(String, Data, Int64)], account: [(String, Data, Int64)]) throws -> URL {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "selancar-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appending(path: "nua-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for (file, rows) in [("Login Data", mac), ("Login Data For Account", account)] where !rows.isEmpty {
             let data = try Database(path: folder.appending(path: file).path)
@@ -150,7 +150,7 @@ struct PasswordImportTests {
     }
 
     private func madeUpChrome() throws -> URL {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "selancar-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appending(path: "nua-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let data = try Database(path: folder.appending(path: "Login Data").path)
         try data.run(

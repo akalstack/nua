@@ -1,8 +1,8 @@
 import AppKit
-import SelancarEngine
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 private final class SheetBlank: BlankPage, @MainActor SheetPage {
     var answers: [PageSheet.Answer] = []

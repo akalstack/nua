@@ -1,10 +1,10 @@
 import AppKit
 import PictureMaths
-import SelancarEngine
+import NuaEngine
 import Testing
 import os
 
-@testable import Selancar
+@testable import Nua
 
 /// Pages that are painted in this process, so that they are in the pictures of the window. Each has a color of its own and
 /// lines that wrap at the width of the page, as text does.
@@ -106,14 +106,14 @@ nonisolated struct Film {
     /// said about so few. There everything moves three times slower, and has to be as clean as elsewhere.
     static let slowness: Double = {
         // To see here what happens there.
-        if let wanted = ProcessInfo.processInfo.environment["SELANCAR_FILM_SLOWNESS"].flatMap(Double.init) { return wanted }
+        if let wanted = ProcessInfo.processInfo.environment["NUA_FILM_SLOWNESS"].flatMap(Double.init) { return wanted }
         var isVirtual: Int32 = 0, size = MemoryLayout<Int32>.size
         return sysctlbyname("kern.hv_vmm_present", &isVirtual, &size, nil, 0) == 0 && isVirtual != 0 ? 3 : 1
     }()
 
     /// For the one who waits for the tests, see `alive` in run.py. What a test prints comes much later.
     @MainActor private static func alive(_ what: String) {
-        guard let path = ProcessInfo.processInfo.environment["SELANCAR_TEST_ALIVE"] else { return }
+        guard let path = ProcessInfo.processInfo.environment["NUA_TEST_ALIVE"] else { return }
         if !FileManager.default.fileExists(atPath: path) { FileManager.default.createFile(atPath: path, contents: nil) }
         guard let file = FileHandle(forWritingAtPath: path) else { return }
         defer { try? file.close() }
@@ -294,7 +294,7 @@ nonisolated struct Film {
     /// The picture with the fault lies beside the logs, for the first thirty. The one of a failed test shows the window as it
     /// is afterwards.
     func keep(_ picture: Picture) {
-        guard let folder = ProcessInfo.processInfo.environment["SELANCAR_TEST_PICTURES"], let image = picture.image
+        guard let folder = ProcessInfo.processInfo.environment["NUA_TEST_PICTURES"], let image = picture.image
         else { return }
         let number = Self.kept.withLock { count in
             count += 1

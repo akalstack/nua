@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct TabPickerTests {
     private func tab(_ address: String, title: String? = nil, isPinned: Bool = false) -> BrowserTab {

@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The film of a Replay: what is seen at each moment of it, and the story beside it.
 struct FilmTests {

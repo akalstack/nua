@@ -1,12 +1,12 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaAI
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Your pages on the left, AI on the right: the button, the list of all tasks, a task beside a page, its live picture and
 /// its tabs.
@@ -28,7 +28,7 @@ extension AppTests {
 
         private func until(_ what: Comment, _ isTrue: () async -> Bool, at place: SourceLocation = #_sourceLocation) async throws
         {
-            try await SelancarTests.until(
+            try await NuaTests.until(
                 what, sees: { "\(shell.panel) \(shell.chats?.tasks ?? [])" }, at: place, isTrue)
         }
 

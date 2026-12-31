@@ -1,5 +1,5 @@
 import Foundation
-import SelancarCore
+import NuaCore
 
 /// The two local servers of Tools/demo: a pretend AI and the pages it works on. They end with the test run.
 final class PretendAI {

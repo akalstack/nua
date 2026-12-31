@@ -1,11 +1,11 @@
 import AppKit
 import PictureMaths
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Films of pages that WebKit draws in a process of its own. On a Mac that is busy with other tests it draws later than the
 /// window can wait for, so nothing runs beside them.

@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Which tabs stand in the player, and which video gets the floating window.
 struct MediaListTests {

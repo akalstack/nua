@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 @Suite struct TaskPagesTests {
     private let start = Date(timeIntervalSince1970: 1_000)

@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Smooth means that little happens on the main thread while something moves. How long that takes depends on how busy
 /// the Mac is, how much it is does not, so these count: views built again and surfaces laid out.

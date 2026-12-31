@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     @Suite struct ScrollBarsTests {

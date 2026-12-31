@@ -1,6 +1,6 @@
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 @Suite struct FrameCoversTests {
     private func open(_ frames: [String: FrameCovers.Frame]) -> [String] { FrameCovers.open(frames).sorted() }

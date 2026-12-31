@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Where a skill for certain sites does its work, in the order the plan says.
 struct SkillPlaceTests {

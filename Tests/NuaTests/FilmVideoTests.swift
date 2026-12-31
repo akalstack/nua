@@ -1,9 +1,9 @@
 import AVFoundation
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The film as it is drawn, and as it is saved. All pictures are made here, in plain colors, so a color says which one is
 /// seen.
@@ -56,7 +56,7 @@ extension AppTests {
                 / 16_000
         }
 
-        private func drawn(_ moment: SelancarCore.Film.Moment, _ reel: FilmReel, _ pictures: FilmPictures) throws -> CGImage {
+        private func drawn(_ moment: NuaCore.Film.Moment, _ reel: FilmReel, _ pictures: FilmPictures) throws -> CGImage {
             let stage = FilmStage(colors: colors),
                 context = try #require(
                     CGContext(

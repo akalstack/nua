@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SelancarCore
+@testable import NuaCore
 
 struct CommandSearchTests {
     private func titles(_ query: String, _ change: (inout CommandBar.Sources) -> Void = { _ in }) -> [String] {

@@ -1,7 +1,7 @@
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The step of setup with every AI.
 extension AppTests {

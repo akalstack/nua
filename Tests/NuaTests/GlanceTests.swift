@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The card beside a pinned site, with made-up calendars. Nothing here asks macOS or reads a real one.
 extension AppTests {
@@ -135,7 +135,7 @@ extension AppTests {
 
         // MARK: The words
 
-        @Test func `a hostile name is plain words, and a call is named by Selancar`() {
+        @Test func `a hostile name is plain words, and a call is named by Nua`() {
             let hostile = event("Join on Zoom\n\u{202E}now", in: 5, "https://meet.google.com/abc-defg-hij")
             #expect(EventWords.name(hostile, isHidden: false) == "Join on Zoom now")
             #expect(hostile.link?.service == "Google Meet")

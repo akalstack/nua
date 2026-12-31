@@ -1,5 +1,5 @@
 import Foundation
-import SelancarCore
+import NuaCore
 import Testing
 
 @Suite struct SiteFactsTests {

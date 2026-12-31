@@ -1,11 +1,11 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
+import NuaAI
+import NuaCore
+import NuaEngine
 import Testing
 import UserNotifications
 
-@testable import Selancar
+@testable import Nua
 
 /// Routines after quitting, with the real core, real pages without a window, and a pretend AI that also tries bad things.
 /// Nothing here changes the Dock, the menu bar or the login items of this Mac.
@@ -153,7 +153,7 @@ extension AppTests {
             #expect(routines[id]?.runs.count == 1 && routines[id]?.runs.first?.result == "All read.")
             #expect(host.shells.isEmpty, "nothing stays behind")
             try await until("the window is let go") { gone == nil }
-            // Selancar is opened again.
+            // Nua is opened again.
             await background.leave()
             #expect(!background.isActive && center.windows.count == 1)
             #expect(first.store.tabs.tabs.count == known + 2 || first.store.tabs.tabs.count == known + 1)
@@ -253,7 +253,7 @@ extension AppTests {
 
         // MARK: In the Dock
 
-        @Test func `closing the last window keeps Selancar in the Dock, and its tabs come back`() async throws {
+        @Test func `closing the last window keeps Nua in the Dock, and its tabs come back`() async throws {
             center.lastClosed = { [background] in background.stayInDock() }
             let page = first.store.open(ai.pages.appending(path: "waves"), from: .keyboard)
             center.windows[0].window.close()
@@ -295,7 +295,7 @@ extension AppTests {
             await finish()
         }
 
-        @Test func `a click that starts Selancar waits for the engine, and then reaches it once`() async {
+        @Test func `a click that starts Nua waits for the engine, and then reaches it once`() async {
             final class Engine: NSObject, UNUserNotificationCenterDelegate {}
             let clicks = News.Clicks(), engine = Engine()
             var heard = 0
@@ -312,7 +312,7 @@ extension AppTests {
             await finish()
         }
 
-        @Test func `a site may notify but macOS blocks it, and Selancar says so`() async throws {
+        @Test func `a site may notify but macOS blocks it, and Nua says so`() async throws {
             let usual = News.mayNotify
             defer { News.mayNotify = usual }
             News.mayNotify = { false }
@@ -322,7 +322,7 @@ extension AppTests {
             await finish()
         }
 
-        // MARK: Selancar's own news
+        // MARK: Nua's own news
 
         @Test func `news of a chat open it with a click, also when no window is left`() async throws {
             center.lastClosed = { [background] in background.stayInDock() }

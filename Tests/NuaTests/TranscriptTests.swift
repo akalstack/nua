@@ -1,8 +1,8 @@
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 struct TranscriptTests {
     private static func message(_ index: Int, _ author: Author, _ parts: [MessagePart], ending: Ending? = nil) -> CoreMessage {

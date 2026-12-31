@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// What a package remembers: what was wanted, what it added, and what goes with it.
 struct PackageShelfTests {

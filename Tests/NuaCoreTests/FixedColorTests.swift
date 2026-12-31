@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Nothing in the windows has a color or a symbol that a theme cannot change, except what means something.
 @Suite struct FixedColorTests {
@@ -21,7 +21,7 @@ import Testing
         "Reader/Readability.swift": "a library, and the number is the last sign of Unicode",
     ]
     private static let app = sourceFile().deletingLastPathComponent().deletingLastPathComponent()
-        .deletingLastPathComponent().appending(path: "Sources/Selancar")
+        .deletingLastPathComponent().appending(path: "Sources/Nua")
 
     private func lines(_ body: (_ file: String, _ number: Int, _ line: String) -> Void) throws {
         let files = try #require(FileManager.default.enumerator(at: Self.app, includingPropertiesForKeys: nil))
@@ -57,9 +57,9 @@ import Testing
     @Test func `every color of a surface comes from the theme, and black and white stay for what lies on the accent`() {
         // Their job is to be the same everywhere.
         let same: Set<Palette.Role> = [.shadow, .veil, .knobOff, .onAccent, .strongEdge, .floatingEdge, .iconTile]
-        for theme in ReadyTheme.allCases where theme != .selancar {
+        for theme in ReadyTheme.allCases where theme != .nua {
             for role in Palette.Role.allCases where !same.contains(role) {
-                let (own, standard) = (theme.palette[role], Palette.selancar[role])
+                let (own, standard) = (theme.palette[role], Palette.nua[role])
                 #expect(own.light != standard.light || own.dark != standard.dark, "\(theme.name): \(role)")
             }
         }

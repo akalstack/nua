@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Tabs AI opened close by themselves a day after their task was last used, and two pages lie side by side only after a click.
 extension AppTests {

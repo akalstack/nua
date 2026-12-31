@@ -1,11 +1,11 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 import WebKit
 
-@testable import Selancar
+@testable import Nua
 
 /// A click on a task always opens its chat, whatever is in view. The table is in docs/PLAN.md under "Tasks".
 extension AppTests {

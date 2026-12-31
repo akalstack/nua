@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct PlaybackTests {
     private func file(_ sites: String, format: Int = 1, number: Int = 5) -> Data {

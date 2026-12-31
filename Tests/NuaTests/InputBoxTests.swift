@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The text of the input stays in its box, however long it is, and the keys for a new line.
 extension AppTests {

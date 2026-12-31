@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 import UniformTypeIdentifiers
 
-@testable import Selancar
+@testable import Nua
 
 /// Has made-up passwords and passkeys, one of the passwords cannot be read.
 private final class PretendKeeper: PasswordEngine, PasskeyEngine {
@@ -139,7 +139,7 @@ extension AppTests {
             return moving
         }
 
-        private var file: URL { FileManager.default.temporaryDirectory.appending(path: "selancar-\(UUID().uuidString).json") }
+        private var file: URL { FileManager.default.temporaryDirectory.appending(path: "nua-\(UUID().uuidString).json") }
 
         @Test func `a file for Bitwarden needs a password typed twice, and names what could not be read`() async throws {
             let file = file

@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 final class PretendExtensions: ExtensionEngine {
     var extensionEvent: (ExtensionEvent) -> Void = { _ in }

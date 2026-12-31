@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// The ring shows where the keyboard is, for who uses it.

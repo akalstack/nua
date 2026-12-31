@@ -1,9 +1,9 @@
 import Foundation
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 private final class SharedEngine: BrowserEngine {
     func makePage() -> any PageEngine { BlankPage() }

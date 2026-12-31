@@ -1,9 +1,9 @@
 import AppKit
 import Observation
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// Some people keep hundreds of tabs. What they do most has to stay quick for them too.

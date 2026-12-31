@@ -1,11 +1,11 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaAI
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Skills as a person meets them: found by "/", used by the person or by AI, made, changed and brought from elsewhere.
 extension AppTests {
@@ -27,7 +27,7 @@ extension AppTests {
 
         private func until(_ what: Comment, _ isTrue: () async -> Bool, at place: SourceLocation = #_sourceLocation) async throws
         {
-            try await SelancarTests.until(
+            try await NuaTests.until(
                 what, sees: { (shell.chat?.entries.suffix(4).map(\.content) ?? [], shell.skills?.problem ?? "") }, at: place,
                 isTrue)
         }
@@ -408,7 +408,7 @@ extension AppTests {
             #expect(Preferences.store.data(forKey: "promptsBefore") != nil)
             #expect(Set(skills.all.map(\.skill.text)).isSuperset(of: old.map(\.text)))
             #expect(skills.all.first { $0.skill.text == "Write the week." }?.skill.sites == ["github.com"])
-            // Selancar stopped before it could forget the old ones.
+            // Nua stopped before it could forget the old ones.
             Preferences.save(old, "prompts")
             let count = skills.all.count
             await skills.begin(try #require(shell.center?.shared.core))

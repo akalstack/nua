@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Every letter is half as wide as its size, so distances can be counted.
 private struct PlainRuler: FormulaPicture.Ruler {

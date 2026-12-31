@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// A hand moves the edge of the sidebar, of the panel or between two pages. The pane follows it, the page stands still and
 /// is not laid out, and when the hand lets go it changes once.

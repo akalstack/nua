@@ -1,7 +1,7 @@
 import CoreGraphics
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Shift and the wheel of a mouse, from one profile to the next.
 struct WheelStepsTests {

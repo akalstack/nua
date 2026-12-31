@@ -1,6 +1,6 @@
 import Foundation
 import CoreGraphics
-import SelancarCore
+import NuaCore
 import Testing
 
 @Suite struct ExtensionTests {

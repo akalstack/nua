@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 @Suite struct ReaderLookTests {
     @Test func `the size of the text ends at both sides`() {
@@ -21,9 +21,9 @@ import Testing
     @Test func `warm paper is the same in every theme`() {
         var look = ReaderLook()
         look.colors = .paper
-        #expect(look.values(.selancar) == look.values(ReadyTheme.allCases[1].palette))
+        #expect(look.values(.nua) == look.values(ReadyTheme.allCases[1].palette))
         look.colors = .theme
-        #expect(look.values(.selancar) != look.values(ReadyTheme.allCases[1].palette))
+        #expect(look.values(.nua) != look.values(ReadyTheme.allCases[1].palette))
     }
 
     @Test func `always use it here is for one host`() throws {

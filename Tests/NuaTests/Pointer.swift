@@ -1,6 +1,6 @@
 import AppKit
 
-@testable import Selancar
+@testable import Nua
 
 /// A pointer for tests. It does what macOS does: every tracking area it is over hears of it, also one that something else
 /// covers, and SwiftUI finds it in the same place when it asks the window. What is hidden hears nothing, not even that the

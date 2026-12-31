@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Diagrams between the words of an answer, and over the whole window.
 extension AppTests {

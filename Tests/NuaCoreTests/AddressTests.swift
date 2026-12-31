@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SelancarCore
+@testable import NuaCore
 
 struct AddressTests {
     @Test(arguments: [
@@ -21,7 +21,7 @@ struct AddressTests {
     }
 
     @Test(arguments: [
-        "selancar", "what is surfing", "example.com is down", "3.14", "a@b.com", "javascript:alert(1)",
+        "surfing", "what is surfing", "example.com is down", "3.14", "a@b.com", "javascript:alert(1)",
         "data:text/html,hi", "mailto:a@b.com", "https://", "foo..com", "-a.com", "example.com:99999",
         "256.1.1.1", "c++", "note:to self", "?", "/",
     ])
@@ -134,8 +134,8 @@ struct CommandBarTests {
             let chosen = chosen ?? rows.home(kind)
             return rows.indices.map { rows.keys(of: $0, now: kind, chosen: chosen) }
         }
-        #expect(keys("selancar", now: .search) == ["↩", "Tab"])
-        #expect(keys("selancar", now: .ask) == ["Tab", "↩"])
+        #expect(keys("surfing", now: .search) == ["↩", "Tab"])
+        #expect(keys("surfing", now: .ask) == ["Tab", "↩"])
         #expect(keys("example.com", now: .open) == ["↩", "Tab", "⇧Tab"])
         #expect(keys("example.com", now: .search) == ["⇧Tab", "↩", "Tab"])
         // The arrow keys are on another row. Tab still counts from where the text goes.

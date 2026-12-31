@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// Small windows, lists and cards are as high as what they show, and what does not fit runs out softly.
@@ -135,7 +135,7 @@ extension AppTests {
                 // Sideways, as a table.
                 "ChartBox.swift",
             ]
-            let sources = sourceFile().deletingLastPathComponent().appending(path: "../../Sources/Selancar")
+            let sources = sourceFile().deletingLastPathComponent().appending(path: "../../Sources/Nua")
                 .standardized
             let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
             for case let file as URL in files where file.pathExtension == "swift" && !own.contains(file.lastPathComponent) {

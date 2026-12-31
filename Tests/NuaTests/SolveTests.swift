@@ -1,11 +1,11 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaAI
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Tests with which a site wants to know that a person is there. All of them are made up and come from this Mac.
 extension AppTests {

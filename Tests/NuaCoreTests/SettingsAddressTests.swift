@@ -1,5 +1,5 @@
 import Foundation
-import SelancarCore
+import NuaCore
 import Testing
 
 struct SettingsAddressTests {
@@ -22,7 +22,7 @@ struct SettingsAddressTests {
         ("chrome://settings/searchEngines", SettingsPlace.search), ("chrome://settings/clearBrowserData", .privacy),
         ("chrome://settings/downloads", .downloads), ("chrome://extensions/?id=abc", .extensions),
         ("chrome://password-manager/passwords", .passwords),
-    ]) func `what Selancar does itself is found in its own Settings`(address: String, place: SettingsPlace) {
+    ]) func `what Nua does itself is found in its own Settings`(address: String, place: SettingsPlace) {
         #expect(EngineSettingsAddress.place(in: URL(string: address)) == place)
     }
 

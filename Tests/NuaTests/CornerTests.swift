@@ -1,11 +1,11 @@
 import AppKit
-import SelancarAssistant
-import SelancarCore
-import SelancarEngine
+import NuaAssistant
+import NuaCore
+import NuaEngine
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// Where the buttons in the corners really are, as an assistive app finds them.

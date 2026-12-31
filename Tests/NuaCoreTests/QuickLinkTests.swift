@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct QuickLinkTests {
     private let now = Date(timeIntervalSince1970: 1_798_113_600)  // 24 December 2026, 12:00 UTC

@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// A look at a link over the page it is on. With real pages: `scripts/check-engine.sh chromium --parts peek`.

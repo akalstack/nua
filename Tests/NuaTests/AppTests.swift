@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 import os
 
-@testable import Selancar
+@testable import Nua
 
 /// Tests with a real window. They share the screen, the settings and the pretend AI, so only one runs at a time.
 ///
@@ -69,7 +69,7 @@ private func stuckWork(_ place: SourceLocation) async -> String {
     for kind in kinds { Task.detached(priority: kind) { answers.withLock { $0 += 1 } } }
     try? await Task.sleep(for: .seconds(2))
     guard answers.withLock({ $0 }) < kinds.count else { return "" }
-    if let folder = ProcessInfo.processInfo.environment["SELANCAR_TEST_PICTURES"] {
+    if let folder = ProcessInfo.processInfo.environment["NUA_TEST_PICTURES"] {
         let look = Process(), file = "\(place.fileName)-\(place.line)-threads.txt"
         look.executableURL = URL(filePath: "/usr/bin/sample")
         look.arguments = ["\(getpid())", "1", "-file", URL(filePath: folder).appending(path: file).path]
@@ -136,7 +136,7 @@ extension NSWindow {
     private static func isMoving(_ layer: CALayer) -> Bool {
         let now = CACurrentMediaTime()
         return layer.animationKeys()?.contains { key in
-            guard key.hasPrefix("selancar."), let movement = layer.animation(forKey: key) else { return false }
+            guard key.hasPrefix("nua."), let movement = layer.animation(forKey: key) else { return false }
             return movement.beginTime == 0 || now < movement.beginTime + movement.duration
         } == true || layer.sublayers?.contains(where: isMoving) == true
     }
@@ -194,7 +194,7 @@ extension Trait where Self == IssueHandlingTrait {
 }
 
 private func takePicture(of issue: Issue) {
-    guard let folder = ProcessInfo.processInfo.environment["SELANCAR_TEST_PICTURES"], let place = issue.sourceLocation,
+    guard let folder = ProcessInfo.processInfo.environment["NUA_TEST_PICTURES"], let place = issue.sourceLocation,
         let view = NSApp?.windows.filter(\.isVisible).max(by: { $0.frame.width < $1.frame.width })?.contentView,
         let picture = view.bitmapImageRepForCachingDisplay(in: view.bounds)
     else { return }

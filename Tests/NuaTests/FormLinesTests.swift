@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The card for several forms: what it asks, how it changes, and what stays in the chat.
 struct FormTranscriptTests {

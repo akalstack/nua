@@ -1,9 +1,9 @@
 import Foundation
-import SelancarCore
+import NuaCore
 import Testing
-import SelancarAI
+import NuaAI
 
-@testable import Selancar
+@testable import Nua
 
 /// Connecting other AI apps: what changes in their settings, and that it can be taken out again.
 struct OtherAppsTests {

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The order of the one list of tasks, and what the AI button says about it.
 struct TaskBoardTests {

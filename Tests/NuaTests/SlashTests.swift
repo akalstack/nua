@@ -1,13 +1,13 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaAI
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
-/// The commands of Selancar behind "/" in the input of a chat.
+/// The commands of Nua behind "/" in the input of a chat.
 extension AppTests {
     @Suite struct SlashTests {
         private let shell: ShellModel

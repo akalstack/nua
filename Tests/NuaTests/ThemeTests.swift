@@ -1,17 +1,17 @@
 import AppKit
 import ImageIO
-import SelancarCore
+import NuaCore
 import SwiftUI
 import os
 import Testing
 import UniformTypeIdentifiers
 
-@testable import Selancar
+@testable import Nua
 
 /// A theme for each profile, and a new tab people make their own.
 extension AppTests {
     @Suite struct ThemeTests {
-        private let folder = FileManager.default.temporaryDirectory.appending(path: "selancar-looks-\(UUID().uuidString)")
+        private let folder = FileManager.default.temporaryDirectory.appending(path: "nua-looks-\(UUID().uuidString)")
 
         // MARK: Changing
 
@@ -118,7 +118,7 @@ extension AppTests {
 
         @Test func `the usual colors give the usual icon`() throws {
             let real = try #require(AppIconDrawing.image(nil, side: 256))
-            let image = try #require(AppIconDrawing.image(.selancar, side: 256))
+            let image = try #require(AppIconDrawing.image(.nua, side: 256))
             for place in [(128, 40), (60, 200), (100, 150), (140, 90), (200, 128)] {
                 let (one, other) = (try #require(shade(real, place)), try #require(shade(image, place)))
                 #expect(abs(one.red - other.red) + abs(one.green - other.green) + abs(one.blue - other.blue) < 0.12, "\(place)")
@@ -149,9 +149,9 @@ extension AppTests {
             let (first, one) = testWindow(), (second, two) = testWindow()
             defer { [one, two].forEach { $0.close() } }
             first.space.look.change { $0.colors = .ready(.forest) }
-            #expect(first.space.look.palette == ReadyTheme.forest.palette && second.space.look.palette == .selancar)
+            #expect(first.space.look.palette == ReadyTheme.forest.palette && second.space.look.palette == .nua)
             #expect(one.stage.liveColors.palette == ReadyTheme.forest.palette)
-            #expect(two.stage.liveColors.palette == .selancar)
+            #expect(two.stage.liveColors.palette == .nua)
             #expect(Theme.accent.cg(in: one.stage) != Theme.accent.cg(in: two.stage))
         }
 
@@ -197,11 +197,11 @@ extension AppTests {
             shell.perform(.standardLook, from: .keyboard)
             surface.updateLayer()
             #expect(surface.layer?.cornerRadius == 10 && window.stage.liveColors.style == .standard)
-            #expect(shell.space.look.palette == .selancar && !shell.isAvailable(.standardLook))
+            #expect(shell.space.look.palette == .nua && !shell.isAvailable(.standardLook))
         }
 
         @Test func `text that was made before follows the theme`() {
-            let live = LiveColors(.selancar), color = Theme.ink.ns(live)
+            let live = LiveColors(.nua), color = Theme.ink.ns(live)
             func hex() -> UInt32? { color.usingColorSpace(.sRGB).flatMap { Shade($0.cgColor)?.hex } }
             NSAppearance(named: .aqua)?.performAsCurrentDrawingAppearance {
                 let before = hex()
@@ -316,7 +316,7 @@ extension AppTests {
                         provider: $0, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
                 })
             let added = try shelf.add(noise).picture
-            for theme in [ReadyTheme.selancar, .copper, .violet] {
+            for theme in [ReadyTheme.nua, .copper, .violet] {
                 for side in [Side(isDark: false), Side(isDark: true)] {
                     let ready = try #require(await shelf.load(added.file, side: 200, for: theme.palette, at: place, side))
                     // What is left needs no veil any more, or hardly any.
@@ -433,7 +433,7 @@ extension AppTests {
             #expect(look.look == before)
             await shell.wear(theme)
             shell.perform(.standardLook, from: .keyboard)
-            #expect(look.palette == .selancar && look.style == .standard && look.look.pictures.isEmpty && look.look.figure == nil)
+            #expect(look.palette == .nua && look.style == .standard && look.look.pictures.isEmpty && look.look.figure == nil)
         }
 
         @Test func `a theme goes to somebody else as a file, with pictures made anew`() async throws {

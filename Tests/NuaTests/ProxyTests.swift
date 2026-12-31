@@ -1,10 +1,10 @@
 import Foundation
 import Network
-import SelancarAI
-import SelancarEngine
+import NuaAI
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 private final class LedEngine: BrowserEngine {
     var delegate: (any BrowserEngineDelegate)?

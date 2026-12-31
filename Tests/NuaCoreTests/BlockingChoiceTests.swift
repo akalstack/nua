@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct BlockingChoiceTests {
     private func page(_ text: String) throws -> URL { try #require(URL(string: text)) }

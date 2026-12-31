@@ -1,10 +1,10 @@
 import AppKit
 import PictureMaths
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// Every movement of the window, judged by pictures of it. They are taken as quickly as the Mac can, so nothing else runs
 /// beside these.
@@ -125,7 +125,7 @@ extension AppTests {
             func onTheirWay() -> Set<ObjectIdentifier> {
                 Set(
                     window.stage.subviews.filter {
-                        $0.layer?.animationKeys()?.contains { $0.hasPrefix("selancar.") } == true
+                        $0.layer?.animationKeys()?.contains { $0.hasPrefix("nua.") } == true
                     }.map(ObjectIdentifier.init))
             }
             for move in Move.allCases {

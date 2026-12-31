@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// A tab dropped on another tab in the list, with the mouse in the real window.
 extension AppTests {

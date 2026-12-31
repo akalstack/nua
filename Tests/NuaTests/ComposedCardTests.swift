@@ -1,9 +1,9 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 struct ComposedCardTests {
     private static func card(_ words: String, changes: UInt32 = 0, gone: Bool = false, answer: String? = nil) -> MadeCard {

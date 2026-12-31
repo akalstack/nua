@@ -1,11 +1,11 @@
 import AppKit
 import CryptoKit
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The Gallery's list from an address, played on this Mac: a folder with a server, signed with a key made for the test.
 extension AppTests {
@@ -167,7 +167,7 @@ extension AppTests {
 
         // MARK: Themes
 
-        /// A theme with one picture, as Selancar saves it, beside the list.
+        /// A theme with one picture, as Nua saves it, beside the list.
         private func theme(_ version: Int, name: String = "Slow Tide", color: UInt32 = 0x1F7F8C, needs app: String = "") throws
             -> [String: Any]
         {

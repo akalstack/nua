@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The cards that ask, from the narrowest panel to the full chat: where their words and buttons stand, and what is the next
 /// thing to do.

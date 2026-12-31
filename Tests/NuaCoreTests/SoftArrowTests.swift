@@ -1,7 +1,7 @@
 import CoreGraphics
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The pointer of AI, wherever it is drawn.
 struct SoftArrowTests {

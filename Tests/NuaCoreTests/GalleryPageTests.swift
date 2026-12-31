@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// What the Gallery's page is made of: its addresses, whose icon stands where, and which pictures are let in.
 struct GalleryPageTests {

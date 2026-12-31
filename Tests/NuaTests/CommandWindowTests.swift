@@ -1,9 +1,9 @@
 import AppKit
-import SelancarCore
-import SelancarWebKit
+import NuaCore
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The window for commands, and where the eye is led after Return.
 extension AppTests {

@@ -1,8 +1,8 @@
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     /// Tabs on top: the first row of the window, and the open one is a part of the sheet below it.
@@ -245,7 +245,7 @@ extension AppTests {
             if ground == .coloredTheme { shell.space.look.change { $0.colors = .ready(.violet) } }
             defer {
                 shell.look.setTakesPageColor(true)
-                shell.space.look.change { $0.colors = .ready(.selancar) }
+                shell.space.look.change { $0.colors = .ready(.nua) }
             }
             let ids = [await page("reef"), await page("bay"), await page("dune")]
             var joined = 0

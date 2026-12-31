@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct MovingInTests {
     private func offer(_ path: String, isReadOnly: Bool = false, installed: [String: String] = [:], isTaken: Bool = false)

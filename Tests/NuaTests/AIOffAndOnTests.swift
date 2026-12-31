@@ -1,10 +1,10 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarWebKit
+import NuaAI
+import NuaCore
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The person turns AI off and on again. Every chat is still there with its words, and AI's tabs are still its own.
 extension AppTests {

@@ -1,8 +1,8 @@
 import Foundation
-import SelancarAI
+import NuaAI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The command `nua`: its link, and who may use it with the person's sign-ins.
 @MainActor
@@ -43,7 +43,7 @@ struct TerminalAccessTests {
         #expect(try String(contentsOf: access.link, encoding: .utf8) == "mine")
     }
 
-    @Test func `a link to a Selancar that lay elsewhere is put right`() throws {
+    @Test func `a link to a Nua that lay elsewhere is put right`() throws {
         defer { try? files.removeItem(at: home) }
         let access = TerminalAccess(home: home, script: try script())
         try files.createDirectory(at: access.folder, withIntermediateDirectories: true)
@@ -94,7 +94,7 @@ struct TerminalAccessTests {
         #expect(who(["/Applications/Terminal"], command: "/tmp/other") == .unknown)
     }
 
-    @Test func `what Selancar started itself does not get in this way`() {
+    @Test func `what Nua started itself does not get in this way`() {
         #expect(who(["/bin/sh", "/opt/agent", "/Nua"], own: 13) == .ours)
     }
 }

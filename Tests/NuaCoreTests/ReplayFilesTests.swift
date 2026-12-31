@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// The pictures of what AI did: apart for each profile, gone after two weeks, at a size, and with their chat.
 struct ReplayFilesTests {

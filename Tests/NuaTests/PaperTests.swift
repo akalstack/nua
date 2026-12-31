@@ -1,9 +1,9 @@
 import AppKit
-import SelancarAI
-import SelancarEngine
+import NuaAI
+import NuaEngine
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// A PDF, read page by page.
 @MainActor struct PaperTests {

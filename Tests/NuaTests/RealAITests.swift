@@ -1,11 +1,11 @@
 import AppKit
-import SelancarAI
-import SelancarCore
-import SelancarEngine
-import SelancarWebKit
+import NuaAI
+import NuaCore
+import NuaEngine
+import NuaWebKit
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// The whole way: the window, real pages, the core with its gate, and a pretend AI that asks for good and bad things.
 extension AppTests {
@@ -22,12 +22,12 @@ extension AppTests {
         // MARK: Helpers
 
         private var chat: ChatModel { shell.chat! }
-        private var core: Selancar.CoreChats { shell.chats!.core! }
+        private var core: Nua.CoreChats { shell.chats!.core! }
 
         private func until(
             _ what: Comment, seconds: Double = 12, _ isTrue: () async -> Bool, at place: SourceLocation = #_sourceLocation
         ) async throws {
-            try await SelancarTests.until(
+            try await NuaTests.until(
                 what, seconds: seconds, sees: { shell.chat?.entries.suffix(3).map(\.content) ?? [] }, at: place, isTrue)
         }
 
@@ -151,7 +151,7 @@ extension AppTests {
             shell.ask("Remember this")
             try await done()
             let folder = FileManager.default.temporaryDirectory
-            #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).contains { $0.hasPrefix("selancar-ai-") })
+            #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).contains { $0.hasPrefix("nua-ai-") })
             let id = core.core(chat.id)!
             let stored = try await shell.center!.engine!.chat(chat: id)
             #expect(stored.messages.count == 2)
@@ -545,7 +545,7 @@ extension AppTests {
             await finish()
         }
 
-        // MARK: Selancar itself
+        // MARK: Nua itself
 
         @Test func `it changes a setting and takes it back`() async throws {
             shell.look.set(Appearance.light)

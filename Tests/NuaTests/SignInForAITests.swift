@@ -1,9 +1,9 @@
 import Foundation
-import SelancarAI
-import SelancarCore
+import NuaAI
+import NuaCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// What the person allowed for signing in, and for how long. No Keychain and no Touch ID.
 @MainActor struct SignInForAITests {
@@ -93,7 +93,7 @@ import Testing
         #expect(permissions.always.map(\.site) == [mine.site])
     }
 
-    // MARK: The part of the Keychain that only Selancar can write into
+    // MARK: The part of the Keychain that only Nua can write into
 
     @Test func `without such a place nothing is kept for longer than a task`() {
         let permissions = SignInForAI(keys: nil)

@@ -1,9 +1,9 @@
 import CryptoKit
 import Foundation
-import SelancarLanguage
+import NuaLanguage
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 /// Everything here is made up. No test opens a real browser or the Keychain.
 struct SignInImportTests {
@@ -12,7 +12,7 @@ struct SignInImportTests {
     private let key = ChromiumKey(secret: Data("made-up".utf8))
 
     init() throws {
-        folder = FileManager.default.temporaryDirectory.appending(path: "selancar-\(UUID().uuidString)")
+        folder = FileManager.default.temporaryDirectory.appending(path: "nua-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     }
 

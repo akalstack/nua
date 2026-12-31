@@ -1,10 +1,10 @@
 import AppKit
-import SelancarCore
-import SelancarEngine
+import NuaCore
+import NuaEngine
 import SwiftUI
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 /// From one thing to the next: what shows for one tab, field, chat or notice never travels to where it shows for another.
 /// Judged by pictures, because SwiftUI tells nobody where something is on its way.
