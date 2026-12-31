@@ -8,21 +8,17 @@ struct ImportCard: View {
     let close: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title).words(17, .semibold).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-            Text(BringRows.detail(model)).words(13).foregroundStyle(Theme.quiet).lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 4).padding(.bottom, 14)
-            BringRows(model: model, limit: 400)
-            if model.isWorking {
-                Text(say("You can close this. The import goes on, and Nua tells you when it is done.")).words(12)
-                    .foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+        CardOverPage(title: title, detail: BringRows.detail(model), width: 480) {
+            VStack(alignment: .leading, spacing: 0) {
+                BringRows(model: model, limit: 400)
+                if model.isWorking {
+                    Text(say("You can close this. The import goes on, and Nua tells you when it is done.")).words(12)
+                        .foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                }
             }
-            HStack(spacing: 8) { buttons }.padding(.top, 16)
+        } buttons: {
+            buttons
         }
-        .padding(22)
-        .frame(width: 480)
-        .background(Theme.surface)
-        .buttonStyle(.quiet).tint(Theme.accent)
     }
 
     private var title: String {
@@ -35,15 +31,17 @@ struct ImportCard: View {
             if model.canGoOn { Button(say("Import Another Profile")) { model.another() } }
             Spacer(minLength: 0)
             if model.canOpenGoal {
-                Button(say("Open \(model.goalName)")) {
+                Button(say("Open \(BringRows.short(model.goalName))")) {
                     close()
                     model.openGoal()
                 }
             }
             Button(say("Done"), action: close).buttonStyle(.main).keyboardShortcut(.defaultAction)
-            // Escape as well.
-            Button("", action: close).keyboardShortcut(.cancelAction).frame(width: 0, height: 0).opacity(0)
-                .accessibilityHidden(true)
+                // Escape as well. It lies behind, or it would take room at the edge.
+                .background {
+                    Button("", action: close).keyboardShortcut(.cancelAction).frame(width: 0, height: 0).opacity(0)
+                        .accessibilityHidden(true)
+                }
         } else {
             Spacer(minLength: 0)
             Button(model.isWorking ? say("Close") : say("Cancel"), action: close).keyboardShortcut(.cancelAction)
@@ -58,32 +56,37 @@ struct BringRows: View {
     let model: BringModel
     /// Nil fills the room there is.
     var limit: CGFloat?
+    /// Waits until the list has its size.
+    @State private var resting: Task<Void, Never>?
+    @State private var shown: InstalledBrowser.ID?
+
+    /// Where the list goes for a browser. Its row has the same name without this, and would be found first.
+    private struct Place: Hashable {
+        /// Nil is the beginning, with the heading above the first one.
+        var browser: InstalledBrowser.ID?
+    }
+
+    private nonisolated struct Room: Equatable {
+        var content: CGFloat = 0
+        var seen: CGFloat = 0
+        var browser: InstalledBrowser.ID?
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            FadingScroll(upTo: limit) {
-                VStack(alignment: .leading, spacing: 6) {
-                    if model.importer.outcomes.isEmpty {
-                        if model.showsGoal { side(say("From")) }
-                        SetupChoices {
-                            ForEach(model.browsers) { browser in
-                                SetupChoice(title: browser.name, isChosen: browser == model.browser, height: 42) {
-                                    withAnimation(model.shell.motion.morph(.setupStep)) { model.choose(browser) }
-                                } icon: {
-                                    Image(nsImage: browser.icon).resizable().frame(width: 24, height: 24)
-                                } more: {
-                                    more(browser)
-                                }
-                            }
-                        }
-                        if case .problem(let text) = model.importer.state { warning(text) }
-                    } else {
-                        ForEach(model.importer.outcomes, id: \.kind) {
-                            OutcomeRow(model: model, kind: $0.kind, outcome: $0.outcome)
-                        }
-                        if let refusal = model.refusal { warning(refusal) }
+            ScrollViewReader { scroll in
+                // How it went is short, and is seen as a whole wherever there is room.
+                FadingScroll(upTo: isChoosing ? limit : limit.map { _ in .infinity }) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if isChoosing { from } else { outcomes }
+                        if model.importer.leftover != nil { leftover }
                     }
-                    if model.importer.leftover != nil { leftover }
+                    .onGeometryChange(for: Room.self) { [id = isChoosing ? model.browser?.id : nil] content in
+                        Room(
+                            content: content.size.height, seen: content.bounds(of: .scrollView)?.height ?? 0, browser: id)
+                    } action: {
+                        reveal($0, scroll)
+                    }
                 }
             }
             if model.showsGoal, model.importer.outcomes.isEmpty { goal.padding(.top, 10) }
@@ -93,23 +96,91 @@ struct BringRows: View {
         }
     }
 
+    private var isChoosing: Bool { model.importer.outcomes.isEmpty }
+
+    /// Opens a browser far down in a long list where it can be seen. Not before the card has grown: mostly all of it fits.
+    private func reveal(_ room: Room, _ scroll: ScrollViewProxy) {
+        resting?.cancel()
+        guard room.browser != shown else { return }
+        resting = Task {
+            try? await Task.sleep(for: .milliseconds(80))
+            guard !Task.isCancelled else { return }
+            shown = room.browser
+            guard let id = room.browser, room.content > room.seen + 1 else { return }
+            withAnimation(model.shell.motion.morph(.setupStep)) {
+                scroll.scrollTo(Place(browser: id == model.browsers.first?.id ? nil : id), anchor: .top)
+            }
+        }
+    }
+
+    @ViewBuilder private var from: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if model.showsGoal { side(say("From")) }
+            SetupChoices {
+                if model.browsers.isEmpty {
+                    note(say("No other browser was found on this Mac. You can choose a file that one has saved."))
+                        .padding(.horizontal, 13).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                ForEach(model.browsers) { browser in
+                    SetupChoice(title: browser.name, isChosen: browser == model.browser, height: 42) {
+                        withAnimation(model.shell.motion.morph(.setupStep)) { model.choose(browser) }
+                    } icon: {
+                        Image(nsImage: browser.icon).resizable().frame(width: 24, height: 24)
+                    } more: {
+                        more(browser)
+                    }
+                    // A little above it, so its first line is not in the soft edge.
+                    .overlay(alignment: .top) {
+                        Color.clear.frame(height: 1).alignmentGuide(.top) { _ in 20 }.id(
+                            Place(browser: browser.id))
+                    }
+                }
+            }
+            if case .problem(let text) = model.importer.state { warning(text) }
+        }
+        .id(Place())
+        .transition(Self.appearing)
+    }
+
+    @ViewBuilder private var outcomes: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 0) {
+                ForEach(model.importer.outcomes, id: \.kind) {
+                    OutcomeRow(model: model, kind: $0.kind, outcome: $0.outcome)
+                }
+            }
+            // As in `SetupChoices`, the first line would lie on the edge.
+            .padding(.top, -1).clipShape(Rounded(Theme.cardRadius)).card()
+            if let refusal = model.refusal { warning(refusal) }
+        }
+        .transition(Self.appearing)
+    }
+
+    /// Takes the place at once and fades in.
+    private static var appearing: AnyTransition { .asymmetric(insertion: .opacity, removal: .identity) }
+
     static func title(_ model: BringModel) -> String {
-        model.hasImported ? say("Your things are here") : say("Bring your things")
+        guard model.hasImported else { return say("Bring your things") }
+        return model.importer.broughtSomething ? say("Your things are here") : say("Nothing new came over")
     }
 
     static func detail(_ model: BringModel) -> String {
-        model.hasImported
-            ? say("Everything stays on this Mac.")
-            : say("From another browser on this Mac. Nothing is changed there, and nothing leaves your Mac.")
+        guard model.hasImported else {
+            return say("From another browser on this Mac. Nothing is changed there, and nothing leaves your Mac.")
+        }
+        return model.importer.broughtSomething
+            ? say("Everything stays on this Mac.") : say("What you have here stayed as it was.")
     }
+
+    /// A name in a button, which has little room, or in a menu, which would push everything else out of the card.
+    static func short(_ name: String, most: Int = 24) -> String { name.count > most ? name.prefix(most - 1) + "…" : name }
 
     /// What the main button does now.
     static func button(_ model: BringModel) -> String {
         if model.isWorking { return say("Importing…") }
         if model.needsFile || model.browser == nil { return say("Choose File…") }
         guard model.showsGoal else { return say("Import") }
-        let name = model.goalName
-        return say("Import to \(name.count > 24 ? name.prefix(23) + "…" : name)")
+        return say("Import to \(short(model.goalName))")
     }
 
     static func importing(_ model: BringModel) -> String { say("Importing to \(model.goalName)") }
@@ -127,13 +198,15 @@ struct BringRows: View {
                 ChoiceMenu(say("To"), selection: Binding(get: { model.goal }, set: { model.choose($0) })) {
                     ForEach(model.goals) { profile in
                         Label {
-                            Text(profile.displayName)
+                            Text(Self.short(profile.displayName, most: 30))
                         } icon: {
                             if let mark = ProfileMark.menuImage(profile) { Image(nsImage: mark) }
                         }
                         .tag(ImportGoal.profile(profile.id))
                     }
-                    if let new = model.newGoal, case .new(let name) = new { Text(say("New Profile “\(name)”…")).tag(new) }
+                    if let new = model.newGoal, case .new(let name) = new {
+                        Text(say("New Profile “\(Self.short(name, most: 30))”…")).tag(new)
+                    }
                 }
                 .disabled(model.isWorking)
             }
@@ -188,7 +261,7 @@ struct BringRows: View {
                     HStack(spacing: 8) {
                         Text(say("Profile")).words(12).foregroundStyle(Theme.quiet)
                         ChoiceMenu(say("Profile"), selection: Bindable(model).profile) {
-                            ForEach(model.profiles) { Text($0.name).tag(OtherBrowser.Profile?.some($0)) }
+                            ForEach(model.profiles) { Text(Self.short($0.name, most: 30)).tag(OtherBrowser.Profile?.some($0)) }
                         }
                     }
                 }
@@ -227,7 +300,7 @@ private struct OutcomeRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                mark.frame(width: 18)
+                mark.frame(width: 16)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kind.title).words(13).foregroundStyle(Theme.ink)
                     if let detail {
@@ -247,10 +320,12 @@ private struct OutcomeRow: View {
                     say("Primary password"), text: Bindable(model).primary, prompt: say("Primary password"), isSecret: true
                 )
                 .quietField(height: 32)
-                .padding(.leading, 28)
+                .padding(.leading, 26)
             }
         }
-        .padding(.vertical, 7)
+        .padding(.horizontal, 13).padding(.vertical, 9)
+        .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+        .overlay(alignment: .top) { Theme.hairline.frame(height: 1).padding(.leading, 39) }
         .accessibilityElement(children: .contain)
     }
 
@@ -261,6 +336,9 @@ private struct OutcomeRow: View {
         // The line beside them says the same in words.
         case .done:
             Sign("checkmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.accent).accessibilityHidden(true)
+        // Neither a success nor an error.
+        case .nothing:
+            Sign("minus").font(.system(size: 12, weight: .regular)).foregroundStyle(Theme.quiet).accessibilityHidden(true)
         case .problem, .needsPrimary:
             Sign("exclamationmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.warning)
                 .accessibilityHidden(true)
@@ -277,7 +355,7 @@ private struct OutcomeRow: View {
     private var detail: String? {
         switch outcome {
         case .waiting, .working: nil
-        case .done(let text), .problem(let text): text
+        case .done(let text), .nothing(let text), .problem(let text): text
         case .needsPrimary(let isWrong):
             isWrong
                 ? say("That is not the primary password. Type it, and try again.")

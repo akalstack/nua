@@ -34,6 +34,8 @@ final class Passwords {
     /// The list is only shown after Touch ID or the password of the Mac.
     private(set) var isUnlocked = false
     private(set) var importing = Importing.idle
+    /// How many the last import added or updated.
+    private(set) var broughtCount = 0
 
     enum Importing: Equatable {
         case idle, working
@@ -328,6 +330,7 @@ final class Passwords {
     /// - Parameter profile: Of the other browser, to know the next time what changed on which side. Nil for a file, which says nothing
     ///   about that, so whatever differs is asked.
     func take(_ found: [FoundLogin], failed: Int, from profile: String?) async {
+        broughtCount = 0
         guard let engine else { return importing = .idle }
         guard !found.isEmpty else {
             return importing = .problem(
@@ -364,6 +367,7 @@ final class Passwords {
             conflicts = differing.enumerated().map {
                 Conflict(id: $0.offset, site: URL(string: $0.element.url)?.siteName ?? "", username: $0.element.username)
             }
+            broughtCount = result.added + theirs.count
             importing = .done(
                 Self.summary(
                     result, failed: failed, asked: asked.count, updated: theirs.count,
@@ -406,12 +410,12 @@ final class Passwords {
     static func summary(_ result: ImportedLogins, failed: Int, asked: Int, updated: Int = 0, kept: Int = 0) -> String {
         let (added, same, unusable) = (result.added, result.same, result.unusable + failed)
         let parts = [
-            added == 0 ? nil : say(added, "1 password added", "\(added) passwords added"),
-            updated == 0 ? nil : say(updated, "1 updated", "\(updated) updated"),
-            same == 0 ? nil : say(same, "1 already here", "\(same) already here"),
-            kept == 0 ? nil : say(kept, "1 left as you changed it here", "\(kept) left as you changed them here"),
-            asked == 0 ? nil : say(asked, "1 is different here", "\(asked) are different here"),
-            unusable == 0 ? nil : say(unusable, "1 could not be used", "\(unusable) could not be used"),
+            added == 0 ? nil : say(added, "1 password added", "\(added.grouped()) passwords added"),
+            updated == 0 ? nil : say(updated, "1 updated", "\(updated.grouped()) updated"),
+            same == 0 ? nil : say(same, "1 already here", "\(same.grouped()) already here"),
+            kept == 0 ? nil : say(kept, "1 left as you changed it here", "\(kept.grouped()) left as you changed them here"),
+            asked == 0 ? nil : say(asked, "1 is different here", "\(asked.grouped()) are different here"),
+            unusable == 0 ? nil : say(unusable, "1 could not be used", "\(unusable.grouped()) could not be used"),
         ].compactMap { $0 }
         return parts.isEmpty ? say("Nothing new") : parts.joined(separator: ", ")
     }

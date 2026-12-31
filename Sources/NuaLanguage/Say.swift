@@ -22,6 +22,11 @@ public func say(_ number: Int, _ one: Sentence, _ many: Sentence) -> String {
     return number == 1 ? one.filled(one.key) : many.filled(many.key)
 }
 
+extension Int {
+    /// "7,578" or "7.578", as the region of the person writes it. For amounts, and never for years and ports.
+    public func grouped(in locale: Locale = Language.current.locale) -> String { formatted(.number.locale(locale)) }
+}
+
 /// "Monday, Tuesday and Friday"
 public func say(all: [String]) -> String {
     all.formatted(.list(type: .and).locale(Language.current.locale))

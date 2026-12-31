@@ -155,6 +155,8 @@ What a site asks stands below the icon of that site, at the edge of the page whe
 
 What asks for an answer over a page is a `PageCard`, 360 wide with 16 around: a sign of 36 points, a title in semibold, what it is about in the quiet ink, and the answers at the end. A site has its own icon there, Nua a symbol on the accent color. The answers to a site are equally large and look the same, because Nua does not say which one is right. Elsewhere the usual answer is the main button. On a white or black card the ground of a button is made of the ink (`isFloating`), so it can always be seen. Its height is counted (`PageCardSize`), because the page has to know where the card takes clicks.
 
+What needs more room, such as the import, is a `CardOverPage` in a `CardWindow`: 22 around, a title of 17, a line about it, and the buttons at the lower edge. It is as high as what it shows and follows it with a spring, and no higher than its window. Only then its list scrolls. How something went has a check in the accent color, a quiet dash where nothing came, and a sign in the warning color only for a problem.
+
 A notice is one line with at most one button on a ground of its own. A page that did not open is an `EmptyState` with a regular symbol and plain words. Only a warning has the warning color.
 
 ## Chat

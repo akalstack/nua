@@ -53,9 +53,9 @@ public struct ImportedData: Equatable, Sendable {
     /// "240 bookmarks, 3,120 pages of history and 12 tabs"
     public static func summary(bookmarks: Int, history: Int, tabs: Int) -> String {
         let parts = [
-            bookmarks == 0 ? nil : say(bookmarks, "1 bookmark", "\(bookmarks) bookmarks"),
-            history == 0 ? nil : say(history, "1 page of history", "\(history) pages of history"),
-            tabs == 0 ? nil : say(tabs, "1 tab", "\(tabs) tabs"),
+            bookmarks == 0 ? nil : say(bookmarks, "1 bookmark", "\(bookmarks.grouped()) bookmarks"),
+            history == 0 ? nil : say(history, "1 page of history", "\(history.grouped()) pages of history"),
+            tabs == 0 ? nil : say(tabs, "1 tab", "\(tabs.grouped()) tabs"),
         ].compactMap { $0 }
         return parts.isEmpty ? say("Nothing new") : say(all: parts)
     }

@@ -17,6 +17,7 @@
 - While AI works, the panel says what it does in one row, and nothing lies below its words
 
 **Fixed**
+- **Import from Another Browser** shows the browsers, profiles and what to bring again, and all of what came over. Its card was too low for them. What was not there gets a quiet line instead of a blue check, and large numbers are written as in your region
 - "Back to safety" on a warning, with no page before it, no longer closes Nua. You get a new tab. Chromium's own new tab page did the same when you typed its address
 - "Relaunch" on a settings page, or among the experiments of Chromium, starts Nua again. It only closed it
 - Testing a proxy that wants a password, or a page icon through one, no longer opens a message of macOS that sends you to System Settings. Nua says itself whether the password is missing or wrong

@@ -96,26 +96,20 @@ struct SearchEngineCard: View {
 
     var body: some View {
         let search = shell.space.search
-        VStack(alignment: .leading, spacing: 0) {
-            Text(say("Choose your search engine")).words(17, .semibold).foregroundStyle(Theme.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text(say("Everything you search for goes there. Until you choose, that is \(SearchSettings.usual.name).")).words(13)
-                .foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.top, 4).padding(.bottom, 14)
+        CardOverPage(
+            title: say("Choose your search engine"),
+            detail: say("Everything you search for goes there. Until you choose, that is \(SearchSettings.usual.name)."),
+            width: 440
+        ) {
             SearchEngineList(engines: engines, search: search, limit: 420) { engine in
                 withAnimation(shell.motion.morph(.setupStep)) { search.chooseInSetup(engine) }
             }
-            HStack(spacing: 8) {
-                Spacer(minLength: 0)
-                Button(search.isChosen ? say("Close") : say("Not Now"), action: close).keyboardShortcut(.cancelAction)
-                Button(say("Done"), action: close).buttonStyle(.main).keyboardShortcut(.defaultAction)
-                    .disabled(!search.isChosen)
-            }
-            .padding(.top, 16)
+        } buttons: {
+            Spacer(minLength: 0)
+            Button(search.isChosen ? say("Close") : say("Not Now"), action: close).keyboardShortcut(.cancelAction)
+            Button(say("Done"), action: close).buttonStyle(.main).keyboardShortcut(.defaultAction)
+                .disabled(!search.isChosen)
         }
-        .padding(22)
-        .frame(width: 440)
-        .background(Theme.surface)
-        .buttonStyle(.quiet).tint(Theme.accent)
     }
 }
 

@@ -41,15 +41,17 @@ final class Importer {
     enum Outcome: Equatable {
         case waiting, working
         case done(String)
+        /// Nothing came: there was nothing, or it was here already. Neither a success nor an error.
+        case nothing(String)
         case problem(String)
         /// Firefox and Zen can lock their passwords with one of their own. The person types it, and tries again.
         case needsPrimary(isWrong: Bool)
 
-        var isFine: Bool { if case .done = self { true } else { false } }
         var isOpen: Bool { self == .waiting || self == .working }
     }
     /// One for each kind that was chosen, in the order they come.
     private(set) var outcomes: [(kind: ImportKind, outcome: Outcome)] = []
+    var broughtSomething: Bool { outcomes.contains { if case .done = $0.outcome { true } else { false } } }
     /// After each kind, for the picture of setup.
     @ObservationIgnored var didBring: () -> Void = {}
 
@@ -111,7 +113,7 @@ final class Importer {
 
     /// What Nua says at the end, all in one.
     private func finish() {
-        let words = outcomes.compactMap { if case .done(let text) = $0.outcome { text } else { nil } }
+        let words = outcomes.compactMap { Self.words(of: $0.outcome) }
         let problems = outcomes.compactMap { if case .problem(let text) = $0.outcome { text } else { nil } }
         if words.isEmpty {
             state = .problem(problems.first ?? say("Nothing was found there."))
@@ -120,24 +122,31 @@ final class Importer {
         }
     }
 
+    private static func words(of outcome: Outcome) -> String? {
+        switch outcome {
+        case .done(let text), .nothing(let text): text
+        default: nil
+        }
+    }
+
     private func take(_ data: ImportedData, _ kind: ImportKind) async -> Outcome {
         if let problem = data.problems.first { return .problem(problem) }
         let result = await space.take(data)
         switch kind {
         case .bookmarks:
-            guard !data.bookmarks.isEmpty else { return .done(say("No bookmarks there")) }
+            guard !data.bookmarks.isEmpty else { return .nothing(say("No bookmarks there")) }
             add(data.bookmarks.flatMap(\.pages).map(\.displayTitle))
-            guard result.bookmarks > 0 else { return .done(say("You already had the bookmarks")) }
+            guard result.bookmarks > 0 else { return .nothing(say("You already had the bookmarks")) }
             return .done(ImportedData.summary(bookmarks: result.bookmarks, history: 0, tabs: 0))
         case .history:
-            guard !data.history.isEmpty else { return .done(say("No history there")) }
-            guard result.history > 0 else { return .done(say("You already had the history")) }
+            guard !data.history.isEmpty else { return .nothing(say("No history there")) }
+            guard result.history > 0 else { return .nothing(say("You already had the history")) }
             return .done(ImportedData.summary(bookmarks: 0, history: result.history, tabs: 0))
         default:
-            guard !data.tabs.isEmpty else { return .done(say("No open tabs there")) }
+            guard !data.tabs.isEmpty else { return .nothing(say("No open tabs there")) }
             let pins = data.tabs.filter(\.isFavorite).map(\.title), count = store().add(data)
             add((pins.isEmpty ? data.tabs.map(\.title) : pins), first: true)
-            guard count > 0 else { return .done(say("You already had the tabs")) }
+            guard count > 0 else { return .nothing(say("You already had the tabs")) }
             // Arc and Zen have other words for the same things.
             let words =
                 pins.isEmpty
@@ -159,7 +168,7 @@ final class Importer {
     ) async -> Outcome {
         do {
             let found = try await Self.passwords(of: browser, profile, key, primary)
-            guard !found.logins.isEmpty || found.failed > 0 else { return .done(say("No passwords there")) }
+            guard !found.logins.isEmpty || found.failed > 0 else { return .nothing(say("No passwords there")) }
             return await take(
                 found.logins, failed: found.failed,
                 from: browser == .chrome ? profile.id : "\(browser.id)/\(profile.id)")
@@ -174,8 +183,9 @@ final class Importer {
         await space.passwords.take(logins, failed: failed, from: memory)
         switch space.passwords.importing {
         case .done(let text):
-            return .done(
-                space.passwords.conflicts.isEmpty ? text : "\(text). \(say("Settings > Passwords asks which ones to keep"))")
+            let words =
+                space.passwords.conflicts.isEmpty ? text : "\(text). \(say("Settings > Passwords asks which ones to keep"))"
+            return space.passwords.broughtCount > 0 ? .done(words) : .nothing(words)
         case .problem(let text): return .problem(text)
         case .idle, .working: return .problem(say("The passwords could not be read."))
         }
@@ -186,20 +196,21 @@ final class Importer {
         do {
             let (found, list) = try await Self.signIns(of: browser, profile, key)
             guard !found.cookies.isEmpty || !found.bound.isEmpty else {
-                return found.failed > 0 ? .problem(say("The sign-ins could not be opened.")) : .done(say("No sign-ins there"))
+                return found.failed > 0 ? .problem(say("The sign-ins could not be opened.")) : .nothing(say("No sign-ins there"))
             }
             let brought = try await engine.importCookies(list) { $0(found.values.bytes) }
             let count = brought.sites.count
             var words = [
                 count > 0
-                    ? say(count, "Signed in to 1 site", "Signed in to \(count) sites")
+                    ? say(count, "Signed in to 1 site", "Signed in to \(count.grouped()) sites")
                     : brought.kept.isEmpty ? say("No sign-ins there") : say("Sites with a sign-in here keep it")
             ]
             let again = found.needsAgain.filter { !brought.kept.contains($0) }
             if !again.isEmpty { words.append(say("Sign in again: \(again.prefix(6).joined(separator: ", "))")) }
             if brought.left > 0 { words.append(say("Only the sites used last found room")) }
             if found.failed + brought.failed > 0 { words.append(say("Some could not be opened")) }
-            return .done(words.joined(separator: ". "))
+            let text = words.joined(separator: ". ")
+            return count > 0 ? .done(text) : .nothing(text)
         } catch FoundSignIns.Problem.tooNew {
             return .problem(say("\(browser.name) is newer than Nua knows, so its sign-ins stay there."))
         } catch {

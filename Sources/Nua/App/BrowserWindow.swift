@@ -284,13 +284,9 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
     }
 
     private func showCard<Card: View>(_ card: (_ close: @escaping () -> Void) -> Card, closed: @escaping () -> Void = {}) {
-        let sheet = NSWindow(contentViewController: NSViewController())
-        let close = { [weak self, weak sheet] in if let sheet { self?.endSheet(sheet) } }
+        let close = { [weak self] in if let self, let sheet = attachedSheet as? CardWindow { endSheet(sheet) } }
         let view = card(close).environment(shell.motion).ruledRing().themed(shell.space.look)
-        sheet.contentViewController = NSHostingController(rootView: view)
-        sheet.styleMask = [.titled, .fullSizeContentView]
-        sheet.titlebarAppearsTransparent = true
-        sheet.appearance = appearance
+        let sheet = CardWindow(over: self, motion: shell.motion, ground: Theme.surface.ns(liveColors), view)
         beginSheet(sheet) { _ in closed() }
     }
 

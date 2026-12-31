@@ -14,6 +14,7 @@ extension AppTests {
         private func start(choosesEngine: Bool = true) async throws -> (window: BrowserWindow, personal: Profile, work: Profile) {
             Preferences.useScratch()
             center.motion.override(.reduced)
+            AccessibilityTree.listen()
             try makeChrome()
             await center.start()
             let window = try #require(center.windows.first).window
@@ -23,6 +24,8 @@ extension AppTests {
 
         private func makeChrome() throws {
             let chrome = AppFolders.otherBrowsers.appending(path: "Application Support/Google/Chrome")
+            // Another test can have left more there.
+            try? FileManager.default.removeItem(at: chrome)
             for (folder, site) in [("Default", "home"), ("Profile 1", "office")] {
                 let place = chrome.appending(path: folder)
                 try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
@@ -143,6 +146,217 @@ extension AppTests {
             #expect(follower.following?.target == work.id && follower.following?.isTargetChosen == true)
             follower.stop()
             await end()
+        }
+
+        // MARK: As high as what it shows
+
+        private func browser(_ source: OtherBrowser, _ name: String? = nil) -> InstalledBrowser {
+            InstalledBrowser(source: source, name: name ?? source.name, icon: NSImage())
+        }
+
+        private func list(in view: NSView?) -> NSScrollView? {
+            (view as? NSScrollView) ?? view?.subviews.lazy.compactMap { list(in: $0) }.first
+        }
+
+        /// How much of the list can be seen, and how much cannot without scrolling.
+        private func list(of window: BrowserWindow) -> (seen: CGFloat, hidden: CGFloat) {
+            guard let list = list(in: window.attachedSheet?.contentView), let content = list.documentView else { return (0, 0) }
+            return (list.contentView.bounds.height, content.frame.height - list.contentView.bounds.height)
+        }
+
+        /// Everything can be seen, once the card stands still.
+        private func fits(_ window: BrowserWindow, _ what: Comment, at place: SourceLocation = #_sourceLocation) async throws {
+            func isAtRest() -> Bool { (window.attachedSheet as? CardWindow)?.isAtRest == true }
+            try await until(what, seconds: 6, sees: { "\(list(of: window)), \(window.attachedSheet?.frame ?? .zero)" }, at: place)
+            {
+                list(of: window).seen > 40 && abs(list(of: window).hidden) < 1 && isAtRest()
+            }
+            // What changed a moment ago is perhaps not laid out yet, and then it was still the height of before.
+            await window.attachedSheet?.rest()
+            #expect(abs(list(of: window).hidden) < 1 && isAtRest(), "\(what): \(list(of: window))", sourceLocation: place)
+        }
+
+        private func show(_ window: BrowserWindow, _ browsers: [InstalledBrowser]) throws -> BringModel {
+            window.showImport(from: browsers)
+            return try #require(window.bringing)
+        }
+
+        @Test func `all of From can be seen, and the card follows when another browser is chosen`() async throws {
+            let (window, _, _) = try await start()
+            let model = try show(window, [chrome, browser(.safari)])
+            try await until("the names of Chrome's profiles") { model.profile != nil }
+            try await fits(window, "Chrome with its profile and kinds")
+            let sheet = try #require(window.attachedSheet)
+            let tree = await AccessibilityTree.settled(try #require(sheet.contentView))
+            for name in ["Google Chrome", "Safari"] {
+                let row = try #require(tree.items.first { $0.role == "Button" && $0.name.hasPrefix(name) }, "\(tree)")
+                #expect(sheet.frame.contains(row.frame), "\(name) at \(row.frame) in \(sheet.frame)")
+            }
+            let top = sheet.frame.maxY
+            model.choose(try #require(model.browsers.last))
+            try await until("Safari cannot be read here") { model.needsFile }
+            try await fits(window, "Safari with the steps of an export")
+            model.choose(try #require(model.browsers.first))
+            try await until("Chrome again") { model.profile != nil }
+            try await fits(window, "Chrome again")
+            #expect(abs(sheet.frame.maxY - top) < 1, "the upper edge stays")
+            await end()
+        }
+
+        @Test func `how it went is seen as a whole, and so is From after it`() async throws {
+            let (window, _, _) = try await start()
+            // One kind does not work.
+            try Data("no history".utf8).write(
+                to: AppFolders.otherBrowsers.appending(path: "Application Support/Google/Chrome/Default/History"))
+            let model = try await card(window)
+            model.start()
+            try await until("the import", sees: { "\(model.importer.state)" }) { model.hasImported }
+            #expect(model.importer.outcomes.count >= 3)
+            try await fits(window, "how it went")
+            model.tryAgain(.history)
+            try await until("the second time") { !model.isWorking }
+            try await fits(window, "after Try Again")
+            model.another()
+            try await fits(window, "From again")
+            await end()
+        }
+
+        @Test func `with many browsers the card stays in its window, and the chosen one can be seen`() async throws {
+            let (window, _, _) = try await start()
+            window.setContentSize(window.contentMinSize)
+            let many = [chrome] + OtherBrowser.all.filter { $0 != .chrome }.map { browser($0) }
+            let model = try show(window, many)
+            try await until("the names of Chrome's profiles") { model.profile != nil }
+            let sheet = try #require(window.attachedSheet)
+            try await until("a few rows, and more below", sees: { "\(list(of: window))" }) {
+                list(of: window).seen > 100 && list(of: window).hidden > 100
+            }
+            #expect(sheet.frame.height < window.frame.height, "\(sheet.frame) in \(window.frame)")
+            await sheet.rest()
+            let start = try #require(list(in: sheet.contentView)).contentView.bounds.minY
+            #expect(start < 1, "it begins with From, and not at \(start)")
+            model.choose(many.last)
+            try await until("the last one is where it can be seen") {
+                (list(in: sheet.contentView)?.contentView.bounds.minY ?? 0) > 100
+            }
+            let low = sheet.frame.height
+            window.setContentSize(CGSize(width: 1200, height: 900))
+            try await until("the card grows with its window") { sheet.frame.height > low + 50 }
+            await end()
+        }
+
+        @Test func `without another browser it says so`() async throws {
+            let (window, _, _) = try await start()
+            _ = try show(window, [])
+            try await fits(window, "a line about it")
+            let tree = await AccessibilityTree.settled(try #require(window.attachedSheet?.contentView))
+            #expect(tree.description.contains("No other browser was found"), "\(tree)")
+            await end()
+        }
+
+        @Test func `a long name moves nothing out of the card, and the buttons end where the list does`() async throws {
+            let (window, _, _) = try await start()
+            let long = center.addProfile(String(repeating: "A name without an end ", count: 6))
+            let model = try await card(window)
+            model.choose(.profile(long.id))
+            func edges(_ last: String) async throws -> (left: CGFloat, right: CGFloat) {
+                try await fits(window, "the card with \(last)")
+                let sheet = try #require(window.attachedSheet)
+                let tree = await AccessibilityTree.settled(try #require(sheet.contentView))
+                for item in tree.controls {
+                    #expect(
+                        item.frame.minX >= sheet.frame.minX + 20 && item.frame.maxX <= sheet.frame.maxX - 20,
+                        "“\(item.name)” at \(item.frame) in \(sheet.frame)")
+                }
+                let title = try #require(tree.items.first { $0.role == "Heading" || $0.role == "StaticText" }, "\(tree)")
+                let button = try #require(tree.items.first { $0.role == "Button" && $0.name.hasPrefix(last) }, "\(tree)")
+                return (title.frame.minX - sheet.frame.minX, sheet.frame.maxX - button.frame.maxX)
+            }
+            let before = try await edges("Import to")
+            #expect(abs(before.left - 22) < 1.5 && abs(before.right - 22) < 1.5, "\(before)")
+            try await bring(model)
+            let after = try await edges("Done")
+            #expect(abs(after.left - 22) < 1.5 && abs(after.right - 22) < 1.5, "\(after)")
+            await end()
+        }
+
+        @Test func `the card grows in small steps, and with Reduce Motion at once`() async throws {
+            let (window, _, _) = try await start()
+            let model = try await card(window)
+            try await fits(window, "at rest")
+            let sheet = try #require(window.attachedSheet)
+            final class Heights { var all: [CGFloat] = [] }
+            let heights = Heights()
+            let watcher = NotificationCenter.default.addObserver(
+                forName: NSWindow.didResizeNotification, object: sheet, queue: nil
+            ) { _ in MainActor.assumeIsolated { heights.all.append(sheet.frame.height) } }
+            defer { NotificationCenter.default.removeObserver(watcher) }
+            model.brings = [.bookmarks]
+            model.start()
+            try await until("the import") { model.hasImported }
+            try await fits(window, "how it went")
+            // It starts, it ends, and the lines in between.
+            #expect(heights.all.count <= 4, "\(heights.all)")
+            heights.all = []
+            center.motion.override(.full)
+            model.another()
+            try await until("it begins to grow") { !heights.all.isEmpty }
+            try await fits(window, "From again")
+            #expect(heights.all.count > 4, "\(heights.all)")
+            for (before, after) in zip(heights.all, heights.all.dropFirst()) {
+                #expect(after > before - 6, "it only grows: \(heights.all)")
+            }
+            await end()
+        }
+
+        @Test func `the card for a search engine shows its list too`() async throws {
+            let (window, _, _) = try await start(choosesEngine: false)
+            if window.attachedSheet == nil { window.showSearchEngines() }
+            try await until("the engines", sees: { "\(list(of: window))" }) { list(of: window).seen > 200 }
+            close(window)
+            await end()
+        }
+
+        // MARK: Nothing came
+
+        @Test func `what was not there is neither a success nor an error`() async throws {
+            let (window, _, _) = try await start()
+            let model = try await card(window)
+            try await bring(model)
+            #expect(BringRows.title(model) == "Your things are here")
+            try await fits(window, "the first time")
+            #expect(try await hasCheck(window))
+            close(window)
+            // Everything is here already.
+            let next = try await card(window)
+            next.brings = [.bookmarks, .history]
+            next.start()
+            try await until("the import") { next.hasImported }
+            #expect(
+                next.importer.outcomes.map(\.outcome) == [
+                    .nothing("You already had the bookmarks"), .nothing("No history there"),
+                ])
+            #expect(BringRows.title(next) == "Nothing new came over")
+            try await fits(window, "the second time")
+            #expect(try await !hasCheck(window))
+            let tree = await AccessibilityTree.settled(try #require(window.attachedSheet?.contentView))
+            #expect(tree.description.contains("No history there"), "\(tree)")
+            await end()
+        }
+
+        /// Whether something at the left edge, where the marks stand, has the accent color.
+        private func hasCheck(_ window: BrowserWindow) async throws -> Bool {
+            let sheet = try #require(window.attachedSheet)
+            await window.rest()
+            let picture = try #require(Camera.picture(of: sheet.windowNumber))
+            let scale = CGFloat(picture.width) / sheet.frame.width, bitmap = NSBitmapImageRep(cgImage: picture)
+            for x in stride(from: Int(24 * scale), to: Int(60 * scale), by: 1) {
+                for y in stride(from: Int(70 * scale), to: picture.height - Int(70 * scale), by: 1) {
+                    guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+                    if color.alphaComponent > 0.9, color.blueComponent - color.redComponent > 0.4 { return true }
+                }
+            }
+            return false
         }
 
         // MARK: Over the page

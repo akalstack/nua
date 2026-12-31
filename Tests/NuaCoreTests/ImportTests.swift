@@ -273,9 +273,15 @@ struct ExportedFileTests {
         #expect(ExportedPassword.read("a,b\n1,2").isEmpty)
     }
 
+    @Test(arguments: [("en_US", "7,578"), ("id_ID", "7.578"), ("de_DE", "7.578")])
+    func `an amount is written as in the region of the person`(region: String, written: String) {
+        #expect(7_578.grouped(in: Locale(identifier: region)) == written)
+    }
+
     @Test func `the summary reads like a sentence`() {
         #expect(
-            ImportedData.summary(bookmarks: 240, history: 3_120, tabs: 1) == "240 bookmarks, 3120 pages of history, and 1 tab")
+            ImportedData.summary(bookmarks: 240, history: 3_120, tabs: 1)
+                == "240 bookmarks, \(3_120.grouped()) pages of history, and 1 tab")
         #expect(ImportedData.summary(bookmarks: 1, history: 0, tabs: 0) == "1 bookmark")
         #expect(ImportedData.summary(bookmarks: 0, history: 0, tabs: 0) == "Nothing new")
     }
