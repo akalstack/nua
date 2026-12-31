@@ -1555,10 +1555,9 @@ mod tests {
         let most = 2 + began.elapsed().as_secs() / SAVE_REST.as_secs();
         assert!((1..=most).contains(&times), "written {times} times in {:?}", began.elapsed());
         assert!(kept.contains("step "), "the first is there at once");
-        for _ in 0..100 {
-            if written().contains("step 99") {
-                break;
-            }
+        // After a slow write it rests up to ten times as long, so the last one can come that late.
+        let latest = Instant::now() + SAVE_REST * 12;
+        while Instant::now() < latest && !written().contains("step 99") {
             tokio::time::sleep(Duration::from_millis(50)).await;
         }
         assert!(written().contains("step 99"), "the last is never left out");
