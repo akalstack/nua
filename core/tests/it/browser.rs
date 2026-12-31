@@ -1,10 +1,10 @@
 //! A browser that only exists in memory. It writes down everything that would have had an effect.
 
-use selancar_ai::actions::*;
-use selancar_ai::engine::Engine;
-use selancar_ai::gate::PageEvent;
-use selancar_ai::routines::RoutineMacro;
-use selancar_ai::site;
+use nua_ai::actions::*;
+use nua_ai::engine::Engine;
+use nua_ai::gate::PageEvent;
+use nua_ai::routines::RoutineMacro;
+use nua_ai::site;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, Weak};
 use std::time::Duration;
@@ -82,7 +82,7 @@ pub struct Pretend {
 }
 
 impl Pretend {
-    /// The same pages, for a Selancar that was started again.
+    /// The same pages, for a Nua that was started again.
     pub fn with(before: &Self) -> Self {
         Self { state: before.state.clone(), engine: OnceLock::new() }
     }

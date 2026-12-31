@@ -85,7 +85,7 @@ impl ChatState {
             kind: QuestionKind::Words { before: old.clone(), after: text.clone() },
             ..Default::default()
         };
-        if let Err(no) = self.may(&mut step, Level::Selancar, needs, card).await {
+        if let Err(no) = self.may(&mut step, Level::Nua, needs, card).await {
             return no;
         }
         let made = match &old {
@@ -282,7 +282,7 @@ impl ChatState {
         }
     }
 
-    /// A list that Selancar took off a page. The AI only sees the beginning, so it can tell whether it chose well.
+    /// A list that Nua took off a page. The AI only sees the beginning, so it can tell whether it chose well.
     pub(super) fn took_rows(self: &Arc<Self>, title: &str, rows: &str, columns: &[RowColumn], outcome: &Outcome, tab: &TabFacts) -> Reply {
         let note = outcome.note.as_deref().map(|n| tools::untrusted("the page", &tools::clip(&tools::visible_lines(n), 6_000)));
         if rows.is_empty() {
@@ -368,7 +368,7 @@ impl ChatState {
         );
         let words = routines.when_words(&plan);
         let card = Card { title: say!("Remind you of this?"), details: vec![plan.task.clone(), words.clone()], ..Default::default() };
-        if let Err(no) = self.may(&mut step, Level::Selancar, vec![Need::Review], card).await {
+        if let Err(no) = self.may(&mut step, Level::Nua, vec![Need::Review], card).await {
             return no;
         }
         let made = routines.add(plan);

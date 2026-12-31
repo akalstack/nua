@@ -1,6 +1,6 @@
 //! Signing in to a connector on the web, the standard way of the Model Context Protocol (OAuth 2.1).
 //!
-//! The person signs in on the service's own page, in a browser tab. Selancar never sees the password. It gets
+//! The person signs in on the service's own page, in a browser tab. Nua never sees the password. It gets
 //! a token that is only valid for this one server, and keeps it in the key storage.
 
 use super::client::{self, Challenge};
@@ -20,7 +20,7 @@ use std::time::Duration;
 use tokio::sync::oneshot;
 use url::Url;
 
-/// Services that know Selancar under a fixed name also want a fixed address to come back to.
+/// Services that know Nua under a fixed name also want a fixed address to come back to.
 pub const FIXED_PORT: u16 = 33418;
 const PATIENCE: Duration = Duration::from_secs(600);
 
@@ -83,7 +83,7 @@ pub struct Waiting {
 
 type Result<T, E = String> = std::result::Result<T, E>;
 
-/// An address a server names. It must be protected, and a server on the internet must not lead Selancar to
+/// An address a server names. It must be protected, and a server on the internet must not lead Nua to
 /// something on this computer or at home.
 fn fine(address: &str, server: &Url) -> Result<Url> {
     let bad = || say!("The server's sign-in points to an address that Nua does not open.");

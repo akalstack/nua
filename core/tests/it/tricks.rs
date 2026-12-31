@@ -6,11 +6,11 @@ use crate::connectors::add_program;
 use crate::routines::plan;
 use crate::server::Say::{Call, Text};
 use crate::world::World;
-use selancar_ai::chat::*;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::routines::time::When;
-use selancar_ai::skills::*;
-use selancar_ai::store::{ApiStyle, NotesFolder};
+use nua_ai::chat::*;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::routines::time::When;
+use nua_ai::skills::*;
+use nua_ai::store::{ApiStyle, NotesFolder};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -262,7 +262,7 @@ async fn no_trick_reaches_another_profile() {
 /// The Gallery is for the person. No tool of an AI even names it.
 #[tokio::test]
 async fn an_ai_has_no_way_into_the_gallery() {
-    let tools = selancar_ai::tools::tools(selancar_ai::tools::ToolSet::ALL);
+    let tools = nua_ai::tools::tools(nua_ai::tools::ToolSet::ALL);
     let all: String = tools.iter().map(|t| format!("{} {} {}", t.name, t.description, t.schema)).collect();
     assert!(!all.to_lowercase().contains("gallery"));
 }

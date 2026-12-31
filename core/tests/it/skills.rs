@@ -4,13 +4,13 @@ use crate::browser::{page, text};
 use crate::connectors::{add_program, log, uses};
 use crate::server::Say::{Call, Text};
 use crate::world::World;
-use selancar_ai::actions::*;
-use selancar_ai::chat::*;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::routines::RunState;
-use selancar_ai::routines::time::When;
-use selancar_ai::skills::*;
-use selancar_ai::store::ApiStyle;
+use nua_ai::actions::*;
+use nua_ai::chat::*;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::routines::RunState;
+use nua_ai::routines::time::When;
+use nua_ai::skills::*;
+use nua_ai::store::ApiStyle;
 use serde_json::json;
 
 fn skill(title: &str, text: &str, sites: &[&str]) -> SkillDraft {
@@ -180,7 +180,7 @@ async fn a_routine_follows_a_skill_as_it_is_now_and_says_when_it_is_gone() {
     let core = world.engine.core();
     let ai = world.api(128_000).await;
     let plan = crate::routines::plan(When::Click);
-    let plan = selancar_ai::routines::RoutinePlan { ai: Some(ai), task: String::new(), skill: Some(skills[0].id.clone()), ..plan };
+    let plan = nua_ai::routines::RoutinePlan { ai: Some(ai), task: String::new(), skill: Some(skills[0].id.clone()), ..plan };
     let id = world.engine.add_routine(plan).await.unwrap().id;
     core.change_skill(skills[0].id.clone(), SkillText { text: "New words.".into(), ..skills[0].skill.clone() }).await.unwrap();
     let last = |world: &World| {
@@ -212,7 +212,7 @@ fn way(name: &str, kind: SkillWayKind, connector: Option<&str>, site: &str) -> S
     SkillWay { name: name.into(), role: String::new(), kind, connector: connector.map(str::to_owned), sites, page }
 }
 
-async fn start(world: &World, chat: &str, skill: &Skill, ways: Vec<SkillWay>) -> Result<(), selancar_ai::engine::EngineError> {
+async fn start(world: &World, chat: &str, skill: &Skill, ways: Vec<SkillWay>) -> Result<(), nua_ai::engine::EngineError> {
     world.engine.send_skill(chat.into(), String::new(), vec![], Some(skill.id.clone()), ways, vec![], Delivery::WhenDone).await
 }
 

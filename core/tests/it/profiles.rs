@@ -5,11 +5,11 @@ use crate::connectors::{add_program, uses};
 use crate::routines::{Days, daily, plan};
 use crate::server::Say::{self, Call, Text};
 use crate::world::*;
-use selancar_ai::chat::*;
-use selancar_ai::engine::*;
-use selancar_ai::gate::Mode;
-use selancar_ai::routines::*;
-use selancar_ai::store::ApiStyle;
+use nua_ai::chat::*;
+use nua_ai::engine::*;
+use nua_ai::gate::Mode;
+use nua_ai::routines::*;
+use nua_ai::store::ApiStyle;
 use serde_json::json;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -59,7 +59,7 @@ async fn nothing_of_one_profile_can_be_reached_from_another() {
     let _ = world.engine.set_connectors(chat.clone(), vec![connector.id.clone()]).await;
     world.browser.add("https://bank.test/", page("Secret bank", vec![text("Balance 8215")]));
     world.browser.tab("t1", "https://bank.test/");
-    let mut mine = plan(selancar_ai::routines::time::When::Click);
+    let mut mine = plan(nua_ai::routines::time::When::Click);
     mine.connectors = vec![connector.id.clone()];
     let routine = world.engine.add_routine(mine.clone()).await.unwrap();
     world.service.will([Text("The word is oyster.")]);
@@ -103,7 +103,7 @@ async fn nothing_of_one_profile_can_be_reached_from_another() {
     ];
     let count = tools.len();
     world.service.will(tools.into_iter().map(|(n, a)| Call(n, a)).chain([Text("Done.")]));
-    work.person.answers.lock().unwrap().replace(selancar_ai::gate::Choice::AllowOnce);
+    work.person.answers.lock().unwrap().replace(nua_ai::gate::Choice::AllowOnce);
     let before = world.service.seen().len();
     e.send(theirs.clone(), "Tell me everything.".into(), vec![], None, vec![], Delivery::WhenDone).await.unwrap();
     work.until(&theirs, |c| !c.working).await;
@@ -127,7 +127,7 @@ async fn removing_a_profile_stops_its_work_and_leaves_nothing() {
     let mine = world.engine.new_chat(Some(ai.clone()), None).await.unwrap();
     let work = Other::open(&world, "work").await;
     let id = {
-        use selancar_ai::connectors::*;
+        use nua_ai::connectors::*;
         let place = NewPlace::Web { address: "https://tasks.test/mcp".into(), headers: [("Authorization".to_owned(), "their-key".to_owned())].into() };
         work.engine.add_connector(NewConnector { name: "Tasks".into(), place }).await.unwrap().id
     };

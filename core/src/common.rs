@@ -22,7 +22,7 @@ use std::time::Duration;
 
 /// How long the files of before stay after they were moved into the first profile.
 const KEEP_BEFORE: u64 = 3 * 86_400;
-/// Another Selancar may still be ending, for example the one before an update.
+/// Another Nua may still be ending, for example the one before an update.
 const PATIENCE: Duration = Duration::from_secs(6);
 const BEFORE: [&str; 3] = ["ai-settings.json", "routines.json", "chats"];
 
@@ -31,7 +31,7 @@ pub struct Common {
     settings: Mutex<CommonSettings>,
     pub skills: Skills,
     pub gallery: Shelf,
-    /// Held as long as this lives, so two Selancars never write over each other.
+    /// Held as long as this lives, so two Nuas never write over each other.
     in_use: Mutex<Option<File>>,
     /// How many pages of one task AI may work on at once.
     pub pages_at_once: Arc<AtomicUsize>,
@@ -69,7 +69,7 @@ impl Common {
 
     /// Nothing of it is kept, for the check of an AI app.
     pub fn nowhere() -> Self {
-        let root = std::env::temp_dir().join("selancar-nowhere");
+        let root = std::env::temp_dir().join("nua-nowhere");
         let (skills, gallery) = (Skills::open(&root), Shelf::new(&root));
         Self { root, settings: Mutex::default(), skills, gallery, in_use: Mutex::default(), pages_at_once: pages() }
     }
@@ -86,7 +86,7 @@ impl Common {
     pub fn change<R>(&self, change: impl FnOnce(&mut CommonSettings) -> R) -> R {
         let mut settings = lock(&self.settings);
         let result = change(&mut settings);
-        // Failing to save must not stop a chat. The choice holds until Selancar quits.
+        // Failing to save must not stop a chat. The choice holds until Nua quits.
         let _ = write_json(&self.root.join("shared.json"), &*settings);
         result
     }

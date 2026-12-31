@@ -2,11 +2,11 @@
 
 use crate::apps::{proven, script};
 use crate::world::World;
-use selancar_ai::apps::probe;
-use selancar_ai::chat::*;
-use selancar_ai::engine::{EngineError, SignInPage, sign_in_command, starts_sign_in, takes_key};
-use selancar_ai::httpd::{self, Outgoing, Received, Server};
-use selancar_ai::store::{ApiStyle, AppWay};
+use nua_ai::apps::probe;
+use nua_ai::chat::*;
+use nua_ai::engine::{EngineError, SignInPage, sign_in_command, starts_sign_in, takes_key};
+use nua_ai::httpd::{self, Outgoing, Received, Server};
+use nua_ai::store::{ApiStyle, AppWay};
 use serde_json::json;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -198,7 +198,7 @@ fn opencode_keeps_its_sign_ins_itself() {
 async fn proof(kind: AiKind, name: &str) {
     let folder = tempfile::tempdir().unwrap();
     let Some(launch) = crate::apps::launch(name, folder.path()) else { return };
-    let key = selancar_ai::apps::key::Key { text: KEY.into(), service: "https://ai.test".into() };
+    let key = nua_ai::apps::key::Key { text: KEY.into(), service: "https://ai.test".into() };
     let with_key = launch.clone().with_key(key, folder.path().join("home")).unwrap();
     assert_ne!(probe::fingerprint(kind, &launch), probe::fingerprint(kind, &with_key), "each way is checked by itself");
     let offered = probe::offered_tools(kind, &with_key).await.unwrap();
@@ -217,7 +217,7 @@ async fn codex_with_a_key_offers_only_our_tools() {
 
 /// What makers do not offer to other products, the person does in Terminal.
 #[test]
-fn selancar_only_starts_the_sign_ins_it_may() {
+fn nua_only_starts_the_sign_ins_it_may() {
     let started: Vec<_> = [AiKind::ClaudeCode, AiKind::Codex, AiKind::OpenCode, AiKind::GrokBuild, AiKind::Antigravity, AiKind::Muse]
         .into_iter()
         .filter(|k| starts_sign_in(*k))

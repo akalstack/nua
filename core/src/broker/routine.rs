@@ -26,7 +26,7 @@ impl ChatState {
         let sites = if plan.sites.is_empty() { say!("It may open no websites") } else { say!("Only on {sites}", sites = plan.sites.join(", ")) };
         let details = vec![plan.title.clone(), self.shared.routines.when_words(&plan), sites, say!("Task: {task}", task = plan.task)];
         let card = Card { title: say!("Make this routine?"), details, ..Default::default() };
-        if let Err(no) = self.may(&mut step, Level::Selancar, vec![Need::Review], card).await {
+        if let Err(no) = self.may(&mut step, Level::Nua, vec![Need::Review], card).await {
             return no;
         }
         if !self.shared.common.settings().routines_on {

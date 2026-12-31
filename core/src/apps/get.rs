@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use tokio::io::AsyncWriteExt;
 
-/// A program Selancar can get. Its version moves only with a new Selancar.
+/// A program Nua can get. Its version moves only with a new Nua.
 pub struct Package {
     pub kind: AiKind,
     /// What its folder begins with.
@@ -94,7 +94,7 @@ impl Package {
         root.join("programs").join(format!("{}-{}", self.name, self.version))
     }
 
-    /// The one Selancar got, when it is there.
+    /// The one Nua got, when it is there.
     pub fn found(&self, root: &Path) -> Option<PathBuf> {
         Some(self.place(root).join(self.program)).filter(|p| p.is_file())
     }

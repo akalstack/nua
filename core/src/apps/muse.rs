@@ -19,7 +19,7 @@ const KIND: AiKind = AiKind::Muse;
 
 /// - `service`: the pretend service of the check.
 fn arguments(service: Option<&str>) -> Vec<String> {
-    // Selancar keeps the chat, so Muse Code writes none to disk.
+    // Nua keeps the chat, so Muse Code writes none to disk.
     let mut args: Vec<String> = ["serve", "--preset", "empty", "--disable-shell", "--disable-write", "--no-session-log"].map(str::to_owned).into();
     if let Some(service) = service {
         args.extend(["--base-url".into(), format!("{service}/v1")]);
@@ -27,7 +27,7 @@ fn arguments(service: Option<&str>) -> Vec<String> {
     args
 }
 
-/// `META_API_KEY` wins over a login there. So it is only set when the person chose a key in Selancar.
+/// `META_API_KEY` wins over a login there. So it is only set when the person chose a key in Nua.
 fn environment(launch: &Launch, is_check: bool) -> Vec<(String, String)> {
     let mut env = process::environment();
     env.push(("MUSE_ENABLE_WEB_TOOLS".into(), "0".into()));

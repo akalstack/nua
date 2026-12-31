@@ -1,4 +1,4 @@
-// Runs the maker's SDK for Grok Build for one chat, and nothing else of it. Selancar talks to this over lines of JSON, and
+// Runs the maker's SDK for Grok Build for one chat, and nothing else of it. Nua talks to this over lines of JSON, and
 // the check in `grok_proof.rs` starts exactly the same.
 //
 // The list of tools is only a wish to the maker's service, so the locks are here: the agent gets an empty file system, Node
@@ -9,8 +9,8 @@ import Module, { syncBuiltinESMExports } from 'node:module'
 import net from 'node:net'
 import { createInterface } from 'node:readline'
 
-const { SELANCAR_SDK: place, SELANCAR_KEY: key, SELANCAR_SERVICE: service } = process.env
-delete process.env.SELANCAR_KEY
+const { NUA_SDK: place, NUA_KEY: key, NUA_SERVICE: service } = process.env
+delete process.env.NUA_KEY
 
 const isMaker = (host, port) => port === 443 && /(^|\.)cursor\.(sh|com)$/.test(host)
 const connect = net.Socket.prototype.connect
@@ -62,7 +62,7 @@ function problem(error) {
   return { code: kind, message: text.slice(0, 500) }
 }
 
-/** Selancar answers these. */
+/** Nua answers these. */
 const waiting = new Map()
 let asked = 0
 const callTool = (name, args, signal) =>
@@ -161,7 +161,7 @@ const does = {
       throw error
     }
   },
-  /** The person signs in in the browser. The key goes to Selancar and into no file. */
+  /** The person signs in in the browser. The key goes to Nua and into no file. */
   async signIn() {
     const { apiKey, apiKeyExpiresAtMs } = await Cursor.auth.login({
       store: null,
@@ -205,7 +205,7 @@ const does = {
       later.length = 0
     }
   },
-  /** Whether the AI gets the message by this. If not, Selancar sends it as the next one. */
+  /** Whether the AI gets the message by this. If not, Nua sends it as the next one. */
   async steer({ text }) {
     const outcome = await run?.steer?.(text)
     // The service made a run of its own from it, which comes after this one.

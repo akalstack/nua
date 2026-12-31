@@ -2,18 +2,18 @@
 
 use crate::server::Say::{Call, Text};
 use crate::world::World;
-use selancar_ai::a2ui::{CATALOG, MadeCard, MadeInput, MadePart, made_card_as_text};
-use selancar_ai::cards::CardKind;
-use selancar_ai::chat::*;
-use selancar_ai::gate::Mode;
-use selancar_ai::store::ApiStyle;
+use nua_ai::a2ui::{CATALOG, MadeCard, MadeInput, MadePart, made_card_as_text};
+use nua_ai::cards::CardKind;
+use nua_ai::chat::*;
+use nua_ai::gate::Mode;
+use nua_ai::store::ApiStyle;
 use serde_json::{Value, json};
 
 use crate::connectors::{at, chat_with, does, look, uses, web};
 
 const HOUSE: &str = "http://192.168.1.1/";
 
-fn cards(chat: &Chat) -> Vec<&selancar_ai::cards::ResultCard> {
+fn cards(chat: &Chat) -> Vec<&nua_ai::cards::ResultCard> {
     chat.messages.iter().flat_map(|m| &m.parts).filter_map(|p| if let MessagePart::Card { card } = p { Some(card) } else { None }).collect()
 }
 

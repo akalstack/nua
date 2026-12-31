@@ -98,7 +98,7 @@ pub enum BrowserAction {
         name: String,
     },
 
-    // Selancar itself
+    // Nua itself
     FindTabs {
         query: String,
     },

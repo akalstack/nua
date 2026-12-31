@@ -3,10 +3,10 @@
 use crate::server::Say;
 use crate::tasks::shop;
 use crate::world::*;
-use selancar_ai::chat::*;
-use selancar_ai::engine::NewAttachment;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::store::ApiStyle;
+use nua_ai::chat::*;
+use nua_ai::engine::NewAttachment;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::store::ApiStyle;
 use serde_json::json;
 
 fn texts(chat: &Chat) -> Vec<&str> {
@@ -139,7 +139,7 @@ async fn they_stay_through_a_restart_and_wait_for_the_person() {
     // A chat is written a moment after it changed.
     let file = world.folder.path().join(format!("ai/profiles/first/chats/{chat}/chat.json"));
     eventually("the file with both", async || std::fs::read_to_string(&file).is_ok_and(|text| text.contains("\"Two\""))).await;
-    world.reopen(std::sync::Arc::new(selancar_ai::routines::time::SystemClock::default()), Default::default()).await;
+    world.reopen(std::sync::Arc::new(nua_ai::routines::time::SystemClock::default()), Default::default()).await;
     let read = world.read(&chat).await;
     assert!(!read.working && read.waiting_paused);
     assert_eq!(texts(&read), ["One", "Two"]);

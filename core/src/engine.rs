@@ -1041,7 +1041,7 @@ impl Inner {
             self.shared.store.load(chat).map_err(|e| {
                 if e.kind() == std::io::ErrorKind::NotFound { EngineError::NoSuchChat } else { EngineError::Unreadable { reason: e.to_string() } }
             })?;
-        // An answer that was cut off when Selancar ended.
+        // An answer that was cut off when Nua ended.
         for message in &mut record.messages {
             message.unread = false;
             if message.author == Author::Ai && message.ending.is_none() {
@@ -1262,7 +1262,7 @@ impl Inner {
         })
     }
 
-    /// Chats that stayed inside OpenCode because Selancar ended suddenly.
+    /// Chats that stayed inside OpenCode because Nua ended suddenly.
     async fn remove_leftovers(&self, launch: &Launch) {
         let mut stale = self.house.stale.lock().await;
         if stale.is_empty() {

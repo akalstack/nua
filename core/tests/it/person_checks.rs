@@ -4,10 +4,10 @@
 use crate::browser::{Page, button, element, page, text};
 use crate::server::Say::{Call, Text};
 use crate::world::World;
-use selancar_ai::actions::*;
-use selancar_ai::chat::*;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::store::ApiStyle;
+use nua_ai::actions::*;
+use nua_ai::chat::*;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::store::ApiStyle;
 use serde_json::{Value, json};
 
 const PLACE: &str = "https://shop.test/list";

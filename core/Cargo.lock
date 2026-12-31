@@ -1087,6 +1087,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "nua-ai"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "base64",
+ "ed25519-dalek",
+ "getrandom 0.4.4",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "jiff",
+ "libc",
+ "libproc",
+ "psl",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+ "uniffi",
+ "url",
+]
+
+[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1526,32 +1552,6 @@ checksum = "6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3"
 dependencies = [
  "core-foundation-sys",
  "libc",
-]
-
-[[package]]
-name = "selancar-ai"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "base64",
- "ed25519-dalek",
- "getrandom 0.4.4",
- "http-body-util",
- "hyper",
- "hyper-util",
- "jiff",
- "libc",
- "libproc",
- "psl",
- "reqwest",
- "rustls",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "tokio",
- "uniffi",
- "url",
 ]
 
 [[package]]

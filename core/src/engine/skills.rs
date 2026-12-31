@@ -115,7 +115,7 @@ impl Core {
     // The Gallery
 
     /// `brought` is the list that came with the app.
-    /// `app` is the version of Selancar, for entries that need a newer one.
+    /// `app` is the version of Nua, for entries that need a newer one.
     pub async fn open_gallery(&self, brought: String, place: Option<GalleryPlace>, app: String) -> Result<Gallery> {
         self.on_disk(move |house| house.common.gallery.open(&PathBuf::from(brought), place.as_ref(), &app).map_err(other)).await
     }
@@ -161,7 +161,7 @@ impl Core {
         .await
     }
 
-    /// Adds the skills that come with Selancar, each one once. With `wanted` false they only count as added.
+    /// Adds the skills that come with Nua, each one once. With `wanted` false they only count as added.
     pub async fn add_starters(&self, wanted: bool) -> Result<u32> {
         self.on_disk(move |house| {
             let all = house.common.gallery.gallery().items.into_iter().filter(|i| i.starter);

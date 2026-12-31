@@ -144,7 +144,7 @@ impl House {
         }
         let path = self.door_path();
         crate::store::private_dir(path.parent().expect("it has one"))?;
-        // Left there by a Selancar that crashed. Only one at a time has this folder.
+        // Left there by a Nua that crashed. Only one at a time has this folder.
         let _ = std::fs::remove_file(&path);
         let _inside = handle.enter();
         let listener = UnixListener::bind(&path)?;
@@ -267,7 +267,7 @@ async fn come_in(socket: UnixStream, house: Weak<House>, guard: Arc<Guard>) -> O
     });
     // Whoever is not known gets no word, and the small program says what that means.
     let (id, answer, who) = known.await.ok()??;
-    // An AI that Selancar started has its tools already, and a hidden one says nothing about itself.
+    // An AI that Nua started has its tools already, and a hidden one says nothing about itself.
     let Caller::Program(program) = who else { return None };
     let place = {
         let weak = house.clone();
@@ -428,7 +428,7 @@ impl Visit {
         }
     }
 
-    /// The tools, also for the time when Selancar is closed.
+    /// The tools, also for the time when Nua is closed.
     async fn tools(&self) -> Value {
         let Some(house) = self.house.upgrade() else { return json!({"tools": []}) };
         let app = house.outside_app(&self.app);
@@ -623,7 +623,7 @@ impl Inner {
             title: app.name.clone(),
             created_at: now(),
             updated_at: now(),
-            // No AI of Selancar answers here.
+            // No AI of Nua answers here.
             ai: AiChoice::app(AiKind::ClaudeCode),
             mode: app.mode,
             messages: vec![],
@@ -723,7 +723,7 @@ impl Core {
 
     /// Lets apps in that the person connected, as long as there are any and AI is on.
     /// - `bridge`: Our small program that the other apps start.
-    /// - `team`: Who signed Selancar, and so must have signed that program too. Nil for a build that nobody signed.
+    /// - `team`: Who signed Nua, and so must have signed that program too. Nil for a build that nobody signed.
     pub async fn open_door(&self, bridge: String, team: Option<String>, watcher: Arc<dyn OutsideWatcher>) -> Result<()> {
         self.open_door_as(bridge.into(), team, watcher, std::process::id()).await
     }
@@ -765,7 +765,7 @@ impl Core {
         Ok(app)
     }
 
-    /// Where an app is that the person installed, for its own command that adds Selancar. Nothing is started.
+    /// Where an app is that the person installed, for its own command that adds Nua. Nothing is started.
     pub async fn installed_program(&self, kind: AiKind) -> Option<String> {
         self.on_disk(move |house| Ok(house.theirs(kind))).await.ok().flatten().map(|p| p.to_string_lossy().into_owned())
     }
@@ -796,7 +796,7 @@ impl Core {
         .await
     }
 
-    /// What the person changed in Settings: the name, the profile, the mode, a pause and whether it may open Selancar.
+    /// What the person changed in Settings: the name, the profile, the mode, a pause and whether it may open Nua.
     /// A task that runs keeps to a new mode at once, and ends with a pause or another profile.
     pub async fn change_outside(&self, new: OutsideApp) -> Result<()> {
         let house = self.house.clone();

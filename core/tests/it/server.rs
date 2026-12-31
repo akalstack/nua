@@ -1,6 +1,6 @@
 //! A pretend AI service. It gives prepared answers in the three API dialects, good ones and broken ones.
 
-use selancar_ai::store::ApiStyle;
+use nua_ai::store::ApiStyle;
 use serde_json::{Value, json};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};

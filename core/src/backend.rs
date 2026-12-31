@@ -224,7 +224,7 @@ pub fn with_history(work: &Work, text: &str, max_chars: usize) -> String {
 /// Added to the instructions of a model without tools.
 pub const ONLY_READS: &str = "\n\nThis model cannot use tools, so the text of the shared pages is in the message. You cannot open or click anything. Say so when the person asks for it.";
 
-/// For models without tools: the shared pages are read by Selancar and put into the message.
+/// For models without tools: the shared pages are read by Nua and put into the message.
 pub async fn shared_pages(work: &Work, room: usize) -> String {
     let tabs: Vec<_> = crate::broker::lock(&work.chat.gate).memory.shared_tabs.iter().cloned().collect();
     if tabs.is_empty() {

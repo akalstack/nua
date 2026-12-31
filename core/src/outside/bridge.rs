@@ -1,4 +1,4 @@
-//! The small program that another AI app starts. It carries lines between that app and the running Selancar, and says so
+//! The small program that another AI app starts. It carries lines between that app and the running Nua, and says so
 //! in words when there is none.
 
 use super::{MAX_LINE, Pass, proof, same, talk, tools_file};
@@ -14,12 +14,12 @@ use std::time::{Duration, Instant};
 const CLOSED: &str = "Nua is closed. Ask the person to open it, and try again then.";
 const NOT_KNOWN: &str = "Nua does not know this app, or no longer. The person can connect it in Nua's Settings, under Other AI apps.";
 const LOST: &str = "Nua was closed while this ran. Nobody knows whether it was done.";
-/// How long Selancar may take to start.
+/// How long Nua may take to start.
 const START_TIME: Duration = Duration::from_secs(30);
 
 /// Lines to the other app, whole and one at a time.
 type Out = Arc<Mutex<Box<dyn Write + Send>>>;
-/// Questions that Selancar has not answered yet.
+/// Questions that Nua has not answered yet.
 type Open = Arc<Mutex<HashSet<String>>>;
 
 fn lock<T: ?Sized>(it: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -32,7 +32,7 @@ fn say(out: &Out, message: &Value) {
     let _ = writeln!(out, "{message}").and_then(|_| out.flush());
 }
 
-/// A line without its end. Nil at the end, or when it is longer than anything Selancar takes.
+/// A line without its end. Nil at the end, or when it is longer than anything Nua takes.
 pub fn line(from: &mut impl BufRead) -> Option<String> {
     let mut text = Vec::new();
     let read = from.take(MAX_LINE as u64 + 1).read_until(b'\n', &mut text).ok()?;
@@ -45,7 +45,7 @@ pub fn line(from: &mut impl BufRead) -> Option<String> {
 struct Bridge {
     pass: PathBuf,
     out: Out,
-    /// With whether it still leads to Selancar.
+    /// With whether it still leads to Nua.
     line: Option<(UnixStream, Arc<AtomicBool>)>,
     open: Open,
 }
@@ -56,7 +56,7 @@ enum No {
 }
 
 /// Runs until the other app closes it.
-/// - `pass`: The file that Selancar wrote for this app.
+/// - `pass`: The file that Nua wrote for this app.
 pub fn run(pass: &Path, input: impl Read, out: Box<dyn Write + Send>) {
     let mut bridge = Bridge { pass: pass.to_owned(), out: Arc::new(Mutex::new(out)), line: None, open: Open::default() };
     let mut input = BufReader::new(input);
@@ -92,7 +92,7 @@ impl Bridge {
         }
     }
 
-    /// What can be said without Selancar.
+    /// What can be said without Nua.
     fn alone(&self, message: &Value, id: &Value, no: No) {
         let words = match no {
             No::Closed => CLOSED.to_owned(),
@@ -111,7 +111,7 @@ impl Bridge {
         say(&self.out, &answer);
     }
 
-    /// - `for_work`: Something is to be done, so a closed Selancar may be opened for it.
+    /// - `for_work`: Something is to be done, so a closed Nua may be opened for it.
     fn connect(&mut self, for_work: bool) -> Result<(), No> {
         if self.line.as_ref().is_some_and(|(_, holds)| holds.load(Ordering::SeqCst)) {
             return Ok(());
@@ -119,7 +119,7 @@ impl Bridge {
         let pass: Pass = std::fs::read(&self.pass).ok().and_then(|t| serde_json::from_slice(&t).ok()).ok_or_else(|| No::Words(NOT_KNOWN.into()))?;
         let mut line = match UnixStream::connect(&pass.door) {
             Ok(line) => line,
-            Err(_) if for_work && pass.may_open && open_selancar() => wait_for(&pass.door)?,
+            Err(_) if for_work && pass.may_open && open_nua() => wait_for(&pass.door)?,
             Err(_) => return Err(No::Closed),
         };
         let reader = enter(&mut line, &pass)?;
@@ -144,15 +144,15 @@ fn enter(line: &mut UnixStream, pass: &Pass) -> Result<BufReader<UnixStream>, No
     let hello = json!({"app": pass.app, "nonce": ours, "proof": proof(&pass.key, "app", &theirs, &ours)});
     writeln!(line, "{hello}").map_err(|_| No::Closed)?;
     let answer = read(&mut reader).ok_or_else(|| No::Words(NOT_KNOWN.into()))?;
-    let is_selancar = answer["proof"].as_str().is_some_and(|p| same(p, &proof(&pass.key, "door", &ours, &theirs)));
-    if !is_selancar {
+    let is_nua = answer["proof"].as_str().is_some_and(|p| same(p, &proof(&pass.key, "door", &ours, &theirs)));
+    if !is_nua {
         return Err(No::Words(NOT_KNOWN.into()));
     }
     let _ = line.set_read_timeout(None);
     Ok(reader)
 }
 
-/// From Selancar to the app, until the line ends.
+/// From Nua to the app, until the line ends.
 fn carry(mut reader: BufReader<UnixStream>, line: UnixStream, holds: &AtomicBool, out: &Out, open: &Open) {
     // Pictures are larger than what an app may send.
     let mut text = String::new();
@@ -180,7 +180,7 @@ fn app_of(program: &Path) -> Option<&Path> {
 }
 
 /// In the background, so nothing comes in front of what the person does.
-fn open_selancar() -> bool {
+fn open_nua() -> bool {
     let program = std::env::current_exe().ok().and_then(|p| p.canonicalize().ok());
     let Some(app) = program.as_deref().and_then(app_of) else { return false };
     std::process::Command::new("/usr/bin/open").arg("-g").arg(app).status().is_ok_and(|s| s.success())
@@ -202,7 +202,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn it_opens_only_the_selancar_it_lies_in() {
+    fn it_opens_only_the_nua_it_lies_in() {
         assert_eq!(app_of(Path::new("/Applications/Selancar.app/Contents/Helpers/selancar-mcp")), Some(Path::new("/Applications/Selancar.app")));
         assert_eq!(app_of(Path::new("/tmp/selancar-mcp")), None);
     }

@@ -55,7 +55,7 @@ def service():
     arguments = sys.argv
     if "--base-url" in arguments:
         return arguments[arguments.index("--base-url") + 1]
-    return os.environ.get("SELANCAR_SERVICE") or os.environ.get("GOOGLE_GEMINI_BASE_URL")
+    return os.environ.get("NUA_SERVICE") or os.environ.get("GOOGLE_GEMINI_BASE_URL")
 
 
 def ask_model(tools):

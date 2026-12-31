@@ -76,7 +76,7 @@ pub struct Routine {
     pub id: String,
     pub plan: RoutinePlan,
     pub on: bool,
-    /// Why Selancar turned it off by itself.
+    /// Why Nua turned it off by itself.
     pub paused_because: Option<String>,
     pub created_at: u64,
 }
@@ -100,7 +100,7 @@ pub enum RunState {
     Failed {
         reason: String,
     },
-    /// Selancar ended in the middle, after it had already changed something. It is not run again by itself.
+    /// Nua ended in the middle, after it had already changed something. It is not run again by itself.
     Interrupted,
 }
 
@@ -127,7 +127,7 @@ pub struct Run {
     pub chat: Option<String>,
     /// The end of the answer, in short.
     pub result: String,
-    /// How often it was started. More than once only when Selancar ended before the run did anything.
+    /// How often it was started. More than once only when Nua ended before the run did anything.
     #[serde(default)]
     pub tries: u32,
 }
@@ -169,7 +169,7 @@ pub enum RoutineNews {
         state: RunState,
         result: String,
     },
-    /// Selancar turned it off after it failed again and again.
+    /// Nua turned it off after it failed again and again.
     Paused {
         routine: String,
         title: String,

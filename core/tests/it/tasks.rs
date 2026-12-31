@@ -3,11 +3,11 @@
 use crate::browser::*;
 use crate::server::{Say, Service};
 use crate::world::*;
-use selancar_ai::actions::*;
-use selancar_ai::chat::*;
-use selancar_ai::engine::*;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::store::ApiStyle;
+use nua_ai::actions::*;
+use nua_ai::chat::*;
+use nua_ai::engine::*;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::store::ApiStyle;
 use serde_json::{Value, json};
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -592,15 +592,15 @@ async fn a_skill_stays_on_its_sites_also_after_a_restart() {
         ])
     };
     tries();
-    let skill = selancar_ai::skills::SkillText { title: "Shoes".into(), text: "Find shoes.".into(), sites: vec!["shop.test".into()], ..Default::default() };
-    let draft = selancar_ai::skills::SkillDraft { skill, source: selancar_ai::skills::SkillSource::Own, left_out: vec![], warnings: vec![] };
+    let skill = nua_ai::skills::SkillText { title: "Shoes".into(), text: "Find shoes.".into(), sites: vec!["shop.test".into()], ..Default::default() };
+    let draft = nua_ai::skills::SkillDraft { skill, source: nua_ai::skills::SkillSource::Own, left_out: vec![], warnings: vec![] };
     let skill = world.engine.core().add_skill(draft).await.unwrap().id;
     world.engine.send(chat.clone(), "Look at other.test too".into(), vec![], Some(skill), vec![], Delivery::WhenDone).await.unwrap();
     assert_eq!(world.ended(&chat).await, Ending::Done);
     assert_eq!(world.browser.log(), ["open https://shop.test/"]);
     assert!(world.service.seen().last().unwrap().to_string().contains("only works on shop.test"));
 
-    // Another start of Selancar, and the same answer again.
+    // Another start of Nua, and the same answer again.
     world.engine.core().shut_down().await;
     let browser = world.browser.clone();
     let again = open_engine(world.folder.path(), browser.clone(), Default::default(), world.keys.clone()).await;

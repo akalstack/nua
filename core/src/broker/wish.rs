@@ -1,4 +1,4 @@
-//! What an AI wants of Selancar itself takes the same way each time: the gate, a card when a yes is needed, and a step
+//! What an AI wants of Nua itself takes the same way each time: the gate, a card when a yes is needed, and a step
 //! that says how it went.
 
 use super::*;

@@ -3,11 +3,11 @@
 use crate::browser::*;
 use crate::profiles::Other;
 use crate::world::*;
-use selancar_ai::chat::*;
-use selancar_ai::engine::*;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::outside::*;
-use selancar_ai::store::ApiStyle;
+use nua_ai::chat::*;
+use nua_ai::engine::*;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::outside::*;
+use nua_ai::store::ApiStyle;
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
@@ -16,7 +16,7 @@ use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const BRIDGE: &str = env!("CARGO_BIN_EXE_selancar-mcp");
+const BRIDGE: &str = env!("CARGO_BIN_EXE_nua-mcp");
 
 /// What the app does for the core: it knows programs by their file, and shows the first card.
 #[derive(Default)]
@@ -116,7 +116,7 @@ struct Outside {
 }
 
 impl Outside {
-    /// A Selancar with an open door and one app in its list that nobody allowed yet.
+    /// A Nua with an open door and one app in its list that nobody allowed yet.
     async fn new() -> Self {
         let world = World::new(ApiStyle::OpenAi).await;
         world.browser.add("https://shop.test/", page("Shop", vec![text("Socks, 9 euros"), element(button(1, "Show more")), element(button(2, "Buy now"))]));
@@ -278,7 +278,7 @@ async fn a_copied_secret_is_worth_nothing_to_another_program() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn it_gets_the_tools_for_pages_and_nothing_else_of_selancar() {
+async fn it_gets_the_tools_for_pages_and_nothing_else_of_nua() {
     let it = Outside::new().await;
     it.world.browser.tab("mine", "https://bank.test/");
     let mut app = it.allowed(Mode::Auto).await;
@@ -312,7 +312,7 @@ async fn it_gets_the_tools_for_pages_and_nothing_else_of_selancar() {
     assert!(!tabs.contains("bank.test"), "it sees no tab that nobody shared: {tabs}");
     assert!(it.world.browser.log().is_empty());
 
-    // What the person allowed Selancar's own AI for good is not theirs.
+    // What the person allowed Nua's own AI for good is not theirs.
     assert!(it.now().await.mode == Mode::Auto);
 }
 
@@ -350,7 +350,7 @@ async fn after_stop_only_the_person_lets_it_go_on() {
     it.world.engine.go_on(chat.clone()).await.unwrap();
     assert!(!app.use_tool("read_page", json!({})).await.1);
     assert!(!it.world.read(&chat).await.is_held);
-    // The person writes to it where it runs, so no AI of Selancar answers here.
+    // The person writes to it where it runs, so no AI of Nua answers here.
     assert!(it.world.engine.send(chat, "Hello".into(), vec![], None, vec![], Delivery::WhenDone).await.is_err());
 }
 

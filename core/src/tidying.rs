@@ -1,5 +1,5 @@
 //! Memory that tidies itself. An AI proposes what says the same, what is too long and what is over. It is only believed
-//! when Selancar finds the same facts itself in the lines a new one comes from, and every change can be undone.
+//! when Nua finds the same facts itself in the lines a new one comes from, and every change can be undone.
 
 use crate::notebook::{FOR_AI, Notebook};
 use crate::say::say;
@@ -124,7 +124,7 @@ impl Tidying {
         (free > 1).then(|| TidyRequest { question: question(&memories, &self.saved(now).kept, day(now)), memories })
     }
 
-    /// Keeps of an answer what Selancar can follow itself. Fails when the memory changed while the AI was thinking.
+    /// Keeps of an answer what Nua can follow itself. Fails when the memory changed while the AI was thinking.
     pub fn take(&self, request: &[String], answer: &str, now: u64) -> Result<TidyState, String> {
         if self.book.all() != request {
             return Err(say!("The memory changed meanwhile, so nothing was tidied."));
@@ -290,7 +290,7 @@ fn read(answer: &str, memories: &[String], kept: &[String], today: Date) -> (Vec
 
 // What a line says
 
-/// Turns around what comes after it. In the languages Selancar and its neighbours are used in: an unknown one leads to a
+/// Turns around what comes after it. In the languages Nua and its neighbours are used in: an unknown one leads to a
 /// change that is dropped or can be undone, never to one that nobody sees.
 const NOT: &[&str] = &[
     "not", "no", "non", "none", "cannot", "without", "except", "avoid", "avoids", "neither", "nor", "stop", "stopped", "tidak", "bukan", "jangan", "tanpa",

@@ -17,7 +17,7 @@ const WAIT: u64 = 86_400_000;
 
 /// The options that take everything away but our tools. Used in the same form by the check in `probe.rs`.
 pub fn arguments(url: &str, system: &str, ai: &AiChoice) -> Vec<String> {
-    let servers = json!({"mcpServers": {SERVER: {"type": "http", "url": url, "headers": {"Authorization": "Bearer ${SELANCAR_SECRET}"}, "timeout": WAIT}}});
+    let servers = json!({"mcpServers": {SERVER: {"type": "http", "url": url, "headers": {"Authorization": "Bearer ${NUA_SECRET}"}, "timeout": WAIT}}});
     let settings = json!({"disableAllHooks": true, "autoMemoryEnabled": false, "disableClaudeAiConnectors": true, "fastMode": ai.fast});
     let mut args: Vec<String> = [
         "-p",
@@ -41,7 +41,7 @@ pub fn arguments(url: &str, system: &str, ai: &AiChoice) -> Vec<String> {
         "dontAsk",
         "--allowedTools",
         &format!("mcp__{SERVER}__*"),
-        // Selancar keeps the chat, so Claude Code writes none to disk.
+        // Nua keeps the chat, so Claude Code writes none to disk.
         "--no-session-persistence",
     ]
     .map(str::to_owned)
@@ -59,7 +59,7 @@ pub fn arguments(url: &str, system: &str, ai: &AiChoice) -> Vec<String> {
 pub fn environment(secret: &str, launch: &Launch) -> Vec<(String, String)> {
     let mut env = process::environment();
     for (k, v) in [
-        ("SELANCAR_SECRET", secret),
+        ("NUA_SECRET", secret),
         ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "1"),
         ("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "1"),
         ("ENABLE_CLAUDEAI_MCP_SERVERS", "false"),

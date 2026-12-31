@@ -29,7 +29,7 @@ pub struct Head {
     pub license: String,
     pub compatibility: String,
     pub metadata: BTreeMap<String, String>,
-    /// It asks for tools without asking the person. Selancar never gives that.
+    /// It asks for tools without asking the person. Nua never gives that.
     pub wants_tools: bool,
 }
 

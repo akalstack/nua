@@ -91,7 +91,7 @@ pub fn program_name(kind: AiKind) -> Option<&'static str> {
         AiKind::ClaudeCode => Some("claude"),
         AiKind::Codex => Some("codex"),
         AiKind::OpenCode => Some("opencode"),
-        // Names its files here. Selancar always uses the one it got itself.
+        // Names its files here. Nua always uses the one it got itself.
         AiKind::GrokBuild => Some("grok"),
         AiKind::Antigravity => Some("agy"),
         AiKind::Muse => Some("muse"),

@@ -1,5 +1,5 @@
 target/
 # Made by scripts/build-apple.sh
-SelancarAI/SelancarAIFFI.xcframework/
-SelancarAI/Sources/SelancarAI/SelancarAI.swift
+NuaAI/NuaAIFFI.xcframework/
+NuaAI/Sources/NuaAI/NuaAI.swift
 .build/

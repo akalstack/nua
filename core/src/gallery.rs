@@ -6,7 +6,7 @@
 //! the list says what they have to be. `scripts/gallery.py` makes it from the folder `gallery/`.
 //!
 //! Old apps read the lists of later years. So a kind, a field or a part that is not known here is left out without a word,
-//! and an entry can say which version of Selancar it needs.
+//! and an entry can say which version of Nua it needs.
 
 use crate::broker::lock;
 use crate::language::said;
@@ -45,7 +45,7 @@ pub struct Discover {
     pub roles: Vec<GalleryRole>,
     pub packages: Vec<GalleryPackage>,
     pub lists: Vec<GalleryList>,
-    /// Themes that come with Selancar, by their ids.
+    /// Themes that come with Nua, by their ids.
     pub themes: Vec<String>,
 }
 
@@ -214,7 +214,7 @@ pub enum ConnectorSignIn {
     None,
     /// In a tab of the browser.
     Browser,
-    /// The person makes a name for Selancar at the service first.
+    /// The person makes a name for Nua at the service first.
     App,
     Key,
     /// Not at all: the service lets in no app like this one yet. The address is its website, which works with AI as any
@@ -280,7 +280,7 @@ struct Entry {
     steps: Option<serde_json::Value>,
     #[serde(default)]
     needs_ai: bool,
-    /// The lowest version of Selancar that can use it, such as "0.3".
+    /// The lowest version of Nua that can use it, such as "0.3".
     #[serde(default)]
     needs_app: String,
     #[serde(default)]

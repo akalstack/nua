@@ -1,13 +1,13 @@
 //! The private tool server lets only the app in that the core started.
 
 use crate::world::World;
-use selancar_ai::apps::mcp::ToolServer;
-use selancar_ai::broker::{ChatState, Shared, Stop};
-use selancar_ai::chat::{AiChoice, AiKind};
-use selancar_ai::common::Common;
-use selancar_ai::connectors::Hub;
-use selancar_ai::gate::Mode;
-use selancar_ai::store::{ApiStyle, Record};
+use nua_ai::apps::mcp::ToolServer;
+use nua_ai::broker::{ChatState, Shared, Stop};
+use nua_ai::chat::{AiChoice, AiKind};
+use nua_ai::common::Common;
+use nua_ai::connectors::Hub;
+use nua_ai::gate::Mode;
+use nua_ai::store::{ApiStyle, Record};
 use serde_json::{Value, json};
 use std::process::Command;
 use std::sync::Arc;
@@ -22,8 +22,8 @@ pub fn chat(folder: &std::path::Path, browser: Arc<crate::browser::Pretend>, mod
     let store = common.store("first").unwrap();
     let connectors = Hub::new(keys, &common);
     let (news, _) = tokio::sync::mpsc::unbounded_channel();
-    let clock = Arc::new(selancar_ai::routines::time::SystemClock::default());
-    let routines = selancar_ai::routines::Routines::open(store.routines_file(), clock, Default::default(), news);
+    let clock = Arc::new(nua_ai::routines::time::SystemClock::default());
+    let routines = nua_ai::routines::Routines::open(store.routines_file(), clock, Default::default(), news);
     let shared =
         Shared { profile: "first".into(), common, browser, store, settings: Default::default(), events, connectors, routines, notes: Default::default() };
     let record = Record {

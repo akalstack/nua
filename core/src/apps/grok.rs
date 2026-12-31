@@ -1,6 +1,6 @@
 //! Grok Build, through the SDK its maker publishes for building it into other products.
 //!
-//! The SDK is JavaScript and may not be passed on, so Selancar gets it from the maker's package after a click, together
+//! The SDK is JavaScript and may not be passed on, so Nua gets it from the maker's package after a click, together
 //! with the Node in it (see `get.rs`). `grok.mjs` runs it, once for each chat, and talks to us over lines of JSON. Our
 //! tools go over the same lines, so there is no server for them and no other program can see them. What the SDK could do
 //! beside them is closed in `grok.mjs` and by Node itself, and `grok_proof.rs` tries it out.
@@ -46,11 +46,11 @@ fn environment(sdk: &Path, home: &Path, key: &str, service: Option<&str>) -> Vec
         ("PATH".to_owned(), "/usr/bin:/bin".to_owned()),
         ("HOME".into(), home.clone()),
         ("TMPDIR".into(), home),
-        ("SELANCAR_SDK".into(), sdk.join("node_modules/@cursor/sdk/dist/esm/index.js").display().to_string()),
-        ("SELANCAR_KEY".into(), key.to_owned()),
+        ("NUA_SDK".into(), sdk.join("node_modules/@cursor/sdk/dist/esm/index.js").display().to_string()),
+        ("NUA_KEY".into(), key.to_owned()),
     ];
     if let Some(service) = service {
-        env.push(("SELANCAR_SERVICE".into(), service.into()));
+        env.push(("NUA_SERVICE".into(), service.into()));
         env.extend(["CURSOR_BACKEND_URL", "CURSOR_API_BASE_URL", "CURSOR_WEBSITE_URL"].map(|k| (k.to_owned(), format!("http://{service}"))));
     }
     env
@@ -95,7 +95,7 @@ impl Connection {
     }
 }
 
-/// The sign-in as it lies in the Keychain. The key was made for Selancar alone.
+/// The sign-in as it lies in the Keychain. The key was made for Nua alone.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SignedIn {
@@ -440,6 +440,6 @@ mod tests {
         assert!(!arguments(sdk, home).iter().any(|a| a.contains("--allow-child-process") || a.contains("--allow-addons") || a.contains("--allow-worker")));
         let env = environment(sdk, home, "pretend-4711", None);
         assert_eq!(env.iter().filter(|(_, v)| v.contains("pretend-4711")).count(), 1);
-        assert!(!env.iter().any(|(k, _)| k == "SELANCAR_SERVICE"), "only the check may name another service");
+        assert!(!env.iter().any(|(k, _)| k == "NUA_SERVICE"), "only the check may name another service");
     }
 }

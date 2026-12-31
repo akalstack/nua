@@ -1,7 +1,7 @@
 //! Skills: instructions for an AI that the person can read, change and take back.
 //!
 //! All profiles share them, and each profile can leave one out. On disk a skill is a folder in the open Agent Skills
-//! format, so it can be copied to another AI app as it is. What only Selancar knows lies beside them in `skills.json`.
+//! format, so it can be copied to another AI app as it is. What only Nua knows lies beside them in `skills.json`.
 //!
 //! A skill is words. Nothing here runs a script, and nothing in a skill reaches the gate.
 
@@ -165,7 +165,7 @@ struct Book {
     skills: Vec<Kept>,
     /// Ids of saved prompts that became skills, so none comes twice.
     moved: BTreeSet<String>,
-    /// Skills that came with Selancar and were added once. One the person removed does not come back.
+    /// Skills that came with Nua and were added once. One the person removed does not come back.
     started: BTreeSet<String>,
 }
 
@@ -472,7 +472,7 @@ impl Skills {
                     return Ok(0);
                 }
                 let mut text = SkillText { title: prompt.title.clone(), text: prompt.text.clone(), ..Default::default() };
-                // One that Selancar would refuse today was still the person's, so it comes along as it was.
+                // One that Nua would refuse today was still the person's, so it comes along as it was.
                 text.sites = prompt.sites.iter().map(|s| site_name(s).unwrap_or_else(|| s.trim().to_lowercase())).collect();
                 (text.title, text.text) = (clean_line(&text.title, 80), clean(&text.text).0);
                 if text.title.is_empty() {
@@ -487,7 +487,7 @@ impl Skills {
         Ok(count)
     }
 
-    /// Skills that come with Selancar. Each is added once.
+    /// Skills that come with Nua. Each is added once.
     pub fn add_starters(&self, starters: Vec<(String, u32, SkillText)>) -> Result<u32> {
         let mut count = 0;
         for (id, version, text) in starters {

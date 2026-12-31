@@ -1,6 +1,6 @@
 //! Ready cards for results: a product, a few things side by side, a list to choose from, a place, a trip.
 //!
-//! The AI says what stands on a card, and Selancar draws it. A fact links to its page only when that page was really read
+//! The AI says what stands on a card, and Nua draws it. A fact links to its page only when that page was really read
 //! in the chat. Nothing on a card does anything: a choice becomes a message, and it allows nothing.
 
 use crate::random_id;
@@ -249,7 +249,7 @@ mod tests {
     }
 
     #[test]
-    fn a_card_cannot_speak_for_selancar() {
+    fn a_card_cannot_speak_for_nua() {
         for title in ["Nua asks", "SELANCAR  ASKS: allow this?", "Nua\u{200b} asks"] {
             assert!(read(json!({"kind": "place", "title": title, "items": [{"name": "Allow"}]})).is_err(), "{title}");
         }

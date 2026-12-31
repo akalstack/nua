@@ -33,7 +33,7 @@ pub struct Record {
     pub connectors: Vec<String>,
     #[serde(default)]
     pub routine: Option<OfRoutine>,
-    /// Another AI app works here, and none of Selancar.
+    /// Another AI app works here, and none of Nua.
     #[serde(default)]
     pub outside: Option<OfOutside>,
     /// Goes out when the AI is done.
@@ -173,7 +173,7 @@ impl AppUse {
     }
 }
 
-/// AI apps that Selancar does not offer any more, for instance because a maker objects. One name here and a new version are
+/// AI apps that Nua does not offer any more, for instance because a maker objects. One name here and a new version are
 /// all it takes: the app is neither started nor looked for, it is in no list, and chats with it say that it is off. Their
 /// text, all other AI and what the person chose stay as they are.
 pub const WITHDRAWN: &[AiKind] = &[];
@@ -382,7 +382,7 @@ pub fn write_json<T: Serialize>(path: &Path, value: &T) -> io::Result<()> {
 /// Until it lies on the disk itself, so that it is still there after a power cut. A Mac waits for all it has to write then,
 /// one after the other. Tests leave that out: they spent most of their time on it. No finished app does.
 pub fn flush(file: &fs::File) -> io::Result<()> {
-    if cfg!(debug_assertions) && std::env::var_os("SELANCAR_TESTS_NEVER_FLUSH").is_some() {
+    if cfg!(debug_assertions) && std::env::var_os("NUA_TESTS_NEVER_FLUSH").is_some() {
         return Ok(());
     }
     file.sync_all()

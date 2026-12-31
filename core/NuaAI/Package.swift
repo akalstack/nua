@@ -4,14 +4,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "SelancarAI",
+    name: "NuaAI",
     platforms: [.macOS(.v14)],
-    products: [.library(name: "SelancarAI", targets: ["SelancarAI"])],
+    products: [.library(name: "NuaAI", targets: ["NuaAI"])],
     targets: [
-        .binaryTarget(name: "SelancarAIFFI", path: "SelancarAIFFI.xcframework"),
+        .binaryTarget(name: "NuaAIFFI", path: "NuaAIFFI.xcframework"),
         .target(
-            name: "SelancarAI",
-            dependencies: ["SelancarAIFFI"],
+            name: "NuaAI",
+            dependencies: ["NuaAIFFI"],
             linkerSettings: [
                 .linkedFramework("Security"),
                 .linkedFramework("CoreFoundation"),

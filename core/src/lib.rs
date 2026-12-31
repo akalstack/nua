@@ -1,4 +1,4 @@
-//! The AI core of Selancar.
+//! The AI core of Nua.
 //!
 //! `Engine` is what the app uses. Behind it, every AI sits behind `backend::Backend`, and every action goes
 //! through `broker` and `gate`. See docs/ai-core.md.

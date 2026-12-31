@@ -3,10 +3,10 @@
 
 use crate::browser::*;
 use crate::several_pages::Task;
-use selancar_ai::actions::*;
-use selancar_ai::chat::{Author, FormRow, FormState, Message, MessagePart, Question, QuestionKind};
-use selancar_ai::draft::{DraftKind, DraftPart, PageDraft};
-use selancar_ai::gate::Choice;
+use nua_ai::actions::*;
+use nua_ai::chat::{Author, FormRow, FormState, Message, MessagePart, Question, QuestionKind};
+use nua_ai::draft::{DraftKind, DraftPart, PageDraft};
+use nua_ai::gate::Choice;
 use serde_json::{Value, json};
 
 const SEND: u64 = 3;

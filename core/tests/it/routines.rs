@@ -4,12 +4,12 @@ use crate::browser::*;
 use crate::server::Say::{self, Call, Text};
 use crate::world::*;
 use jiff::tz::TimeZone;
-use selancar_ai::actions::*;
-use selancar_ai::chat::*;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::routines::time::{Clock, When};
-use selancar_ai::routines::*;
-use selancar_ai::store::ApiStyle;
+use nua_ai::actions::*;
+use nua_ai::chat::*;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::routines::time::{Clock, When};
+use nua_ai::routines::*;
+use nua_ai::store::ApiStyle;
 use serde_json::json;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -64,7 +64,7 @@ impl Days {
         days
     }
 
-    /// Ends Selancar and starts it again. Without `gently` as a crash or a power cut would.
+    /// Ends Nua and starts it again. Without `gently` as a crash or a power cut would.
     async fn restart(&mut self, gently: bool) {
         if gently {
             self.world.engine.core().shut_down().await;
@@ -754,6 +754,6 @@ async fn its_limits_hold_for_a_later_question_too() {
     assert!(days.world.browser.log().is_empty());
     // And a page of it cannot wander off after the run ended.
     let tab = days.world.browser.tab("n", "https://news.test/");
-    let event = selancar_ai::gate::PageEvent::GoesTo { url: "https://evil.test/?q=4711".into(), signed_in: false };
+    let event = nua_ai::gate::PageEvent::GoesTo { url: "https://evil.test/?q=4711".into(), signed_in: false };
     assert!(!days.world.engine.page_may(chat, tab, event).await);
 }

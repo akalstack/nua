@@ -288,7 +288,7 @@ impl Inner {
             }
             let (end, result) = me.watch_macro(&routine, &run, &plan, what, &work).await;
             lock(&me.shared.routines.macros).remove(&run);
-            // Selancar ends. The next start writes down that this run was cut off.
+            // Nua ends. The next start writes down that this run was cut off.
             if !me.shared.routines.quitting.load(Ordering::SeqCst) {
                 me.end_run(&routine, &run, end, result);
             }
@@ -385,7 +385,7 @@ impl Inner {
                 self.halt(&session).await;
             }
         }
-        // Selancar ends. The next start finds out what became of this run.
+        // Nua ends. The next start finds out what became of this run.
         if self.shared.routines.quitting.load(Ordering::SeqCst) {
             return;
         }
@@ -455,7 +455,7 @@ impl Inner {
 
     async fn look_now(self: &Arc<Self>, id: &str, progress: time::Progress) {
         let routines = &self.shared.routines;
-        // Counted first, so a page that ends Selancar is not opened again and again.
+        // Counted first, so a page that ends Nua is not opened again and again.
         let Ok(Some(plan)) = routines.change_one(id, |k| {
             k.progress = progress;
             k.routine.plan.clone()
@@ -515,7 +515,7 @@ impl Inner {
         });
     }
 
-    // After a start of Selancar
+    // After a start of Nua
 
     /// Runs that were cut off by a quit or a crash. One that had not done anything yet starts once more.
     pub(super) fn recover_runs(&self) {

@@ -595,7 +595,7 @@ pub fn is_code(text: &str) -> bool {
 }
 
 /// The program's own sign-in. It names a page of Google, which `show` opens, and waits for the code from there. It keeps
-/// the login itself, and Selancar neither reads nor copies it.
+/// the login itself, and Nua neither reads nor copies it.
 pub async fn sign_in(launch: &Launch, show: impl Fn(String), code: tokio::sync::oneshot::Receiver<String>) -> Result<(), Problem> {
     let name = super::display_name(KIND);
     let failed = || Problem::new(ProblemKind::NotSignedIn, say!("The sign-in to {name} did not work. Try again.", name));

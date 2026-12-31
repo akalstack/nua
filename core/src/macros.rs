@@ -49,7 +49,7 @@ pub fn field_kind(label: String, input_type: String, autocomplete: String) -> Fi
     }
 }
 
-/// Whether this button only signs in. Selancar presses no other one with a saved password.
+/// Whether this button only signs in. Nua presses no other one with a saved password.
 #[uniffi::export]
 pub fn only_signs_in(button: ElementFacts) -> bool {
     matches!(words::important_click(&button), None | Some(Important::SignIn | Important::Unsure | Important::SubmitPersonalData))

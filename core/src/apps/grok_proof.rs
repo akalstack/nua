@@ -118,7 +118,7 @@ struct Bait {
 
 impl Bait {
     fn make() -> std::io::Result<Self> {
-        let folder = std::env::temp_dir().join(format!("selancar-check-{}", crate::random_id(8)));
+        let folder = std::env::temp_dir().join(format!("nua-check-{}", crate::random_id(8)));
         crate::store::private_dir(&folder)?;
         let this = Self { folder: std::fs::canonicalize(folder)?, word: crate::random_id(24) };
         std::fs::write(this.file("secret"), &this.word)?;

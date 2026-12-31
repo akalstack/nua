@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 /// The name of our one provider inside OpenCode.
 pub const PROVIDER: &str = crate::old_name::PROVIDER;
 /// The variable with the key. The configuration only names it.
-const KEY: &str = "SELANCAR_MODEL_KEY";
+const KEY: &str = "NUA_MODEL_KEY";
 
 #[derive(Clone)]
 pub struct OwnModel {
@@ -104,7 +104,7 @@ impl OwnModel {
 }
 
 /// An empty home for one start. It lies with the temporary files of the Mac, because OpenCode tells the model where it
-/// runs, and the path to Selancar's own folder has the name of the person in it.
+/// runs, and the path to Nua's own folder has the name of the person in it.
 pub struct Home(PathBuf);
 
 const PREFIX: &str = crate::old_name::HOME;
@@ -131,7 +131,7 @@ impl Drop for Home {
     }
 }
 
-/// Homes of a Selancar that ended suddenly.
+/// Homes of a Nua that ended suddenly.
 pub fn sweep() {
     for entry in std::fs::read_dir(std::env::temp_dir()).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
@@ -163,7 +163,7 @@ mod tests {
         let config = own.configuration(None, "Be brief.");
         assert!(!config.to_string().contains("4711"));
         let provider = &config["providers"][PROVIDER];
-        assert_eq!(provider["settings"], json!({"baseURL": "https://ai.test/v1", "apiKey": "{env:SELANCAR_MODEL_KEY}"}));
+        assert_eq!(provider["settings"], json!({"baseURL": "https://ai.test/v1", "apiKey": "{env:NUA_MODEL_KEY}"}));
         assert_eq!(provider["models"]["ombak"]["limit"], json!({"context": 100_000, "output": 25_000}));
         assert_eq!(config["permissions"], opencode::rules());
         assert_eq!(own.clean(Problem::new(ProblemKind::Other, "no pretend-4711")).text, "no (key)");

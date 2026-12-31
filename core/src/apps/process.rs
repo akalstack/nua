@@ -83,7 +83,7 @@ const MAX_LINE: usize = 32 * 1024 * 1024;
 /// A running app. Dropping it ends it and everything it started.
 pub struct Running {
     child: Child,
-    /// Outlives a crash of Selancar for a moment. Dropped after `child`.
+    /// Outlives a crash of Nua for a moment. Dropped after `child`.
     _guard: Option<Child>,
     pub pid: u32,
     stdin: Option<ChildStdin>,
@@ -130,13 +130,13 @@ pub fn start(program: &Path, args: &[String], env: &[(String, String)], folder: 
     })
 }
 
-/// Ends the app when Selancar is gone without having ended it, as after a crash. A server such as OpenCode's would
+/// Ends the app when Nua is gone without having ended it, as after a crash. A server such as OpenCode's would
 /// otherwise run on until the next restart of the computer. The guard only waits for its input to close, which the
 /// system does for a program that ends in any way.
 #[cfg(unix)]
 fn guard(app: u32) -> Option<Child> {
     let mut command = Command::new("/bin/sh");
-    command.args(["-c", "while read -r _; do :; done; kill -KILL -- \"-$1\"", "selancar-guard", &app.to_string()]);
+    command.args(["-c", "while read -r _; do :; done; kill -KILL -- \"-$1\"", "nua-guard", &app.to_string()]);
     command.env_clear().current_dir("/").stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null());
     command.kill_on_drop(true).process_group(0);
     command.spawn().ok()
@@ -265,7 +265,7 @@ mod tests {
 
     /// A crash closes the guard's input and nothing else.
     #[tokio::test]
-    async fn the_app_ends_when_selancar_is_gone() {
+    async fn the_app_ends_when_nua_is_gone() {
         let dir = tempfile::tempdir().unwrap();
         let mut app = start(Path::new("/bin/sh"), &["-c".into(), "sleep 300 & echo $!; wait".into()], &environment(), dir.path()).unwrap();
         let helper: i32 = app.line().await.unwrap().trim().parse().unwrap();

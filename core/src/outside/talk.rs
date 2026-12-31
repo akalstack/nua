@@ -3,8 +3,8 @@
 use crate::tools::{self, Tool, ToolSet};
 use serde_json::{Value, json};
 
-/// Reading, moving and acting on pages, and the person's skills and macros. Everything else of Selancar is not theirs:
-/// settings, chats, notes, memories, history, connectors, and what only makes sense for an AI that Selancar shows.
+/// Reading, moving and acting on pages, and the person's skills and macros. Everything else of Nua is not theirs:
+/// settings, chats, notes, memories, history, connectors, and what only makes sense for an AI that Nua shows.
 pub const TOOLS: [&str; 15] = [
     "list_tabs",
     "read_page",

@@ -51,14 +51,14 @@ pub fn parent(_: u32) -> Option<u32> {
 #[derive(Debug, PartialEq)]
 pub enum Caller {
     Program(OutsideProgram),
-    /// An AI that Selancar itself started. It has its own tools already.
+    /// An AI that Nua itself started. It has its own tools already.
     Ours,
     /// It does not come through our small program, or whoever started that is gone.
     Unknown,
 }
 
 /// Goes from our small program to whoever started it.
-/// - `own`: The process of Selancar.
+/// - `own`: The process of Nua.
 pub fn caller(peer: &Peer, bridge: &Path, team: Option<&str>, own: u32, watcher: &dyn OutsideWatcher, parent: impl Fn(u32) -> Option<u32>) -> Caller {
     let Some(program) = watcher.program(peer.pid, peer.token.clone()) else { return Caller::Unknown };
     if !is_file(&program.path, bridge) || (team.is_some() && program.team.as_deref() != team) {
@@ -135,7 +135,7 @@ mod tests {
     }
 
     #[test]
-    fn an_ai_that_selancar_started_does_not_get_in_here() {
+    fn an_ai_that_nua_started_does_not_get_in_here() {
         assert_eq!(of(&[(50, "/S/selancar-mcp", None, 30), (30, "/bin/claude", None, 9), (9, "/S/Nua", None, 1)], None), Caller::Ours);
     }
 }

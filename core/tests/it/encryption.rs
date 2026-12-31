@@ -1,6 +1,6 @@
 //! What the core sends must also stay secret from somebody who records it today and has a quantum computer later.
 
-use selancar_ai::connectors::client;
+use nua_ai::connectors::client;
 use std::time::Duration;
 use tokio::io::AsyncReadExt;
 

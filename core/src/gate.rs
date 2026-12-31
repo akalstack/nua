@@ -70,7 +70,7 @@ pub enum Need {
     /// Reach a device at home or a program on this computer.
     OwnNetwork(String),
     Important(Important, String),
-    /// Change Selancar itself after a web page was read, since the page may have asked for it.
+    /// Change Nua itself after a web page was read, since the page may have asked for it.
     AfterPage,
     History,
     /// Write a file into Downloads.
@@ -128,7 +128,7 @@ pub enum Level {
     Find,
     Navigate,
     Act,
-    Selancar,
+    Nua,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -179,7 +179,7 @@ pub struct FullAccess {
     pub until: u64,
 }
 
-/// Kept in Selancar's settings, and shown there so they can be removed.
+/// Kept in Nua's settings, and shown there so they can be removed.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Rules {
     pub always_sites: BTreeSet<String>,
@@ -621,7 +621,7 @@ pub fn needs(action: &BrowserAction, facts: &Facts, gate: &Gate) -> Check {
         | A::ReadDownload { .. } => Level::Find,
         A::OpenAddress { .. } | A::Search { .. } | A::GoBack { .. } => Level::Navigate,
         A::Click { .. } | A::TypeText { .. } | A::Choose { .. } | A::FillIn { .. } | A::Upload { .. } | A::UseOffer { .. } | A::RunMacro { .. } => Level::Act,
-        _ => Level::Selancar,
+        _ => Level::Nua,
     };
 
     // The tab has to belong to this chat before anything else.
@@ -801,8 +801,7 @@ pub fn needs(action: &BrowserAction, facts: &Facts, gate: &Gate) -> Check {
             .flatten()
             .any(|u| !u.starts_with("about:") && !fence.holds(u));
         if leaves
-            || matches!(level, Level::Find | Level::Selancar)
-                && !(matches!(action, A::ShowTab { .. }) || matches!(action, A::SaveFile { .. }) && !fence.only_looks)
+            || matches!(level, Level::Find | Level::Nua) && !(matches!(action, A::ShowTab { .. }) || matches!(action, A::SaveFile { .. }) && !fence.only_looks)
         {
             needs.push(Need::Never(fence.words()));
         } else if fence.only_looks && needs.iter().any(|n| matches!(n, Need::Act(_) | Need::Important(..) | Need::Offer { .. })) {

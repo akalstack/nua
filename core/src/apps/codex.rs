@@ -16,7 +16,7 @@ use std::path::Path;
 use std::time::Duration;
 
 /// The variable that carries the key. Codex reads it from there and writes it nowhere.
-const KEY: &str = "SELANCAR_OPENAI_KEY";
+const KEY: &str = "NUA_OPENAI_KEY";
 
 pub fn environment(launch: &Launch) -> Vec<(String, String)> {
     let mut env = process::environment();
@@ -74,8 +74,7 @@ impl Connection {
         args.extend(key_arguments(launch));
         args.extend_from_slice(extra);
         let mut this = Self { app: process::start(&launch.program, &args, &environment(launch), &launch.folder)?, next: 0 };
-        let hello =
-            json!({"clientInfo": {"name": SERVER, "title": "Nua", "version": env!("CARGO_PKG_VERSION")}, "capabilities": {"experimentalApi": true}});
+        let hello = json!({"clientInfo": {"name": SERVER, "title": "Nua", "version": env!("CARGO_PKG_VERSION")}, "capabilities": {"experimentalApi": true}});
         this.request("initialize", hello).await?;
         this.app.send(&json!({"method": "initialized"})).await?;
         Ok(this)

@@ -5,15 +5,15 @@
 use crate::browser::*;
 use crate::tool_server::chat;
 use crate::world::*;
-use selancar_ai::apps::get::{self, Source};
-use selancar_ai::apps::{Launch, claude::Claude, probe, process};
-use selancar_ai::backend::{Backend, Input, Work};
-use selancar_ai::broker::Stop;
-use selancar_ai::chat::*;
-use selancar_ai::engine::AddedModel;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::httpd::{self, Outgoing};
-use selancar_ai::store::ApiStyle;
+use nua_ai::apps::get::{self, Source};
+use nua_ai::apps::{Launch, claude::Claude, probe, process};
+use nua_ai::backend::{Backend, Input, Work};
+use nua_ai::broker::Stop;
+use nua_ai::chat::*;
+use nua_ai::engine::AddedModel;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::httpd::{self, Outgoing};
+use nua_ai::store::ApiStyle;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -28,7 +28,7 @@ pub fn launch(name: &str, folder: &Path) -> Option<Launch> {
 /// Says that a pretend program passed the check of its tools, with its login and with a key.
 pub fn proven(folder: &Path, kind: AiKind, program: &Path) {
     let launch = Launch { program: program.to_owned(), login: None, key: None, folder: folder.to_owned() };
-    let key = selancar_ai::apps::key::Key { text: "pretend".into(), service: "https://ai.test".into() };
+    let key = nua_ai::apps::key::Key { text: "pretend".into(), service: "https://ai.test".into() };
     let with_key = launch.clone().with_key(key, folder.join("home")).unwrap();
     let checked = [launch, with_key].map(|l| probe::fingerprint(kind, &l).unwrap());
     std::fs::write(folder.join("ai/checked-apps.json"), serde_json::json!(checked).to_string()).unwrap();
@@ -65,10 +65,10 @@ async fn antigravity_offers_only_our_tools() {
     proof(AiKind::Antigravity, "agy").await;
 }
 
-/// Selancar gets it itself, so a test needs the maker's package: `SELANCAR_GROK_PACKAGE` says where the file lies.
+/// Nua gets it itself, so a test needs the maker's package: `NUA_GROK_PACKAGE` says where the file lies.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn grok_build_offers_only_our_tools() {
-    let Some(file) = std::env::var_os("SELANCAR_GROK_PACKAGE") else { return eprintln!("skipped: SELANCAR_GROK_PACKAGE is not set") };
+    let Some(file) = std::env::var_os("NUA_GROK_PACKAGE") else { return eprintln!("skipped: NUA_GROK_PACKAGE is not set") };
     let sent = std::fs::read(file).unwrap();
     let send = move |_| {
         let sent = sent.clone();
@@ -251,13 +251,13 @@ async fn real_claude_code() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "uses the person's ChatGPT plan"]
 async fn real_codex() {
-    real(AiKind::Codex, std::env::var("SELANCAR_CODEX_MODEL").ok().as_deref()).await;
+    real(AiKind::Codex, std::env::var("NUA_CODEX_MODEL").ok().as_deref()).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "uses OpenCode's provider"]
 async fn real_opencode() {
-    real(AiKind::OpenCode, std::env::var("SELANCAR_OPENCODE_MODEL").ok().as_deref()).await;
+    real(AiKind::OpenCode, std::env::var("NUA_OPENCODE_MODEL").ok().as_deref()).await;
 }
 
 /// A Claude Code that writes down how it was started, and offers these models.

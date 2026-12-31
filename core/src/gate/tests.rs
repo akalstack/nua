@@ -664,7 +664,7 @@ fn the_own_network_is_asked_about_in_every_mode() {
     assert_eq!(verdict(&g, &open("http://192.168.1.1/admin"), &Facts::default()), Verdict::Allow);
 }
 
-// Selancar itself
+// Nua itself
 
 fn setting(key: &str, protected: bool) -> Facts {
     Facts { setting: Some(SettingFacts { key: key.into(), protected, ..Default::default() }), ..Default::default() }

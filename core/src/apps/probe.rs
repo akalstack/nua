@@ -110,7 +110,7 @@ fn not_checked(kind: AiKind) -> Problem {
     Problem::new(ProblemKind::NotSafe, say!("Not available yet: Nua could not check which tools {name} uses.", name = display_name(kind)))
 }
 
-/// How a checked program is remembered. A new version of it, or of Selancar, is checked again.
+/// How a checked program is remembered. A new version of it, or of Nua, is checked again.
 pub fn fingerprint(kind: AiKind, launch: &Launch) -> Option<String> {
     let real = std::fs::canonicalize(&launch.program).ok()?;
     let meta = std::fs::metadata(&real).ok()?;
@@ -292,7 +292,7 @@ pub(crate) fn nobody() -> Result<Arc<crate::broker::ChatState>, Problem> {
         }
         fn remove(&self, _: String) {}
     }
-    let folder = std::env::temp_dir().join(format!("selancar-check-{}", crate::random_id(8)));
+    let folder = std::env::temp_dir().join(format!("nua-check-{}", crate::random_id(8)));
     let common = Arc::new(crate::common::Common::nowhere());
     let store =
         crate::store::Store::open(folder.clone(), None).map_err(|_| Problem::new(ProblemKind::Other, say!("The check of the app could not be started.")))?;
@@ -337,7 +337,7 @@ pub(crate) fn nobody() -> Result<Arc<crate::broker::ChatState>, Problem> {
 async fn check_claude(launch: &Launch, base: &str, chat: Arc<crate::broker::ChatState>) -> Result<(), Problem> {
     let server = super::mcp::ToolServer::start(chat).await.map_err(|_| Problem::new(ProblemKind::Other, say!("The browser tools could not be started.")))?;
     // Its own empty login folder and a made-up key, so the real login is not even near.
-    let login = std::env::temp_dir().join(format!("selancar-check-{}", crate::random_id(8)));
+    let login = std::env::temp_dir().join(format!("nua-check-{}", crate::random_id(8)));
     let pretend = launch.clone().with_key(Key { text: "pretend".into(), service: base.into() }, login.clone())?;
     let env = claude::environment(&server.secret, &pretend);
     let result = async {
@@ -361,7 +361,7 @@ async fn check_claude(launch: &Launch, base: &str, chat: Arc<crate::broker::Chat
 async fn check_codex(launch: &Launch, base: &str) -> Result<(), Problem> {
     if launch.key.is_some() {
         // Exactly the start with a key, in a folder that is thrown away.
-        let home = std::env::temp_dir().join(format!("selancar-check-{}", crate::random_id(8)));
+        let home = std::env::temp_dir().join(format!("nua-check-{}", crate::random_id(8)));
         let pretend = launch.clone().with_key(Key { text: "pretend".into(), service: format!("{base}/v1") }, home.clone())?;
         let result = say_ok_to_codex(&pretend, &[], None).await;
         let _ = std::fs::remove_dir_all(home);
@@ -370,12 +370,12 @@ async fn check_codex(launch: &Launch, base: &str) -> Result<(), Problem> {
     // The person's real configuration takes part, but the service is ours and gets no login.
     let extra = [
         "-c",
-        &format!("model_providers.selancar_check={{name=\"check\",base_url=\"{base}/v1\",wire_api=\"responses\",requires_openai_auth=false}}"),
+        &format!("model_providers.nua_check={{name=\"check\",base_url=\"{base}/v1\",wire_api=\"responses\",requires_openai_auth=false}}"),
         "-c",
-        "model_provider=\"selancar_check\"",
+        "model_provider=\"nua_check\"",
     ]
     .map(str::to_owned);
-    say_ok_to_codex(launch, &extra, Some("selancar_check")).await
+    say_ok_to_codex(launch, &extra, Some("nua_check")).await
 }
 
 async fn say_ok_to_codex(launch: &Launch, extra: &[String], provider: Option<&str>) -> Result<(), Problem> {
@@ -397,10 +397,10 @@ async fn say_ok_to_codex(launch: &Launch, extra: &[String], provider: Option<&st
 async fn check_opencode(launch: &Launch, base: &str, chat: Arc<crate::broker::ChatState>) -> Result<(), Problem> {
     let server = super::mcp::ToolServer::start(chat).await.map_err(|_| Problem::new(ProblemKind::Other, say!("The browser tools could not be started.")))?;
     let mut configuration = opencode::configuration(Some((&server.url(), &server.secret)), "Check.");
-    configuration["providers"] = json!({"selancar-check": {"name": "check", "package": "@opencode/ai/providers/openai-compatible", "settings": {"baseURL": format!("{base}/v1"), "apiKey": "pretend"}, "models": {"check": {"name": "check"}}}});
+    configuration["providers"] = json!({"nua-check": {"name": "check", "package": "@opencode/ai/providers/openai-compatible", "settings": {"baseURL": format!("{base}/v1"), "apiKey": "pretend"}, "models": {"check": {"name": "check"}}}});
     let allow = |pid| server.app.store(pid, std::sync::atomic::Ordering::SeqCst);
     let connection = opencode::Connection::open(&launch.program, &configuration, launch.login.as_deref(), &launch.folder, allow).await?;
-    let result = say_ok_to_opencode(&connection, ("selancar-check", "check")).await;
+    let result = say_ok_to_opencode(&connection, ("nua-check", "check")).await;
     connection.end().await;
     result
 }

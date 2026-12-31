@@ -2,12 +2,12 @@
 
 use crate::browser::Pretend;
 use crate::server::Service;
-use selancar_ai::actions::*;
-use selancar_ai::chat::*;
-use selancar_ai::engine::*;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::routines::RoutineNews;
-use selancar_ai::store::*;
+use nua_ai::actions::*;
+use nua_ai::chat::*;
+use nua_ai::engine::*;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::routines::RoutineNews;
+use nua_ai::store::*;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::Duration;
@@ -95,8 +95,8 @@ impl World {
         Self { engine, browser, person, keys, service: Service::start(style).await, folder }
     }
 
-    /// The same folder in a new Selancar.
-    pub async fn reopen(&mut self, clock: Arc<dyn selancar_ai::routines::time::Clock>, pace: selancar_ai::routines::Pace) {
+    /// The same folder in a new Nua.
+    pub async fn reopen(&mut self, clock: Arc<dyn nua_ai::routines::time::Clock>, pace: nua_ai::routines::Pace) {
         self.browser = Arc::new(Pretend::with(&self.browser));
         let answers = *self.person.answers.lock().unwrap();
         self.person = Arc::new(Person { answers: Mutex::new(answers), ..Default::default() });
@@ -169,5 +169,5 @@ pub async fn eventually(what: &str, is_true: impl AsyncFn() -> bool) {
 
 /// A question about a site, in the language these tests run in.
 pub fn said_on(english: &str, site: &str) -> String {
-    selancar_ai::language::words(english, None, |words| words.replace("{site}", site))
+    nua_ai::language::words(english, None, |words| words.replace("{site}", site))
 }

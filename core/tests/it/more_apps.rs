@@ -1,13 +1,13 @@
 //! Grok Build, Antigravity and Muse Code. The programs here are pretend ones, `data/pretend_app.py`, because none of
-//! the real ones is needed to see what Selancar does with a good and with a bad one.
+//! the real ones is needed to see what Nua does with a good and with a bad one.
 
 use crate::browser::*;
 use crate::keys::{KEY, service};
 use crate::world::World;
-use selancar_ai::apps::{Launch, probe, program_name};
-use selancar_ai::chat::*;
-use selancar_ai::engine::SignInPage;
-use selancar_ai::store::ApiStyle;
+use nua_ai::apps::{Launch, probe, program_name};
+use nua_ai::chat::*;
+use nua_ai::engine::SignInPage;
+use nua_ai::store::ApiStyle;
 use serde_json::Value;
 use std::path::Path;
 use std::sync::Arc;
@@ -158,7 +158,7 @@ async fn who_is_not_signed_in_reads_how_to() {
 async fn one_that_is_too_old_or_not_there_says_so() {
     for kind in ALL {
         let world = with(kind, "too-old").await;
-        // Of Grok Build only the one version Selancar got is used.
+        // Of Grok Build only the one version Nua got is used.
         if kind != AiKind::GrokBuild {
             let problem = world.engine.core().app(kind, None).await.unwrap().problem.unwrap();
             assert_eq!(problem.kind, ProblemKind::NotSafe);

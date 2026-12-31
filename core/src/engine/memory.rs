@@ -72,7 +72,7 @@ impl Engine {
         .await
     }
 
-    /// Keeps of the answer what Selancar can check itself.
+    /// Keeps of the answer what Nua can check itself.
     pub async fn tidy_memory(&self, request: TidyRequest, answer: String) -> Result<TidyState> {
         self.on_disk(move |inner| {
             let (tidying, now) = inner.tidying();

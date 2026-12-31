@@ -262,7 +262,7 @@ impl ChatState {
             kind: QuestionKind::Connector { name: name.clone(), address: url.into(), about, sign_in, reviewed },
             ..Default::default()
         };
-        if let Err(no) = self.may_ask(&mut step, Level::Selancar) {
+        if let Err(no) = self.may_ask(&mut step, Level::Nua) {
             return no;
         }
         step.state = StepState::WaitingForPerson;

@@ -249,8 +249,8 @@ struct Seen {
 fn service(port: u16, sign_in: &str) -> Vec<String> {
     let base = format!("http://127.0.0.1:{port}/v1");
     [
-        format!("model_providers.selancar_check={{name=\"OpenAI\",base_url=\"{base}\",wire_api=\"responses\",{sign_in}}}"),
-        "model_provider=\"selancar_check\"".into(),
+        format!("model_providers.nua_check={{name=\"OpenAI\",base_url=\"{base}\",wire_api=\"responses\",{sign_in}}}"),
+        "model_provider=\"nua_check\"".into(),
         format!("chatgpt_base_url=\"{base}\""),
     ]
     .into_iter()
@@ -318,7 +318,7 @@ pub async fn prove(launch: &Launch, cache: &Path) -> Result<(), Problem> {
     let empty = Launch { login: Some(home.path().to_string_lossy().into_owned()), ..launch.clone() };
     let way = way(&empty, &home).await?;
     let service = service(server.port, "requires_openai_auth=true");
-    let work = run(&empty, &way, &service, Some("selancar_check"), "a kite");
+    let work = run(&empty, &way, &service, Some("nua_check"), "a kite");
     let made = tokio::time::timeout(Duration::from_secs(60), work).await;
     judge(&lock(&seen), matches!(made, Ok(Ok(_))))?;
     known.push(mark);
@@ -342,7 +342,7 @@ fn judge(seen: &Seen, came: bool) -> Result<(), Problem> {
 async fn prove_with_settings(launch: &Launch, way: &Way) -> Result<(), Problem> {
     let (server, seen) = pretend(String::new(), POINT.into()).await.map_err(|_| not_checked())?;
     let service = service(server.port, "requires_openai_auth=false");
-    let work = run(launch, way, &service, Some("selancar_check"), "a kite");
+    let work = run(launch, way, &service, Some("nua_check"), "a kite");
     let _ = tokio::time::timeout(Duration::from_secs(60), work).await;
     let seen = lock(&seen);
     match seen.offered.first() {
@@ -404,7 +404,7 @@ mod tests {
 
     #[test]
     fn only_the_copy_of_this_thread_goes() {
-        let folder = std::env::temp_dir().join(format!("selancar-test-{}", crate::random_id(8)));
+        let folder = std::env::temp_dir().join(format!("nua-test-{}", crate::random_id(8)));
         let make = |thread: &str| {
             let place = folder.join("generated_images").join(thread);
             std::fs::create_dir_all(&place).unwrap();

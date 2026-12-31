@@ -1,15 +1,15 @@
 [package]
-name = "selancar-ai"
+name = "nua-ai"
 version = "0.1.0"
 edition = "2024"
 # Rust before 1.98 makes build helpers that macOS 27 refuses to load: rust-lang/rust#157750
 rust-version = "1.98"
 license = "GPL-3.0-only"
 publish = false
-description = "The AI core of Selancar: chats, connections, browser actions and the permission gate"
+description = "The AI core of Nua: chats, connections, browser actions and the permission gate"
 
 [lib]
-name = "selancar_ai"
+name = "nua_ai"
 crate-type = ["lib", "staticlib"]
 
 [[bin]]

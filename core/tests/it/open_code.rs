@@ -6,13 +6,13 @@ use crate::installed::model;
 use crate::keys::{KEY, service};
 use crate::server::Say;
 use crate::world::World;
-use selancar_ai::apps::get::{Source, package};
-use selancar_ai::apps::process;
-use selancar_ai::chat::*;
-use selancar_ai::engine::EngineError;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::httpd::{self, Outgoing, Server};
-use selancar_ai::store::{ApiModel, ApiStyle, AppWay};
+use nua_ai::apps::get::{Source, package};
+use nua_ai::apps::process;
+use nua_ai::chat::*;
+use nua_ai::engine::EngineError;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::httpd::{self, Outgoing, Server};
+use nua_ai::store::{ApiModel, ApiStyle, AppWay};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
@@ -148,7 +148,7 @@ async fn an_added_model_does_a_task_with_only_our_tools() {
     let world = World::with_open_code(ApiStyle::OpenAi).await;
     let core = world.engine.core();
     core.use_program(AiKind::OpenCode, program);
-    let ran = std::env::temp_dir().join("selancar-ran-own-opencode");
+    let ran = std::env::temp_dir().join("nua-ran-own-opencode");
     let ours = |tool: &str, args: Value| json!([format!("selancar_{tool}"), args]);
     let script = Arc::new(Mutex::new(
         [
@@ -195,7 +195,7 @@ async fn an_added_model_does_a_task_with_only_our_tools() {
     assert!(!ran.exists(), "OpenCode ran a command");
     core.shut_down().await;
 
-    // The key is in no file of Selancar.
+    // The key is in no file of Nua.
     let mut folders = vec![world.folder.path().join("ai")];
     while let Some(folder) = folders.pop() {
         for entry in std::fs::read_dir(folder).unwrap().flatten() {

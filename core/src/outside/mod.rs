@@ -1,7 +1,7 @@
-//! Other AI apps on this computer that work in Selancar, such as Claude Code in a terminal.
+//! Other AI apps on this computer that work in Nua, such as Claude Code in a terminal.
 //!
-//! The other app starts a small program from Selancar's bundle (`src/bin/selancar-mcp.rs`) and speaks the Model
-//! Context Protocol with it. That program talks to the running Selancar through a socket in a private folder. Nothing
+//! The other app starts a small program from Nua's bundle (`src/bin/nua-mcp.rs`) and speaks the Model
+//! Context Protocol with it. That program talks to the running Nua through a socket in a private folder. Nothing
 //! listens on the network, and no web page can reach a socket like that.
 //!
 //! `callers` says who is there, `bridge` is the small program, `talk` the protocol. What an app does goes through
@@ -28,7 +28,7 @@ pub struct OutsideApp {
     pub profile: Option<String>,
     pub mode: Mode,
     pub paused: bool,
-    /// It may open Selancar when that is closed.
+    /// It may open Nua when that is closed.
     pub may_open: bool,
     /// The program that the person allowed. No other gets in with the same secret.
     pub program: Option<OutsideProgram>,
@@ -71,14 +71,14 @@ pub struct OutsideAsk {
     pub program: OutsideProgram,
 }
 
-/// The app that a chat belongs to, when no AI of Selancar works in it.
+/// The app that a chat belongs to, when no AI of Nua works in it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, uniffi::Record)]
 pub struct OfOutside {
     pub app: String,
     pub name: String,
 }
 
-/// What Selancar does for the way in.
+/// What Nua does for the way in.
 #[uniffi::export(with_foreign)]
 pub trait OutsideWatcher: Send + Sync {
     /// Who signed a running program. `token` is the kernel's own word for the process of a connection, and empty for
@@ -104,7 +104,7 @@ pub struct Pass {
     pub may_open: bool,
 }
 
-/// Kept beside the pass, so that the other app knows the tools while Selancar is closed.
+/// Kept beside the pass, so that the other app knows the tools while Nua is closed.
 pub fn tools_file(pass: &Path) -> PathBuf {
     pass.with_extension("tools.json")
 }

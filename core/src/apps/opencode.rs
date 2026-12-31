@@ -282,7 +282,7 @@ impl OpenCode {
     }
 }
 
-/// Removes chats that stayed behind when Selancar ended suddenly.
+/// Removes chats that stayed behind when Nua ended suddenly.
 pub async fn clean_up(program: &Path, folder: &Path, leftovers: &[Leftover]) -> Vec<Leftover> {
     let mut left = vec![];
     let mut logins: Vec<_> = leftovers.iter().map(|l| l.login.clone()).collect();

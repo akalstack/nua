@@ -4,12 +4,12 @@
 use crate::browser::*;
 use crate::server::Say::{Call, Text};
 use crate::world::*;
-use selancar_ai::actions::*;
-use selancar_ai::chat::*;
-use selancar_ai::connectors::*;
-use selancar_ai::engine::EngineError;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::store::ApiStyle;
+use nua_ai::actions::*;
+use nua_ai::chat::*;
+use nua_ai::connectors::*;
+use nua_ai::engine::EngineError;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::store::ApiStyle;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::io::BufRead;

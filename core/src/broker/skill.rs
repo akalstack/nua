@@ -92,7 +92,7 @@ impl ChatState {
             step!("Making the skill {name}", "Made the skill {name}", "Could not make the skill {name}", name = tools::clip(&text.title, 60)),
         );
         let card = self.skill_card(say!("Add this skill?"), None, &text);
-        if let Err(no) = self.may(&mut step, Level::Selancar, vec![Need::Review], card).await {
+        if let Err(no) = self.may(&mut step, Level::Nua, vec![Need::Review], card).await {
             return no;
         }
         let made = self.shared.common.skills.add(SkillDraft { skill: text, source: SkillSource::Ai, left_out: vec![], warnings: vec![] });
@@ -122,7 +122,7 @@ impl ChatState {
             step!("Changing the skill {name}", "Changed the skill {name}", "Could not change the skill {name}", name = tools::clip(&old.skill.title, 60)),
         );
         let card = self.skill_card(say!("Change this skill?"), Some(&old), &text);
-        if let Err(no) = self.may(&mut step, Level::Selancar, vec![Need::Review], card).await {
+        if let Err(no) = self.may(&mut step, Level::Nua, vec![Need::Review], card).await {
             return no;
         }
         // The person may have changed it while the card was open.

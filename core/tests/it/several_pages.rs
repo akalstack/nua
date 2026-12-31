@@ -2,8 +2,8 @@
 
 use crate::browser::*;
 use crate::tool_server::chat;
-use selancar_ai::broker::{ChatState, Reply, Stop};
-use selancar_ai::gate::{Choice, Mode};
+use nua_ai::broker::{ChatState, Reply, Stop};
+use nua_ai::gate::{Choice, Mode};
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -53,7 +53,7 @@ impl Task {
         }
     }
 
-    pub async fn card(&self) -> selancar_ai::chat::Question {
+    pub async fn card(&self) -> nua_ai::chat::Question {
         for _ in 0..500 {
             if let Some(question) = self.chat.question() {
                 return question;

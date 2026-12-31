@@ -1,4 +1,4 @@
 [bindings.swift]
-# The app already has a target called SelancarCore.
-module_name = "SelancarAI"
-ffi_module_name = "SelancarAIFFI"
+# The app already has a target called NuaCore.
+module_name = "NuaAI"
+ffi_module_name = "NuaAIFFI"

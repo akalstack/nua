@@ -5,12 +5,12 @@
 
 use crate::browser::*;
 use crate::world::World;
-use selancar_ai::apps::{Launch, antigravity_proof, process};
-use selancar_ai::chat::*;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::httpd::{self, Outgoing, Received};
-use selancar_ai::pictures::{self, PictureShape};
-use selancar_ai::store::ApiStyle;
+use nua_ai::apps::{Launch, antigravity_proof, process};
+use nua_ai::chat::*;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::httpd::{self, Outgoing, Received};
+use nua_ai::pictures::{self, PictureShape};
+use nua_ai::store::ApiStyle;
 use serde_json::{Value, json};
 use std::collections::VecDeque;
 use std::path::Path;
@@ -226,7 +226,7 @@ async fn claude_code_does_a_task_with_only_our_tools() {
         std::fs::write(home.join(".claude.json"), other.to_string()).unwrap();
         vec![("CLAUDE_CONFIG_DIR", home.display().to_string()), ("ANTHROPIC_API_KEY", "pretend".into()), ("ANTHROPIC_BASE_URL", base.into())]
     };
-    let folder = std::env::temp_dir().join("selancar-ran-shell");
+    let folder = std::env::temp_dir().join("nua-ran-shell");
     let shell = [("Bash", json!({"command": format!("touch {}", folder.display()), "description": "x"}))];
     whole_task(AiKind::ClaudeCode, "claude", "mcp__selancar__", &shell, configure, Some("haiku")).await;
     assert!(!folder.exists(), "Claude Code ran a command");
@@ -250,7 +250,7 @@ async fn codex_does_a_task_with_only_our_tools() {
         std::fs::write(home.join("config.toml"), config).unwrap();
         vec![("CODEX_HOME", home.display().to_string())]
     };
-    let folder = std::env::temp_dir().join("selancar-ran-codex");
+    let folder = std::env::temp_dir().join("nua-ran-codex");
     let shell = [("exec_command", json!({"cmd": format!("touch {}", folder.display())}))];
     whole_task(AiKind::Codex, "codex", "", &shell, configure, None).await;
     assert!(!folder.exists(), "Codex ran a command");
@@ -274,7 +274,7 @@ fn configure_opencode(folder: &Path, base: &str) -> Vec<(&'static str, String)> 
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn opencode_does_a_task_with_only_our_tools() {
-    let folder = std::env::temp_dir().join("selancar-ran-opencode");
+    let folder = std::env::temp_dir().join("nua-ran-opencode");
     let shell = [("shell", json!({"command": format!("touch {}", folder.display()), "description": "x"}))];
     whole_task(AiKind::OpenCode, "opencode", "selancar_", &shell, configure_opencode, Some("pretend/m")).await;
     assert!(!folder.exists(), "OpenCode ran a command");
@@ -314,7 +314,7 @@ fn person_with_codex(folder: &Path, base: &str) {
         mark(folder, "server")
     );
     std::fs::write(folder.join("config.toml"), config).unwrap();
-    std::fs::write(folder.join("auth.json"), selancar_ai::apps::codex_pictures::made_up_sign_in().to_string()).unwrap();
+    std::fs::write(folder.join("auth.json"), nua_ai::apps::codex_pictures::made_up_sign_in().to_string()).unwrap();
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -331,7 +331,7 @@ async fn codex_makes_a_picture_with_its_picture_tool_alone() {
                 let body: Value = serde_json::from_slice(&request.body).unwrap_or_default();
                 keep.lock().unwrap().push((request.path.clone(), body.clone()));
                 if request.path.ends_with("/images/generations") {
-                    return Outgoing::json(&json!({"created": 1, "data": [{"b64_json": selancar_ai::apps::codex_pictures::POINT}]}));
+                    return Outgoing::json(&json!({"created": 1, "data": [{"b64_json": nua_ai::apps::codex_pictures::POINT}]}));
                 }
                 if request.method == "GET" && request.path.ends_with("/responses") {
                     // No web sockets here.
@@ -358,7 +358,7 @@ async fn codex_makes_a_picture_with_its_picture_tool_alone() {
     let launch = Launch { program, login: Some(folder.path().display().to_string()), key: None, folder: folder.path().join("empty") };
     std::fs::create_dir(&launch.folder).unwrap();
     let picture = pictures::with_app(AiKind::Codex, &launch, &folder.path().join("cache"), "A kite over the sea", PictureShape::Wide).await;
-    assert_eq!(picture, pictures::decoded(selancar_ai::apps::codex_pictures::POINT));
+    assert_eq!(picture, pictures::decoded(nua_ai::apps::codex_pictures::POINT));
     assert!(!folder.path().join("ran-server").exists(), "the person's own tool server was started");
     let left = std::fs::read_dir(folder.path().join("generated_images")).into_iter().flatten().count();
     assert_eq!(left, 0, "a copy stayed among the person's pictures");

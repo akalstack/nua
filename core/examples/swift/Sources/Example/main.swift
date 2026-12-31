@@ -1,7 +1,7 @@
 // What the app has to bring: a browser, a place for keys, and somebody who listens.
 
 import Foundation
-import SelancarAI
+import NuaAI
 
 /// One page with one button. In the app this is the real browser.
 final class OnePage: Browser {

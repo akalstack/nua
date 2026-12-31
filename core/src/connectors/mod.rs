@@ -2,7 +2,7 @@
 //! every AI gets the same tools through the same permission gate.
 //!
 //! Everything a server says, its tools' names and descriptions included, is text from outside. What it says
-//! about itself is a claim: it can make Selancar more careful and never less.
+//! about itself is a claim: it can make Nua more careful and never less.
 
 use crate::say::say;
 pub mod client;
@@ -45,7 +45,7 @@ pub enum ConnectorPlace {
     },
 }
 
-/// What Selancar does when an AI wants to use a tool. This is our own judgement.
+/// What Nua does when an AI wants to use a tool. This is our own judgement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
 pub enum ToolUse {
     /// May run by itself in Auto.

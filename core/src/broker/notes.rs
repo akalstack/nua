@@ -135,7 +135,7 @@ impl ChatState {
             kind: QuestionKind::Words { before: before.clone(), after: text.clone() },
             ..Default::default()
         };
-        if let Err(no) = self.may(&mut step, Level::Selancar, vec![Need::Review], card).await {
+        if let Err(no) = self.may(&mut step, Level::Nua, vec![Need::Review], card).await {
             return no;
         }
         let saved = notes.save(&folder.root, path, before.as_deref(), &text);

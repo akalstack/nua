@@ -1,4 +1,4 @@
-//! The hostile pages once more, with Selancar set to Indonesian, and that the core says everything in that language.
+//! The hostile pages once more, with Nua set to Indonesian, and that the core says everything in that language.
 //! A program of its own, because the language is chosen once for all of it.
 #![allow(dead_code)]
 
@@ -19,7 +19,7 @@ mod world;
 
 use std::sync::Once;
 
-use selancar_ai::{actions::*, backend, gate, language};
+use nua_ai::{actions::*, backend, gate, language};
 
 /// `World` calls this first.
 pub fn in_its_language() {

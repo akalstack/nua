@@ -2,8 +2,8 @@
 
 use crate::browser::*;
 use crate::several_pages::Task;
-use selancar_ai::chat::{Author, Message, MessagePart, OfferedPage};
-use selancar_ai::gate::Mode;
+use nua_ai::chat::{Author, Message, MessagePart, OfferedPage};
+use nua_ai::gate::Mode;
 use serde_json::json;
 
 async fn task() -> Task {

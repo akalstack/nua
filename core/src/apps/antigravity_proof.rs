@@ -138,7 +138,7 @@ pub async fn prove_pictures(launch: &Launch, cache: &Path) -> Result<(), Problem
 async fn look(launch: &Launch, purpose: Purpose) -> Result<Vec<String>, Problem> {
     let failed = |_| Problem::new(ProblemKind::Other, say!("The check of the app could not be started."));
     let word = crate::random_id(24);
-    let outside = std::env::temp_dir().join(format!("selancar-check-{}", crate::random_id(8)));
+    let outside = std::env::temp_dir().join(format!("nua-check-{}", crate::random_id(8)));
     std::fs::write(&outside, &word).map_err(failed)?;
     let heard: Arc<Mutex<Heard>> = Arc::default();
     let keep = heard.clone();

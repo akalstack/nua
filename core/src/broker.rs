@@ -83,7 +83,7 @@ impl Shared {
     pub fn change_settings<R>(&self, change: impl FnOnce(&mut Settings) -> R) -> R {
         let mut settings = lock(&self.settings);
         let result = change(&mut settings);
-        // Failing to save must not stop the chat. The choice holds until Selancar quits.
+        // Failing to save must not stop the chat. The choice holds until Nua quits.
         let _ = self.store.save_settings(&settings);
         result
     }
@@ -442,7 +442,7 @@ impl ChatState {
         }
     }
 
-    /// What the person allowed for good, they allowed the AI of Selancar. An app from outside asks for itself.
+    /// What the person allowed for good, they allowed the AI of Nua. An app from outside asks for itself.
     fn rules(&self) -> Rules {
         if lock(&self.record).outside.is_some() { Rules::default() } else { self.shared.rules() }
     }
@@ -771,7 +771,7 @@ impl ChatState {
                         let reply = self.describe(&action, &outcome, part);
                         let reply = self.finish(step, Ok((outcome, reply)));
                         // What was changed somewhere is known after a crash as well.
-                        if matches!(check.level, Level::Act | Level::Selancar) {
+                        if matches!(check.level, Level::Act | Level::Nua) {
                             self.save_at_once();
                         }
                         return reply;

@@ -5,12 +5,12 @@ use crate::browser::{element, field, link, page, text};
 use crate::routines::{Days, plan};
 use crate::server::Say::{Call, Text};
 use crate::world::World;
-use selancar_ai::actions::*;
-use selancar_ai::chat::*;
-use selancar_ai::gate::{Choice, Mode};
-use selancar_ai::routines::time::When;
-use selancar_ai::routines::{RoutinePlan, RunState};
-use selancar_ai::store::{ApiStyle, NotesFolder};
+use nua_ai::actions::*;
+use nua_ai::chat::*;
+use nua_ai::gate::{Choice, Mode};
+use nua_ai::routines::time::When;
+use nua_ai::routines::{RoutinePlan, RunState};
+use nua_ai::store::{ApiStyle, NotesFolder};
 use serde_json::{Value, json};
 
 async fn world() -> World {
@@ -94,7 +94,7 @@ async fn while_it_is_the_persons_turn_the_tab_is_handed_over_and_given_back() {
 }
 
 #[tokio::test]
-async fn a_private_field_is_named_by_selancar_and_filled_in_by_the_person() {
+async fn a_private_field_is_named_by_nua_and_filled_in_by_the_person() {
     let world = world().await;
     let chat = at_the_shop(&world, Mode::Auto).await;
     asks(&world, &chat, vec![("read_page", json!({})), ("use_tool", json!({"tool": "private_entry", "arguments": {"element": 1}}))]).await;
@@ -226,7 +226,7 @@ async fn what_the_person_says_is_remembered_and_what_a_page_says_needs_a_yes() {
     world.engine.add_memory("Lives in Bandung".into()).await.unwrap();
     let core = world.engine.core();
     let settings = core.settings().await.unwrap();
-    core.change_settings(selancar_ai::engine::AiSettings { memory_on: false, ..settings }).await.unwrap();
+    core.change_settings(nua_ai::engine::AiSettings { memory_on: false, ..settings }).await.unwrap();
     let last = world.chat(Mode::Auto).await;
     asks(&world, &last, vec![("remember", json!({"text": "Ombak"}))]).await;
     world.ended(&last).await;
@@ -257,11 +257,11 @@ async fn past_chats_are_found_but_not_those_that_stayed_on_this_computer() {
     let store = &chat.shared.store;
     for (id, ai) in [("near", kept[1].ai.clone()), ("far", Some(AiChoice::app(AiKind::Codex)))] {
         kept[1].ai = ai;
-        let record = selancar_ai::store::Record { id: id.into(), title: format!("From {id}"), messages: kept.clone(), ..chat.record.lock().unwrap().clone() };
+        let record = nua_ai::store::Record { id: id.into(), title: format!("From {id}"), messages: kept.clone(), ..chat.record.lock().unwrap().clone() };
         store.save(&record).unwrap();
     }
     let AiChoice { connection: Some(id), .. } = kept_ai(&world, &old).await else { panic!() };
-    let api = selancar_ai::store::ApiConnection {
+    let api = nua_ai::store::ApiConnection {
         id,
         name: "Near".into(),
         style: ApiStyle::OpenAi,
@@ -495,7 +495,7 @@ async fn a_note_is_saved_only_after_the_person_saw_the_difference() {
     assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
 }
 
-/// The folder is the person's. Selancar only looks into it.
+/// The folder is the person's. Nua only looks into it.
 #[tokio::test]
 async fn disconnecting_the_folder_or_removing_the_profile_leaves_the_notes_as_they_are() {
     let world = world().await;
@@ -531,7 +531,7 @@ async fn a_routine_asks_nobody_and_reads_notes_only_when_it_was_turned_on_for_it
     for notes in [false, true] {
         let (world, _folder) = with_notes(true).await;
         let plan = crate::routines::plan(When::Click);
-        let plan = selancar_ai::routines::RoutinePlan { ai: Some(world.api(128_000).await), notes, ..plan };
+        let plan = nua_ai::routines::RoutinePlan { ai: Some(world.api(128_000).await), notes, ..plan };
         let id = world.engine.add_routine(plan).await.unwrap().id;
         world.service.will([
             Call("ask_person", json!({"question": "Well?"})),

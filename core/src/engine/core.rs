@@ -102,19 +102,19 @@ pub fn takes_key(kind: AiKind) -> bool {
     apps::key::service(kind).is_some()
 }
 
-/// Whether Selancar can start the sign-in of this app.
+/// Whether Nua can start the sign-in of this app.
 #[uniffi::export]
 pub fn starts_sign_in(kind: AiKind) -> bool {
     apps::starts_sign_in(kind)
 }
 
-/// What the person types in Terminal to sign in, where Selancar does not start it.
+/// What the person types in Terminal to sign in, where Nua does not start it.
 #[uniffi::export]
 pub fn sign_in_command(kind: AiKind) -> Option<String> {
     apps::sign_in_command(kind).map(str::to_owned)
 }
 
-/// Where Selancar keeps the sign-in of an app that has no place of its own for it.
+/// Where Nua keeps the sign-in of an app that has no place of its own for it.
 const GROK_LOGIN: &str = "app-grok-login";
 
 /// Shows the page on which the person signs in.
@@ -139,12 +139,12 @@ pub(super) struct Offer {
     pub models: Vec<ModelInfo>,
 }
 
-/// A program Selancar can get after a click, such as OpenCode, which does the work for added models.
+/// A program Nua can get after a click, such as OpenCode, which does the work for added models.
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct ProgramState {
     /// The person installed one. It is used first and never changed.
     pub is_installed: bool,
-    /// Selancar fetched one.
+    /// Nua fetched one.
     pub is_ours: bool,
     /// How much a download is.
     pub megabytes: u32,
@@ -162,13 +162,13 @@ struct Getting {
     from: Mutex<Option<Source>>,
 }
 
-/// The AI apps that Selancar offers. One that was withdrawn is in no list.
+/// The AI apps that Nua offers. One that was withdrawn is in no list.
 #[uniffi::export]
 pub fn offered_apps() -> Vec<AiKind> {
     CommonSettings::default().offered().into_iter().map(|a| a.kind).collect()
 }
 
-/// How many megabytes the program of this AI is when Selancar gets it. None when it cannot.
+/// How many megabytes the program of this AI is when Nua gets it. None when it cannot.
 #[uniffi::export]
 pub fn download_size(kind: AiKind) -> Option<u32> {
     get::package(kind).map(|p| megabytes(p.source().size))
@@ -186,7 +186,7 @@ fn package(kind: AiKind) -> std::result::Result<&'static Package, Problem> {
 /// The models of these services hold at least this many tokens. They do not say how many.
 const KEY_CONTEXT: u32 = 200_000;
 
-/// A plan can change while Selancar runs, and its default model with it.
+/// A plan can change while Nua runs, and its default model with it.
 const OFFER_LASTS: Duration = Duration::from_secs(3600);
 
 struct SigningIn {
@@ -249,7 +249,7 @@ impl House {
         Ok(info)
     }
 
-    /// How often the way to an app was changed since Selancar started.
+    /// How often the way to an app was changed since Nua started.
     pub fn changes(&self, kind: AiKind) -> u64 {
         lock(&self.changes).get(&kind).copied().unwrap_or(0)
     }
@@ -268,7 +268,7 @@ impl House {
         self.wake_all();
     }
 
-    /// The one the person installed, or else the one Selancar got.
+    /// The one the person installed, or else the one Nua got.
     pub fn program(&self, kind: AiKind) -> Option<PathBuf> {
         self.theirs(kind).or_else(|| self.ours(kind))
     }
@@ -277,11 +277,11 @@ impl House {
         if let Some(chosen) = lock(&self.programs).get(&kind).cloned() {
             return chosen.is_file().then_some(chosen);
         }
-        // The program of Grok Build is a Node with the maker's SDK, and only the one Selancar got is used.
+        // The program of Grok Build is a Node with the maker's SDK, and only the one Nua got is used.
         if kind == AiKind::GrokBuild { None } else { process::find_program(apps::program_name(kind)?) }
     }
 
-    /// The one Selancar got.
+    /// The one Nua got.
     fn ours(&self, kind: AiKind) -> Option<PathBuf> {
         get::package(kind)?.found(self.common.root())
     }
@@ -551,7 +551,7 @@ impl Core {
 
     /// With a clock of its own, for tests.
     pub async fn open_at(folder: String, first: String, keys: Arc<dyn KeyStorage>, clock: Arc<dyn Clock>, pace: Pace) -> Result<Arc<Self>> {
-        let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).max_blocking_threads(8).thread_name("selancar-ai").enable_all().build()?;
+        let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).max_blocking_threads(8).thread_name("nua-ai").enable_all().build()?;
         let handle = runtime.handle().clone();
         let runtime = Runtime(Some(runtime));
         let opened = handle
@@ -609,7 +609,7 @@ impl Core {
 
 #[uniffi::export]
 impl Core {
-    /// Opens the folder of all AI data. Starts no AI and looks for none. Only one Selancar can have it open.
+    /// Opens the folder of all AI data. Starts no AI and looks for none. Only one Nua can have it open.
     ///
     /// What was made before there were profiles goes to the profile `first`.
     #[uniffi::constructor]
@@ -696,7 +696,7 @@ impl Core {
         self.house.common.pages_at_once.store(count, std::sync::atomic::Ordering::Relaxed);
     }
 
-    /// Before Selancar quits: stops every task, ends every AI app, saves and gives the folder back.
+    /// Before Nua quits: stops every task, ends every AI app, saves and gives the folder back.
     pub async fn shut_down(&self) {
         let house = self.house.clone();
         let _ = self
@@ -790,7 +790,7 @@ impl Core {
         .await
     }
 
-    /// Those the person added to an app by their ID. Selancar keeps them, and says it at the start and after each change.
+    /// Those the person added to an app by their ID. Nua keeps them, and says it at the start and after each change.
     pub fn set_added_models(&self, models: Vec<AddedModel>) {
         *lock(&self.house.added) = models;
     }
@@ -828,7 +828,7 @@ impl Core {
         .await
     }
 
-    // Programs Selancar gets
+    // Programs Nua gets
 
     /// Every added model uses our own loop, as only the small ones do otherwise. For tests, which must not need a program.
     pub fn use_loop(&self) {
@@ -891,7 +891,7 @@ impl Core {
         }
     }
 
-    /// Removes the one Selancar fetched. One the person installed stays.
+    /// Removes the one Nua fetched. One the person installed stays.
     pub async fn remove_program(&self, kind: AiKind) -> Result<()> {
         let house = self.house.clone();
         self.on_core(async move {
@@ -913,7 +913,7 @@ impl Core {
 
     // Signing in
 
-    /// Starts the sign-in of an app and returns when it is over. Codex and Antigravity keep their logins, which Selancar
+    /// Starts the sign-in of an app and returns when it is over. Codex and Antigravity keep their logins, which Nua
     /// never sees. The sign-in of Grok Build goes to the key storage. Codex opens the browser itself, and the pages of the
     /// others go to `page`. Antigravity then waits for `give_code`.
     pub async fn sign_in(&self, kind: AiKind, page: Arc<dyn SignInPage>) -> Result<()> {

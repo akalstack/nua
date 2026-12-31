@@ -1,6 +1,6 @@
 //! Cards that an AI or a connector puts together from our own parts, in A2UI 1.0 (https://a2ui.org, Apache-2.0).
 //!
-//! This reads the part of the standard that Selancar supports, see docs/a2ui.md. What comes in is never trusted: it has
+//! This reads the part of the standard that Nua supports, see docs/a2ui.md. What comes in is never trusted: it has
 //! limits, only known parts are kept, no function runs, and a press is only an answer to the AI.
 
 use crate::cards::pretends;
@@ -877,7 +877,7 @@ pub fn find<'a>(parts: impl Iterator<Item = &'a MessagePart>, id: &str) -> Optio
     })
 }
 
-/// What Selancar tells a connector it can show, as the standard's extension for connectors has it.
+/// What Nua tells a connector it can show, as the standard's extension for connectors has it.
 pub fn capabilities() -> Value {
     json!({VERSION: {"supportedCatalogIds": [CATALOG]}})
 }
