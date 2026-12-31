@@ -2,7 +2,8 @@
 # Takes the pictures of the website from the real app, in light and dark, with made-up sites, a pretend AI and made-up browsers.
 #   SELANCAR_APP=build/chromium-arm64/Selancar.app scripts/site-pictures.sh [folder, default website/images]
 #   ONLY=themes takes only those of the themes.
-# macOS has to allow Screen Recording for the terminal, and the screen has to be on. Needs Pillow for python3, to write WebP.
+# macOS has to allow Screen Recording for the terminal. Needs Pillow for python3, to write WebP.
+# Every picture has two pixels for each point, whatever screen is attached: sharp-screen.m makes one that has them.
 set -eu
 cd "$(dirname "$0")/.."
 app="${SELANCAR_APP:-build/chromium-arm64/Selancar.app}"
@@ -10,19 +11,23 @@ to="${1:-website/images}"
 work="$(mktemp -d)"
 python3 -B Tools/demo/locked.py 8230 "$work" >/dev/null 2>&1 & sites=$!
 PACE=1.2 python3 -B Tools/demo/pretend_ai.py 8227 >/dev/null 2>&1 & ai=$!
-trap 'kill $sites $ai 2>/dev/null; rm -rf "$work"' EXIT
+clang -fobjc-arc -framework Cocoa scripts/sharp-screen.m -o "$work/sharp-screen"
+"$work/sharp-screen" >"$work/screen" & screen=$!
+# Without a real screen macOS would keep ours as the last one it had, until the display is woken once.
+trap 'kill $sites $ai $screen 2>/dev/null; sleep 1; caffeinate -u -t 1; rm -rf "$work"' EXIT
 python3 Tools/demo/browsers.py "$work/library" >/dev/null
 while [ ! -s "$work/trusted.key" ]; do kill -0 $sites; sleep 0.1; done
+while [ ! -s "$work/screen" ]; do kill -0 $screen; sleep 0.1; done
 
 take() {
   "$app/Contents/MacOS/Selancar" --scratch --ai --ai-api http://127.0.0.1:8227/v1 -knowsAIActs YES --browsers "$work/library" \
     --disable-backgrounding-occluded-windows --mute-audio "--ignore-certificate-errors-spki-list=$(cat "$work/trusted.key")" \
-    "--host-resolver-rules=MAP *.example 127.0.0.1:8240" --steps "size:1200,768;look:$look;$1;quit" >"$work/log" 2>&1 ||
+    "--host-resolver-rules=MAP *.example 127.0.0.1:8240" --steps "sharp;size:1200,768;look:$look;$1;quit" >"$work/log" 2>&1 ||
     { cat "$work/log"; exit 1; }
 }
 # The click into the empty part of the sidebar gives the window the colors it has while somebody uses it.
 tabs="open:https://boards.example/page/1;open:https://reef.example/page/2;open:https://wind.example/page/3;open:https://journal.example/page/4;open:https://swell.example/page/5"
-tidy="tab#:1;command:w;app:1,2;group:3,4=Trip to Bali;click:100,640"
+tidy="wait:1;tab#:1;command:w;tab#:1;run:togglePin;tab#:2;run:togglePin;wait:0.3;group:3,4=Trip to Bali;click:100,640"
 for look in ${LOOKS:-light dark}; do
   shot() { echo "shot:$work/$1-$look.png"; }
   if [ "${ONLY:-}" != themes ]; then
@@ -47,20 +52,29 @@ PHONE = {
     "ask": (848, 8, 1192, 222), "work": (848, 300, 1192, 650), "card": (848, 165, 1178, 600), "done": (848, 165, 1178, 425),
     "replay": (242, 425, 590, 742),
 }
-for file in sorted(work.glob("*.png")):
+LARGE, SMALL = (2400, 1536), (1200, 768)
+files = sorted(work.glob("*.png"))
+blurred = [file.name for file in files if Image.open(file).size != LARGE]
+if blurred or not files:
+    sys.exit(f"Not sharp, so nothing was changed: {blurred or 'no pictures'}")
+for file in files:
     picture = Image.open(file).convert("RGB")
-    scale = picture.width // 1200  # 2 on a Retina screen, which gives sharper pictures.
-    def save(box, name):
-        part = picture.crop([side * scale for side in box]) if box else picture
-        part.save(to / f"{name}.webp", quality=86, method=6)
+    def save(part, name, quality=82):
+        part.save(to / f"{name}.webp", quality=quality, method=6)
+    def cut(box):
+        return picture.crop([side * 2 for side in box])
     # Of the setup only the left side, so its words stay readable in a small picture.
-    save((8, 62, 412, 482) if file.stem.startswith("ai-") else None, file.stem)
-    # A phone gets only what each step is about, at the size it has in the app. index.html has the same sizes.
-    step = file.stem.split("-")[1]
+    if file.stem.startswith("ai-"):
+        save(cut((8, 62, 412, 482)), file.stem)
+        continue
+    # The large one for sharp screens, and one of half the size for phones. index.html names both, with their widths.
+    save(picture, f"{file.stem}-2x")
+    save(picture.resize(SMALL, Image.LANCZOS), file.stem, 86)
+    # A phone gets only what each step is about. index.html has the same sizes.
     if file.stem.startswith("task-"):
-        save(PHONE[step], file.stem + "-phone")
+        save(cut(PHONE[file.stem.split("-")[1]]), file.stem + "-phone")
     # For the preview of a link. Not every app shows WebP there.
     if file.stem == "window-light":
-        picture.resize((1200, 768)).save(to / "share.jpg", quality=86)
+        picture.resize(SMALL, Image.LANCZOS).save(to / "share.jpg", quality=86)
 END
 ls -l "$to"
