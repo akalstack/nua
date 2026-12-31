@@ -363,13 +363,15 @@ impl ChatState {
     pub fn save_now(&self) {
         // The newest state is read inside the lock, so an older one can never be written last.
         let _one = lock(&self.saving);
+        let began = Instant::now();
+        // Before the next one may wait: a change while this is being written would otherwise be written at once as well.
+        *lock(&self.save_again) = Some(began + SAVE_REST);
         self.save_waits.store(false, Ordering::SeqCst);
         if self.deleted.load(Ordering::SeqCst) {
             return;
         }
         let mut record = lock(&self.record).clone();
         record.memory = lock(&self.gate).memory.clone();
-        let began = Instant::now();
         let _ = self.shared.store.save(&record);
         // A long chat on a slow disk rests longer.
         *lock(&self.save_again) = Some(Instant::now() + SAVE_REST.max(began.elapsed() * 20).min(SAVE_REST * 10));
