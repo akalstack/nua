@@ -197,7 +197,7 @@ extension AppTests {
             shell.setPeeking(true, from: .keyboard)
             await window.rest()
             let host = try host(tab), before = try seen(host), layouts = PageHostView.layoutCount
-            for width in [240.0, 280, 330] {
+            for width: CGFloat in [240, 280, 330] {
                 shell.resizeSidebar(to: width)
                 CATransaction.flush()
                 #expect(try seen(host) == before, "at \(width)")
