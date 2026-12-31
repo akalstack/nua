@@ -47,7 +47,7 @@ final class Background {
     func setOpensAtLogin(_ isOn: Bool) {
         loginProblem = nil
         do { try loginItem.set(isOn) } catch {
-            loginProblem = say("macOS did not allow it. Move Selancar to the Applications folder and try again.")
+            loginProblem = say("macOS did not allow it. Move Nua to the Applications folder and try again.")
         }
         readLogin()
         if login != .off || !isOn { loginProblem = nil }
@@ -271,7 +271,7 @@ final class Background {
         alert.messageText = say("Your routines keep running")
         alert.informativeText =
             say(
-                "Selancar stays as a small icon in the menu bar. To end it, choose Quit Completely there. You can change this in Settings, under AI."
+                "Nua stays as a small icon in the menu bar. To end it, choose Quit Completely there. You can change this in Settings, under AI."
             )
         alert.addButton(withTitle: say("Keep Running"))
         alert.addButton(withTitle: say("Quit Completely"))

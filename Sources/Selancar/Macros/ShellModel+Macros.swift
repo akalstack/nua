@@ -365,7 +365,7 @@ extension ShellModel {
                     Notice(
                         text:
                             say(
-                                "Selancar never presses “\(target.title.prefix(40))” by itself, because it may do something that counts"
+                                "Nua never presses “\(target.title.prefix(40))” by itself, because it may do something that counts"
                             ),
                         kind: "macro", action: (say("Run It by Hand"), { [weak self] in self?.editMacro(macro) })))
             }

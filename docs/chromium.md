@@ -1,6 +1,6 @@
 # Our Chromium build
 
-Selancar shows pages with its own build of Chromium. Without it, `make dev` uses WebKit, says so, and everything else works.
+Nua shows pages with its own build of Chromium. Without it, `make dev` uses WebKit, says so, and everything else works.
 
 ## What it needs
 - A Mac with Apple silicon and Xcode (tried with 27.3). 16 GB of memory works with four to six compilers at once.
@@ -41,7 +41,7 @@ An old engine is never used without a word. `make dev ARGS=--webkit` never looks
 
 When nothing changed, a start took 6.0 to 6.5 seconds on an M4, and 4.3 with `--webkit`. The first one after a new Chromium takes about 15 seconds longer, because all of it is copied and signed.
 
-**Going from one to the other keeps tabs, history, bookmarks, spaces, settings, chats and saved passwords,** in both directions. Cookies are not copied, so sites ask to sign in again, and Selancar says that once.
+**Going from one to the other keeps tabs, history, bookmarks, spaces, settings, chats and saved passwords,** in both directions. Cookies are not copied, so sites ask to sign in again, and Nua says that once.
 
 Check the result with `APP=build/chromium-arm64/Selancar.app scripts/check-engine.sh chromium`, and its movements with `APP=build/chromium-arm64/Selancar.app scripts/bench.sh chromium`.
 
@@ -85,7 +85,7 @@ They are patented, so the build has no decoder or encoder of its own for them. T
 - FFmpeg reads the rate and the length of plain AAC files from their first bytes, because it has no decoder to ask (`chromium/patches/ffmpeg`).
 - Calls offer H.264 only with the Mac's own encoder, in the profile Constrained Baseline.
 - What the Mac cannot decode does not play: H.264 with 10 bits or full color, which almost no site uses.
-- A SOCKS5 proxy with a password does not work, because Chromium cannot sign in there. Selancar says so and has no field for it. HTTP and HTTPS proxies take one.
+- A SOCKS5 proxy with a password does not work, because Chromium cannot sign in there. Nua says so and has no field for it. HTTP and HTTPS proxies take one.
 - `scripts/chromium/codecs.sh arm64` checks the finished build, and the page `/media/codecs` of `Tools/demo/server.py` tries each of them.
 
 ## Actions of pages (WebMCP)

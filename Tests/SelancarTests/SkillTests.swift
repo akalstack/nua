@@ -438,7 +438,7 @@ extension AppTests {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             defer { try? FileManager.default.removeItem(at: folder) }
             let action = folder.appending(path: "tip.selancaraction"), skill = folder.appending(path: "SKILL.md")
-            try Data("Selancar App action\nName: Tip\nSites: everywhere\nAllow: all\n\nFind a tip.\n".utf8).write(to: action)
+            try Data("Nua App action\nName: Tip\nSites: everywhere\nAllow: all\n\nFind a tip.\n".utf8).write(to: action)
             try Data("---\nname: packing\ndescription: Before a trip.\nallowed-tools: Bash\n---\nAsk how long.\n".utf8).write(
                 to: skill)
             let before = skills.all

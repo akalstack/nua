@@ -48,7 +48,7 @@ nonisolated enum FreePictures {
         settings.timeoutIntervalForRequest = 30
         settings.timeoutIntervalForResource = 120
         // Their rules ask every program for its name and a page about it.
-        settings.httpAdditionalHeaders = ["User-Agent": "Selancar (https://selancar.akalstack.com/)", "Accept-Language": "en"]
+        settings.httpAdditionalHeaders = ["User-Agent": "Nua (https://nua.akalstack.com/)", "Accept-Language": "en"]
         let session = URLSession(configuration: settings, delegate: SameHost(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         do {

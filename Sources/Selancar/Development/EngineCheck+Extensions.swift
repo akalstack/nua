@@ -64,7 +64,7 @@ extension EngineCheck {
         check("the old ones do not", !(await press("*", 28, [.option, .shift], says: "command note /page/2")), said)
         // Selancar itself uses these.
         all.set(id, keys: "Command+L", for: "bare")
-        check("Selancar’s own keys stay its own", !(await press("l", 37, [.command], says: "command bare /page/2")), said)
+        check("Nua’s own keys stay its own", !(await press("l", 37, [.command], says: "command bare /page/2")), said)
         if shell.bar.isOpen { shell.closeBar(from: .keyboard) }
         all.set(id, keys: "", for: "bare")
     }
@@ -163,7 +163,7 @@ extension EngineCheck {
         await press("native", on: options)
         check(
             "it talks to a helper program that is there for Chrome",
-            await wait { options.title.hasPrefix("native {") && options.title.contains("Selancar") }, options.title)
+            await wait { options.title.hasPrefix("native {") && options.title.contains("Nua") }, options.title)
         await press("other", on: options)
         check(
             "but not to the one of another extension", await wait { options.title.contains("failed") }, options.title)

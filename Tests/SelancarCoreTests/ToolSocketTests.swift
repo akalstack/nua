@@ -107,7 +107,7 @@ struct ToolSocketTests {
         #expect(try allows("") && allows("/a") && allows("/private/open/1") && allows("/a.pdf?x"))
         #expect(try !allows("/private") && !allows("/private/1") && !allows("/b/a.pdf"))
         #expect(rules.pause == 5)
-        #expect(RobotsRules("User-agent: *\nDisallow: /\nUser-agent: Selancar\nDisallow:").allows(URL(string: "https://a.com/")!))
+        #expect(RobotsRules("User-agent: *\nDisallow: /\nUser-agent: Nua\nDisallow:").allows(URL(string: "https://a.com/")!))
         #expect(!RobotsRules.closed.allows(URL(string: "https://a.com/x")!))
         #expect(RobotsRules("").allows(URL(string: "https://a.com/")!))
     }

@@ -139,10 +139,10 @@ struct SheetCard: View {
     private static func problem(_ shown: PageSheet) -> String? {
         switch shown.problem {
         case "bluetoothOff": say("Bluetooth is off. Turn it on in Control Center or System Settings.")
-        case "bluetoothForbidden": say("macOS does not let Selancar use Bluetooth. You can change that in System Settings.")
+        case "bluetoothForbidden": say("macOS does not let Nua use Bluetooth. You can change that in System Settings.")
         case "networkForbidden":
             say(
-                "Selancar needs your yes in macOS to look for devices in your network. You can give it in System Settings, under Privacy & Security > Local Network."
+                "Nua needs your yes in macOS to look for devices in your network. You can give it in System Settings, under Privacy & Security > Local Network."
             )
         case let words: words
         }

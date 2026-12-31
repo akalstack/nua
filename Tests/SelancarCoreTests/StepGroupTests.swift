@@ -74,7 +74,7 @@ struct StepGroupTests {
             own(.init(only: "Searched history"), .done, isLook: true),
         ]
         #expect(StepGroup(looks, isSettled: true).summary == "Looked through the browser 2 times")
-        #expect(StepGroup(looks + [own(connector, .done)], isSettled: true).summary == "Did 3 things in Selancar")
+        #expect(StepGroup(looks + [own(connector, .done)], isSettled: true).summary == "Did 3 things in Nua")
     }
 
     @Test func `a chat from before never says that a failed step was done`() {

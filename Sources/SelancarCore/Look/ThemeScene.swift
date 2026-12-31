@@ -22,7 +22,7 @@ public enum ThemeScene: String, CaseIterable, Sendable, Codable {
         case .nightCity, .cherryBlossom: ["Antigravity"]
         case .rainyDay, .arcade, .paper, .deepSea: ["Antigravity", "FLUX.2 Klein"]
         case .nightDrive, .orbit, .summit: ["FLUX.2 Klein"]
-        case .carbon: ["Selancar"]
+        case .carbon: ["Nua"]
         }
     }
 }

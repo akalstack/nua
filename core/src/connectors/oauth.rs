@@ -86,7 +86,7 @@ type Result<T, E = String> = std::result::Result<T, E>;
 /// An address a server names. It must be protected, and a server on the internet must not lead Selancar to
 /// something on this computer or at home.
 fn fine(address: &str, server: &Url) -> Result<Url> {
-    let bad = || say!("The server's sign-in points to an address that Selancar does not open.");
+    let bad = || say!("The server's sign-in points to an address that Nua does not open.");
     let url = Url::parse(address).map_err(|_| bad())?;
     let near = site::place_of(server) != Place::Internet;
     let ok = match site::place_of(&url) {
@@ -173,7 +173,7 @@ pub async fn begin(server: &str, challenge: &Challenge, app: Option<App>, before
         Some(about) => {
             let resource = text(about, "resource").ok_or(say!("The server does not say what a sign-in is for."))?;
             if !covers(&resource, &server) {
-                return Err(say!("The server asks to sign in for a different service, so Selancar stopped."));
+                return Err(say!("The server asks to sign in for a different service, so Nua stopped."));
             }
             let issuer = about["authorization_servers"][0].as_str().ok_or(say!("The server does not say where to sign in."))?.to_owned();
             let offered = about["scopes_supported"].as_array().map(|s| s.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" "));
@@ -203,7 +203,7 @@ pub async fn begin(server: &str, challenge: &Challenge, app: Option<App>, before
     }
     let about_service = found.ok_or(say!("The server does not say how to sign in. It may need a key instead."))?;
     if !holds(&about_service, "code_challenge_methods_supported", "S256") {
-        return Err(say!("The sign-in of this server is not safe enough, so Selancar does not use it."));
+        return Err(say!("The sign-in of this server is not safe enough, so Nua does not use it."));
     }
     let page = fine(&text(&about_service, "authorization_endpoint").ok_or(say!("The server has no sign-in page."))?, &server)?;
     let token_at = fine(&text(&about_service, "token_endpoint").ok_or(say!("The server gives no tokens."))?, &server)?;
@@ -287,8 +287,8 @@ pub fn needs_app() -> String {
     say!("This service only lets apps in that it knows. Make an app there and enter its client ID.")
 }
 
-const BACK: &str = "<!doctype html><meta charset=utf-8><meta name=color-scheme content=\"light dark\"><title>Selancar</title>\
-<style>body{font:15px system-ui;display:grid;place-items:center;height:90vh;margin:0}</style><p>You can close this tab and go on in Selancar.";
+const BACK: &str = "<!doctype html><meta charset=utf-8><meta name=color-scheme content=\"light dark\"><title>Nua</title>\
+<style>body{font:15px system-ui;display:grid;place-items:center;height:90vh;margin:0}</style><p>You can close this tab and go on in Nua.";
 
 fn challenge_of(proof: &str) -> String {
     URL_SAFE_NO_PAD.encode(Sha256::digest(proof.as_bytes()))
@@ -296,7 +296,7 @@ fn challenge_of(proof: &str) -> String {
 
 async fn register(http: &reqwest::Client, at: Url, back: &str, scope: Option<&str>) -> Result<App> {
     let mut about = json!({
-        "client_name": "Selancar",
+        "client_name": "Nua",
         "application_type": "native",
         "redirect_uris": [back],
         "grant_types": ["authorization_code", "refresh_token"],
@@ -310,7 +310,7 @@ async fn register(http: &reqwest::Client, at: Url, back: &str, scope: Option<&st
     if !answer.status().is_success() {
         return Err(needs_app());
     }
-    let answer = read(answer).await.ok_or(say!("The sign-in service gave an answer that Selancar cannot read."))?;
+    let answer = read(answer).await.ok_or(say!("The sign-in service gave an answer that Nua cannot read."))?;
     Ok(App { id: text(&answer, "client_id").ok_or_else(needs_app)?, secret: text(&answer, "client_secret") })
 }
 
@@ -330,8 +330,8 @@ impl Waiting {
         }
         // Compared letter by letter, before anything else in the answer is believed.
         match get("iss") {
-            Some(named) if named != self.issuer => return Err(say!("The answer came from a different service, so Selancar stopped.")),
-            None if self.must_name_issuer => return Err(say!("The answer did not say which service it came from, so Selancar stopped.")),
+            Some(named) if named != self.issuer => return Err(say!("The answer came from a different service, so Nua stopped.")),
+            None if self.must_name_issuer => return Err(say!("The answer did not say which service it came from, so Nua stopped.")),
             _ => {}
         }
         if let Some(error) = get("error") {
@@ -378,7 +378,7 @@ async fn trade(http: &reqwest::Client, base: &Token, form: &[(&str, &str)]) -> R
     let answer = read(answer).await.unwrap_or_default();
     let access = text(&answer, "access_token").filter(|_| ok).ok_or(say!("The service did not accept the sign-in."))?;
     if !answer["token_type"].as_str().is_some_and(|t| t.eq_ignore_ascii_case("bearer")) {
-        return Err(say!("The service gave a kind of token that Selancar does not know."));
+        return Err(say!("The service gave a kind of token that Nua does not know."));
     }
     Ok(Token {
         access,

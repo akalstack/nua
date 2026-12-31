@@ -30,7 +30,7 @@ final class BrowserWindow: QuietWindow, NSWindowDelegate, HasLiveColors {
         )
         // One dark look for every private window, so nobody takes it for another.
         if shell.space.isPrivate { appearance = NSAppearance(named: .darkAqua) }
-        title = shell.space.isPrivate ? say("Selancar, Private") : "Selancar"
+        title = shell.space.isPrivate ? say("Nua, Private") : "Nua"
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
         isReleasedWhenClosed = false

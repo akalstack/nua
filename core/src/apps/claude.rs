@@ -120,7 +120,7 @@ fn person(text: &str, files: &[File], id: &str, work: &Work) -> Value {
 }
 
 fn unsafe_tool(name: &str) -> Problem {
-    Problem::new(ProblemKind::NotSafe, say!("Claude Code offered its own tool “{tool}”, so Selancar stopped it.", tool = crate::tools::clip(name, 60)))
+    Problem::new(ProblemKind::NotSafe, say!("Claude Code offered its own tool “{tool}”, so Nua stopped it.", tool = crate::tools::clip(name, 60)))
 }
 
 /// The kinds of errors Claude Code names, in our words.

@@ -39,10 +39,10 @@ import Testing
 
     @Test func `a build for people takes no orders from the program that starts it`() {
         let given = [
-            "Selancar", "--my-data", "--data", "/tmp/copy", "--real-keychain", "--steps", "value:document.cookie",
+            "Nua", "--my-data", "--data", "/tmp/copy", "--real-keychain", "--steps", "value:document.cookie",
             "--remote-debugging-port=9222", "--load-extension=/tmp/x", "--user-data-dir=/tmp/x", "https://example.com/",
         ]
-        #expect(Starter.harmless(given) == ["Selancar", "--my-data", "https://example.com/"])
+        #expect(Starter.harmless(given) == ["Nua", "--my-data", "https://example.com/"])
         #expect(Starter.harmless([]) == [])
     }
 

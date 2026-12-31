@@ -21,7 +21,7 @@ struct PasswordSettings: View {
                 if let forms = shell.space.engine.forms { FormSettings(engine: forms) }
             } else {
                 Section {
-                    Text(say("This version of Selancar has no place for passwords. They need the one with Chromium."))
+                    Text(say("This version of Nua has no place for passwords. They need the one with Chromium."))
                         .foregroundStyle(Theme.quiet)
                 }
             }
@@ -41,7 +41,7 @@ struct PasswordSettings: View {
 extension PasswordPlace {
     var title: String {
         switch self {
-        case .selancar: "Selancar"
+        case .selancar: "Nua"
         case .apple: say("Apple Passwords")
         case .off: say("Off")
         }
@@ -118,7 +118,7 @@ private struct AppleConnection: View {
                 }
             }
         } else if apple.state == .ready {
-            SettingRow(say("Connected")) { Text(say("Until you quit Selancar")).foregroundStyle(Theme.quiet) }
+            SettingRow(say("Connected")) { Text(say("Until you quit Nua")).foregroundStyle(Theme.quiet) }
         } else if apple.state == .locked {
             SettingRow(say("Not connected yet")) {
                 Button(say("Connect…")) { Task { await apple.connect(in: nil) } }.accessibilityLabel(
@@ -187,10 +187,10 @@ private struct SignInForAISection: View {
             Text(
                 passwords.forAI.canKeep
                     ? say(
-                        "AI can sign in for you without ever seeing your password. You confirm it with Touch ID. For banks, payment, email and accounts that open others you confirm every time. Selancar knows many of them but not all, so look at this list now and then. Codes and passkeys stay with you."
+                        "AI can sign in for you without ever seeing your password. You confirm it with Touch ID. For banks, payment, email and accounts that open others you confirm every time. Nua knows many of them but not all, so look at this list now and then. Codes and passkeys stay with you."
                     )
                     : say(
-                        "AI can sign in for you without ever seeing your password. You confirm it with Touch ID. “Always Here” needs a place in the Keychain that only Selancar can write into, and macOS gives it only to a build with our signature. Codes and passkeys stay with you."
+                        "AI can sign in for you without ever seeing your password. You confirm it with Touch ID. “Always Here” needs a place in the Keychain that only Nua can write into, and macOS gives it only to a build with our signature. Codes and passkeys stay with you."
                     )
             ).modifier(SettingsFooter())
         }
@@ -481,7 +481,7 @@ private struct ImportSection: View {
         } footer: {
             Text(
                 say(
-                    "Passwords are copied into Selancar. Import Again brings what is new or changed, and asks when both sides changed. It only runs when you click, and nothing goes back to the other browser."
+                    "Passwords are copied into Nua. Import Again brings what is new or changed, and asks when both sides changed. It only runs when you click, and nothing goes back to the other browser."
                 )
             )
             .modifier(SettingsFooter())

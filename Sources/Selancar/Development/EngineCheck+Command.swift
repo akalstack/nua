@@ -89,7 +89,7 @@ extension EngineCheck {
         check("without a yes it is nobody", !first.out.contains("<title>\(signedIn)</title>"), first.out)
         let own = await run("html", address("cookie"), "--local", "--my-profile")
         check(
-            "an AI that Selancar started does not get in", own.end == WebCommand.End.notAllowed.rawValue,
+            "an AI that Nua started does not get in", own.end == WebCommand.End.notAllowed.rawValue,
             "\(own.end) \(own.notes)")
 
         var asked = 0

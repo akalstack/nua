@@ -4,7 +4,7 @@ import SelancarCore
 import SelancarEngine
 import SwiftUI
 
-/// The command `selancar`: a link in a folder of the person, and the programs that may use it with their sign-ins.
+/// The command `nua`: a link in a folder of the person, and the programs that may use it with their sign-ins.
 @Observable
 final class TerminalAccess {
     /// A program the person said yes to.
@@ -52,7 +52,7 @@ final class TerminalAccess {
     @ObservationIgnored let home: URL
     let script: URL?
 
-    init(home: URL? = nil, script: URL? = Bundle.main.resourceURL?.appending(path: "Command/selancar")) {
+    init(home: URL? = nil, script: URL? = Bundle.main.resourceURL?.appending(path: "Command/nua")) {
         self.home = home ?? (AppFolders.isApart ? AppFolders.root.appending(path: "home") : .homeDirectory)
         self.script = script.flatMap { FileManager.default.isExecutableFile(atPath: $0.path(percentEncoded: false)) ? $0 : nil }
         look()
@@ -61,15 +61,28 @@ final class TerminalAccess {
     // MARK: The link
 
     var folder: URL { home.appending(path: ".local/bin", directoryHint: .isDirectory) }
-    var link: URL { folder.appending(path: "selancar") }
+    var link: URL { folder.appending(path: "nua") }
+    /// The name of the command before 0.2.0. Who has it keeps it, for scripts that say so.
+    var oldLink: URL { folder.appending(path: "selancar") }
     /// For a terminal that does not look into this folder.
     static let pathLine = #"export PATH="$HOME/.local/bin:$PATH""#
 
-    private var target: String? { try? FileManager.default.destinationOfSymbolicLink(atPath: link.path(percentEncoded: false)) }
+    private func target(of link: URL) -> String? {
+        try? FileManager.default.destinationOfSymbolicLink(atPath: link.path(percentEncoded: false))
+    }
+    private var target: String? { target(of: link) }
     /// Made here once, by this Selancar or by one that lay elsewhere.
-    private var isOurLink: Bool { target?.hasSuffix(".app/Contents/Resources/Command/selancar") == true }
+    private func isOurs(_ link: URL) -> Bool {
+        target(of: link)?.hasSuffix(".app/Contents/Resources/Command/\(link.lastPathComponent)") == true
+    }
+    private var oldScript: URL? { script?.deletingLastPathComponent().appending(path: "selancar") }
 
     func look() {
+        // The person wanted the command when it still had its old name. A program of somebody else is never replaced.
+        if let script, target == nil, let oldScript, target(of: oldLink) == oldScript.path(percentEncoded: false) {
+            try? FileManager.default.createSymbolicLink(
+                atPath: link.path(percentEncoded: false), withDestinationPath: script.path(percentEncoded: false))
+        }
         isInstalled = script != nil && target == script?.path(percentEncoded: false)
         if isInstalled { open() } else { close() }
     }
@@ -80,19 +93,26 @@ final class TerminalAccess {
         problem = nil
         do {
             try files.createDirectory(at: folder, withIntermediateDirectories: true)
-            if isOurLink { try files.removeItem(at: link) }
+            if isOurs(link) { try files.removeItem(at: link) }
             guard target == nil, !files.fileExists(atPath: place) else {
-                problem = say("Another program named selancar is already in \(Self.short(folder)). Nothing was changed.")
+                problem = say("Another program named nua is already in \(Self.short(folder)). Nothing was changed.")
                 return look()
             }
             try files.createSymbolicLink(atPath: place, withDestinationPath: script.path(percentEncoded: false))
+            // The old name of one that lay elsewhere leads here too.
+            if isOurs(oldLink), let oldScript {
+                try files.removeItem(at: oldLink)
+                try files.createSymbolicLink(at: oldLink, withDestinationURL: oldScript)
+            }
         } catch { problem = error.localizedDescription }
         look()
     }
 
     func remove() {
         problem = nil
-        if isOurLink { do { try FileManager.default.removeItem(at: link) } catch { problem = error.localizedDescription } }
+        for link in [link, oldLink] where isOurs(link) {
+            do { try FileManager.default.removeItem(at: link) } catch { problem = error.localizedDescription }
+        }
         look()
     }
 
@@ -218,11 +238,11 @@ final class TerminalAccess {
         let program: OutsideProgram
         switch caller {
         case .program(let found): program = found
-        case .ours: return no(.notAllowed, say("AI of Selancar uses its own tools for this."))
-        case .unknown: return no(.notAllowed, say("Selancar could not find out which program this is."))
+        case .ours: return no(.notAllowed, say("AI of Nua uses its own tools for this."))
+        case .unknown: return no(.notAllowed, say("Nua could not find out which program this is."))
         }
         guard let id = await profile(for: program), let windows, let profile = windows.profiles[id] else {
-            return no(.notAllowed, say("This was not allowed in Selancar."))
+            return no(.notAllowed, say("This was not allowed in Nua."))
         }
         let front = windows.windows.last { $0.shell.space.profile.id == id }?.shell
         let taker = PageTaker(command, on: windows.space(of: profile).engine, in: front?.stage?.backstage)
@@ -259,7 +279,7 @@ struct TerminalCard: View {
             } footer: {
                 Text(
                     say(
-                        "With the command selancar it can open any website with your sign-ins and read what you would see there, such as your mail. It gets no passwords or cookies and cannot press anything. This stays until you remove it in Settings."
+                        "With the command nua it can open any website with your sign-ins and read what you would see there, such as your mail. It gets no passwords or cookies and cannot press anything. This stays until you remove it in Settings."
                     )
                 )
                 .modifier(SettingsFooter()).fixedSize(horizontal: false, vertical: true)
@@ -282,16 +302,16 @@ struct TerminalSettings: View {
                 LabeledContent {
                     if access.isInstalled {
                         Button(say("Remove")) { access.remove() }.buttonStyle(.quiet)
-                            .accessibilityLabel(say("Remove the command selancar"))
+                            .accessibilityLabel(say("Remove the command nua"))
                     } else {
                         Button(say("Install")) { access.install() }.buttonStyle(.quiet)
-                            .accessibilityLabel(say("Install the command selancar"))
+                            .accessibilityLabel(say("Install the command nua"))
                     }
                 } label: {
-                    Text(verbatim: "selancar")
+                    Text(verbatim: "nua")
                     Text(
                         access.isInstalled
-                            ? say("It is in \(TerminalAccess.short(access.folder)). Type selancar --help in a terminal.")
+                            ? say("It is in \(TerminalAccess.short(access.folder)). Type nua --help in a terminal.")
                             : say(
                                 "Puts a link into \(TerminalAccess.short(access.folder)). It leads to \(TerminalAccess.short(script))."
                             )
@@ -328,7 +348,7 @@ struct TerminalSettings: View {
                     .help(program.path)
                 }
             } header: {
-                Text(say("Selancar in the Terminal"))
+                Text(say("Nua in the Terminal"))
             } footer: {
                 Text(
                     say(

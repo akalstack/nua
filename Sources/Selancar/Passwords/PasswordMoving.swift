@@ -64,7 +64,7 @@ final class PasswordMoving: Identifiable {
         let day = Date.now.formatted(.iso8601.year().month().day())
         guard
             let file = chooseFile(
-                "Selancar \(day).\(goal == .table ? "csv" : "json")", goal == .table ? .commaSeparatedText : .json)
+                "Nua \(day).\(goal == .table ? "csv" : "json")", goal == .table ? .commaSeparatedText : .json)
         else { return state = .choosing }
 
         var done = Done(file: file), found: [FoundLogin] = []

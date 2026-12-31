@@ -18,7 +18,7 @@ final class StandstillLog {
 
         var words: String {
             switch self {
-            case .app(let seconds): "Selancar stood still for \(Int(seconds * 1000)) ms"
+            case .app(let seconds): "Nua stood still for \(Int(seconds * 1000)) ms"
             case .scrollLost(let cover): "a scroll over a page went to \(cover)"
             case .page(let seconds?): "a page answered after \(Int(seconds * 1000)) ms"
             case .page(nil): "a page did not answer for \(Int(StandstillLog.patience)) s"

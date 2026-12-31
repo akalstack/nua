@@ -1,5 +1,5 @@
 name: A site with protected videos
-description: Its videos play in Selancar with Protected playback, and others should get that too
+description: Its videos play in Nua with Protected playback, and others should get that too
 labels: [protected playback]
 body:
   - type: input

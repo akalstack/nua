@@ -17,7 +17,7 @@ public struct RobotsRules: Equatable, Sendable {
         return rules
     }()
 
-    /// The lines for "selancar", or else those for everybody.
+    /// The lines for "nua" or its name from before, "selancar", or else those for everybody.
     public init(_ text: String) {
         var groups: [(names: [String], rules: [Rule], pause: Double?)] = [], isNaming = false
         for line in text.split(whereSeparator: \.isNewline) {
@@ -40,7 +40,7 @@ public struct RobotsRules: Equatable, Sendable {
             default: break
             }
         }
-        let own = groups.filter { $0.names.contains("selancar") }
+        let own = groups.filter { $0.names.contains("nua") || $0.names.contains("selancar") }
         let meant = own.isEmpty ? groups.filter { $0.names.contains("*") } : own
         rules = meant.flatMap(\.rules)
         pause = meant.compactMap(\.pause).max()

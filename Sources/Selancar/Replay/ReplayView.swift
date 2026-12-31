@@ -455,7 +455,7 @@ private struct ReplaySteps: View {
             .multilineTextAlignment(.leading)
         }
         .buttonStyle(MomentStyle(isHere: isHere)).accessibilityAddTraits(isHere ? .isSelected : [])
-        .accessibilityLabel(say("Selancar asked: \(card.question) You answered: \(card.answer)"))
+        .accessibilityLabel(say("Nua asked: \(card.question) You answered: \(card.answer)"))
     }
 }
 

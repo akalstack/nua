@@ -80,13 +80,13 @@ pub fn draft(file: &str, files: Vec<SkillFile>, left_out: Vec<String>, source: S
     let (skill, hidden) = checked(text)?;
     let mut warnings = vec![];
     if left_out.iter().any(|p| p.starts_with("scripts/") || PROGRAMS.contains(&ending(p).as_str())) {
-        warnings.push(say!("It comes with scripts. Selancar never runs them, so parts of it may not work."));
+        warnings.push(say!("It comes with scripts. Nua never runs them, so parts of it may not work."));
     }
     if hidden {
         warnings.push(say!("It had characters that cannot be seen. They were taken out."));
     }
     if wants_tools {
-        warnings.push(say!("It asks to use tools without asking you. Selancar ignores that."));
+        warnings.push(say!("It asks to use tools without asking you. Nua ignores that."));
     }
     Ok(SkillDraft { skill, source, left_out, warnings })
 }
@@ -207,7 +207,7 @@ pub async fn fetch_large(url: &str, max: usize) -> Result<Vec<u8>> {
 async fn fetch_within(url: &str, max: usize, time: Duration) -> Result<Vec<u8>> {
     let not_there = |_| say!("This address could not be reached.");
     let client = reqwest::Client::builder()
-        .user_agent("Selancar")
+        .user_agent("Nua")
         .timeout(time)
         .connect_timeout(TIME)
         .redirect(reqwest::redirect::Policy::none())

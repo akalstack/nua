@@ -29,9 +29,9 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
     func make() -> NSMenu {
         actions = []
         let main = NSMenu()
-        add("Selancar", to: main) { menu in
+        add("Nua", to: main) { menu in
             menu.addItem(
-                withTitle: say("About Selancar"), action: #selector(NSApplication.showAboutSelancar(_:)),
+                withTitle: say("About Nua"), action: #selector(NSApplication.showAboutSelancar(_:)),
                 keyEquivalent: "")
             if shell.isAvailable(.checkUpdates) { command(.checkUpdates, in: menu) }
             menu.addItem(.separator())
@@ -40,12 +40,12 @@ final class MainMenu: NSObject, NSMenuItemValidation, NSMenuDelegate {
             command(.importData, in: menu)
             command(.clearData, in: menu)
             menu.addItem(.separator())
-            menu.addItem(withTitle: say("Hide Selancar"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+            menu.addItem(withTitle: say("Hide Nua"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
             let others = menu.addItem(
                 withTitle: say("Hide Others"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
             others.keyEquivalentModifierMask = [.command, .option]
             menu.addItem(.separator())
-            item(say("Quit Selancar"), "q", in: menu) { [weak center] _ in
+            item(say("Quit Nua"), "q", in: menu) { [weak center] _ in
                 if let center { center.quit() } else { NSApp.terminate(nil) }
             }
             // With the Option key, as in other apps that go on in the menu bar.

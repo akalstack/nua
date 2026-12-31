@@ -148,7 +148,7 @@ extension AppTests {
             let card = await checkWindow(
                 "approval", RequestCard(request: request) { _ in }.stageEnvironment(shell.motion, shell.space.look))
             // It says who asks, because a page or an AI could write the same question.
-            #expect(card.names("Group").contains("Selancar asks: \(request.text)"), "\(card)")
+            #expect(card.names("Group").contains("Nua asks: \(request.text)"), "\(card)")
             #expect(card.has("Button", "Allow once") && card.has("Button", "Don’t allow"))
 
             let running = SilentDownload("tides.pdf"), broken = SilentDownload("map.zip"), downloads = shell.space.downloads
@@ -165,7 +165,7 @@ extension AppTests {
             let warning = await checkWindow(
                 "held download", LibraryView(shell: shell, start: .downloads).environment(shell.motion))
             #expect(warning.has("Button", "Keep") && warning.has("Button", "Delete"), "\(warning)")
-            #expect(warning.names("Group").contains("Selancar held back tool.pkg"), "\(warning)")
+            #expect(warning.names("Group").contains("Nua held back tool.pkg"), "\(warning)")
             held.tell(.cancelled)
             _ = open(1)
             await window.rest()

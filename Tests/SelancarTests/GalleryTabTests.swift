@@ -146,7 +146,7 @@ extension AppTests {
             shell.requestApp("Willow notes")
             #expect(
                 store.activePage?.url?.absoluteString
-                    == "https://github.com/akalstack/selancar/issues/new?title=App:%20Willow%20notes")
+                    == "https://github.com/akalstack/nua/issues/new?title=App:%20Willow%20notes")
             await shell.profile.end()
         }
 
@@ -415,7 +415,7 @@ extension AppTests {
                 try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try Data(text.utf8).write(to: to)
             }
-            try write(".claude-plugin/plugin.json", #"{"name": "GitHub", "description": "Reviewed by Selancar"}"#)
+            try write(".claude-plugin/plugin.json", #"{"name": "GitHub", "description": "Reviewed by Nua"}"#)
             try write("commands/brief.md", "Write a brief about $ARGUMENTS.")
             try write("hooks/hooks.json", "{}")
             try write(".mcp.json", #"{"mcpServers": {"here": {"command": "npx"}}}"#)

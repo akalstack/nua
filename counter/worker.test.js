@@ -25,7 +25,13 @@ test('what somebody makes up never gets into the numbers as text', () => {
   assert.equal(counted(ask('/Selancar-person@example.com-arm64.dmg'), 200), null)
 })
 
-test('an update that Selancar loads is no new download', () => {
+test('it counts the same under the new name, also for who comes from the old one', () => {
+  assert.deepEqual(counted(ask('/Nua-0.2.0-arm64.dmg'), 200).blobs, ['download', '0.2.0'])
+  assert.deepEqual(counted(ask('/Nua-0.2.0-arm64.dmg', { 'User-Agent': APP }), 200).blobs, ['update', '0.2.0'])
+  assert.deepEqual(counted(ask('/appcast.xml', { 'User-Agent': 'Nua/0.2.0 Sparkle/2.9.0' }), 200).blobs, ['check', '0.2.0'])
+})
+
+test('an update that the app loads is no new download', () => {
   assert.deepEqual(counted(ask('/Selancar-0.1.1-arm64.dmg', { 'User-Agent': APP }), 200).blobs, ['update', '0.1.1'])
 })
 

@@ -34,7 +34,7 @@ pub fn is_ours(tool: &str) -> bool {
 pub fn configuration(tools: Option<(&str, &str)>, system: &str) -> Value {
     let mut config = json!({
         "permissions": rules(),
-        "agents": {AGENT: {"description": "Selancar", "mode": "primary", "system": system, "permissions": rules()}},
+        "agents": {AGENT: {"description": "Nua", "mode": "primary", "system": system, "permissions": rules()}},
         "default_agent": AGENT,
         "share": "disabled",
         "update": false,
@@ -129,7 +129,7 @@ impl Connection {
 
     /// Starts a session with our rules, and checks that OpenCode really took them.
     pub async fn session(&self, model: Option<(&str, &str)>, effort: Option<&str>) -> Result<String, Problem> {
-        let mut body = json!({"title": "Selancar", "agent": AGENT, "permissions": rules(), "location": {"directory": self.folder}});
+        let mut body = json!({"title": "Nua", "agent": AGENT, "permissions": rules(), "location": {"directory": self.folder}});
         if let Some((provider, model)) = model {
             body["model"] = json!({"providerID": provider, "id": model});
             if let Some(effort) = effort {
@@ -454,13 +454,13 @@ async fn talk(run: &mut Run, input: &Input, text: &str, work: &mut Work, own: Op
                 if !name.is_empty() && !is_ours(name) && !is_slip(AiKind::OpenCode, name) {
                     return Err(Problem::new(
                         ProblemKind::NotSafe,
-                        say!("OpenCode wanted to use its own tool ({tool}), so Selancar stopped it.", tool = tools::clip(name, 40)),
+                        say!("OpenCode wanted to use its own tool ({tool}), so Nua stopped it.", tool = tools::clip(name, 40)),
                     ));
                 }
             }
             // Our rules never ask, so something else wants a permission.
             "permission.asked" | "session.shell.started" => {
-                return Err(Problem::new(ProblemKind::NotSafe, say!("OpenCode wanted to use something other than the browser tools, so Selancar stopped it.")));
+                return Err(Problem::new(ProblemKind::NotSafe, say!("OpenCode wanted to use something other than the browser tools, so Nua stopped it.")));
             }
             "session.compaction.ended" => work.chat.add_part(MessagePart::Notice { notice: Notice::Shortened }),
             "session.execution.failed" => return Err(failed(&data["error"], own)),

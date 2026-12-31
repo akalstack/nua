@@ -110,7 +110,7 @@ public struct Downloads: Equatable, Sendable, Codable {
 
     /// After a restart nothing is running any more.
     public mutating func endAll() {
-        for index in all.indices where all[index].isRunning { all[index].state = .failed(say("Stopped when Selancar closed")) }
+        for index in all.indices where all[index].isRunning { all[index].state = .failed(say("Stopped when Nua closed")) }
     }
 
     // MARK: Names

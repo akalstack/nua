@@ -19,7 +19,7 @@ final class StatusIcon: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         item.menu = menu
-        item.button?.setAccessibilityTitle("Selancar")
+        item.button?.setAccessibilityTitle("Nua")
     }
 
     func remove() { NSStatusBar.system.removeStatusItem(item) }
@@ -30,7 +30,7 @@ final class StatusIcon: NSObject, NSMenuDelegate {
         item.button?.image = Self.image(now.sign)
         item.button?.appearsDisabled = now.isPaused && now.sign == .none
         item.button?.setAccessibilityValue(Self.words(now))
-        item.button?.toolTip = "Selancar"
+        item.button?.toolTip = "Nua"
     }
 
     private static func words(_ now: Background.Now) -> String {
@@ -60,7 +60,7 @@ final class StatusIcon: NSObject, NSMenuDelegate {
         menu.addItem(next)
         menu.addItem(.separator())
         for (title, action) in [
-            (say("Open Selancar"), #selector(open)),
+            (say("Open Nua"), #selector(open)),
             (now.isPaused ? say("Resume Routines") : say("Pause Routines"), #selector(pause)),
         ] {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
@@ -147,7 +147,7 @@ final class StatusIcon: NSObject, NSMenuDelegate {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Selancar"
+        image.accessibilityDescription = "Nua"
         return image
     }
 }

@@ -212,7 +212,7 @@ class Web(BaseHTTPRequestHandler):
         if options.sign_in and url.path == "/authorize":
             if "yes" not in query:
                 page = "<!doctype html><meta name=viewport content='width=device-width'><title>Tasks: sign in</title>" \
-                    "<body style='font:16px system-ui;margin:20vh auto;width:22em'><h2>Let Selancar use your tasks?</h2>" \
+                    "<body style='font:16px system-ui;margin:20vh auto;width:22em'><h2>Let Nua use your tasks?</h2>" \
                     f"<p><a href='{self.path}&yes=1' style='font-size:18px'>Allow</a>"
                 return self.say(200, page, "text/html")
             code = secrets.token_hex(8)

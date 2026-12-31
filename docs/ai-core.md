@@ -229,7 +229,7 @@ Nobody may be watching, so the gate is stricter: only the routine's own sites, n
 
 ## AI apps
 
-The core starts the installed program as it is and never reads or stores its login. Beside each program waits a tiny guard, which ends it when Selancar crashed or was forced to quit. Keys in the environment are not passed on, so a chat never runs on somebody's API key by surprise.
+The core starts the installed program as it is and never reads or stores its login. Beside each program waits a tiny guard, which ends it when Nua crashed or was forced to quit. Keys in the environment are not passed on, so a chat never runs on somebody's API key by surprise.
 
 ### Plan, API key or off
 
@@ -241,8 +241,8 @@ The core starts the installed program as it is and never reads or stores its log
 
 | App | How it takes a key |
 | --- | --- |
-| Claude Code | `ANTHROPIC_API_KEY`, with an empty `CLAUDE_CONFIG_DIR` in Selancar's folder |
-| Codex | An own provider with `env_key`, given with `-c`, with an empty `CODEX_HOME` in Selancar's folder. Plugins, apps and memories are off, because Codex would first download 112 MB for them |
+| Claude Code | `ANTHROPIC_API_KEY`, with an empty `CLAUDE_CONFIG_DIR` in Nua's folder |
+| Codex | An own provider with `env_key`, given with `-c`, with an empty `CODEX_HOME` in Nua's folder. Plugins, apps and memories are off, because Codex would first download 112 MB for them |
 | OpenCode | Not from us. Its sign-ins and keys are in OpenCode |
 
 Without the app itself, OpenCode works with the key, see [Added models and keys without an app](#added-models-and-keys-without-an-app).
@@ -282,11 +282,11 @@ While a chat runs there is a second guard: if an app names a tool that is not ou
 
 So they reach nothing. `antigravity_proof.rs` looks at that again for each version: the pretend model calls all three, with ten questions. One that finds something, or answers in a way we do not know, keeps Antigravity off, and the row names it. So does any fourth tool. During a chat the same three names are let through, but they are never allowed anything they ask for. A test keeps it so that our own tool server offers no resources. No option turns them off, `disabledTools` in the agent neither.
 
-**Getting it and signing in.** The person's own `agy` is used first. Otherwise Selancar gets 1.6.4 from Google after a click, 114 MB, checked by size, SHA-512 and Google's signature. **Sign In** starts `agy acp --login`, opens the page of Google it names in a tab, and gives it the code the person pastes. The program keeps the login itself. Selancar says its own name to it.
+**Getting it and signing in.** The person's own `agy` is used first. Otherwise Nua gets 1.6.4 from Google after a click, 114 MB, checked by size, SHA-512 and Google's signature. **Sign In** starts `agy acp --login`, opens the page of Google it names in a tab, and gives it the code the person pastes. The program keeps the login itself. Nua says its own name to it.
 
 **Grok Build** (`apps/grok.rs`, `apps/grok.mjs`, `apps/grok_proof.rs`) runs through `@cursor/sdk` 1.7.0, tried on 2026-12-24 with a pretend service and no sign-in:
 
-- **Getting it.** The SDK is closed software, so it is neither in the repository nor in the app. After a click Selancar fetches the maker's package for Python from PyPI, 54 MB, because it holds the SDK and a Node signed by its foundation in one file. The Python in it is thrown away. Size, SHA-256 and signature are checked, as with OpenCode.
+- **Getting it.** The SDK is closed software, so it is neither in the repository nor in the app. After a click Nua fetches the maker's package for Python from PyPI, 54 MB, because it holds the SDK and a Node signed by its foundation in one file. The Python in it is thrown away. Size, SHA-256 and signature are checked, as with OpenCode.
 - **The list of tools is only a wish** to the maker's service. With the list set but nothing else, a shell command from the service ran on this Mac. So there are two walls that do not depend on it. The SDK gets an empty file system, without a shell. And Node itself runs with `--permission`: no other program, no native parts, no file outside the SDK and an empty home. Connections go only to `cursor.com` and `cursor.sh`.
 - **The proof** plays the maker's service. It calls one of our tools, and then asks for four kinds of shell, for reading, searching, listing, writing and deleting files, and for another address. Files made for this and a second server show whether any of it worked.
 - **What cannot be seen from here:** a tool that runs on the maker's own servers, such as its web search. The request leaves it out, and it reaches nothing on this Mac.
@@ -298,7 +298,7 @@ So they reach nothing. `antigravity_proof.rs` looks at that again for each versi
 - Antigravity speaks the [Agent Client Protocol](https://agentclientprotocol.com). We offer it no files and no terminal. A request for one ends the task.
 - Muse Code speaks its [session protocol](https://github.com/meta-models/muse-code-sdk). Its approvals are answered with yes only for our tools.
 - Not the documents but the check decides. If one does not know an option we start it with, it ends, and the row says "Not available yet".
-- **Signing in to the app** (`sign_in` of the engine) starts the app's own sign-in after a click, and only for Codex, Grok Build and Antigravity, whose makers describe this for other products. Claude Code and Muse Code are not started for it, because of the terms below. There Selancar names the command: `claude` or `muse`. The login stays in the app, and Selancar never reads it.
+- **Signing in to the app** (`sign_in` of the engine) starts the app's own sign-in after a click, and only for Codex, Grok Build and Antigravity, whose makers describe this for other products. Claude Code and Muse Code are not started for it, because of the terms below. There Nua names the command: `claude` or `muse`. The login stays in the app, and Nua never reads it.
 - `XAI_API_KEY`, `GEMINI_API_KEY` and `META_API_KEY` of the environment stay out. With a key from Settings and no program, OpenCode does the work. Antigravity takes no key.
 
 Models that run another AI app inside OpenCode (Claude Agent) are left out, since their tools were not checked.
@@ -321,29 +321,29 @@ Read on 2026-12-23 and again on 2026-12-28. This is not legal advice. The owner 
 **Anthropic, Claude Code: in 0.1.0, within narrow limits.**
 - [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance.md) lets a person sign in to the unmodified program with their own plan. Developers of other products should use API keys, and may not offer the Claude login or route requests through plans for their users. The name and the logo may not be used as own branding.
 - [Using the Agent SDK with a plan](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan) says that use by third-party apps counts against the limits of the plan.
-- So Selancar keeps to this: it starts only the program the person installed, unchanged. It never starts a sign-in, and only names the command for Terminal. It reads, stores and passes on no token. A key from the person is an equal choice. No text says that a plan is included. The name and Claude's logo stand only beside the choice of AI, to tell one from another, never as part of Selancar's own look. Anthropic's page does not offer the logo for this. The owner decided on 2026-12-28 to keep it, as other open apps such as T3 Code do; if Anthropic objects, `ProviderIcon` shows a plain symbol instead.
+- So Nua keeps to this: it starts only the program the person installed, unchanged. It never starts a sign-in, and only names the command for Terminal. It reads, stores and passes on no token. A key from the person is an equal choice. No text says that a plan is included. The name and Claude's logo stand only beside the choice of AI, to tell one from another, never as part of Nua's own look. Anthropic's page does not offer the logo for this. The owner decided on 2026-12-28 to keep it, as other open apps such as T3 Code do; if Anthropic objects, `ProviderIcon` shows a plain symbol instead.
 
 **OpenAI, Codex: looks allowed.**
 - The [app server](https://learn.chatgpt.com/docs/app-server.md) is described as the way to build Codex into your own product, including its login and approvals. For automated workflows they recommend an API key.
-- The [terms of use](https://openai.com/policies/terms-of-use/) forbid sharing an account and pulling out data by program. Selancar does neither: the person starts each task.
+- The [terms of use](https://openai.com/policies/terms-of-use/) forbid sharing an account and pulling out data by program. Nua does neither: the person starts each task.
 
 **OpenCode: allowed.** It is MIT licensed. Each provider that the person connected to it has terms of its own. Its [Claude Agent](https://opencode.ai/docs/claude-agent.md) provider is left out.
 
 **Google, Antigravity: allowed.** Section 6 of the [terms](https://antigravity.google/terms) permits the unmodified program with another interface over the Agent Client Protocol. It forbids taking its login out, changing it, and using it as a bare model. With a personal account Google may use chats to improve its products unless the person opts out. Settings says so.
 
-**Meta, Muse Code: the same narrow way.** The [login of a plan](https://dev.meta.ai/docs/muse-code/subscriptions) is "for use with Muse Code only". Selancar starts the unmodified Muse Code and never reads its login. Plans begin in Contributor mode, in which Meta may train on the content. Settings says so.
+**Meta, Muse Code: the same narrow way.** The [login of a plan](https://dev.meta.ai/docs/muse-code/subscriptions) is "for use with Muse Code only". Nua starts the unmodified Muse Code and never reads its login. Plans begin in Contributor mode, in which Meta may train on the content. Settings says so.
 
-**Grok Build: as the SDK is meant, a small risk accepted.** The [SDK](https://cursor.com/docs/api/sdk/typescript) is made for calling the agent from other code and has a sign-in for other products. Its licence says "All rights reserved. Use is subject to Cursor's Terms of Service", and nothing there expressly allows or forbids what Selancar does. So Selancar passes nothing of it on: the person gets it from the maker with a click, it is not changed, and they sign in themselves.
+**Grok Build: as the SDK is meant, a small risk accepted.** The [SDK](https://cursor.com/docs/api/sdk/typescript) is made for calling the agent from other code and has a sign-in for other products. Its licence says "All rights reserved. Use is subject to Cursor's Terms of Service", and nothing there expressly allows or forbids what Nua does. So Nua passes nothing of it on: the person gets it from the maker with a click, it is not changed, and they sign in themselves.
 
-**For all of them:** the app names these programs only to say what runs, and never suggests that a plan is part of Selancar. Their logos only show which is which. Where each comes from is in [Resources/Providers](../Resources/Providers/README.md). APIs and local models have no such question.
+**For all of them:** the app names these programs only to say what runs, and never suggests that a plan is part of Nua. Their logos only show which is which. Where each comes from is in [Resources/Providers](../Resources/Providers/README.md). APIs and local models have no such question.
 
 ## Added models and keys without an app
 
 OpenCode does the work for a model behind an address, and for a Claude or Codex key whose own app is not on this Mac (`apps/own.rs`). `answer_once` goes the same way.
 
-- **Which OpenCode:** the person's own first, unless they turned it off or it fails the proof, for example because it is too old. Then the one Selancar fetched.
-- **Fetching it** (`apps/get.rs`) only happens after a click. One fixed version comes from its own releases on GitHub, about 114 MB. Size, SHA-256 and the signature of its makers are checked before it is ever started. It does not update itself: a new version comes with a new Selancar.
-- **An empty home for each chat.** `HOME` and `TMPDIR` are a new folder among the temporary files, and it goes with the chat. The person's settings, plugins, tool servers and sign-ins take no part. The folder is not in Selancar's own, because OpenCode tells the model its path, and that would hold the person's name.
+- **Which OpenCode:** the person's own first, unless they turned it off or it fails the proof, for example because it is too old. Then the one Nua fetched.
+- **Fetching it** (`apps/get.rs`) only happens after a click. One fixed version comes from its own releases on GitHub, about 114 MB. Size, SHA-256 and the signature of its makers are checked before it is ever started. It does not update itself: a new version comes with a new Nua.
+- **An empty home for each chat.** `HOME` and `TMPDIR` are a new folder among the temporary files, and it goes with the chat. The person's settings, plugins, tool servers and sign-ins take no part. The folder is not in Nua's own, because OpenCode tells the model its path, and that would hold the person's name.
 - **The key** is in the environment of that process. The configuration only says `{env:SELANCAR_MODEL_KEY}`. With a made-up key, it was in none of the files OpenCode wrote.
 - **The proof** is the same as for the apps, once for each version and style, because nothing of the person can change it.
 - **A tool that is not ours** ends the task at once, also when a small model only made up its name.
@@ -378,8 +378,8 @@ Measured on 2026-12-24 with version 2.6.7: it starts in 0.2 seconds, and the fir
 - **It gives no permission:** it is no answer to a card, Full access ends before it begins, and the stricter of its own mode and the chat's holds.
 - **Waits although it was to be sent now:** a skill, because it is a task of its own, and files for our own loop. The list says why.
 
-## Other AI apps in Selancar
-Claude Code in a terminal and other apps can work here, once the person connected them. `src/outside` has the parts: `callers` says who is there, `bridge` is the small program `selancar-mcp`, `talk` the protocol. `engine/outside.rs` gives each connection a chat of its own (`Record.outside`), and every step of it goes through the same broker as those of an AI app that Selancar starts. `ToolSet.outside` picks the tools. The app opens the door with `Core.open_door` and says who signed a program (`OutsideWatcher.program`). [stage-4g-findings.md](stage-4g-findings.md) has what this protects against and what not.
+## Other AI apps in Nua
+Claude Code in a terminal and other apps can work here, once the person connected them. `src/outside` has the parts: `callers` says who is there, `bridge` is the small program `selancar-mcp`, `talk` the protocol. `engine/outside.rs` gives each connection a chat of its own (`Record.outside`), and every step of it goes through the same broker as those of an AI app that Nua starts. `ToolSet.outside` picks the tools. The app opens the door with `Core.open_door` and says who signed a program (`OutsideWatcher.program`). [stage-4g-findings.md](stage-4g-findings.md) has what this protects against and what not.
 
 ### Replay
 `Browser.perform` gets the id of the step, and the app keeps a small picture under it (`Sources/Selancar/Replay`, `ReplayFiles` in `SelancarCore`). The core knows nothing of the pictures, so no AI can get one.
@@ -409,7 +409,7 @@ The loop in `agent.rs` works with small models:
 AI/skills/                  a folder for each skill, with its earlier versions: the same in every profile
 AI/shared.json              switches, default AI, APIs, logins: the same in every profile
 AI/layout.json              which way of keeping things this is
-AI/in-use                   locked by the one Selancar that uses the folder
+AI/in-use                   locked by the one Nua that uses the folder
 AI/profiles/<id>/           settings.json, routines.json and chats/ of one profile
 AI/before-profiles/         a copy of what was there before profiles had AI of their own
 ```

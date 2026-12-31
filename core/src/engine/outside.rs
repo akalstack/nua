@@ -28,10 +28,10 @@ const NONSENSE: u32 = 20;
 /// An app that hears of progress waits longer for an answer.
 const PROGRESS: Duration = Duration::from_secs(15);
 
-const NOT_CONNECTED: &str = "This app is no longer connected to Selancar. The person can connect it in Selancar's Settings, under Other AI apps.";
-const PAUSED: &str = "The person paused this app in Selancar. Only they can let it go on, in Selancar's Settings.";
-const DECLINED: &str = "The person did not allow this app to work in Selancar. Do not try again before they say so.";
-const HELD: &str = "The person stopped this task in Selancar. Do not go on another way. They can press Go on in the task there.";
+const NOT_CONNECTED: &str = "This app is no longer connected to Nua. The person can connect it in Nua's Settings, under Other AI apps.";
+const PAUSED: &str = "The person paused this app in Nua. Only they can let it go on, in Nua's Settings.";
+const DECLINED: &str = "The person did not allow this app to work in Nua. Do not try again before they say so.";
+const HELD: &str = "The person stopped this task in Nua. Do not go on another way. They can press Go on in the task there.";
 
 /// While there is a way in.
 struct Door {
@@ -516,7 +516,7 @@ impl Visit {
                 return match &app.program {
                     Some(allowed) if allowed.is_same(&self.program) => Ok(app),
                     _ => Err(format!(
-                        "Selancar let in another program as {}. The person can allow this one in Selancar's Settings, under Other AI apps.",
+                        "Nua let in another program as {}. The person can allow this one in Nua's Settings, under Other AI apps.",
                         crate::tools::clip(&app.name, 60)
                     )),
                 };
@@ -524,7 +524,7 @@ impl Visit {
             self.ask(&app);
             let left = FIRST_CARD.saturating_sub(begun.elapsed());
             if tokio::time::timeout(left, news.changed()).await.is_err() {
-                return Err("The person has not answered yet whether this app may work in Selancar. The question is open there.".into());
+                return Err("The person has not answered yet whether this app may work in Nua. The question is open there.".into());
             }
         }
     }
@@ -541,7 +541,7 @@ impl Visit {
             }
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
-        Err("The profile that this app works in is not open in Selancar. Ask the person to open it.".into())
+        Err("The profile that this app works in is not open in Nua. Ask the person to open it.".into())
     }
 
     /// The chat of this connection, at work.

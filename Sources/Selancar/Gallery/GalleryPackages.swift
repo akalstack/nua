@@ -180,7 +180,7 @@ struct PackageList: View {
             }
             let own = shell.space.packages.shelf.own
             if !own.isEmpty {
-                GallerySection(title: say("From elsewhere"), note: say("Nobody at Selancar has read these")) {
+                GallerySection(title: say("From elsewhere"), note: say("Nobody at Nua has read these")) {
                     PackageTiles(shell: shell, model: model, packages: own, columns: columns)
                 }
             }

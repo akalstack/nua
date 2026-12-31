@@ -80,7 +80,7 @@ impl Connection {
         }
         let mut pipe = Pipe::new(app, KIND);
         let hello = json!({
-            "clientInfo": {"name": SERVER, "title": "Selancar", "version": env!("CARGO_PKG_VERSION")},
+            "clientInfo": {"name": SERVER, "title": "Nua", "version": env!("CARGO_PKG_VERSION")},
             "capabilities": {"requestedCapabilities": ["sessionMcp"]},
         });
         let about = pipe.request("initialize", hello).await?;

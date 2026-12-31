@@ -471,7 +471,7 @@ impl House<'_> {
 /// Asks for one file and says nothing about who asks: no cookie, no sign-in, no number of this Mac. Also not which list is
 /// here already: a server could give everybody another name for it, and know them by it the next time.
 async fn fetch(address: &str) -> Result<Vec<u8>, reqwest::Error> {
-    let client = reqwest::Client::builder().user_agent("Selancar").timeout(PATIENCE).redirect(reqwest::redirect::Policy::none()).build()?;
+    let client = reqwest::Client::builder().user_agent("Nua").timeout(PATIENCE).redirect(reqwest::redirect::Policy::none()).build()?;
     let mut answer = client.get(address).send().await?.error_for_status()?;
     let mut data = vec![];
     while let Some(piece) = answer.chunk().await? {

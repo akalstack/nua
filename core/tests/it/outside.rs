@@ -194,7 +194,7 @@ async fn an_app_works_in_a_task_of_its_own_with_the_same_cards() {
     assert_eq!(chat.title, "Claude Code");
     let card = it.card(&chat.id).await;
     assert_eq!(card.asker.as_deref(), Some("Claude Code"));
-    assert!(!card.choices.contains(&Choice::AlwaysOnThisSite), "a yes for good is only for Selancar's own AI");
+    assert!(!card.choices.contains(&Choice::AlwaysOnThisSite), "a yes for good is only for Nua's own AI");
     assert!(!it.world.browser.log().iter().any(|l| l.contains("click")));
     assert!(it.world.engine.answer(chat.id.clone(), card.id, Choice::DontAllow));
     let (no, failed) = words(&app.answer(click).await);

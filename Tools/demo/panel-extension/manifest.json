@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Panel test",
   "version": "1.2",
-  "description": "Tries what Selancar gives extensions.",
+  "description": "Tries what Nua gives extensions.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwJItple9l6bmfPhasDaCmbSiQL9y+9KuX/oJbjtBxz6LLMB8obpiAZ92AYgPPVbnrRLazVykUh0Zkc6SPFKihB2xe6Ljiw597XlArmloKVbeReAHwuO1modHzJyYsAi36WqwNnQNiIPlCYfd+O5338l3pMSi+xWQQ7AkkmfIS1RqCZOEVe5AQA4wSZUiVDofEYVAtLXVtqLLZbLchaK3rc2OBL6JHAxd6AkcJexwUanLyggBs22uT5r1PEqeyzI0WzUDOAfNeUPPx8XUOnsHlAi6FzlvvbTODt45VLKtR1weeA0lEyGWfjTJD9J8CZ3EY0iF+Do33MMBQsYVqRpvyQIDAQAB",
   "action": {
     "default_title": "waiting"

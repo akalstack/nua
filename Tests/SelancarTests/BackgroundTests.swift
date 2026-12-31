@@ -188,7 +188,7 @@ extension AppTests {
             StatusIcon.fill(menu, background.now, for: nil)
             #expect(
                 menu.items.filter { !$0.isSeparatorItem }.map(\.title) == [
-                    "Answer “Work mail”…", "Next: Work mail, \(RoutineInfo.words(background.now.next!.date))", "Open Selancar",
+                    "Answer “Work mail”…", "Next: Work mail, \(RoutineInfo.words(background.now.next!.date))", "Open Nua",
                     "Pause Routines", "Quit Completely",
                 ])
             center.openRun(background.now.answers[0].chat)
@@ -317,7 +317,7 @@ extension AppTests {
             defer { News.mayNotify = usual }
             News.mayNotify = { false }
             first.siteMayNotify()
-            try await until("it is said") { first.notice?.text == "macOS does not let Selancar show notifications" }
+            try await until("it is said") { first.notice?.text == "macOS does not let Nua show notifications" }
             #expect(first.notice?.action?.title == "Open System Settings")
             await finish()
         }
@@ -399,7 +399,7 @@ extension AppTests {
             last.background.begin()
             await last.background.leave()
             #expect(last.windows.first?.shell.store.tabs[page]?.url?.path() == "/waves")
-            #expect(last.front?.notice?.text == "Selancar closed unexpectedly. Your tabs are back")
+            #expect(last.front?.notice?.text == "Nua closed unexpectedly. Your tabs are back")
             await last.prepareToQuit()
             for open in last.windows {
                 open.window.orderOut(nil)

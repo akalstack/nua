@@ -9,7 +9,7 @@ struct UpdateButton: View {
     var body: some View {
         let version = updates.readyVersion ?? ""
         Menu {
-            Text(say("Selancar \(version) is ready"))
+            Text(say("Nua \(version) is ready"))
             Button(say("Restart to Update")) { updates.restart() }
             Divider()
             Text(say("Your tabs come back. Or just quit later, it updates then."))
@@ -25,8 +25,8 @@ struct UpdateButton: View {
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
         .fixedSize()
         .pointed { isHovering = $0 }
-        .hoverLabel(say("Selancar \(version) is ready"))
-        .accessibilityLabel(say("Update ready: Selancar \(version)"))
+        .hoverLabel(say("Nua \(version) is ready"))
+        .accessibilityLabel(say("Update ready: Nua \(version)"))
     }
 }
 
@@ -43,7 +43,7 @@ struct UpdateSettings: View {
                     Button(say("Check Now")) { updates.check() }.disabled(isBusy)
                 }
             } label: {
-                Text("Selancar \(UpdateCenter.currentVersion)")
+                Text("Nua \(UpdateCenter.currentVersion)")
                 Text(detail).words(12).foregroundStyle(Theme.quiet)
             }
             if updates.isAvailable {
@@ -56,7 +56,7 @@ struct UpdateSettings: View {
             Text(say("Updates"))
         } footer: {
             if updates.isAvailable {
-                Text(say("Selancar only asks which version is the newest. It sends nothing about you or your Mac."))
+                Text(say("Nua only asks which version is the newest. It sends nothing about you or your Mac."))
                     .modifier(SettingsFooter())
             }
         }

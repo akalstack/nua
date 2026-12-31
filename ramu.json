@@ -1,6 +1,6 @@
 {
   "$schema": "https://getramu.dev/schema/ramu.json",
-  "name": "Selancar",
+  "name": "Nua",
   "stack": {
     "id": "swift",
     "dev": "make dev",

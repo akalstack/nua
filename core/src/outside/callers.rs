@@ -136,6 +136,6 @@ mod tests {
 
     #[test]
     fn an_ai_that_selancar_started_does_not_get_in_here() {
-        assert_eq!(of(&[(50, "/S/selancar-mcp", None, 30), (30, "/bin/claude", None, 9), (9, "/S/Selancar", None, 1)], None), Caller::Ours);
+        assert_eq!(of(&[(50, "/S/selancar-mcp", None, 30), (30, "/bin/claude", None, 9), (9, "/S/Nua", None, 1)], None), Caller::Ours);
     }
 }

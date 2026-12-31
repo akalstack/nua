@@ -18,7 +18,7 @@ struct OutsideCard: View {
     }
 
     var body: some View {
-        SheetForm(title: say("Let \(ask.name) work in Selancar?"), width: 440) {
+        SheetForm(title: say("Let \(ask.name) work in Nua?"), width: 440) {
             Section {
                 LabeledContent {
                 } label: {
@@ -96,7 +96,7 @@ final class OutsideWindow: NSObject, NSWindowDelegate {
         panel.contentViewController = NSHostingController(rootView: view)
         panel.titlebarAppearsTransparent = true
         panel.titleVisibility = .hidden
-        panel.title = say("Selancar asks")
+        panel.title = say("Nua asks")
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false
         panel.becomesKeyOnlyIfNeeded = true
@@ -107,7 +107,7 @@ final class OutsideWindow: NSObject, NSWindowDelegate {
         panel.center()
         (self.panel, self.closes) = (panel, closes)
         panel.orderFrontRegardless()
-        AccessibilityNotification.Announcement(say("An app asks to work in Selancar")).post()
+        AccessibilityNotification.Announcement(say("An app asks to work in Nua")).post()
     }
 
     func hide() {

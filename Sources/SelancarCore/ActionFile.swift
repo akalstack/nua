@@ -13,7 +13,7 @@ extension SavedPrompt {
     public static let fileType = "selancaraction"
     /// More than anyone reads through before adding it.
     public static let longestFile = 20_000
-    private static let firstLine = say("Selancar App action"), everywhere = "everywhere"
+    private static let firstLine = say("Nua App action"), everywhere = "everywhere"
 
     public enum FileProblem: Error, Equatable {
         case noAction, tooLong, badSite(String)

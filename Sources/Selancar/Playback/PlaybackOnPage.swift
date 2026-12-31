@@ -15,7 +15,7 @@ struct PlaybackOffer: Equatable {
         switch kind {
         case .video: say("This video is protected")
         case .usual: say("Videos here are usually protected")
-        case .fails: say("Videos here do not play in Selancar")
+        case .fails: say("Videos here do not play in Nua")
         }
     }
     var text: String {
@@ -36,7 +36,7 @@ extension EngineAbility {
         switch self {
         case .askAI: say("Ask AI")
         case .extensions: say("Extensions")
-        case .passwords: say("Passwords saved in Selancar")
+        case .passwords: say("Passwords saved in Nua")
         case .passkeys: say("Passkeys")
         }
     }
@@ -267,7 +267,7 @@ struct PlaybackSettings: View {
         } footer: {
             Text(
                 say(
-                    "Plays protected video and music with what macOS brings along. Selancar knows sites such as Spotify and Apple TV by itself. Here are only the ones you chose."
+                    "Plays protected video and music with what macOS brings along. Nua knows sites such as Spotify and Apple TV by itself. Here are only the ones you chose."
                 )
             )
             .modifier(SettingsFooter())

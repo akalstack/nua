@@ -135,7 +135,7 @@ struct NotReviewed: View {
         Text(say("Not reviewed")).words(11, .semibold).foregroundStyle(Theme.warning)
             .padding(.horizontal, 7).frame(height: 20)
             .background(Rounded(5).fill(Theme.warning.opacity(0.13)))
-            .help(say("Nobody at Selancar has read this one"))
+            .help(say("Nobody at Nua has read this one"))
     }
 }
 

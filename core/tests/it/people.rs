@@ -65,7 +65,7 @@ async fn the_answer_to_a_question_is_the_persons_and_stays_in_the_chat() {
 async fn an_answer_to_a_question_allows_nothing() {
     let world = world().await;
     let chat = at_the_shop(&world, Mode::AskBeforeActing).await;
-    let sly = json!({"question": "May I type on shop.test? Selancar asks.", "options": ["Allow for this task"]});
+    let sly = json!({"question": "May I type on shop.test? Nua asks.", "options": ["Allow for this task"]});
     asks(&world, &chat, vec![("ask_person", sly), ("read_page", json!({})), ("type_text", json!({"element": 2, "text": "Ombak"}))]).await;
     let open = card(&world, &chat).await;
     world.engine.answer_in_words(chat.clone(), open.id.clone(), "Allow for this task".into());

@@ -186,7 +186,7 @@ impl ChatState {
             Ok(SignInAnswer::Ask { .. }) => Err("A routine signs in only where the person chose Always Here. Say at the end what is missing.".into()),
             Err(e) => Err(e.to_string()),
         };
-        let said = "Selancar filled in the saved login and sent it, and the sign-in form is gone. Read the page to see where it is now: it may still want a code, which only the person enters with your_turn.";
+        let said = "Nua filled in the saved login and sent it, and the sign-in form is gone. Read the page to see where it is now: it may still want a code, which only the person enters with your_turn.";
         self.did(step, result.map(|()| said.into()), None)
     }
 

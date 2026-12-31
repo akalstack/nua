@@ -1,6 +1,6 @@
 # Website
 
-Online at https://selancar.akalstack.com. Plain files, without tracking or anything from another server. What we count is described on the privacy page and done by `counter/`, outside this folder. Open `index.html`, or run `python3 -m http.server -d website 8130`.
+Online at https://nua.akalstack.com. Plain files, without tracking or anything from another server. What we count is described on the privacy page and done by `counter/`, outside this folder. Open `index.html`, or run `python3 -m http.server -d website 8130`.
 
 - **Host:** Cloudflare, as static files without a Worker script. `wrangler.jsonc` holds the address, `_headers` the headers, and `.assetsignore` what is not served.
 - **Deploy,** with [wrangler](https://developers.cloudflare.com/workers/wrangler/) installed and signed in. A push to GitHub does not deploy.
@@ -21,12 +21,12 @@ Online at https://selancar.akalstack.com. Plain files, without tracking or anyth
 
 For a new version, when its disk image is online, change these places and deploy:
 
-1. In `index.html`, the address and the number in both buttons `Download 0.1.2 for Mac`, the sentence under the lower one, and the one under "What does not work yet".
+1. In `index.html`, the address and the number in both buttons `Download 0.2.0 for Mac`, the sentence under the lower one, and the one under "What does not work yet".
 2. The version at the top of `privacy.html`, and the link in the [README](../README.md) of the repository.
 3. The list under "What does not work yet", with what is true by then.
 
 Open the address once before, it has to answer with the file:
 
 ```sh
-curl -sI https://selancar-downloads.akalstack.com/Selancar-0.1.2-arm64.dmg | head -1
+curl -sI https://selancar-downloads.akalstack.com/Nua-0.2.0-arm64.dmg | head -1
 ```

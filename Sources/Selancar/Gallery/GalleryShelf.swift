@@ -140,7 +140,8 @@ struct GalleryShelf {
         return named
             + entries.filter {
                 !ids.contains($0.id)
-                    && "\($0.about) \($0.maker) \(GalleryCategory.title($0.category))".localizedCaseInsensitiveContains(query)
+                    && "\($0.about) \(OurName.shown($0.maker)) \(GalleryCategory.title($0.category))"
+                        .localizedCaseInsensitiveContains(query)
             }
     }
 }

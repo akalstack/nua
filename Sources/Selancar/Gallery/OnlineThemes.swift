@@ -17,10 +17,10 @@ extension GalleryItem {
 
     /// Everybody else who made something, except the service an app belongs to.
     var isFromCommunity: Bool {
-        if case .connector = what { false } else { maker != "Selancar" }
+        if case .connector = what { false } else { !OurName.isOurs(maker) }
     }
     /// Beside its name wherever it is offered.
-    var makerWords: String { isFromCommunity ? say("by \(maker), from the community") : say("by \(maker)") }
+    var makerWords: String { isFromCommunity ? say("by \(maker), from the community") : say("by \(OurName.shown(maker))") }
 }
 
 extension Skills {
@@ -162,7 +162,8 @@ struct OnlineThemePage: View {
                 UseOnlineTheme(shell: shell, item: item)
             }
             FactRows(facts: [
-                Fact(say("By"), item.maker), Fact(say("From"), item.isFromCommunity ? say("The community") : "Selancar"),
+                Fact(say("By"), OurName.shown(item.maker)),
+                Fact(say("From"), item.isFromCommunity ? say("The community") : "Nua"),
                 Fact(say("License"), item.themeLicense),
                 Fact(say("Size"), Int64(item.themeFile?.size ?? 0).formatted(.byteCount(style: .file))),
             ])

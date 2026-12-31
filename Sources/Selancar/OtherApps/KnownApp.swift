@@ -6,7 +6,8 @@ import SelancarCore
 nonisolated struct KnownApp: Identifiable, Sendable {
     enum Way: Sendable {
         /// The app's own command. Taking it out is one as well, or an entry less in the file.
-        case command(add: @Sendable (_ program: String, _ pass: String) -> [String], remove: [String]?)
+        case command(
+            add: @Sendable (_ program: String, _ pass: String) -> [String], remove: (@Sendable (_ name: String) -> [String])?)
         /// An entry in a JSON file, below these objects.
         case json([String])
         case toml(table: String)
@@ -22,14 +23,17 @@ nonisolated struct KnownApp: Identifiable, Sendable {
     /// Where an entry stands that a command made.
     var path: [[String]] = [["mcpServers"]]
 
-    static let key = "selancar"
+    static let key = "nua"
+    /// Entries from before 0.2.0 have it, and stay as they are.
+    static let oldKey = "selancar"
+    static let names = [key, oldKey]
 
     static let all: [KnownApp] = [
         KnownApp(
             id: "claude-code", name: "Claude Code", provider: .claude, bundle: nil, files: [".claude.json"],
             way: .command(
                 add: { ["mcp", "add", "--scope", "user", key, "--", $0, $1] },
-                remove: ["mcp", "remove", "--scope", "user", key])),
+                remove: { ["mcp", "remove", "--scope", "user", $0] })),
         KnownApp(
             id: "codex", name: "Codex", provider: .codex, bundle: nil, files: [".codex/config.toml"],
             way: .toml(table: "mcp_servers.\(key)")),
@@ -61,12 +65,12 @@ nonisolated struct AppChange: Sendable {
 }
 
 nonisolated enum AppSettingsProblem: Error {
-    case notUnderstood, isThereAlready, couldNotWrite, commandFailed(String), couldNotKeepCopy
+    case notUnderstood, isThereAlready(String), couldNotWrite, commandFailed(String), couldNotKeepCopy
 
     var words: String {
         switch self {
-        case .notUnderstood: say("Selancar cannot read this settings file, so it left it as it is.")
-        case .isThereAlready: say("There is an entry with the name selancar already. Remove it there first.")
+        case .notUnderstood: say("Nua cannot read this settings file, so it left it as it is.")
+        case .isThereAlready(let name): say("There is an entry with the name \(name) already. Remove it there first.")
         case .couldNotWrite: say("The settings file could not be changed.")
         case .couldNotKeepCopy: say("A copy of the settings file could not be kept, so nothing was changed.")
         case .commandFailed(let said): said.isEmpty ? say("The app did not take it.") : say("The app did not take it: \(said)")
@@ -127,7 +131,8 @@ nonisolated struct AppConnector: Sendable {
 
     @concurrent func add(_ change: AppChange, pass: String) async throws(AppSettingsProblem) {
         let old = try read(change.file)
-        if old.contains(helper) || holds(change.app, in: old) { throw .isThereAlready }
+        if holds(change.app, KnownApp.key, in: old) { throw .isThereAlready(KnownApp.key) }
+        if old.contains(helper) { throw .isThereAlready(KnownApp.oldKey) }
         try keepCopy(of: change.file, for: change.app)
         switch change.app.way {
         case .command(let add, _):
@@ -151,30 +156,41 @@ nonisolated struct AppConnector: Sendable {
         guard let old = try? read(file) else { return false }
         guard old.replacing("\\/", with: "/").contains(pass) else { return true }
         guard (try? keepCopy(of: file, for: app)) != nil else { return false }
-        if case .command(_, let remove?) = app.way, let program { try? await run(program, remove) }
+        if case .command(_, let remove?) = app.way, let program {
+            // A name that somebody else took is not touched.
+            let name = KnownApp.names.first { name in
+                app.path.contains { JSONSettings.removing(name, with: pass, under: $0, from: old) != nil }
+            }
+            if let name { try? await run(program, remove(name)) }
+        }
         guard let now = try? read(file) else { return false }
         guard now.replacing("\\/", with: "/").contains(pass) else { return true }
         let paths: [[String]]
         switch app.way {
-        case .toml(let table):
-            guard let new = TOMLSettings.removing(table, with: pass, from: now) else { return false }
+        case .toml:
+            let tables = KnownApp.names.map { "mcp_servers.\($0)" }
+            guard let new = tables.lazy.compactMap({ TOMLSettings.removing($0, with: pass, from: now) }).first else {
+                return false
+            }
             return (try? write(new, to: file)) != nil
         case .json(let path): paths = [path]
         case .command: paths = app.path
         }
         for path in paths {
-            if let new = JSONSettings.removing(KnownApp.key, with: pass, under: path, from: now) {
-                return (try? write(new, to: file)) != nil
+            for name in KnownApp.names {
+                if let new = JSONSettings.removing(name, with: pass, under: path, from: now) {
+                    return (try? write(new, to: file)) != nil
+                }
             }
         }
         return false
     }
 
-    private func holds(_ app: KnownApp, in text: String) -> Bool {
+    private func holds(_ app: KnownApp, _ name: String, in text: String) -> Bool {
         switch app.way {
         case .toml(let table): TOMLSettings.holds(table, in: text)
-        case .json(let path): JSONSettings.holds(KnownApp.key, under: path, in: text)
-        case .command: app.path.contains { JSONSettings.holds(KnownApp.key, under: $0, in: text) }
+        case .json(let path): JSONSettings.holds(name, under: path, in: text)
+        case .command: app.path.contains { JSONSettings.holds(name, under: $0, in: text) }
         }
     }
 

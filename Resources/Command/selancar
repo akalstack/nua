@@ -1,5 +1,5 @@
 #!/bin/sh
-# Selancar in a terminal: `selancar --help`. A link to this file is all that Settings puts into the person's folder.
+# The name of the command before 0.2.0, for who still uses it. The same as nua beside it.
 me="$0"
 while [ -L "$me" ]; do
   to="$(readlink "$me")"

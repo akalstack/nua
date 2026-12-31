@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def main():
     code = (ROOT / "core/src/blocking.rs").read_text()
     for name, address in re.findall(r'Source\s*{\s*file: "([^"]+)",\s*address:\s*"(https://[^"]+)"', code):
-        with urllib.request.urlopen(urllib.request.Request(address, headers={"User-Agent": "Selancar"}), timeout=60) as answer:
+        with urllib.request.urlopen(urllib.request.Request(address, headers={"User-Agent": "Nua"}), timeout=60) as answer:
             data = answer.read(10_000_001)
         file = ROOT / "Resources/Blocking" / name
         old = file.stat().st_size if file.exists() else 0

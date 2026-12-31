@@ -57,7 +57,7 @@ extension ShellModel {
         // Two places that both ask to save would only confuse.
         notify(
             Notice(
-                text: say("\(name) is installed. Let it keep your passwords, and turn off Selancar’s?"), length: .important,
+                text: say("\(name) is installed. Let it keep your passwords, and turn off Nua’s?"), length: .important,
                 action: (say("Turn Off"), { [unowned self] in space.passwords.choose(.off) })))
     }
 }
@@ -94,7 +94,7 @@ struct ExtensionCard: View {
                 (say("Control pages by itself"), false),
                 (
                     say(
-                        "It has rules of its own. The cards that ask you before Selancar’s AI does something do not protect you here."
+                        "It has rules of its own. The cards that ask you before Nua’s AI does something do not protect you here."
                     ), true
                 ),
             ] : [])

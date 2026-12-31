@@ -883,7 +883,7 @@ void SayOurName() {
                  IDS_APP_ALSO_DELETE_APPS_DATA, IDS_PAGE_INFO_INTERNAL_PAGE, IDS_ACCESSIBLE_BROWSER_WINDOW_TITLE_FORMAT,
                  IDS_APP_SHORTCUTS_SUBDIR_NAME}) {
     std::u16string text = texts.GetLocalizedString(id);
-    base::ReplaceSubstringsAfterOffset(&text, 0, u"Chromium", u"Selancar");
+    base::ReplaceSubstringsAfterOffset(&text, 0, u"Chromium", u"Nua");
     texts.OverrideLocaleStringResource(id, text);
   }
 }

@@ -324,8 +324,8 @@ fn split_words(text: &str) -> Result<Vec<String>, String> {
                 word.get_or_insert_default();
             }
             (None, '\\') => word.get_or_insert_default().extend(chars.next().filter(|c| *c != '\n')),
-            (None, '|' | ';' | '&' | '<' | '>' | '`') => return Err(say!("Selancar starts one program, without a shell. Leave out signs such as | and &.")),
-            (None, '$') if chars.peek() == Some(&'(') => return Err(say!("Selancar starts one program, without a shell. Leave out $( ).")),
+            (None, '|' | ';' | '&' | '<' | '>' | '`') => return Err(say!("Nua starts one program, without a shell. Leave out signs such as | and &.")),
+            (None, '$') if chars.peek() == Some(&'(') => return Err(say!("Nua starts one program, without a shell. Leave out $( ).")),
             (None, c) if c.is_whitespace() => words.extend(word.take()),
             (None, c) => word.get_or_insert_default().push(c),
         }

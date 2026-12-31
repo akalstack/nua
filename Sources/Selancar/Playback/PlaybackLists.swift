@@ -9,11 +9,11 @@ final class PlaybackLists {
         address: AppFolders.usesScratch ? nil : address, folder: AppFolders.usesScratch ? nil : AppFolders.root)
 
     /// The only place it ever comes from.
-    static let address = URL(string: "https://raw.githubusercontent.com/akalstack/selancar/main/lists/protected-playback.json")!
+    static let address = URL(string: "https://raw.githubusercontent.com/akalstack/nua/main/lists/protected-playback.json")!
 
     /// Where a person can suggest a site. The form holds its name and the system, and they send it themselves.
     static func form(for place: String) -> URL? {
-        var parts = URLComponents(string: "https://github.com/akalstack/selancar/issues/new")
+        var parts = URLComponents(string: "https://github.com/akalstack/nua/issues/new")
         parts?.queryItems = [
             URLQueryItem(name: "template", value: "protected_site.yml"),
             URLQueryItem(name: "title", value: "Protected playback: \(place)"),
@@ -89,7 +89,7 @@ final class PlaybackLists {
         settings.urlCache = nil
         settings.timeoutIntervalForRequest = 20
         settings.timeoutIntervalForResource = 40
-        settings.httpAdditionalHeaders = ["User-Agent": "Selancar", "Accept-Language": "*", "Accept": "application/json"]
+        settings.httpAdditionalHeaders = ["User-Agent": "Nua", "Accept-Language": "*", "Accept": "application/json"]
         let session = URLSession(configuration: settings, delegate: SameHost(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         guard let (bytes, response) = try? await session.bytes(from: address), (response as? HTTPURLResponse)?.statusCode == 200

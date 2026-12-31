@@ -49,7 +49,7 @@ struct FilmSaveSheet: View {
             if model.frames.contains(where: { !$0.cards.isEmpty }) {
                 Section {
                     SwitchRow(
-                        title: say("Questions and your answers"), detail: say("What Selancar asked you, and what you said."),
+                        title: say("Questions and your answers"), detail: say("What Nua asked you, and what you said."),
                         isOn: video.showsCards
                     ) { video.showsCards = $0 }
                 }

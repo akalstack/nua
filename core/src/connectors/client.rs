@@ -100,7 +100,7 @@ pub fn http(address: &str) -> Result<reqwest::Client> {
         // A redirect could carry a token or the person's data to somewhere else.
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(10))
-        .user_agent("Selancar");
+        .user_agent("Nua");
     if Url::parse(address).is_ok_and(|u| site::place_of(&u) != Place::Internet) {
         builder = builder.no_proxy();
     }
@@ -161,7 +161,7 @@ impl Client {
         if self.is_new() {
             params["_meta"] = json!({
                 "io.modelcontextprotocol/protocolVersion": NEW,
-                "io.modelcontextprotocol/clientInfo": {"name": "Selancar", "version": env!("CARGO_PKG_VERSION")},
+                "io.modelcontextprotocol/clientInfo": {"name": "Nua", "version": env!("CARGO_PKG_VERSION")},
                 "io.modelcontextprotocol/clientCapabilities": {"extensions": {CARDS: {"rendererCapabilities": a2ui::capabilities()}}},
             });
         }
@@ -172,14 +172,14 @@ impl Client {
         self.version = OLD.into();
         self.message(
             "initialize",
-            json!({"protocolVersion": OLD, "capabilities": {"a2ui": {"rendererCapabilities": a2ui::capabilities()}}, "clientInfo": {"name": "Selancar", "version": env!("CARGO_PKG_VERSION")}}),
+            json!({"protocolVersion": OLD, "capabilities": {"a2ui": {"rendererCapabilities": a2ui::capabilities()}}, "clientInfo": {"name": "Nua", "version": env!("CARGO_PKG_VERSION")}}),
         )
     }
 
     fn agree(&mut self, hello: &Value) -> Result<()> {
         let version = hello["protocolVersion"].as_str().unwrap_or(OLD);
         if !OLD_ONES.contains(&version) {
-            return Err(said(say!("The server speaks a version that Selancar does not know.")));
+            return Err(said(say!("The server speaks a version that Nua does not know.")));
         }
         self.version = version.into();
         self.info = hello["serverInfo"].clone();
@@ -298,7 +298,7 @@ impl Client {
         match result["resultType"].as_str() {
             None | Some("complete") => Ok(result),
             // It would need an answer of the person in the middle of a call.
-            Some(_) => Err(said(say!("This tool asks for more than Selancar can pass on. Nothing more was done."))),
+            Some(_) => Err(said(say!("This tool asks for more than Nua can pass on. Nothing more was done."))),
         }
     }
 
@@ -561,7 +561,7 @@ impl Web {
         while let Some(chunk) = response.chunk().await.map_err(broken)? {
             size += chunk.len();
             if size > MAX_BODY {
-                return Err(said(say!("The server sent more than Selancar reads.")));
+                return Err(said(say!("The server sent more than Nua reads.")));
             }
             data.extend_from_slice(&chunk);
             if !streams {

@@ -138,7 +138,7 @@ final class WebKitDownload: NSObject, PageDownload, WKDownloadDelegate {
             var values = URLResourceValues()
             values.quarantineProperties = [
                 kLSQuarantineTypeKey as String: kLSQuarantineTypeWebDownload as String,
-                kLSQuarantineAgentNameKey as String: "Selancar",
+                kLSQuarantineAgentNameKey as String: "Nua",
             ]
             try? place.setResourceValues(values)
         }

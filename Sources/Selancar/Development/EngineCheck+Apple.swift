@@ -64,7 +64,7 @@ extension EngineCheck {
         check(
             "a new one is handed over",
             await wait(5) { self.pretend?.logins.last.map { $0.name == "cleo" && $0.sites == ["tides.localhost"] } == true })
-        check("and Selancar asks nothing itself", page.passwordQuestion == nil && page.title == "Signed in", page.title)
+        check("and Nua asks nothing itself", page.passwordQuestion == nil && page.title == "Signed in", page.title)
 
         for (host, path, name) in [
             ("tides-login.localhost", "login", "a lookalike"), ("sign.tides.localhost", "login", "a relative of the site"),

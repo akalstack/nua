@@ -36,7 +36,7 @@ import Testing
         let pretend = try Pretend(base64: base64)
         await #expect(throws: AppleHelper.Problem.needsCode) { try await pretend.helper.logins(for: "tides.example") }
         try await pretend.pair()
-        #expect(try pretend.state()["browser"] as? String == "Selancar")
+        #expect(try pretend.state()["browser"] as? String == "Nua")
         let found = try await pretend.helper.logins(for: "tides.example")
         #expect(found.map(\.username) == ["ann"], "only what was saved for exactly this site")
         #expect(try await pretend.helper.password(of: found[0], for: "tides.example") == "one")

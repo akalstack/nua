@@ -173,7 +173,7 @@ impl Running {
             self.part.extend_from_slice(&new[..end.unwrap_or(used)]);
             self.output.consume(used);
             if self.part.len() > MAX_LINE {
-                return Err(Problem::new(ProblemKind::BadAnswer, say!("It wrote more at once than Selancar reads.")));
+                return Err(Problem::new(ProblemKind::BadAnswer, say!("It wrote more at once than Nua reads.")));
             }
             if end.is_some() {
                 let line = String::from_utf8_lossy(&std::mem::take(&mut self.part)).into_owned();

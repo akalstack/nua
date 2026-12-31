@@ -222,7 +222,7 @@ private struct MacroQuestionCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.isFloating, true)
         .background(FloatingPanel(shape: Rounded(Theme.sheetRadius)))
-        .accessibilityElement(children: .contain).accessibilityLabel(say("Selancar asks. \(asked.question.text)"))
+        .accessibilityElement(children: .contain).accessibilityLabel(say("Nua asks. \(asked.question.text)"))
     }
 }
 

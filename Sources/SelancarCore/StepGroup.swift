@@ -215,7 +215,7 @@ public struct StepGroup: Equatable, Sendable {
         guard action == .look else { return WorkStep.words(for: action, times: count) }
         let own = steps.filter { $0.action == .look && $0.state != .failed }
         if count == 1, let only = own.first { return only.words }
-        return own.allSatisfy(\.isLook) ? WorkStep.words(for: action, times: count) : say("Did \(count) things in Selancar")
+        return own.allSatisfy(\.isLook) ? WorkStep.words(for: action, times: count) : say("Did \(count) things in Nua")
     }
 
     /// One line of an opened group. It stands for one step or for several that belong together.

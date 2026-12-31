@@ -75,7 +75,7 @@ impl Connection {
         args.extend_from_slice(extra);
         let mut this = Self { app: process::start(&launch.program, &args, &environment(launch), &launch.folder)?, next: 0 };
         let hello =
-            json!({"clientInfo": {"name": "selancar", "title": "Selancar", "version": env!("CARGO_PKG_VERSION")}, "capabilities": {"experimentalApi": true}});
+            json!({"clientInfo": {"name": "selancar", "title": "Nua", "version": env!("CARGO_PKG_VERSION")}, "capabilities": {"experimentalApi": true}});
         this.request("initialize", hello).await?;
         this.app.send(&json!({"method": "initialized"})).await?;
         Ok(this)
@@ -262,7 +262,7 @@ async fn talk(codex: &mut Connection, thread: &str, input: &Input, text: &str, w
                 calls.spawn(async move { (id, chat.call(&name, &args, &stop).await) });
                 continue;
             }
-            return Err(Problem::new(ProblemKind::NotSafe, say!("Codex wanted to use something other than the browser tools, so Selancar stopped it.")));
+            return Err(Problem::new(ProblemKind::NotSafe, say!("Codex wanted to use something other than the browser tools, so Nua stopped it.")));
         }
         if params["threadId"].as_str().is_some_and(|t| t != thread) {
             continue;
@@ -285,7 +285,7 @@ async fn talk(codex: &mut Connection, thread: &str, input: &Input, text: &str, w
                 kind if !HARMLESS_ITEMS.contains(&kind) => {
                     return Err(Problem::new(
                         ProblemKind::NotSafe,
-                        say!("Codex wanted to use its own tool ({tool}), so Selancar stopped it.", tool = tools::clip(kind, 40)),
+                        say!("Codex wanted to use its own tool ({tool}), so Nua stopped it.", tool = tools::clip(kind, 40)),
                     ));
                 }
                 _ => {}

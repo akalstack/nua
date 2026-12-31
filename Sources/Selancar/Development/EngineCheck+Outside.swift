@@ -22,7 +22,7 @@ extension EngineCheck {
         guard apps.isAvailable else { return check("the small program is in the bundle", false) }
         _ = await wait(20) { apps.hasRead }
         guard let ready = await apps.prepare("Pretend App", nil), let words = ready.words.data(using: .utf8),
-            let entry = try? JSONDecoder().decode([String: [String: Entry]].self, from: words)["mcpServers"]?["selancar"]
+            let entry = try? JSONDecoder().decode([String: [String: Entry]].self, from: words)["mcpServers"]?["nua"]
         else { return check("an app gets the text to copy", false, apps.problem ?? "") }
         check("an app gets the text to copy", FileManager.default.isExecutableFile(atPath: entry.command), entry.command)
         let place = URL(filePath: folder)
@@ -195,7 +195,7 @@ extension EngineCheck {
         }
         let page = store.models.values.compactMap(\.page).first { $0.url?.path() == "/replay/form" }
         check("a card came in between", !cards.isEmpty, cards.joined(separator: "; "))
-        check("Claude Code did the task in Selancar", page?.title == "pressed", page?.title ?? "no page")
+        check("Claude Code did the task in Nua", page?.title == "pressed", page?.title ?? "no page")
         check("and says so in its terminal", said()?.contains("The name is saved.") == true, said() ?? "nothing")
         if let app = apps.app(ready.app.id) {
             check("it is taken out again", await apps.remove(app) && !settings().contains("selancar-mcp"))

@@ -14,7 +14,7 @@ struct ImportCard: View {
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 4).padding(.bottom, 14)
             BringRows(model: model, limit: 400)
             if model.isWorking {
-                Text(say("You can close this. The import goes on, and Selancar tells you when it is done.")).words(12)
+                Text(say("You can close this. The import goes on, and Nua tells you when it is done.")).words(12)
                     .foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
             }
             HStack(spacing: 8) { buttons }.padding(.top, 16)
@@ -171,7 +171,7 @@ struct BringRows: View {
         switch kind {
         case .passwords where !model.canBring(kind):
             model.passwords.place == .off
-                ? say("Left out, because Selancar keeps no passwords") : say("Left out, because Apple Passwords keeps yours")
+                ? say("Left out, because Nua keeps no passwords") : say("Left out, because Apple Passwords keeps yours")
         case .signIns: say("Signing out in one browser can then sign you out in the other")
         default: ""
         }
@@ -201,7 +201,7 @@ struct BringRows: View {
                 if let service = browser.source.keyService, model.kinds.contains(where: { $0.isSecret && model.isBringing($0) }) {
                     note(
                         say(
-                            "macOS asks for the password of your Mac once, because a key called “\(service)” locks them. Selancar does not see what you type there."
+                            "macOS asks for the password of your Mac once, because a key called “\(service)” locks them. Nua does not see what you type there."
                         ))
                 }
                 if let refusal = model.refusal { warning(refusal) }

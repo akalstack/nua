@@ -13,18 +13,18 @@ final class WindowlessMenu: NSObject {
     func make() -> NSMenu {
         actions = [:]
         let main = NSMenu()
-        add("Selancar", to: main) { menu in
+        add("Nua", to: main) { menu in
             menu.addItem(
-                withTitle: say("About Selancar"), action: #selector(NSApplication.showAboutSelancar(_:)), keyEquivalent: "")
+                withTitle: say("About Nua"), action: #selector(NSApplication.showAboutSelancar(_:)), keyEquivalent: "")
             menu.addItem(.separator())
             command(.settings, say("Settings…"), in: menu)
             menu.addItem(.separator())
-            menu.addItem(withTitle: say("Hide Selancar"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+            menu.addItem(withTitle: say("Hide Nua"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
             let others = menu.addItem(
                 withTitle: say("Hide Others"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
             others.keyEquivalentModifierMask = [.command, .option]
             menu.addItem(.separator())
-            item(say("Quit Selancar"), "q", .command, in: menu) { [weak center] in center?.quit() }
+            item(say("Quit Nua"), "q", .command, in: menu) { [weak center] in center?.quit() }
             item(say("Quit Completely"), "q", [.command, .option], in: menu) { [weak center] in center?.background.end() }
                 .isAlternate = true
         }

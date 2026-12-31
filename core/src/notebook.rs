@@ -12,7 +12,7 @@ const LONGEST: usize = 400;
 /// All of it goes along with every task, so it stays short.
 pub(crate) const FOR_AI: usize = 6_000;
 const LARGEST_FILE: u64 = 256 * 1024;
-const HEAD: &str = "# Memory\n\nWhat AI in Selancar may remember about you. One line for each. You can change this file.\n\n";
+const HEAD: &str = "# Memory\n\nWhat AI in Nua may remember about you. One line for each. You can change this file.\n\n";
 
 #[derive(Debug, Clone)]
 pub struct Notebook {

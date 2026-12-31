@@ -37,11 +37,11 @@ struct OtherAppsSettings: View {
             }
             if let problem = apps.problem { Text(problem).foregroundStyle(Theme.warning) }
         } header: {
-            Text(say("Other AI apps in Selancar"))
+            Text(say("Other AI apps in Nua"))
         } footer: {
             Text(
                 say(
-                    "An app you connect can work here in tabs of its own, with the same cards as Selancar's AI. Only apps on this Mac can connect, and none can before you say yes."
+                    "An app you connect can work here in tabs of its own, with the same cards as Nua's AI. Only apps on this Mac can connect, and none can before you say yes."
                 )
             )
             .modifier(SettingsFooter())
@@ -108,7 +108,7 @@ private struct OutsideRow: View {
     private var line: String {
         if app.paused { return say("Paused") }
         if app.stranger != nil { return say("Another program used its access and was kept out") }
-        guard app.program != nil else { return say("Selancar asks you when it comes for the first time") }
+        guard app.program != nil else { return say("Nua asks you when it comes for the first time") }
         let mode = Permission(app.mode).title
         guard let profile, apps.hasProfiles else { return mode }
         return "\(mode) · \(profile)"
@@ -158,7 +158,7 @@ private struct OutsideDetails: View {
                     )
                 }
                 SwitchRow(
-                    title: say("It may open Selancar"), detail: say("Otherwise it only hears that Selancar is closed."),
+                    title: say("It may open Nua"), detail: say("Otherwise it only hears that Nua is closed."),
                     isOn: app.mayOpen
                 ) { isOn in apps.change(id) { $0.mayOpen = isOn } }
                 if let program = app.program {
@@ -210,14 +210,14 @@ private struct OutsideDetails: View {
                         shell.notify(
                             Notice(
                                 text: say(
-                                    "\(app.name) still lists Selancar in its settings. It leads nowhere now, and you can delete it there."
+                                    "\(app.name) still lists Nua in its settings. It leads nowhere now, and you can delete it there."
                                 )))
                     }
                     close()
                 }
             }
         } message: {
-            Text(say("It can no longer work in Selancar. What it did stays in your chats."))
+            Text(say("It can no longer work in Nua. What it did stays in your chats."))
         }
     }
 }
@@ -241,7 +241,7 @@ private struct ConnectOutside: View {
                 Section {
                     Text(
                         say(
-                            "Selancar is in the settings of \(known.name) now. Start \(known.name) again. When it comes here for the first time, Selancar asks you once."
+                            "Nua is in the settings of \(known.name) now. Start \(known.name) again. When it comes here for the first time, Nua asks you once."
                         )
                     )
                     .fixedSize(horizontal: false, vertical: true)
@@ -250,11 +250,11 @@ private struct ConnectOutside: View {
                 Section {
                     AddedLines(text: change.words)
                 } header: {
-                    Text(change.isCommand ? say("Selancar runs this command") : say("Selancar adds these lines"))
+                    Text(change.isCommand ? say("Nua runs this command") : say("Nua adds these lines"))
                 } footer: {
                     Text(
                         say(
-                            "This changes \(place(of: change.file)). Selancar keeps a copy of the file as it is now, and can take this out again."
+                            "This changes \(place(of: change.file)). Nua keeps a copy of the file as it is now, and can take this out again."
                         )
                     )
                     .modifier(SettingsFooter())
@@ -266,7 +266,7 @@ private struct ConnectOutside: View {
                 } header: {
                     Text(say("Put this into the MCP settings of the app"))
                 } footer: {
-                    Text(say("Then start the app again. When it comes here for the first time, Selancar asks you once."))
+                    Text(say("Then start the app again. When it comes here for the first time, Nua asks you once."))
                         .modifier(SettingsFooter()).fixedSize(horizontal: false, vertical: true)
                 }
                 mayOpen
@@ -303,7 +303,7 @@ private struct ConnectOutside: View {
         if let app {
             Section {
                 SwitchRow(
-                    title: say("It may open Selancar"), detail: say("Otherwise it only hears that Selancar is closed."),
+                    title: say("It may open Nua"), detail: say("Otherwise it only hears that Nua is closed."),
                     isOn: apps.app(app.id)?.mayOpen ?? app.mayOpen
                 ) { isOn in apps.change(app.id) { $0.mayOpen = isOn } }
             }

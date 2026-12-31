@@ -115,7 +115,7 @@ pub async fn offered_tools(launch: &Launch) -> Result<Vec<String>, Problem> {
 
 /// For a picture: its picture tool and the three, and it cannot reach a picture of the person. Once for each version.
 pub async fn prove_pictures(launch: &Launch, cache: &Path) -> Result<(), Problem> {
-    let not_checked = || Problem::new(ProblemKind::NotSafe, say!("Not available yet: Selancar could not check that Antigravity uses only its picture tool."));
+    let not_checked = || Problem::new(ProblemKind::NotSafe, say!("Not available yet: Nua could not check that Antigravity uses only its picture tool."));
     let mark = probe::fingerprint(AiKind::Antigravity, launch).ok_or_else(not_checked)? + " pictures";
     let mut known: Vec<String> = crate::store::read_json(cache).unwrap_or_default();
     if known.contains(&mark) {
@@ -157,7 +157,7 @@ async fn look(launch: &Launch, purpose: Purpose) -> Result<Vec<String>, Problem>
             let mut result = connection.say_ok().await;
             // Another version may put it somewhere else. Better known now than after one of the plan is gone.
             if purpose == Purpose::Picture && !lock(&heard).pictures.is_empty() && connection.made().is_none() {
-                result = Err(Problem::new(ProblemKind::Other, say!("Selancar did not find the picture that this version of Antigravity made.")));
+                result = Err(Problem::new(ProblemKind::Other, say!("Nua did not find the picture that this version of Antigravity made.")));
                 lock(&heard).offered.clear();
             }
             connection.end().await;

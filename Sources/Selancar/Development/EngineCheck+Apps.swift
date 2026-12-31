@@ -30,7 +30,7 @@ extension EngineCheck {
         let folder = shim()?.bundleURL
         let place = folder?.deletingLastPathComponent().lastPathComponent ?? ""
         check("in a folder with our name", place.hasPrefix("Selancar Apps"), place)
-        check("Selancar knows that one is open", SiteApps.areOpen)
+        check("Nua knows that one is open", SiteApps.areOpen)
         check("Undo takes it out", shell.undoRemoval())
         _ = await wait(10) { shim() == nil }
         let isGone = folder.map { !FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) } ?? false

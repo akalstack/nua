@@ -81,7 +81,7 @@ extension PageState.Failure {
         case .lookalike: say("\(site) is almost the name of a well-known site, but it is another one. Look at the address again.")
         case .notPrivate:
             say(
-                "Selancar could not make sure that this is really \(site). Somebody may be in between, so do not enter a password or a card here."
+                "Nua could not make sure that this is really \(site). Somebody may be in between, so do not enter a password or a card here."
             )
         case .notEncrypted:
             say("Others on the way can read and change what you see and send there. Do not enter a password or a card.")
@@ -198,5 +198,5 @@ extension PageWarning.Kind {
 
 extension PageWarning {
     static let forAI =
-        "Selancar warns of this site and did not open it. Only the person can go past the warning. Tell them, and do not try another way."
+        "Nua warns of this site and did not open it. Only the person can go past the warning. Tell them, and do not try another way."
 }

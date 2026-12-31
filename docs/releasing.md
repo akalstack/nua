@@ -1,4 +1,4 @@
-# Releasing Selancar
+# Releasing Nua
 
 0.1.0 is out since 2026-12-30. What was checked and published, and how to take it back, is in [release-0.1.0.md](release-0.1.0.md). `scripts/release.sh` prepares a release and never uploads one. Publishing needs the owner's yes each time.
 
@@ -18,13 +18,13 @@ These need the owner.
 
 1. **Apple Developer account.** Create a "Developer ID Application" certificate in it. `security find-identity -v -p codesigning` then shows its name.
 2. **Notarization.** Either a key of App Store Connect in a file, as below, or `xcrun notarytool store-credentials selancar`, which asks for the account and keeps it in the Keychain under that name. Then `SELANCAR_NOTARY_PROFILE=selancar` takes the place of the three lines with `NOTARY`.
-3. **The key for updates.** Every Selancar only accepts updates signed with it.
+3. **The key for updates.** Every Nua only accepts updates signed with it.
    ```sh
    swift scripts/update-key.swift ~/somewhere-safe/selancar-update-key   # prints the public key
    ```
    Keep the file outside the repository, with a copy in a second safe place. **If it is lost,** older versions can only be updated by hand. **If it is stolen,** somebody could sign an update, though they would also need a place in our feed.
    The real one was made on 2026-12-24. Its public half is `sWduOOWNJco5g/R8r7LZHvsDkICnP9Rdotwhc7ez8J4=`. Never make another one after the first release.
-4. **An address** for the feed and the files. It is `https://selancar-downloads.akalstack.com/`, a store on Cloudflare (R2) named `selancar-downloads`. It must never change, because every installed Selancar asks there. The website is at `https://selancar.akalstack.com`.
+4. **An address** for the feed and the files. It is `https://selancar-downloads.akalstack.com/`, a store on Cloudflare (R2) named `selancar-downloads`. It must never change, because every installed Nua asks there. The website is at `https://nua.akalstack.com`.
 
 ## Every release
 
@@ -76,9 +76,9 @@ done
 wrangler r2 object put selancar-downloads/appcast.xml --file appcast.xml --content-type application/xml --remote
 cd ../..
 
-git tag -a v$v -m "Selancar $v" <the commit the app was built from>
+git tag -a v$v -m "Nua $v" <the commit the app was built from>
 git push origin v$v
-gh release create v$v build/release/Selancar-$v-arm64.dmg --prerelease --title "Selancar $v" --notes-file <its part of CHANGELOG.md>
+gh release create v$v build/release/Selancar-$v-arm64.dmg --prerelease --title "Nua $v" --notes-file <its part of CHANGELOG.md>
 ```
 
 Then put the link into the website and deploy it, see [its README](../website/README.md#the-download).
@@ -112,7 +112,7 @@ cd ..
 
 ### The Gallery's list
 
-It goes online with 0.1.0, and later whenever `gallery/` changed. No new Selancar is needed for that. Only with the owner's yes.
+It goes online with 0.1.0, and later whenever `gallery/` changed. No new Nua is needed for that. Only with the owner's yes.
 
 ```sh
 python3 scripts/gallery.py --sign ~/.ramu-signing/selancar/gallery-key --out build/gallery    # prints the public key: it has to be the one in Info.plist
@@ -128,7 +128,7 @@ Between the list and its signature an app that asks sees two that do not fit, an
 
 ### When a release is bad
 
-Put the older `appcast.xml` back, so nobody else gets the bad version. Selancar never goes back to an older version by itself, so people who have it need a new one with a higher number.
+Put the older `appcast.xml` back, so nobody else gets the bad version. Nua never goes back to an older version by itself, so people who have it need a new one with a higher number.
 
 ## Following Chromium's security releases
 
@@ -142,7 +142,7 @@ This starts with 0.1.0. Chromium's fixes are public the day they come out, so a 
 
 ## How many people use it
 
-`counter/` stands in front of the disk image and the update list and writes one entry for each: `download`, `update` (Selancar loaded a newer one itself) or `check`, and the version. Cloudflare adds the time. Nothing else is kept: no address, not even a scrambled one, no country, no id and not the whole name of the program that asked. The app sends nothing for this. The version of a check is in the name that Sparkle always sent, `Selancar/0.1.0 Sparkle/2.11.0`, and `make test ONLY=updates` looks that it stays so. A small update, a `.delta`, does not pass the counter and is not counted. The checks show which versions are in use.
+`counter/` stands in front of the disk image and the update list and writes one entry for each: `download`, `update` (Nua loaded a newer one itself) or `check`, and the version. Cloudflare adds the time. Nothing else is kept: no address, not even a scrambled one, no country, no id and not the whole name of the program that asked. The app sends nothing for this. The version of a check is in the name that Sparkle always sent, `Nua/0.1.0 Sparkle/2.11.0`, and `make test ONLY=updates` looks that it stays so. A small update, a `.delta`, does not pass the counter and is not counted. The checks show which versions are in use.
 
 Once, by the owner: in Cloudflare's dashboard make an API token with **Account Analytics: Read** and nothing more. Save it in `~/.ramu-signing/selancar/counts-token` with the rights 0600. The number of the account is on the dashboard's first page.
 
@@ -177,10 +177,10 @@ Both sizes are of 0.1.0, measured on 28 December 2026. The rest was measured on 
 
 - **Only for Apple silicon.** Intel may follow. It would then be an app of its own with its own feed address, such as `appcast-x64.xml`, because one app for both would be a download of about 300 MB.
 - **Updating works.** An app with Chromium inside was updated by `scripts/try-update.sh` on this Mac, and came back with its tabs.
-- **Signing.** `scripts/sign.sh` signs everything nested by itself, helper apps too. The helpers that draw pages and graphics need the right to make machine code while they run. It is in `Resources/Entitlements/`, under the names of the helpers. If they are renamed, for example to "Selancar Helper", rename those files too, or pages will probably stay blank. Tried with the real certificate on 23 December 2026, without sending it to Apple. `scripts/with-signature.sh <command>` runs a command with the certificate in a keychain that exists only while it runs. `SELANCAR_SIGN_TIME=none` leaves out Apple's time stamp, which is only for builds that stay on this Mac.
-- **Its own part of the Keychain.** **Always Here** of Sign in for AI lies where only Selancar can read and write. macOS starts an app with that right only when it carries a profile from Apple that fits its certificate. `scripts/sign.sh` takes it from `~/.ramu-signing/selancar/Selancar.provisionprofile` (`SELANCAR_PROFILE` names another place), and `scripts/rights.py` looks whether it fits: the certificate, the app, the date and the part of the Keychain. When something is missing or does not fit, the app is made without the right and starts as before, only without **Always Here**. A real release stops instead. The profile never goes into the repository.
+- **Signing.** `scripts/sign.sh` signs everything nested by itself, helper apps too. The helpers that draw pages and graphics need the right to make machine code while they run. It is in `Resources/Entitlements/`, under the names of the helpers. If they are renamed, for example to "Nua Helper", rename those files too, or pages will probably stay blank. Tried with the real certificate on 23 December 2026, without sending it to Apple. `scripts/with-signature.sh <command>` runs a command with the certificate in a keychain that exists only while it runs. `SELANCAR_SIGN_TIME=none` leaves out Apple's time stamp, which is only for builds that stay on this Mac.
+- **Its own part of the Keychain.** **Always Here** of Sign in for AI lies where only Nua can read and write. macOS starts an app with that right only when it carries a profile from Apple that fits its certificate. `scripts/sign.sh` takes it from `~/.ramu-signing/selancar/Selancar.provisionprofile` (`SELANCAR_PROFILE` names another place), and `scripts/rights.py` looks whether it fits: the certificate, the app, the date and the part of the Keychain. When something is missing or does not fit, the app is made without the right and starts as before, only without **Always Here**. A real release stops instead. The profile never goes into the repository.
 - **Renewing the profile.** It belongs to one certificate. Before that one ends in December 2027, or when there is a new one: sign in to Apple's developer page, open **Certificates, Identifiers & Profiles**, choose **Profiles**, make a new one of the kind **Developer ID** for `com.akalstack.selancar` with the new certificate, and save it in that place with the rights 0600. The team has to stay the same, because the part of the Keychain has its name in it.
-- **The Keychain.** Cookies and passwords are locked with a key named "Selancar Safe Storage". macOS gives it only to apps with our signature, so an app that is signed for this Mac only makes macOS ask. Tests use a pretend keychain. `scripts/check-keychain.sh` looks at the real one, and lets a second program try to get into the part that is only for Selancar.
+- **The Keychain.** Cookies and passwords are locked with a key named "Selancar Safe Storage". macOS gives it only to apps with our signature, so an app that is signed for this Mac only makes macOS ask. Tests use a pretend keychain. `scripts/check-keychain.sh` looks at the real one, and lets a second program try to get into the part that is only for Nua.
 - **Room while updating.** Sparkle unpacks the new app beside the old one. For a moment that takes about 1.4 GB.
 - **Memory of older versions.** `generate_appcast` unpacks every older dmg to make small updates. Three older versions, still for both kinds of Mac, needed about 5 GB in the temporary folder.
 - **The list of dangerous sites and files.** The key of `SELANCAR_SAFE_BROWSING_KEY` goes into the app's `Info.plist` and only to Google's service for this list. It can be read out of the app, so it is limited at Google to `safebrowsing.googleapis.com`. Looked at on 2026-12-28: Chromium asks only that host, for its lists and for single entries (version 5, and version 4 for some), and both answer with this limit. Google's [terms](https://developers.google.com/safe-browsing/terms) allow **only what is not commercial**, so a paid plan needs Web Risk or an agreement first. They also ask that a warning only suspects, names Google and links to its advisory, and that Settings says that the list has gaps. The app does so. Without a key nothing is asked, nothing is warned of, and Settings says so. With one, Chromium keeps the list on this Mac and sends the first bytes of a scrambled address only when one looks like an entry. Chromium's other reports, which contain whole addresses, are off in our build: those about downloads, about passwords and of its own model for traps.
@@ -197,9 +197,9 @@ Nothing of this is on today, and nobody has been asked. It waits for the owner, 
 
 ## How updates work in the app
 
-- Selancar looks every six hours, and right after starting when the last time is longer ago. The question carries the version and nothing else about the Mac.
+- Nua looks every six hours, and right after starting when the last time is longer ago. The question carries the version and nothing else about the Mac.
 - A new version loads in the background and is checked against the key **before** it is unpacked. The feed is signed as well, so nobody on the way can change what it offers.
-- One small button shows in the toolbar. The new version takes its place when the person restarts or quits, and all tabs come back even when Selancar normally starts with a new tab.
-- An app that was not opened from the Applications folder may not be able to replace itself. Selancar then says to move it there.
+- One small button shows in the toolbar. The new version takes its place when the person restarts or quits, and all tabs come back even when Nua normally starts with a new tab.
+- An app that was not opened from the Applications folder may not be able to replace itself. Nua then says to move it there.
 - An app built from source has no feed address. It never looks for updates and says so in Settings.
 - The code is in `Sources/Selancar/Updates`. [Sparkle](https://sparkle-project.org) does the loading, checking and replacing. The interface is ours.

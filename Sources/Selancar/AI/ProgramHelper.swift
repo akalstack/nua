@@ -104,7 +104,7 @@ struct OpenCodeRow: View {
     private var line: String {
         if let progress = helper.progress { return say("On its way, \(Int(progress * 100))% of \(helper.size)") }
         if let problem = helper.problem { return problem }
-        if helper.isHere { return say("Version \(helper.state?.version ?? ""), only used by Selancar") }
+        if helper.isHere { return say("Version \(helper.state?.version ?? ""), only used by Nua") }
         if helper.state?.isInstalled == true { return say("The one on this Mac does the work for these models") }
         return say("Large added models need this free program (MIT license)")
     }

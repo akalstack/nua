@@ -130,7 +130,7 @@ extension AppTests {
             #expect(isNear(shell.toolbarTint, reefColor), "it is known already")
 
             _ = store.openNewTab(from: .keyboard)
-            #expect(shell.toolbarTint == nil, "a new tab is Selancar's")
+            #expect(shell.toolbarTint == nil, "a new tab is Nua's")
             store.select(reef, from: .keyboard)
             await window.rest()
             shell.openSettings()

@@ -52,7 +52,7 @@ const OFF: &[&str] = &[
 const HARMLESS_ITEMS: &[&str] = &["userMessage", "agentMessage", "reasoning", "imageGeneration", "contextCompaction"];
 
 fn not_checked() -> Problem {
-    Problem::new(ProblemKind::NotSafe, say!("Not available yet: Selancar could not check that Codex uses only its picture tool."))
+    Problem::new(ProblemKind::NotSafe, say!("Not available yet: Nua could not check that Codex uses only its picture tool."))
 }
 
 /// What a start needs: the arguments, and the model that gets the wish.
@@ -214,7 +214,7 @@ async fn ask(codex: &mut Connection, launch: &Launch, way: &Way, provider: Optio
 
 fn unsafe_tool(tool: &str) -> Problem {
     let tool = crate::tools::clip(&crate::tools::visible(tool), 40);
-    Problem::new(ProblemKind::NotSafe, say!("Codex wanted to use its own tool ({tool}), so Selancar stopped it.", tool))
+    Problem::new(ProblemKind::NotSafe, say!("Codex wanted to use its own tool ({tool}), so Nua stopped it.", tool))
 }
 
 /// Codex keeps a copy among the person's pictures from Codex. It was not asked for there. Only the folder of this very

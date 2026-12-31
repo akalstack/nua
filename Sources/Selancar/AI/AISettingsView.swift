@@ -108,7 +108,7 @@ private struct WhoAnswers: View {
                 }
                 Text(
                     say(
-                        "Selancar uses the login and plan these apps already have, unless you give it a key. It never sees their passwords."
+                        "Nua uses the login and plan these apps already have, unless you give it a key. It never sees their passwords."
                     )
                 )
             }

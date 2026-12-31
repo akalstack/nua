@@ -280,7 +280,7 @@ final class MacroRun: Identifiable {
             let page = try page()
             switch page.state.failure {
             case .couldNotLoad(_, let reason): throw MacroStop(kind: .page, text: reason)
-            case .stopped: throw MacroStop(kind: .page, text: say("Selancar stopped a dangerous page."))
+            case .stopped: throw MacroStop(kind: .page, text: say("Nua stopped a dangerous page."))
             case .crashed: throw MacroStop(kind: .page, text: say("The page stopped working."))
             case nil: break
             }
@@ -390,7 +390,7 @@ final class MacroRun: Identifiable {
                 throw MacroStop(
                     kind: .missing,
                     text: say(
-                        "The page changed, and Selancar does not press “\(thing.facts.label.prefix(60))” without being sure."))
+                        "The page changed, and Nua does not press “\(thing.facts.label.prefix(60))” without being sure."))
             }
             let no: String? =
                 switch start {

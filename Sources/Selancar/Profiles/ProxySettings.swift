@@ -93,7 +93,7 @@ struct ProxyEditor: View {
                 "Pages, downloads and extensions of this profile go through it, or not at all. Open pages load again. Sites on this Mac itself are reached directly."
             ),
             say(
-                "Video calls work only when the proxy lets them through. AI and the updates of Selancar do not use it. An extension that sets a proxy of its own comes first."
+                "Video calls work only when the proxy lets them through. AI and the updates of Nua do not use it. An extension that sets a proxy of its own comes first."
             ),
         ]
         if choice.kind == .http, !choice.name.isEmpty {

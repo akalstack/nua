@@ -21,7 +21,7 @@ import Testing
         "Reader/Readability.swift": "a library, and the number is the last sign of Unicode",
     ]
     private static let app = sourceFile().deletingLastPathComponent().deletingLastPathComponent()
-        .deletingLastPathComponent().appending(path: "Sources/Selancar")
+        .deletingLastPathComponent().appending(path: "Sources/Nua")
 
     private func lines(_ body: (_ file: String, _ number: Int, _ line: String) -> Void) throws {
         let files = try #require(FileManager.default.enumerator(at: Self.app, includingPropertiesForKeys: nil))

@@ -80,8 +80,8 @@ private struct ThemeCard: View {
     var body: some View {
         PictureCard(
             title: theme.name,
-            line: theme.line.isEmpty ? theme.maker.isEmpty ? say("Yours") : say("By \(theme.maker)") : theme.line,
-            maker: theme.line.isEmpty ? nil : theme.maker.isEmpty ? say("Yours") : say("by \(theme.maker)")
+            line: theme.line.isEmpty ? theme.maker.isEmpty ? say("Yours") : say("By \(OurName.shown(theme.maker))") : theme.line,
+            maker: theme.line.isEmpty ? nil : theme.maker.isEmpty ? say("Yours") : say("by \(OurName.shown(theme.maker))")
         ) {
             model.open(.theme(theme.id), from: theme.id)
         } picture: {
@@ -201,7 +201,8 @@ struct GalleryThemePage: View {
                 UseTheme(shell: shell, theme: theme)
             }
             FactRows(facts: [
-                Fact(say("By"), theme.maker.isEmpty ? say("You") : theme.maker), Fact(say("Letters"), theme.look.style.font.name),
+                Fact(say("By"), theme.maker.isEmpty ? say("You") : OurName.shown(theme.maker)),
+                Fact(say("Letters"), theme.look.style.font.name),
                 Fact(say("Corners"), corners), Fact(say("Pictures"), pictures),
             ])
             .padding(.vertical, 6).card()

@@ -94,7 +94,7 @@ import AppKit
 import SelancarCore
 import Testing
 
-@testable import Selancar
+@testable import Nua
 
 extension AppTests {
     @Suite struct ExampleTests {

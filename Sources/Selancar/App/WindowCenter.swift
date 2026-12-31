@@ -104,12 +104,22 @@ final class WindowCenter {
     }
 
     /// Tabs, history and settings came along to our own engine. What sites keep did not, and nothing copies it.
-    private func tellAboutSignIns(wasUsed: Bool) {
-        guard engine != nil, !Preferences.store.bool(forKey: "toldAboutSignIns") else { return }
+    /// - Returns: Whether it said so.
+    private func tellAboutSignIns(wasUsed: Bool) -> Bool {
+        guard engine != nil, !Preferences.store.bool(forKey: "toldAboutSignIns") else { return false }
         Preferences.store.set(true, forKey: "toldAboutSignIns")
-        guard wasUsed else { return }
+        guard wasUsed else { return false }
         front?.notify(
-            Notice(text: say("Selancar now runs on Chromium. You will need to sign in to sites again"), length: .important))
+            Notice(text: say("Nua now runs on Chromium. You will need to sign in to sites again"), length: .important))
+        return true
+    }
+
+    /// Once, for who used it as Selancar. The Dock and the windows have another name from one day to the next.
+    private func tellAboutName(wasUsed: Bool) {
+        guard let front, !Preferences.store.bool(forKey: "toldAboutName") else { return }
+        Preferences.store.set(true, forKey: "toldAboutName")
+        guard wasUsed else { return }
+        front.notify(Notice(text: say("Selancar is now Nua. Everything is where you left it."), length: .important))
     }
 
     /// Reads everything first, then opens what was open.
@@ -127,7 +137,7 @@ final class WindowCenter {
         if LaunchOptions.wasStartedByAScript {
             front?.notify(
                 Notice(
-                    text: say("Started by a script, so without your data. Open Selancar in the Finder to see yours"),
+                    text: say("Started by a script, so without your data. Open Nua in the Finder to see yours"),
                     length: .important))
         }
         if let saved = await pairsFile.load() { importPairs = saved }
@@ -151,9 +161,12 @@ final class WindowCenter {
             await space.archive.forgetAll(except: kept)
         }
         if saved.windows.isEmpty == false, !saved.endedWell {
-            front?.notify(Notice(text: say("Selancar closed unexpectedly. Your tabs are back")))
+            front?.notify(Notice(text: say("Nua closed unexpectedly. Your tabs are back")))
         } else {
-            tellAboutSignIns(wasUsed: !saved.windows.isEmpty)
+            // One line at a time. The other one is there at the next start.
+            if !tellAboutSignIns(wasUsed: !saved.windows.isEmpty) {
+                tellAboutName(wasUsed: !saved.windows.isEmpty || Preferences.hasSeenSetup)
+            }
         }
         saveSession()
         // It has been running for a while, so whatever comes next is another problem.

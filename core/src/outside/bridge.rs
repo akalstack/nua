@@ -11,9 +11,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-const CLOSED: &str = "Selancar is closed. Ask the person to open it, and try again then.";
-const NOT_KNOWN: &str = "Selancar does not know this app, or no longer. The person can connect it in Selancar's Settings, under Other AI apps.";
-const LOST: &str = "Selancar was closed while this ran. Nobody knows whether it was done.";
+const CLOSED: &str = "Nua is closed. Ask the person to open it, and try again then.";
+const NOT_KNOWN: &str = "Nua does not know this app, or no longer. The person can connect it in Nua's Settings, under Other AI apps.";
+const LOST: &str = "Nua was closed while this ran. Nobody knows whether it was done.";
 /// How long Selancar may take to start.
 const START_TIME: Duration = Duration::from_secs(30);
 

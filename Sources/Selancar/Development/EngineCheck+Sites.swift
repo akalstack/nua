@@ -214,7 +214,7 @@ extension EngineCheck {
                 shown && !isForAI && isOne, "\(shown), \(isForAI), \(isOne), \(address)")
         }
         _ = await say("location.href = 'chrome://settings/clearBrowserData'; return ''", page)
-        check("a link there to what Selancar does itself leads to Settings", await wait { self.store.activeID == tab })
+        check("a link there to what Nua does itself leads to Settings", await wait { self.store.activeID == tab })
         if let page = store.engineSettingsTab {
             store.select(page, from: .keyboard)
             store.close(page, from: .keyboard)

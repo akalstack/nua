@@ -7,7 +7,7 @@ public enum ReadyTheme: String, CaseIterable, Identifiable, Sendable, Codable {
     public var id: Self { self }
     public var name: String {
         switch self {
-        case .selancar: say("Selancar")
+        case .selancar: say("Nua")
         case .graphite: say("Graphite")
         case .teal: say("Teal")
         case .forest: say("Forest")

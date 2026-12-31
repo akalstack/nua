@@ -1,6 +1,6 @@
 # Security
 
-Selancar is an early prototype. There is no release yet, so fixes go to the `main` branch only. Do not use it for banking, work accounts or anything else that needs a maintained browser.
+Nua is an early prototype. There is no release yet, so fixes go to the `main` branch only. Do not use it for banking, work accounts or anything else that needs a maintained browser.
 
 ## Reporting a vulnerability
 

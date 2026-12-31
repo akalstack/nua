@@ -24,6 +24,7 @@ from pathlib import Path
 CATEGORIES = ["Reading", "Writing", "Shopping", "Daily life", "Learning", "Work", "Mail"]
 SIGN_IN = ["none", "browser", "app", "key", "website"]
 LARGEST_THEME, LARGEST_PREVIEW = 60_000_000, 1_000_000
+# What the list says for what is ours. The app shows it as Nua. Versions before 0.2.0 know only this name.
 OURS = "Selancar"
 TEXTS = {".md", ".txt", ".csv", ".json", ".yaml", ".yml"}
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
@@ -135,7 +136,7 @@ def check(entry):
         need(entry.get(key) and "\n" not in entry[key] and len(entry[key]) <= most, f"it needs a {key} on one line, with at most {most} characters")
         clean(entry[key], f"The {key}")
     # The app shows a word beside what is not ours, so nobody else is called almost like that.
-    need(entry["maker"] == OURS or shape(entry["maker"]) not in ("selancar", "akalstack"), f"only what is ours is by {OURS}")
+    need(entry["maker"] == OURS or shape(entry["maker"]) not in ("selancar", "nua", "akalstack"), f"only what is ours is by {OURS}")
     need(re.fullmatch(r"(\d+(\.\d+)*)?", entry.get("needs_app", "")), "needs_app is a version, such as 0.2")
     need(entry["kind"] == "theme" or entry["category"] in CATEGORIES, f"the category is one of: {', '.join(CATEGORIES)}")
     for site in entry.get("sites", []):

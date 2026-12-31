@@ -13,13 +13,16 @@ extension AppTests {
             func make(_ app: URL, _ words: String) throws {
                 let inside = app.appending(path: "Contents/MacOS")
                 try files.createDirectory(at: inside, withIntermediateDirectories: true)
-                try Data(words.utf8).write(to: inside.appending(path: "Selancar"))
+                try Data(words.utf8).write(to: inside.appending(path: "Nua"))
             }
-            let app = home.appending(path: "Downloads/Selancar.app"), program = "Contents/MacOS/Selancar"
+            let app = home.appending(path: "Downloads/Selancar.app"), program = "Contents/MacOS/Nua"
             try make(app, "new")
             try make(there, "old")
             for file in [app, app.appending(path: program)] { setxattr(file.path, "com.apple.quarantine", "0083", 4, 0, 0) }
-            let moving = try #require(MovingIn(app: app, home: home, isReadOnly: false, version: "2", other: "1", to: there))
+            let moving = try #require(
+                MovingIn(
+                    app: app, home: home, isReadOnly: false, version: "2", installed: ["Selancar.app": "1"],
+                    applications: there.deletingLastPathComponent()))
             var trashed: [URL] = []
             try MoveToApplications.move(moving) {
                 trashed.append($0)

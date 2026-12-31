@@ -374,11 +374,11 @@ struct RoutineEditor: View {
     private var question: some View {
         Section {
             SwitchRow(
-                title: say("Also when Selancar is closed"),
+                title: say("Also when Nua is closed"),
                 detail: say("It stays as a small icon in the menu bar, and opens there at login"), isOn: goesOn
             ) { goesOn = $0 }
         } footer: {
-            Text(say("Otherwise it only runs while Selancar is open. You can change this in Settings.")).modifier(
+            Text(say("Otherwise it only runs while Nua is open. You can change this in Settings.")).modifier(
                 SettingsFooter())
         }
     }

@@ -1,20 +1,20 @@
-# Selancar
+# Nua
 
 The calm browser that works with your own AI. Free, open source. For Mac, by akalstack.
 
-Selancar (se-lan-char), Indonesian for surfing.
+Nua, said "NOO-ah", is Irish for "new". Until version 0.1.2 it was called Selancar, and the code inside [still is](docs/name.md).
 
-**The first version, 0.1.0, is a beta.** [Download it for Macs with Apple silicon](https://selancar-downloads.akalstack.com/Selancar-0.1.0-arm64.dmg), or build it yourself. It browses with Selancar's own build of Chromium, or, without that build, with the engine that comes with macOS. The [changelog](CHANGELOG.md) says what it does and what does not work yet, and the [complete plan](docs/PLAN.md) what comes when. What was measured and what was not tested is in the findings of each stage in [docs](docs).
+**Version 0.2.0 is a beta.** [Download it for Macs with Apple silicon](https://selancar-downloads.akalstack.com/Nua-0.2.0-arm64.dmg), or build it yourself. It browses with Nua's own build of Chromium, or, without that build, with the engine that comes with macOS. The [changelog](CHANGELOG.md) says what it does and what does not work yet, and the [complete plan](docs/PLAN.md) what comes when. What was measured and what was not tested is in the findings of each stage in [docs](docs).
 
-It is young, and much will still change. AI answers with Claude Code, Codex or OpenCode if they are installed, or with a local model or API you add in Settings. Large added models work through [OpenCode](https://github.com/anomalyco/opencode) (MIT license), which Selancar can fetch after you click.
+It is young, and much will still change. AI answers with Claude Code, Codex or OpenCode if they are installed, or with a local model or API you add in Settings. Large added models work through [OpenCode](https://github.com/anomalyco/opencode) (MIT license), which Nua can fetch after you click.
 
 ## Run it
 
 You need a Mac with Apple silicon, macOS 14 or later, Xcode with Swift 6.2 or later, and Rust 1.98 or later for the AI part ([rustup.rs](https://rustup.rs)). Intel may follow.
 
 ```sh
-git clone git@github.com:akalstack/selancar.git
-cd selancar
+git clone git@github.com:akalstack/nua.git
+cd nua
 make dev
 ```
 
@@ -43,7 +43,7 @@ An app you build yourself is not signed by a registered developer. Build it on t
 
 ## In the terminal
 
-`selancar markdown example.com` takes a page as Markdown without opening a window. There is also text, HTML, links, a picture, a PDF, values by CSS selectors, and a browser for Playwright and Puppeteer. Install it in Settings > General. [More](docs/command.md)
+`nua markdown example.com` takes a page as Markdown without opening a window. There is also text, HTML, links, a picture, a PDF, values by CSS selectors, and a browser for Playwright and Puppeteer. Install it in Settings > General. [More](docs/command.md)
 
 ## Shortcuts
 
@@ -88,7 +88,7 @@ Every key can be changed in **Settings > Shortcuts**.
 | `chromium` | The bridge's C++ side, our patches to Chromium and its build settings |
 | `Sources/SelancarAssistant` | The protocol an AI must follow, and the demo that pretends to be one |
 | `Sources/Selancar` | The app, in SwiftUI. AppKit is used for the window, for the large surfaces that move, and for text that is typed or streamed |
-| `website` | The website, online at [selancar.akalstack.com](https://selancar.akalstack.com) |
+| `website` | The website, online at [nua.akalstack.com](https://nua.akalstack.com) |
 | `Tools` | The frame meter and the local test pages |
 
 Every spring is in one file, `Sources/Selancar/Motion/Motion.swift`.
@@ -99,16 +99,16 @@ Every spring is in one file, `Sources/Selancar/Motion/Motion.swift`.
 
 ## Contributing
 
-Sites that open with Protected playback are in [lists/protected-playback.json](lists/protected-playback.json). A site gets in with [this form](https://github.com/akalstack/selancar/issues/new?template=protected_site.yml): under `sites` once somebody saw it play, under `offers` with a source that says its videos are protected.
+Sites that open with Protected playback are in [lists/protected-playback.json](lists/protected-playback.json). A site gets in with [this form](https://github.com/akalstack/nua/issues/new?template=protected_site.yml): under `sites` once somebody saw it play, under `offers` with a source that says its videos are protected.
 
 Bug reports and feedback on how the motion feels are welcome. Outside code cannot be accepted yet: [CONTRIBUTING.md](CONTRIBUTING.md) explains why. Please report security problems [privately](SECURITY.md).
 
 ## Inspired by
 
-Selancar learned from browsers we like: [Dia](https://www.diabrowser.com) for its calm window and for AI beside the page, [Safari](https://www.apple.com/safari/) for its few buttons and its feeling of belonging on the Mac, and [Chrome](https://www.google.com/chrome/) for tabs that simply work. We took ideas from them, not their code, icons or artwork. Selancar is not connected with or endorsed by any of them.
+Nua learned from browsers we like: [Dia](https://www.diabrowser.com) for its calm window and for AI beside the page, [Safari](https://www.apple.com/safari/) for its few buttons and its feeling of belonging on the Mac, and [Chrome](https://www.google.com/chrome/) for tabs that simply work. We took ideas from them, not their code, icons or artwork. Nua is not connected with or endorsed by any of them.
 
 ## License
 
-[GPL-3.0](LICENSE). The code may be copied under that license. The Selancar name may not be used for other products.
+[GPL-3.0](LICENSE). The code may be copied under that license. The Nua name may not be used for other products.
 
 The titles of setup use [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), under the [SIL Open Font License](Resources/Fonts/PlusJakartaSans-OFL.txt). Updates use [Sparkle](https://sparkle-project.org), under the MIT license. How to talk to Apple Passwords was learned from [icloud-passwords-firefox](https://github.com/au2001/icloud-passwords-firefox) (Apache-2.0) and apwlib (MIT); the code is our own. The Gallery checks its list with [ed25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek), under the BSD 3-Clause license.

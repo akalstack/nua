@@ -122,7 +122,7 @@ struct WarningSettings: View {
                         ? say(
                             "Compared on this Mac with Google's list. It cannot be complete or free of errors: some dangerous sites are missing, and some good ones may be stopped"
                         )
-                        : say("This build of Selancar has no list, so it cannot warn of them")
+                        : say("This build of Nua has no list, so it cannot warn of them")
                 ) {
                     Text(SafeBrowsing.hasKey ? say("Stopped") : say("Off")).foregroundStyle(Theme.quiet)
                 }

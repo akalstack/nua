@@ -4,10 +4,10 @@ import SelancarCore
 /// Opened straight from the disk image or from Downloads, Selancar offers once to move itself to Applications, and starts
 /// again from there. Before anything else is there: no window, no engine, and none of the person's data is open yet.
 enum MoveToApplications {
-    private static let key = "askedToMoveIn"
-
     static func offerOnce() {
-        guard !Preferences.store.bool(forKey: key), let moving = moving() else { return }
+        guard let moving = moving() else { return }
+        let key = moving.place == .beside ? "askedToBeOne" : "askedToMoveIn"
+        guard !Preferences.store.bool(forKey: key) else { return }
         // A Selancar that runs from there would lose its files.
         let mine = ProcessInfo.processInfo.processIdentifier
         guard
@@ -15,14 +15,25 @@ enum MoveToApplications {
                 .contains(where: { $0.processIdentifier != mine })
         else { return }
         Preferences.store.set(true, forKey: key)
-        guard
-            ask(
-                say("Move Selancar to Applications?"),
-                moving.place == .diskImage
-                    ? say("It runs from the disk image now, and could not update itself there.")
-                    : say("It is in your Downloads folder now."),
-                yes: say("Move to Applications"), no: say("Not Now"))
-        else { return }
+        let isYes =
+            switch moving.place {
+            case .diskImage:
+                ask(
+                    say("Move Nua to Applications?"), say("It runs from the disk image now, and could not update itself there."),
+                    yes: say("Move to Applications"), no: say("Not Now"))
+            case .downloads:
+                ask(
+                    say("Move Nua to Applications?"), say("It is in your Downloads folder now."),
+                    yes: say("Move to Applications"), no: say("Not Now"))
+            case .beside:
+                ask(
+                    say("Keep only the new version?"),
+                    say(
+                        "Selancar, the older version of Nua, is still in your Applications folder. The new one can take its place, so that the Dock and connected apps find it. The old one goes to the Trash."
+                    ),
+                    yes: say("Keep the New One"), no: say("Not Now"))
+            }
+        guard isYes else { return }
         do {
             // Only what is whole and signed gets rid of the mark that macOS gave the download.
             guard OwnSignature.isWhole else { throw CocoaError(.fileReadCorruptFile) }
@@ -30,16 +41,22 @@ enum MoveToApplications {
             startAgain(moving.to)
         } catch {
             _ = ask(
-                say("Selancar could not be moved"), say("Drag it to the Applications folder in Finder."), yes: say("OK"), no: nil)
+                say("Nua could not be moved"), say("Drag it to the Applications folder in Finder."), yes: say("OK"), no: nil)
         }
     }
 
     private static func moving() -> MovingIn? {
-        let app = original(of: Bundle.main.bundleURL), there = URL(filePath: "/Applications/Selancar.app")
+        let app = original(of: Bundle.main.bundleURL), applications = URL(filePath: "/Applications", directoryHint: .isDirectory)
+        let there = [MovingIn.oldFileName, MovingIn.fileName].compactMap { name in
+            Bundle(url: applications.appending(path: name)).map { (name, $0) }
+        }
+        let ours = there.filter { $0.1.bundleIdentifier == Bundle.main.bundleIdentifier }
         return MovingIn(
             app: app, home: FileManager.default.homeDirectoryForCurrentUser,
             isReadOnly: (try? app.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly ?? false,
-            version: version(of: Bundle.main) ?? "", other: Bundle(url: there).flatMap(version))
+            version: version(of: Bundle.main) ?? "",
+            installed: Dictionary(uniqueKeysWithValues: ours.compactMap { name, app in version(of: app).map { (name, $0) } }),
+            isTaken: there.contains { $0.0 == MovingIn.fileName } && !ours.contains { $0.0 == MovingIn.fileName })
     }
 
     private static func version(of bundle: Bundle) -> String? {
@@ -63,7 +80,7 @@ enum MoveToApplications {
         throws
     {
         let files = FileManager.default
-        let new = moving.to.deletingLastPathComponent().appending(path: ".Selancar-\(UUID().uuidString).app")
+        let new = moving.to.deletingLastPathComponent().appending(path: ".Nua-\(UUID().uuidString).app")
         do {
             try files.copyItem(at: moving.from, to: new)
             // The person has opened it already, and macOS has checked it. With the mark it would run from a copy again.
@@ -74,7 +91,7 @@ enum MoveToApplications {
             try? files.removeItem(at: new)
             throw error
         }
-        if moving.place == .downloads { try? trash(moving.from) }
+        if moving.place != .diskImage { try? trash(moving.from) }
     }
 
     private static func unmark(_ app: URL) {

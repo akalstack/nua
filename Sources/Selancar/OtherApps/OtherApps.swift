@@ -58,7 +58,7 @@ final class OtherApps {
         case .asks(let ask):
             guard !asks.contains(where: { $0.app == ask.app }) else { return }
             asks.append(ask)
-            News.tell(ask.name, say("Wants to work in Selancar"))
+            News.tell(ask.name, say("Wants to work in Nua"))
             // One that is open stays until it is answered.
             if asks.count == 1 { windows?.showAsk() }
         case .asksNoMore(let app):

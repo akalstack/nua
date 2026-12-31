@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How often Selancar was downloaded and asked for updates, from the counter in front of our downloads (counter/).
+"""How often Nua was downloaded and asked for updates, from the counter in front of our downloads (counter/).
 
     scripts/counts.py             the last 30 days
     scripts/counts.py --days 90   up to 90, as long as Cloudflare keeps them
@@ -18,7 +18,7 @@ import sys
 import urllib.error
 import urllib.request
 
-KINDS = {"download": "Downloads", "update": "Updates loaded by Selancar", "check": "Update checks"}
+KINDS = {"download": "Downloads", "update": "Updates loaded by the app", "check": "Update checks"}
 
 
 def question(days):

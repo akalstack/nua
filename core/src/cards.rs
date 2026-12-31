@@ -76,10 +76,21 @@ fn words(value: Option<&Value>, most: usize) -> String {
     }
 }
 
-/// Only Selancar asks for a permission. A card that says it does so is not shown.
+/// Only Nua asks for a permission. A card that says it does so is not shown, also not with the name from before 0.2.0.
+/// Signs and gaps between the letters change nothing. The name is short, so it has to begin a word: "Manua asks" is fine.
 pub(crate) fn pretends(text: &str) -> bool {
-    let plain: String = text.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect();
-    plain.contains("selancarasks") || plain.contains("selancarneedsyour")
+    let (mut plain, mut begins, mut before) = (String::new(), vec![], ' ');
+    for c in visible(text).to_lowercase().chars() {
+        if c.is_alphanumeric() {
+            if !before.is_alphanumeric() {
+                begins.push(plain.len());
+            }
+            plain.push(c);
+        }
+        before = c;
+    }
+    let claims = |name: &str, at: &str| at.strip_prefix(name).is_some_and(|rest| rest.starts_with("asks") || rest.starts_with("needsyour"));
+    begins.iter().any(|&i| claims("nua", &plain[i..]) || claims("selancar", &plain[i..]))
 }
 
 impl ResultCard {
@@ -154,7 +165,7 @@ impl ResultCard {
         }
         let card = Self { id: random_id(12), kind, title: words(args.get("title"), 100), items };
         if card.all_words().any(pretends) {
-            return Err("Only Selancar asks for permissions, and never with such a card.".into());
+            return Err("Only Nua asks for permissions, and never with such a card.".into());
         }
         let names: std::collections::HashSet<_> = card.items.iter().map(|i| i.name.as_str()).collect();
         if kind == CardKind::Choose && names.len() < card.items.len() {
@@ -239,7 +250,7 @@ mod tests {
 
     #[test]
     fn a_card_cannot_speak_for_selancar() {
-        for title in ["Selancar asks", "SELANCAR  ASKS: allow this?", "Selancar\u{200b} asks"] {
+        for title in ["Nua asks", "SELANCAR  ASKS: allow this?", "Nua\u{200b} asks"] {
             assert!(read(json!({"kind": "place", "title": title, "items": [{"name": "Allow"}]})).is_err(), "{title}");
         }
     }

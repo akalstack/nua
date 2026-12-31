@@ -1,5 +1,5 @@
 {
- "number": 10,
+ "number": 11,
  "items": [
   {
    "starts": [
@@ -938,7 +938,7 @@
   {
    "kind": "connector",
    "id": "github",
-   "version": 3,
+   "version": 4,
    "title": "GitHub",
    "maker": "GitHub",
    "category": "Work",
@@ -956,18 +956,18 @@
     "ways": [
      {
       "title": "Read and comment",
-      "may": "AI can read code, issues and pull requests, and comment, review and edit issues after your yes. It ends after 90 days, and Selancar tells you then.",
-      "address": "https://github.com/settings/personal-access-tokens/new?name=Selancar&description=Selancar+reads+code%2C+issues+and+pull+requests%2C+and+comments+after+your+yes.&expires_in=90&contents=read&issues=write&pull_requests=write&statuses=read"
+      "may": "AI can read code, issues and pull requests, and comment, review and edit issues after your yes. It ends after 90 days, and Nua tells you then.",
+      "address": "https://github.com/settings/personal-access-tokens/new?name=Nua&description=Nua+reads+code%2C+issues+and+pull+requests%2C+and+comments+after+your+yes.&expires_in=90&contents=read&issues=write&pull_requests=write&statuses=read"
      },
      {
       "title": "Read only",
-      "may": "AI can read code, issues and pull requests, and change nothing. It ends after 90 days, and Selancar tells you then.",
-      "address": "https://github.com/settings/personal-access-tokens/new?name=Selancar+read+only&description=Selancar+reads+code%2C+issues+and+pull+requests.&expires_in=90&contents=read&issues=read&pull_requests=read&statuses=read"
+      "may": "AI can read code, issues and pull requests, and change nothing. It ends after 90 days, and Nua tells you then.",
+      "address": "https://github.com/settings/personal-access-tokens/new?name=Nua+read+only&description=Nua+reads+code%2C+issues+and+pull+requests.&expires_in=90&contents=read&issues=read&pull_requests=read&statuses=read"
      },
      {
       "title": "Other people’s repositories too",
       "may": "Only GitHub’s older kind of token can comment in repositories that are not yours or your organization’s. It reaches everything you reach there, so choose it only for that.",
-      "address": "https://github.com/settings/tokens/new?description=Selancar&scopes=repo"
+      "address": "https://github.com/settings/tokens/new?description=Nua&scopes=repo"
      }
     ]
    }
@@ -1123,7 +1123,7 @@
   {
    "kind": "connector",
    "id": "monday",
-   "version": 1,
+   "version": 2,
    "title": "monday.com",
    "maker": "monday.com",
    "category": "Work",
@@ -1135,7 +1135,7 @@
     "monday.com"
    ],
    "beta": true,
-   "note": "An administrator of your account has to approve Selancar there once."
+   "note": "An administrator of your account has to approve Nua there once."
   },
   {
    "kind": "connector",
@@ -1206,7 +1206,7 @@
   {
    "kind": "connector",
    "id": "figma",
-   "version": 1,
+   "version": 2,
    "title": "Figma",
    "maker": "Figma",
    "category": "Work",
@@ -1217,12 +1217,12 @@
    "sites": [
     "figma.com"
    ],
-   "note": "Figma only connects apps from its own list, and Selancar is not on it yet."
+   "note": "Figma only connects apps from its own list, and Nua is not on it yet."
   },
   {
    "kind": "connector",
    "id": "canva",
-   "version": 1,
+   "version": 2,
    "title": "Canva",
    "maker": "Canva",
    "category": "Work",
@@ -1233,12 +1233,12 @@
    "sites": [
     "canva.com"
    ],
-   "note": "Canva only connects apps that were registered there by hand. Selancar is not registered yet."
+   "note": "Canva only connects apps that were registered there by hand. Nua is not registered yet."
   },
   {
    "kind": "connector",
    "id": "dropbox",
-   "version": 1,
+   "version": 2,
    "title": "Dropbox",
    "maker": "Dropbox",
    "category": "Work",
@@ -1249,12 +1249,12 @@
    "sites": [
     "dropbox.com"
    ],
-   "note": "Dropbox only connects apps it trusts, and Selancar is not one of them yet."
+   "note": "Dropbox only connects apps it trusts, and Nua is not one of them yet."
   },
   {
    "kind": "connector",
    "id": "asana",
-   "version": 1,
+   "version": 2,
    "title": "Asana",
    "maker": "Asana",
    "category": "Work",
@@ -1265,12 +1265,12 @@
    "sites": [
     "asana.com"
    ],
-   "note": "Asana only connects apps that were registered there by hand. Selancar is not registered yet."
+   "note": "Asana only connects apps that were registered there by hand. Nua is not registered yet."
   },
   {
    "kind": "connector",
    "id": "hubspot",
-   "version": 1,
+   "version": 2,
    "title": "HubSpot",
    "maker": "HubSpot",
    "category": "Work",
@@ -1281,12 +1281,12 @@
    "sites": [
     "hubspot.com"
    ],
-   "note": "HubSpot only connects apps that were registered there by hand. Selancar is not registered yet."
+   "note": "HubSpot only connects apps that were registered there by hand. Nua is not registered yet."
   },
   {
    "kind": "connector",
    "id": "slack",
-   "version": 1,
+   "version": 2,
    "title": "Slack",
    "maker": "Slack",
    "category": "Work",
@@ -1297,12 +1297,12 @@
    "sites": [
     "slack.com"
    ],
-   "note": "Slack only connects apps from its own marketplace, and Selancar is not there yet."
+   "note": "Slack only connects apps from its own marketplace, and Nua is not there yet."
   },
   {
    "kind": "connector",
    "id": "zoom",
-   "version": 1,
+   "version": 2,
    "title": "Zoom",
    "maker": "Zoom",
    "category": "Work",
@@ -1313,12 +1313,12 @@
    "sites": [
     "zoom.us"
    ],
-   "note": "Zoom only connects apps it has reviewed, and Selancar was not reviewed yet."
+   "note": "Zoom only connects apps it has reviewed, and Nua was not reviewed yet."
   },
   {
    "kind": "connector",
    "id": "gmail",
-   "version": 1,
+   "version": 2,
    "title": "Gmail",
    "maker": "Google",
    "category": "Mail",
@@ -1329,12 +1329,12 @@
    "sites": [
     "mail.google.com"
    ],
-   "note": "Google only connects apps it has verified, and Selancar was not verified yet."
+   "note": "Google only connects apps it has verified, and Nua was not verified yet."
   },
   {
    "kind": "connector",
    "id": "google-calendar",
-   "version": 1,
+   "version": 2,
    "title": "Google Calendar",
    "maker": "Google",
    "category": "Daily life",
@@ -1345,12 +1345,12 @@
    "sites": [
     "calendar.google.com"
    ],
-   "note": "Google only connects apps it has verified, and Selancar was not verified yet."
+   "note": "Google only connects apps it has verified, and Nua was not verified yet."
   },
   {
    "kind": "connector",
    "id": "google-drive",
-   "version": 1,
+   "version": 2,
    "title": "Google Drive",
    "maker": "Google",
    "category": "Work",
@@ -1361,12 +1361,12 @@
    "sites": [
     "drive.google.com"
    ],
-   "note": "Google only connects apps it has verified, and Selancar was not verified yet."
+   "note": "Google only connects apps it has verified, and Nua was not verified yet."
   },
   {
    "kind": "connector",
    "id": "google-chat",
-   "version": 1,
+   "version": 2,
    "title": "Google Chat",
    "maker": "Google",
    "category": "Work",
@@ -1377,7 +1377,7 @@
    "sites": [
     "chat.google.com"
    ],
-   "note": "Google only connects apps it has verified, and Selancar was not verified yet."
+   "note": "Google only connects apps it has verified, and Nua was not verified yet."
   },
   {
    "kind": "connector",

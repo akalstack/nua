@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+**Selancar is now Nua.** Nua is Irish for "new", and said "NOO-ah". It is the same browser by the same people. Everything stays where you left it: tabs, bookmarks, passwords, passkeys, extensions, chats and settings.
+
+- An update keeps its place on your Mac, so the file can still be called Selancar there. macOS shows it as Nua
+- The command for the terminal is `nua` now. `selancar` goes on working if you had it
+- AI apps you connected go on working. New connections are called "nua" in their settings
+- If you load Nua yourself and still have the old one, it offers to keep only the new one
+
 ## 0.1.2
 
 **Fixed**

@@ -344,7 +344,7 @@ private struct AppearanceSettings: View {
         } footer: {
             Text(
                 DisplayNeeds.shared.reducesMotion
-                    ? say("Reduce Motion is on in System Settings, so Selancar fades instead of moving.")
+                    ? say("Reduce Motion is on in System Settings, so Nua fades instead of moving.")
                     : say("Automatic uses full motion, and lighter effects on Intel Macs.")
             )
             .modifier(SettingsFooter())

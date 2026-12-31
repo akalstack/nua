@@ -97,7 +97,7 @@ struct RequestCard: View {
     }
 
     /// The card is always Selancar's. It says for whom, when that is another app.
-    private var heading: String { request.asker.map { say("Selancar asks for \($0)") } ?? say("Selancar asks") }
+    private var heading: String { request.asker.map { say("Nua asks for \($0)") } ?? say("Nua asks") }
 
     /// Which page asks, and how many questions there are.
     private var place: some View {
@@ -500,7 +500,7 @@ private struct PrivateContent: View {
                 .background(Rounded(8).fill(Theme.input).strokeBorder(Theme.hairline))
                 .accessibilityLabel(say("Private: \(field.label)"))
         }
-        CardNote(text: problem ?? say("AI does not see it, and Selancar does not keep it."), isWarning: problem != nil)
+        CardNote(text: problem ?? say("AI does not see it, and Nua does not keep it."), isWarning: problem != nil)
         CardButtons {
             ChoiceButton(title: say("Fill In"), isMain: true, action: fill).disabled(text.isEmpty || isBusy)
                 .opacity(text.isEmpty ? 0.5 : 1)
@@ -571,7 +571,7 @@ private struct SignInContent: View {
 
     private var note: String {
         logins != nil && scopes == [.once]
-            ? say("Much is at stake on this site, so it is better to sign in yourself. Selancar can do it only once.")
+            ? say("Much is at stake on this site, so it is better to sign in yourself. Nua can do it only once.")
             : say("AI can sign in for you without ever seeing your password.")
     }
     private var login: SavedLogin? { logins?.first { $0.id == chosen } }

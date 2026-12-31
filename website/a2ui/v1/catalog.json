@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://selancar.akalstack.com/a2ui/v1/catalog.json",
   "protocolVersion": "1.0",
-  "title": "Selancar's parts for cards, version 1",
-  "description": "What a card in a chat of the browser Selancar can be made of. Selancar gives every part its look.",
+  "title": "Nua's parts for cards, version 1",
+  "description": "What a card in a chat of the browser Nua can be made of. Nua gives every part its look.",
   "catalogId": "https://selancar.akalstack.com/a2ui/v1/catalog.json",
   "instructions": "A card is small: at most 200 parts, 10 deep, with 16 inputs and 6 buttons. There are no functions and no checks. A press of a button becomes a message of the person to the AI of the chat, with everything they entered. It allows nothing. Do not ask for passwords, card numbers or codes: such a card is not shown. Pictures load only from https addresses of the connector's own site. The person always sees the site of a link.",
   "components": {

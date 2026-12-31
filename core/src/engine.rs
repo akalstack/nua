@@ -168,7 +168,7 @@ impl Engine {
             .handle
             .spawn(work)
             .await
-            .unwrap_or_else(|_| Err(Problem::new(ProblemKind::Other, say!("Something went wrong inside Selancar's AI part.")).into()))
+            .unwrap_or_else(|_| Err(Problem::new(ProblemKind::Other, say!("Something went wrong inside Nua's AI part.")).into()))
     }
 
     /// The same for work that waits for the disk or the Keychain.
@@ -178,7 +178,7 @@ impl Engine {
             .handle
             .spawn_blocking(move || work(&inner))
             .await
-            .unwrap_or_else(|_| Err(Problem::new(ProblemKind::Other, say!("Something went wrong inside Selancar's AI part.")).into()))
+            .unwrap_or_else(|_| Err(Problem::new(ProblemKind::Other, say!("Something went wrong inside Nua's AI part.")).into()))
     }
 
     fn opened(&self, chat: &str) -> Option<Arc<Session>> {
@@ -1055,7 +1055,7 @@ impl Inner {
                 if let MessagePart::Step { step } = part
                     && matches!(step.state, StepState::Running | StepState::WaitingForPerson)
                 {
-                    step.state = StepState::Failed { reason: say!("Selancar was closed.") };
+                    step.state = StepState::Failed { reason: say!("Nua was closed.") };
                 }
             }
         }
@@ -1175,7 +1175,7 @@ impl Inner {
             // Even a bug in the core must not leave a chat that works forever.
             let ending = task
                 .await
-                .unwrap_or_else(|_| Ending::Failed { problem: Problem::new(ProblemKind::Other, say!("Something went wrong inside Selancar's AI part.")) });
+                .unwrap_or_else(|_| Ending::Failed { problem: Problem::new(ProblemKind::Other, say!("Something went wrong inside Nua's AI part.")) });
             inner.finish(&kept, ending);
         });
         Ok(())

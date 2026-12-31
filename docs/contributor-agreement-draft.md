@@ -5,7 +5,7 @@
 ## What it should achieve
 
 - You keep the copyright in what you wrote.
-- Selancar stays available under the GPL-3.0.
+- Nua stays available under the GPL-3.0.
 - akalstack may **also** use your contribution under other licenses, for example in a store that does not allow the GPL, or in a paid product.
 - Everybody can rely on the code being yours to give.
 
@@ -13,11 +13,11 @@
 
 **Between** you, the person or company that contributes, **and** akalstack *(the lawyer adds the full legal name and address)*.
 
-1. **Contribution.** Code, text, pictures or anything else that you send to the Selancar project to be included in it.
+1. **Contribution.** Code, text, pictures or anything else that you send to the Nua project to be included in it.
 2. **Your copyright stays yours.** This agreement takes nothing away from you. You can use your contribution anywhere else.
 3. **What you allow.** You allow akalstack to use, change, copy, publish and pass on your contribution, under any license, for the whole world, without payment, without a time limit, and in a way that you cannot take back.
-4. **What akalstack promises.** A version of Selancar that contains your contribution stays available under the GPL-3.0 or another license approved by the Open Source Initiative. akalstack cannot take that back for versions that were published.
-5. **Patents.** You allow akalstack and everybody who uses Selancar to use your patents, as far as your contribution would otherwise need permission for them.
+4. **What akalstack promises.** A version of Nua that contains your contribution stays available under the GPL-3.0 or another license approved by the Open Source Initiative. akalstack cannot take that back for versions that were published.
+5. **Patents.** You allow akalstack and everybody who uses Nua to use your patents, as far as your contribution would otherwise need permission for them.
 6. **It is yours to give.** You wrote the contribution yourself, or you say clearly where it comes from and under which license. If your employer has rights in it, your employer agreed.
 7. **Code made with AI.** You say so when a large part was made with an AI tool, and you checked it as if you had written it.
 8. **No promises beyond that.** You give the contribution as it is. You do not have to support it.

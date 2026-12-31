@@ -31,7 +31,7 @@ import Testing
         #expect(
             permissions(ask.ways[0]) == ["contents": "read", "issues": "write", "pull_requests": "write", "statuses": "read"])
         #expect(permissions(ask.ways[1]).values.allSatisfy { $0 == "read" })
-        #expect(ask.ways[2].address == "https://github.com/settings/tokens/new?description=Selancar&scopes=repo")
+        #expect(ask.ways[2].address == "https://github.com/settings/tokens/new?description=Nua&scopes=repo")
     }
 
     @Test(arguments: KeyAsk.services.map(\.0))

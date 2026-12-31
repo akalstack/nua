@@ -73,8 +73,8 @@ private struct GlanceCard: View {
             }
         case .refused:
             GlanceWords(
-                title: say("macOS does not let Selancar see your calendar"),
-                text: say("You can allow it in System Settings. Selancar does not ask again.")
+                title: say("macOS does not let Nua see your calendar"),
+                text: say("You can allow it in System Settings. Nua does not ask again.")
             ) {
                 Button(say("Open System Settings")) { answer { SystemPlace.calendars.open() } }.buttonStyle(.quiet)
             }
@@ -337,7 +337,7 @@ struct GlanceSettings: View {
                     LabeledContent {
                         Button(say("Open System Settings")) { SystemPlace.calendars.open() }.buttonStyle(.quiet)
                     } label: {
-                        Text(say("macOS does not let Selancar see your calendar")).words(12).foregroundStyle(Theme.quiet)
+                        Text(say("macOS does not let Nua see your calendar")).words(12).foregroundStyle(Theme.quiet)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 case .allowed:

@@ -60,7 +60,7 @@ pub struct Tool {
 pub const GROUPS: [(&str, &str); 5] = [
     (
         "browser",
-        "group, close, pin, move and split tabs, offer_side_by_side for two pages that belong together, bookmarks, Quick Links, Selancar's settings, a theme for how the browser looks, remove things, extensions",
+        "group, close, pin, move and split tabs, offer_side_by_side for two pages that belong together, bookmarks, Quick Links, Nua's settings, a theme for how the browser looks, remove things, extensions",
     ),
     ("make", "reminders, routines, skills, set up a connector"),
     (
@@ -212,7 +212,7 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
         (
             (false, true, false),
             "find",
-            "Searches the person's own tabs, history, bookmarks, downloads, Selancar's settings or Quick Links. Quick Links know the page of a code such as PROJ-300.",
+            "Searches the person's own tabs, history, bookmarks, downloads, Nua's settings or Quick Links. Quick Links know the page of a code such as PROJ-300.",
             object(
                 json!({"where": {"type": "string", "enum": ["tabs", "history", "bookmarks", "downloads", "settings", "quick_links"]}, "query": text("Words to look for. Empty lists the newest.")}),
                 &["where", "query"],
@@ -221,7 +221,7 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
         (
             (false, true, false),
             "show",
-            "Shows the person a tab, or a page of Selancar. For a setting it points to it.",
+            "Shows the person a tab, or a page of Nua. For a setting it points to it.",
             object(
                 json!({"what": {"type": "string", "enum": ["tab", "history", "bookmarks", "downloads", "settings"]}, "tab": tab, "setting": text("The setting's key.")}),
                 &["what"],
@@ -278,7 +278,7 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
         (
             (false, true, false),
             "change_setting",
-            "Changes a setting of Selancar. Find its key first.",
+            "Changes a setting of Nua. Find its key first.",
             object(json!({"setting": text("The setting's key."), "value": text("The new value.")}), &["setting", "value"]),
         ),
         (
@@ -286,7 +286,7 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
             "make_theme",
             "Changes how the whole browser looks, at once. Leave out what should stay. For a whole new theme give all of it, with a picture for new_tab and sidebar.",
             object(
-                json!({"name": text("A short name."), "colors": {"type": "array", "items": {"type": "string"}, "maxItems": 5, "description": "One to five as #rrggbb, the main one first. Several run into each other over the whole window. Selancar makes the others and keeps everything readable, light and dark."},
+                json!({"name": text("A short name."), "colors": {"type": "array", "items": {"type": "string"}, "maxItems": 5, "description": "One to five as #rrggbb, the main one first. Several run into each other over the whole window. Nua makes the others and keeps everything readable, light and dark."},
                 "direction": text("Where the last color lies: top, right, bottom, left, or a corner such as bottom right."),
                 "amount": {"type": "number", "description": "How much of the colors is seen, from 0 to 1."},
                 "font": text("System, Rounded, Serif, Typewriter, Space Grotesk, Quicksand, Pixelify Sans, or another font of this Mac."),
@@ -343,7 +343,7 @@ fn all_tools(set: ToolSet) -> Vec<Tool> {
         (
             (false, false, false),
             "sign_in",
-            "On a sign-in page: Selancar signs in with a login the person saved. You hear only whether it worked. If not, use your_turn.",
+            "On a sign-in page: Nua signs in with a login the person saved. You hear only whether it worked. If not, use your_turn.",
             object(json!({"tab": tab}), &[]),
         ),
         (

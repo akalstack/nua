@@ -32,7 +32,7 @@ struct SiteDevicesTests {
     @Test func `it says when macOS is the one that says no, and has room for it`() throws {
         let free = try #require(QuestionDevices([.camera, .microphone], all, chosen: [:]) { _ in .notDetermined })
         let blocked = try #require(QuestionDevices([.camera, .microphone], all, chosen: [:]) { _ in .denied })
-        #expect(free.blocked.isEmpty && blocked.blockedText == "macOS blocks the camera and the microphone for Selancar.")
+        #expect(free.blocked.isEmpty && blocked.blockedText == "macOS blocks the camera and the microphone for Nua.")
         #expect(abs(blocked.height - free.height - QuestionDevicesView.blocked) < 0.5, "\(blocked.height) and \(free.height)")
     }
 

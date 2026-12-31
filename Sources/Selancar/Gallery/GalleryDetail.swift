@@ -129,7 +129,7 @@ struct GalleryDetail: View {
     // MARK: Facts
 
     private var facts: [Fact] {
-        var all = [Fact(say("By"), entry.maker)]
+        var all = [Fact(say("By"), OurName.shown(entry.maker))]
         if entry.isConnector {
             all.append(Fact(say("Sign-in"), signIn))
         } else {
@@ -143,7 +143,7 @@ struct GalleryDetail: View {
         case .file, .address: all.append(Fact(say("Checked by"), say("Not reviewed"), isWarning: true))
         default:
             all.append(
-                Fact(say("Checked by"), entry.item == nil ? say("Not reviewed") : "Selancar", isWarning: entry.item == nil))
+                Fact(say("Checked by"), entry.item == nil ? say("Not reviewed") : "Nua", isWarning: entry.item == nil))
         }
         return all
     }

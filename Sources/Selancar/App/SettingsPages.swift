@@ -11,7 +11,7 @@ struct EverydaySettings: View {
 
     var body: some View {
         Section {
-            SettingPicker(say("When Selancar starts"), selection: $start) {
+            SettingPicker(say("When Nua starts"), selection: $start) {
                 Text(say("Open my last tabs")).tag(StartChoice.lastTabs)
                 Text(say("Open a new tab")).tag(StartChoice.newTab)
             }
@@ -114,7 +114,7 @@ private struct FollowRow: View {
         let door = ChromeFollower.browser.door(in: AppFolders.otherBrowsers)
         guard
             let chosen = BringModel.askForFolder(
-                door, say("macOS keeps this folder closed. Allow access, so Selancar can bring new bookmarks and history.")),
+                door, say("macOS keeps this folder closed. Allow access, so Nua can bring new bookmarks and history.")),
             OtherBrowser.isSame(chosen, door)
         else { return }
         await look()
@@ -280,7 +280,7 @@ private struct SitePermissionRows: View {
                 Text(say("No site has asked yet.")).foregroundStyle(Theme.quiet)
             }
             if macBlocksNews, rows.contains(where: { $0.kind == .notifications && $0.isAllowed }) {
-                LabeledContent(say("macOS does not let Selancar show notifications")) {
+                LabeledContent(say("macOS does not let Nua show notifications")) {
                     Button(say("Open System Settings")) { News.openSystemSettings() }
                 }
             }

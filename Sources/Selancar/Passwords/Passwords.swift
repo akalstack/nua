@@ -87,7 +87,7 @@ final class Passwords {
 
     func detail(of place: PasswordPlace) -> String {
         guard place == .apple, apple.state == .notAvailable else { return place.detail }
-        return say("Not available yet. Apple decides which browsers may use it, and Selancar is not on its list")
+        return say("Not available yet. Apple decides which browsers may use it, and Nua is not on its list")
     }
 
     /// The one that is chosen can always be left, and Apple's comes back by itself once it works.
@@ -153,12 +153,12 @@ final class Passwords {
         if place == .apple, apple.state == .notAvailable {
             parts.append(
                 say(
-                    "Selancar neither saves nor fills in until Apple allows it. It then works by itself. Until then you can use Selancar’s own passwords, or Apple’s iCloud Passwords extension from the Chrome Web Store."
+                    "Nua neither saves nor fills in until Apple allows it. It then works by itself. Until then you can use Nua’s own passwords, or Apple’s iCloud Passwords extension from the Chrome Web Store."
                 ))
         } else if place == .off {
             parts.append(
                 say(
-                    "Selancar neither offers nor saves passwords. The ones it saved before stay, can be looked up here, and work again when you turn it back on."
+                    "Nua neither offers nor saves passwords. The ones it saved before stay, can be looked up here, and work again when you turn it back on."
                 ))
         } else if takenBy == nil {
             parts.append(

@@ -255,6 +255,26 @@ extension AppTests {
             #expect(said == [false, true, false])
         }
 
+        @Test func `who used it as Selancar reads once that it is Nua now, and a new person never`() async throws {
+            for wasUsed in [true, false] {
+                Preferences.useScratch()
+                Preferences.hasSeenSetup = wasUsed
+                var said: [Bool] = []
+                for _ in 1...2 {
+                    let center = WindowCenter()
+                    center.motion.override(.reduced)
+                    await center.start()
+                    let notice = center.front?.notice
+                    said.append(
+                        notice?.text == "Selancar is now Nua. Everything is where you left it." && notice?.canBeClosed == true)
+                    await center.prepareToQuit()
+                    center.windows.forEach { $0.window.orderOut(nil) }
+                    center.windows.forEach { $0.shell.shutDown() }
+                }
+                #expect(said == [wasUsed, false])
+            }
+        }
+
         @Test func `a restart brings back windows, tabs, pins, groups, drafts and split view`() async throws {
             let first = WindowCenter()
             first.motion.override(.reduced)

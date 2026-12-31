@@ -44,7 +44,7 @@ fn a_question_is_in_the_language_of_the_app_and_a_value_stays_as_it_is() {
 fn an_ai_reads_the_same_rules_and_which_language_the_person_has() {
     in_its_language();
     let told = backend::system(&[], "", "", false);
-    assert!(told.starts_with(backend::SYSTEM) && told.contains("Selancar is set to Bahasa Indonesia."), "{told}");
+    assert!(told.starts_with(backend::SYSTEM) && told.contains("Nua is set to Bahasa Indonesia."), "{told}");
 }
 
 #[test]

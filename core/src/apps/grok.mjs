@@ -19,7 +19,7 @@ net.Socket.prototype.connect = function (...args) {
   const to = first !== null && typeof first === 'object' ? first : { port: first, host: args[1] }
   const port = Number(to.port)
   if (!to.path && (service ? `${to.host}:${port}` === service : isMaker(String(to.host), port))) return connect.apply(this, args)
-  process.nextTick(() => this.destroy(new Error('Selancar allows no connection to this address.')))
+  process.nextTick(() => this.destroy(new Error('Nua allows no connection to this address.')))
   return this
 }
 
@@ -165,7 +165,7 @@ const does = {
   async signIn() {
     const { apiKey, apiKeyExpiresAtMs } = await Cursor.auth.login({
       store: null,
-      apiKeyName: 'Selancar',
+      apiKeyName: 'Nua',
       openBrowser: (url) => tell('signIn', { url }),
     })
     return { key: apiKey, expiresAt: Math.floor(apiKeyExpiresAtMs / 1000) }

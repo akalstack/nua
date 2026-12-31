@@ -111,7 +111,7 @@ pub fn unsafe_tool(kind: AiKind, tool: &str) -> Problem {
     Problem::new(
         ProblemKind::NotSafe,
         say!(
-            "{name} wanted to use its own tool “{tool}”, so Selancar stopped it.",
+            "{name} wanted to use its own tool “{tool}”, so Nua stopped it.",
             name = super::display_name(kind),
             tool = tools::clip(&tools::visible(tool), 60)
         ),
@@ -119,7 +119,7 @@ pub fn unsafe_tool(kind: AiKind, tool: &str) -> Problem {
 }
 
 pub fn too_old(kind: AiKind) -> Problem {
-    Problem::new(ProblemKind::NotSafe, say!("This version of {name} is too old for Selancar. Update it.", name = super::display_name(kind)))
+    Problem::new(ProblemKind::NotSafe, say!("This version of {name} is too old for Nua. Update it.", name = super::display_name(kind)))
 }
 
 #[cfg(test)]

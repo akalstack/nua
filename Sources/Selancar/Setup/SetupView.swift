@@ -158,7 +158,7 @@ private struct Welcome: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            Theme.title(say("Welcome to Selancar"), size: 33).foregroundStyle(Theme.ink)
+            Theme.title(say("Welcome to Nua"), size: 33).foregroundStyle(Theme.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(say("Set it up in under a minute, or skip and change it later."))
                 .words(14).foregroundStyle(Theme.quiet)
@@ -597,8 +597,8 @@ private struct ReadyStep: View {
                 Text(say("Default browser")).words(13, .semibold).foregroundStyle(Theme.ink)
                     .padding(.top, 8).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
                 VStack(spacing: 6) {
-                    choice(.make, say("Make Default"), say("Links from other apps open in Selancar"))
-                    choice(.week, say("Try It for a Week"), say("After that Selancar asks once if you want to keep it"))
+                    choice(.make, say("Make Default"), say("Links from other apps open in Nua"))
+                    choice(.week, say("Try It for a Week"), say("After that Nua asks once if you want to keep it"))
                     choice(.notNow, say("Not Now"), say("You can change it in Settings"))
                 }
             }

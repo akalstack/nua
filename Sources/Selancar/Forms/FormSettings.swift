@@ -166,7 +166,7 @@ private struct CardEditor: View {
                     ForEach(min(card.year, now)...(now + 20), id: \.self) { Text(String($0)).tag($0) }
                 }
             } footer: {
-                Text(problem ?? say("Do not write down the code on the back here. Selancar never asks for it."))
+                Text(problem ?? say("Do not write down the code on the back here. Nua never asks for it."))
                     .modifier(SettingsFooter()).foregroundStyle(problem == nil ? Theme.quiet : Theme.warning)
             }
         } buttons: {

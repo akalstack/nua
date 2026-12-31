@@ -10,7 +10,7 @@ enum SignInProblem: Error, Equatable {
 
     var words: String {
         switch self {
-        case .off: say("Selancar has no passwords of its own here. The person signs in themselves.")
+        case .off: say("Nua has no passwords of its own here. The person signs in themselves.")
         case .notSecure: say("The connection to this page is not secure, so no password goes there.")
         case .noForm: say("There is no sign-in form on this page. Open the one of the site first.")
         case .newPassword: say("This form wants a new password. Only the person fills that in.")

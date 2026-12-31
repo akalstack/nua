@@ -33,7 +33,7 @@ public func startSelancar() {
         let code = ChromiumEngine.run(
             folder: folder, profile: WindowCenter.firstEngineFolder(), isTest: LaunchOptions.usesPretendKeychain,
             isApart: AppFolders.isApart,
-            arguments: LaunchOptions.takesAll ? CommandLine.arguments : ["Selancar"], isWhole: { OwnSignature.isWhole }
+            arguments: LaunchOptions.takesAll ? CommandLine.arguments : ["Nua"], isWhole: { OwnSignature.isWhole }
         ) {
             ChromiumEngine.staysBehind = LaunchOptions.staysBehind
             delegate = AppDelegate(engine: $0)

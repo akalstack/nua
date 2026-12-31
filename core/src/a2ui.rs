@@ -225,7 +225,7 @@ impl Surfaces {
             }
             if message.get("callRendererFunction").is_some() {
                 let id = message.pointer("/callRendererFunction/functionCallId").and_then(Value::as_str).unwrap_or_default();
-                out.errors.push(json!({"code": "INVALID_FUNCTION_CALL", "functionCallId": clip(&visible(id), 80), "message": "Selancar has no functions that can be called."}));
+                out.errors.push(json!({"code": "INVALID_FUNCTION_CALL", "functionCallId": clip(&visible(id), 80), "message": "Nua has no functions that can be called."}));
                 continue;
             }
             let known = ["createSurface", "updateComponents", "updateDataModel", "deleteSurface"].into_iter().find_map(|k| message.get(k).map(|b| (k, b)));
@@ -447,7 +447,7 @@ impl Surface {
             }
             Value::Object(map) if map.contains_key("@call") => match (map["@call"].as_str(), scope.index) {
                 (Some("@index"), Some(index)) => json!(index as i64 + map.get("args").and_then(|a| a["offset"].as_i64()).unwrap_or(0)),
-                _ => return Err("Selancar's catalog has no functions.".into()),
+                _ => return Err("Nua's catalog has no functions.".into()),
             },
             Value::Object(map) => {
                 let mut out = Map::new();
@@ -714,7 +714,7 @@ impl<'a> Drawing<'a> {
                 MadePart::Link { text: visible(&text), url: page.to_string() }
             }
             _ => {
-                self.tell(id, "component", format!("Selancar has no component \"{}\".", clip(&visible(kind), 40)));
+                self.tell(id, "component", format!("Nua has no component \"{}\".", clip(&visible(kind), 40)));
                 // Its words are not lost.
                 let words = ["text", "label", "title", "description"].iter().find(|k| component.get(**k).is_some());
                 let text = words.map(|k| self.text(component, id, k, scope, 1_000)).transpose()?.unwrap_or_default();
@@ -763,7 +763,7 @@ impl<'a> Drawing<'a> {
 fn check(card: &MadeCard) -> Result<(), String> {
     let text = made_card_as_text(card.clone());
     if pretends(&text) {
-        return Err("Only Selancar asks for permissions, and never with such a card.".into());
+        return Err("Only Nua asks for permissions, and never with such a card.".into());
     }
     let can_be_written_in = card.parts.iter().any(|p| matches!(p, MadePart::Field { .. }));
     // The label may stand beside the field instead of on it.

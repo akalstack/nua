@@ -24,16 +24,16 @@ export function counted(request, status) {
   const url = new URL(request.url)
   // Our own checks after a release add "?check".
   if (request.method !== 'GET' || url.searchParams.has('check')) return null
-  const [, app] = /^Selancar\/(\S+) Sparkle\//.exec(request.headers.get('User-Agent') ?? '') ?? []
+  const [, app] = /^(?:Nua|Selancar)\/(\S+) Sparkle\//.exec(request.headers.get('User-Agent') ?? '') ?? []
   const entry = (kind, version) => ({ indexes: [kind], blobs: [kind, VERSION.test(version ?? '') ? version : 'unknown'] })
 
   if (url.pathname === '/appcast.xml') {
     // 304: it has the newest list already, and asked all the same. A browser or a robot is no update check.
     return app && (status === 200 || status === 304) ? entry('check', app) : null
   }
-  const [, version] = /^\/Selancar-(.+)-(?:arm64|x64)\.dmg$/.exec(url.pathname) ?? []
+  const [, version] = /^\/(?:Nua|Selancar)-(.+)-(?:arm64|x64)\.dmg$/.exec(url.pathname) ?? []
   if (!version || !VERSION.test(version) || !isBeginning(request, status)) return null
-  // Selancar itself loads it for people who have an older version.
+  // The app itself loads it for people who have an older version.
   return entry(app ? 'update' : 'download', version)
 }
 

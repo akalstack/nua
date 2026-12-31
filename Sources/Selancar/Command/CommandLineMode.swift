@@ -18,7 +18,7 @@ enum CommandLineMode {
         }
 
         func tell(_ words: String) {
-            try? FileHandle(fileDescriptor: errors).write(contentsOf: Data("selancar: \(words)\n".utf8))
+            try? FileHandle(fileDescriptor: errors).write(contentsOf: Data("nua: \(words)\n".utf8))
         }
         func write(_ data: Data) throws { try FileHandle(fileDescriptor: out).write(contentsOf: data) }
     }
@@ -37,11 +37,11 @@ enum CommandLineMode {
             leave(.done)
         case .wrong(let why):
             terminal.tell(why)
-            terminal.tell(say("selancar --help shows how it is used."))
+            terminal.tell(say("nua --help shows how it is used."))
             leave(.misused)
         case .serve(let port):
             guard ChromiumEngine.isBundled else {
-                terminal.tell(say("This Selancar has no engine for this."))
+                terminal.tell(say("This Nua has no engine for this."))
                 leave(.failed)
             }
             CommandServer.run(port: port, terminal)
@@ -70,7 +70,7 @@ enum CommandLineMode {
         var interrupts: [any DispatchSourceSignal] = []
         _ = ChromiumEngine.run(
             folder: folder, profile: "Default", isTest: true, isApart: true,
-            arguments: ["Selancar", "--disable-component-update"] + arguments,
+            arguments: ["Nua", "--disable-component-update"] + arguments,
             isWhole: { false }
         ) { engine in
             NSApp.setActivationPolicy(.prohibited)
@@ -95,7 +95,7 @@ enum CommandLineMode {
 
     private static func take(_ command: WebCommand, _ terminal: Terminal) -> Never {
         guard ChromiumEngine.isBundled else {
-            terminal.tell(say("This Selancar has no engine for this."))
+            terminal.tell(say("This Nua has no engine for this."))
             leave(.failed)
         }
         let list = command.list.map { listed($0, command, terminal) }
@@ -169,7 +169,7 @@ enum CommandLineMode {
         guard let door = CommandWire.door(in: AppFolders.ofOpenSelancar), let (answer, data) = CommandWire.ask(given, at: door)
         else {
             terminal.tell(
-                say("Your sign-ins are only there while Selancar is open, with this command installed in its Settings."))
+                say("Your sign-ins are only there while Nua is open, with this command installed in its Settings."))
             leave(.notAllowed)
         }
         answer.notes.forEach(terminal.tell)
@@ -210,18 +210,18 @@ enum CommandLineMode {
     private static var help: String {
         say(
             """
-            selancar takes a page from the web without opening a window.
+            nua takes a page from the web without opening a window.
 
-              selancar markdown <address>     the main text as Markdown, with tables and links
-              selancar text <address>         the main text as plain text
-              selancar html <address>         the page after its scripts ran
-              selancar links <address>        every link, one in a line
-              selancar screenshot <address>   a picture (PNG)
-              selancar pdf <address>          the page on paper
-              selancar extract <address> --spec '{"title": "h1"}'
+              nua markdown <address>          the main text as Markdown, with tables and links
+              nua text <address>              the main text as plain text
+              nua html <address>              the page after its scripts ran
+              nua links <address>             every link, one in a line
+              nua screenshot <address>        a picture (PNG)
+              nua pdf <address>               the page on paper
+              nua extract <address> --spec '{"title": "h1"}'
                                               values by CSS selectors, see below
 
-              selancar serve                  a browser for Playwright and Puppeteer, until Control-C
+              nua serve                       a browser for Playwright and Puppeteer, until Control-C
 
             Options:
               -o, --output <file>     write into a file instead of the terminal
@@ -237,14 +237,14 @@ enum CommandLineMode {
               --pause <seconds>       between two pages of one site in a list, 1 if you say nothing
               --no-robots             also what the robots.txt of a site asks programs to leave alone
               --port <number>         for serve, any free one if you say nothing
-              --my-profile            with your own sign-ins. Selancar has to be open and asks you first
+              --my-profile            with your own sign-ins. Nua has to be open and asks you first
 
             extract takes one value for each name, or a list with "rows":
               --spec '{"rows": ".product", "name": "h3", "price": ".price", "link": "a@href"}'
 
             Each time it starts with an empty profile and deletes it afterwards.
 
-            It ends with 0 when all went well, 1 for a failure, 2 for a mistake in the command, 3 when the page did not load, 4 when the site answered with an error, 5 when it took too long, 6 when the site needs a person, 7 when Selancar warns of the site, and 8 when it was not allowed.
+            It ends with 0 when all went well, 1 for a failure, 2 for a mistake in the command, 3 when the page did not load, 4 when the site answered with an error, 5 when it took too long, 6 when the site needs a person, 7 when Nua warns of the site, and 8 when it was not allowed.
             """) + "\n"
     }
 }

@@ -336,7 +336,7 @@ extension AppTests {
             }
             // One turn of the main thread that takes too long.
             DispatchQueue.main.async { Thread.sleep(forTimeInterval: 0.3) }
-            try await until("the note", sees: { text() }) { text().contains("Selancar stood still for ") }
+            try await until("the note", sees: { text() }) { text().contains("Nua stood still for ") }
 
             let (shell, window) = testWindow()
             shell.store.open(URL(string: "https://secret.example/")!, from: .keyboard)

@@ -239,7 +239,7 @@ extension EngineCheck {
         check("removed is removed", (try? await hands.signIn(tab, "check", isKnown: true, isAlone: false)) == .ask(host: host))
         passwords.choose(.off)
         said = try? await hands.signIn(tab, "check", isKnown: true, isAlone: false)
-        check("without Selancar's passwords the person signs in", said == .no(reason: SignInProblem.off.words))
+        check("without Nua's passwords the person signs in", said == .no(reason: SignInProblem.off.words))
         passwords.choose(.selancar)
         if let last = await hands.logins(for: tab, host: host).first { vault.deleteLogin(last.id) }
         permissions.identify = { _ in false }
@@ -289,6 +289,6 @@ extension EngineCheck {
                 if words.contains(where: { data.range(of: $0) != nil }) { found += 1 }
             }
         }
-        check("nor in any file of Selancar", found == 0 && files > 0, "\(files) files, \(found) with it")
+        check("nor in any file of Nua", found == 0 && files > 0, "\(files) files, \(found) with it")
     }
 }

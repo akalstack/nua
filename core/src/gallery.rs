@@ -508,7 +508,7 @@ impl Shelf {
         let data = skills::import::fetch(&place.address, LARGEST).await?;
         let signature = skills::import::fetch(&format!("{}.sig", place.address), 1_000).await?;
         if !is_signed(&data, &signature, &place.key) {
-            return Err(say!("The new list is not signed by Selancar, so it was not used."));
+            return Err(say!("The new list is not signed by Nua, so it was not used."));
         }
         let app = lock(&self.app).clone();
         if self.put(read(&data, &app)?) {

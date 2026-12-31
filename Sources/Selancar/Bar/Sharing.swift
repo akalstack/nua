@@ -183,7 +183,7 @@ struct ShareCard: View {
     private var empty: some View {
         VStack(spacing: 10) {
             if isBlocked, kind != .tab {
-                Text(say("macOS has to allow Selancar to record the screen first.")).words(12.5).foregroundStyle(Theme.quiet)
+                Text(say("macOS has to allow Nua to record the screen first.")).words(12.5).foregroundStyle(Theme.quiet)
                     .multilineTextAlignment(.center)
                 Button(say("System Settings")) {
                     let place = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"

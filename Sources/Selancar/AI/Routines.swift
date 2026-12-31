@@ -346,9 +346,9 @@ extension Run {
         case .stopped: say("Stopped by you")
         case .failed(let reason): reason
         // How far a macro came is not known.
-        case .interrupted where chat == nil: say("Cut off when Selancar closed. It was not run again by itself.")
+        case .interrupted where chat == nil: say("Cut off when Nua closed. It was not run again by itself.")
         case .interrupted:
-            say("Cut off when Selancar closed, after it had already done something. It was not run again by itself.")
+            say("Cut off when Nua closed, after it had already done something. It was not run again by itself.")
         }
     }
 

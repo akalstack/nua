@@ -19,7 +19,7 @@ struct ProblemsSheet: View {
             Text(
                 problems.isEmpty
                     ? say(
-                        "Selancar found no errors, and nothing that failed to load. If the page still does not work, loading it again or clearing what \(site) has saved often helps."
+                        "Nua found no errors, and nothing that failed to load. If the page still does not work, loading it again or clearing what \(site) has saved often helps."
                     )
                     : site
             )

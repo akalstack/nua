@@ -147,7 +147,7 @@ impl Connection {
         let hello = json!({
             "protocolVersion": 1,
             "clientCapabilities": {"fs": {"readTextFile": false, "writeTextFile": false}, "terminal": false},
-            "clientInfo": {"name": SERVER, "title": "Selancar", "version": env!("CARGO_PKG_VERSION")},
+            "clientInfo": {"name": SERVER, "title": "Nua", "version": env!("CARGO_PKG_VERSION")},
         });
         let about = pipe.request("initialize", hello).await?;
         if about["protocolVersion"] != 1 {

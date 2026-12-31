@@ -1,4 +1,4 @@
-# The look of Selancar
+# The look of Nua
 
 The rules every view follows. The values are in the code, in one place each, and views have no numbers of their own for these things.
 
@@ -110,7 +110,7 @@ The button at the end of the input says where Return goes (`ReturnFace`, `Destin
 
 The first rows below say the same in full, always in the order open, search, AI, so Tab moves the light and no row. Four that were found join below them, or as many as the window has room for.
 
-The line about the default browser stands 12 above the lower edge, in quiet ink and without a ground. It is only there while Selancar is not the default (`DefaultBrowserOffer`).
+The line about the default browser stands 12 above the lower edge, in quiet ink and without a ground. It is only there while Nua is not the default (`DefaultBrowserOffer`).
 
 ## Setup
 
@@ -142,7 +142,7 @@ The library and routines are a `PanelSheet`: the list on the ground, and a sheet
 
 What a site asks stands below the icon of that site, at the edge of the page where its panel opens (`ShellLayout.siteCard`, `SiteAskCard`). One page shows one of them at a time.
 
-What asks for an answer over a page is a `PageCard`, 360 wide with 16 around: a sign of 36 points, a title in semibold, what it is about in the quiet ink, and the answers at the end. A site has its own icon there, Selancar a symbol on the accent color. The answers to a site are equally large and look the same, because Selancar does not say which one is right. Elsewhere the usual answer is the main button. On a white or black card the ground of a button is made of the ink (`isFloating`), so it can always be seen. Its height is counted (`PageCardSize`), because the page has to know where the card takes clicks.
+What asks for an answer over a page is a `PageCard`, 360 wide with 16 around: a sign of 36 points, a title in semibold, what it is about in the quiet ink, and the answers at the end. A site has its own icon there, Nua a symbol on the accent color. The answers to a site are equally large and look the same, because Nua does not say which one is right. Elsewhere the usual answer is the main button. On a white or black card the ground of a button is made of the ink (`isFloating`), so it can always be seen. Its height is counted (`PageCardSize`), because the page has to know where the card takes clicks.
 
 A notice is one line with at most one button on a ground of its own. A page that did not open is an `EmptyState` with a regular symbol and plain words. Only a warning has the warning color.
 

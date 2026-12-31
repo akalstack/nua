@@ -71,7 +71,7 @@ public actor AppleHelper {
         let usesBase64 = try await connect()
         session = nil
         let new = await Self.makePairing(usesBase64)
-        let reply = try await ask(AppleMessages.hello(new, browser: "Selancar"))
+        let reply = try await ask(AppleMessages.hello(new, browser: "Nua"))
         (pairing, hello) = (new, reply)
     }
 

@@ -212,7 +212,7 @@ struct SkillReview: View {
             }
             if !isUpdate { Text(words.about).words(13).foregroundStyle(Theme.quiet).lineLimit(4) }
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 6) {
-                fact(say("Maker"), words.maker.isEmpty ? say("Not named") : words.maker)
+                fact(say("Maker"), words.maker.isEmpty ? say("Not named") : OurName.shown(words.maker))
                 fact(say("Sites"), SkillCompare.sites(words.sites))
                 if !words.begins.isEmpty { fact(say("Begins"), words.begins.joined(separator: "\n")) }
                 fact(say("From"), origin(draft.source))
@@ -264,7 +264,7 @@ struct SkillReview: View {
     private func warnings(_ draft: SkillDraft) -> [String] {
         var all = draft.warnings
         if !draft.leftOut.isEmpty {
-            all.append(say("Left out, because Selancar runs no programs: \(draft.leftOut.joined(separator: ", "))"))
+            all.append(say("Left out, because Nua runs no programs: \(draft.leftOut.joined(separator: ", "))"))
         }
         if skills.review?.old == nil, let same = skills.like(draft.skill.title, except: nil) {
             all.append(say("You have a skill that looks the same: \(same)"))

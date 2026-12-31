@@ -1,9 +1,9 @@
 # Cards made of parts, in A2UI
 
-AI and connectors can put a card together from Selancar's own parts. They describe it in [A2UI](https://a2ui.org), an open standard for this. For the usual results the ready cards of `show_card` are easier, and AI is told to try those first.
+AI and connectors can put a card together from Nua's own parts. They describe it in [A2UI](https://a2ui.org), an open standard for this. For the usual results the ready cards of `show_card` are easier, and AI is told to try those first.
 
 - **Version:** 1.0. Other versions fall back to text.
-- **Catalog:** `https://selancar.akalstack.com/a2ui/v1/catalog.json`, in the repository as [website/a2ui/v1/catalog.json](../website/a2ui/v1/catalog.json). It is a name, and Selancar never loads it. The basic catalog of the standard and all others are not supported.
+- **Catalog:** `https://selancar.akalstack.com/a2ui/v1/catalog.json`, in the repository as [website/a2ui/v1/catalog.json](../website/a2ui/v1/catalog.json). It is a name, and Nua never loads it. The basic catalog of the standard and all others are not supported.
 - **Code:** `core/src/a2ui.rs` reads and checks, `Sources/Selancar/Assistant/ComposedCardView.swift` draws.
 
 ## What is supported
@@ -20,7 +20,7 @@ AI and connectors can put a card together from Selancar's own parts. They descri
 
 ## Rules a card cannot change
 - **It is never a permission.** A press is a message of the person to AI, marked as one from a card, so sites named in it open nothing. Whatever AI does next goes through the gate like everything else. A press never calls the connector directly, also not `a2ui_action`.
-- **It cannot look like one.** No shield, no frame and no filled button, and a card of a connector says "From" and its name. A card that says "Selancar asks" is refused as a whole.
+- **It cannot look like one.** No shield, no frame and no filled button, and a card of a connector says "From" and its name. A card that says "Nua asks" is refused as a whole.
 - **It asks for no secrets.** A card with a field for a password, a card number, a PIN or a code is refused as a whole.
 - **A link shows its site** beside its words, and only opens `http` and `https`.
 - **Pictures** only load from the connector's own site, with `https` and without cookies. On a card of AI only their description stands, since an address could carry something out.
@@ -31,4 +31,4 @@ AI and connectors can put a card together from Selancar's own parts. They descri
 
 ## How others learn it
 - **AI:** the tool `make_card` in the group of results under `more_tools`, with the parts and one example in its description.
-- **Connectors:** Selancar names the version and the catalog in its MCP capabilities, as the standard's guide for MCP describes. A tool answers with an embedded resource of the type `application/a2ui+json`, or names its layout in `_meta`, which Selancar reads with `resources/read`. Tools only meant for the app are hidden from AI.
+- **Connectors:** Nua names the version and the catalog in its MCP capabilities, as the standard's guide for MCP describes. A tool answers with an embedded resource of the type `application/a2ui+json`, or names its layout in `_meta`, which Nua reads with `resources/read`. Tools only meant for the app are hidden from AI.

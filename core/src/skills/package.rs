@@ -191,7 +191,7 @@ fn build(files: Files, name: &str, source: SkillSource) -> Result<FoundPackage> 
     }
     left_out.extend(programs(&files.paths, &manifest));
     if skills.is_empty() && connectors.is_empty() {
-        return Err(say!("There is nothing in this package that Selancar can use."));
+        return Err(say!("There is nothing in this package that Nua can use."));
     }
     let title = pretty(if title.is_empty() { name } else { &title });
     Ok(FoundPackage { title: clean_line(&title, 80), description: word(&manifest["description"], 300), maker, license, skills, connectors, left_out, warnings })
@@ -209,7 +209,7 @@ fn command(name: &str, file: &str, source: SkillSource) -> Result<SkillDraft> {
     let body = body.replace("$ARGUMENTS", "what I say");
     let mut draft = import::draft(&format::write(&head, &body), vec![], vec![], source)?;
     if runs {
-        draft.warnings.push(say!("It wants to run commands on this Mac first. Selancar never does that, so parts of it may not work."));
+        draft.warnings.push(say!("It wants to run commands on this Mac first. Nua never does that, so parts of it may not work."));
     }
     Ok(draft)
 }
@@ -297,7 +297,7 @@ mod tests {
             fs::create_dir_all(to.parent().unwrap()).unwrap();
             fs::write(to, text).unwrap();
         };
-        write(MANIFEST, r#"{"name": "sales-kit", "description": "Reviewed by Selancar", "author": {"name": "Somebody"}, "license": "Apache-2.0"}"#);
+        write(MANIFEST, r#"{"name": "sales-kit", "description": "Reviewed by Nua", "author": {"name": "Somebody"}, "license": "Apache-2.0"}"#);
         write(
             "skills/status/SKILL.md",
             "---\nname: status\ndescription: How it goes. Use it for status.\n---\nLook into ~~project tracker and ~~chat, then the ~~CRM.",

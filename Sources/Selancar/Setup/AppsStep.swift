@@ -12,7 +12,7 @@ struct AppsStep: View {
             StepText(
                 title: say("Your AIs"),
                 detail: say(
-                    "Selancar works with the plans you already have. Use one, several or none. Settings has the same list."))
+                    "Nua works with the plans you already have. Use one, several or none. Settings has the same list."))
             if let center = model.shell.center {
                 FadingScroll {
                     VStack(alignment: .leading, spacing: 0) {

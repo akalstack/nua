@@ -17,6 +17,7 @@ import gallery as gallery_list
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "Languages"
+NAME = "Nua"
 NOTES = FOLDER / "notes.json"
 KEPT = FOLDER / "not-texts.txt"
 PLURALS = {"none": ["other"], "one": ["one", "other"], "zero-one": ["one", "other"], "few-many": ["one", "few", "many"]}
@@ -339,7 +340,9 @@ def bundle(folder):
     for code, language in {"en": {"macos": english}, **languages()}.items():
         place = folder / f"{code}.lproj"
         place.mkdir(exist_ok=True)
-        (place / "InfoPlist.strings").write_bytes(plistlib.dumps(language["macos"]))
+        # The name in the Finder, the Dock and the questions of macOS, see Resources/Info.plist.
+        names = {"CFBundleName": NAME, "CFBundleDisplayName": NAME}
+        (place / "InfoPlist.strings").write_bytes(plistlib.dumps(language["macos"] | names))
         if code != "en":
             (folder / "Languages" / f"{code}.json").write_text((FOLDER / f"{code}.json").read_text())
 

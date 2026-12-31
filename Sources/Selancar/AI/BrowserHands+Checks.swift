@@ -72,7 +72,7 @@ extension BrowserHands {
     static func words(about check: PageCheck) -> PagePart {
         .text(
             text: "(The site tests here whether a person is there: \(check.maker). Only the person can do it. Fill in the rest "
-                + "first. Selancar asks the person when you send the form.)")
+                + "first. Nua asks the person when you send the form.)")
     }
 
     // MARK: Pace

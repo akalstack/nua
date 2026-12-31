@@ -66,7 +66,7 @@ extension EngineCheck {
             check(
                 isOpera ? "one that is too new leaves the sign-ins, and says so" : "its sign-ins come: \(browser.name)",
                 isOpera
-                    ? shop.isEmpty && said.contains("is newer than Selancar knows")
+                    ? shop.isEmpty && said.contains("is newer than Nua knows")
                     : shop.contains("session") && said.contains("Signed in to"), "\(shop) \(said)")
         }
 
@@ -109,7 +109,7 @@ extension EngineCheck {
         // No key: the rest comes, and what is missing is named.
         passwords.browserKey = { _ in nil }
         let refused = await bring("com.brave.Browser", [.history, .passwords, .signIns])
-        check("no key, no passwords", refused.contains("did not give Selancar the key of Brave"), refused)
+        check("no key, no passwords", refused.contains("did not give Nua the key of Brave"), refused)
         passwords.browserKey = { _ in Data("wrong".utf8) }
         await space.engine.clearData(since: nil)
         let wrong = await bring("com.brave.Browser", [.passwords, .signIns])

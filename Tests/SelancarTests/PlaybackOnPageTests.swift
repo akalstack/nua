@@ -142,7 +142,7 @@ extension AppTests {
             playback.forget("open.spotify.com")
             #expect(playback.sites.map(\.host) == ["films.example"])
             #expect(
-                PlaybackPlan(player, list: playback.lists.list, choices: playback.choices) != .normal, "Selancar decides again")
+                PlaybackPlan(player, list: playback.lists.list, choices: playback.choices) != .normal, "Nua decides again")
         }
 
         @Test func `whoever has sign-ins there keeps them and gets the offer`() async throws {

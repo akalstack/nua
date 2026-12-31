@@ -41,7 +41,7 @@ struct ExtensionSettings: View {
                 }
             } else {
                 Section {
-                    Text(say("This version of Selancar has no extensions. They need the one with Chromium."))
+                    Text(say("This version of Nua has no extensions. They need the one with Chromium."))
                         .foregroundStyle(Theme.quiet)
                 }
             }
@@ -172,7 +172,7 @@ private struct ExtensionRowView: View {
         } else if let pressed = Shortcut(event: event) {
             // Selancar's own always come first, so these would never reach the extension.
             if let taken = look.shortcuts.command(for: pressed) {
-                message = say("Selancar uses these keys for “\(taken.title)”.")
+                message = say("Nua uses these keys for “\(taken.title)”.")
             } else if let keys = pressed.extensionKeys, pressed.problem != .reserved {
                 all.set(item.id, keys: keys, for: shortcut.command)
                 stop()

@@ -96,7 +96,7 @@ pub fn judge(kind: AiKind, offered: &[String]) -> Result<(), Problem> {
     if let Some(other) = offered.iter().find(|t| !is_ours(kind, t) && !EMPTY_TOOLS.contains(&t.as_str())) {
         return Err(Problem::new(
             ProblemKind::NotSafe,
-            say!("Not available yet: {name} keeps its own tool “{tool}”, and Selancar cannot turn it off.", name, tool = tools::clip(other, 60)),
+            say!("Not available yet: {name} keeps its own tool “{tool}”, and Nua cannot turn it off.", name, tool = tools::clip(other, 60)),
         ));
     }
     // An empty list would also pass the test above, but then the check itself did not work.
@@ -107,7 +107,7 @@ pub fn judge(kind: AiKind, offered: &[String]) -> Result<(), Problem> {
 }
 
 fn not_checked(kind: AiKind) -> Problem {
-    Problem::new(ProblemKind::NotSafe, say!("Not available yet: Selancar could not check which tools {name} uses.", name = display_name(kind)))
+    Problem::new(ProblemKind::NotSafe, say!("Not available yet: Nua could not check which tools {name} uses.", name = display_name(kind)))
 }
 
 /// How a checked program is remembered. A new version of it, or of Selancar, is checked again.

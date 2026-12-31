@@ -73,13 +73,13 @@ extension BrowserHands {
                         hidden(Found(title: $0.name, key: $0.source?.absoluteString ?? $0.name, detail: $0.detail))
                     }))
         case .installExtension: throw BrowserError.NotPossible(reason: "Only the person can add extensions.")
-        case .remove: throw BrowserError.NotPossible(reason: "Selancar cannot remove this yet.")
+        case .remove: throw BrowserError.NotPossible(reason: "Nua cannot remove this yet.")
         case .show(let target): return try show(target, in: shell)
         case .showTab(let tab): return try showTab(tab)
         case .closeTabs, .groupTabs, .pinTabs, .moveTabs, .splitTabs: return try arrange(action)
         case .changeSetting(let key, _): return try changeSetting(key, expected, in: shell)
         case .makeTheme(let wish): return try makeTheme(ThemeWish(wish), for: chat, in: shell)
-        default: throw BrowserError.NotPossible(reason: "Selancar cannot do this yet.")
+        default: throw BrowserError.NotPossible(reason: "Nua cannot do this yet.")
         }
     }
 
@@ -143,7 +143,7 @@ extension BrowserHands {
         case .setting(let key):
             guard let item = SettingsCatalog(shell: shell)[key] else { throw BrowserError.NotFound(what: "that setting") }
             shell.pointToSettings(item.place)
-        case .history, .bookmarks, .downloads: throw BrowserError.NotPossible(reason: "Selancar has no such page yet.")
+        case .history, .bookmarks, .downloads: throw BrowserError.NotPossible(reason: "Nua has no such page yet.")
         }
         return Outcome(note: "It is open now.")
     }
@@ -209,7 +209,7 @@ extension BrowserHands {
             guard pair.count == 2 else { throw BrowserError.TabIsClosed }
             undo = goesBack([store])
             store.arrange { _ = $0.openSideBySide(pair) }
-        default: throw BrowserError.NotPossible(reason: "Selancar cannot do this yet.")
+        default: throw BrowserError.NotPossible(reason: "Nua cannot do this yet.")
         }
         return Outcome(undo: keepUndo(undo))
     }

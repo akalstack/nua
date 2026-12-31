@@ -19,7 +19,7 @@ struct MovingSheet: View {
                     }
                 } footer: {
                     footer(
-                        say("Everything also stays in Selancar. Delete it here only when it works in the other app."))
+                        say("Everything also stays in Nua. Delete it here only when it works in the other app."))
                 }
             } else {
                 // What macOS asked about is what moves.
@@ -124,7 +124,7 @@ struct MovingSheet: View {
                 !moving.again.isEmpty && moving.again != moving.password
                     ? say("The two are not the same.")
                     : say(
-                        "At least \(BitwardenFile.shortestPassword) characters. Bitwarden asks for it when you import, and nobody can open the file without it, also not Selancar."
+                        "At least \(BitwardenFile.shortestPassword) characters. Bitwarden asks for it when you import, and nobody can open the file without it, also not Nua."
                     ))
         }
     }

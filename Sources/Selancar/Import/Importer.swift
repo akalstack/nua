@@ -96,7 +96,7 @@ final class Importer {
                     .problem(say("macOS still keeps the folder closed. You can choose a file from \(browser.name) instead.")),
                     kind)
             } else if kind.isSecret, isRefused {
-                set(.problem(say("macOS did not give Selancar the key of \(browser.name).")), kind)
+                set(.problem(say("macOS did not give Nua the key of \(browser.name).")), kind)
             } else if kind == .signIns {
                 set(await signIns(of: browser, profile, key), kind)
             } else if kind == .passwords {
@@ -201,7 +201,7 @@ final class Importer {
             if found.failed + brought.failed > 0 { words.append(say("Some could not be opened")) }
             return .done(words.joined(separator: ". "))
         } catch FoundSignIns.Problem.tooNew {
-            return .problem(say("\(browser.name) is newer than Selancar knows, so its sign-ins stay there."))
+            return .problem(say("\(browser.name) is newer than Nua knows, so its sign-ins stay there."))
         } catch {
             // Never the error itself. It could have more in it than a person should find in a window.
             return .problem(say("The sign-ins could not be read."))

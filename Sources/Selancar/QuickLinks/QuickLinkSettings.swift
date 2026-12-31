@@ -35,7 +35,7 @@ struct QuickLinkSettings: View {
         } footer: {
             Text(
                 say(
-                    "Type the code of a ticket, such as PROJ-300, to open it. Selancar learns a code after one visit, on this Mac only and never in a private window."
+                    "Type the code of a ticket, such as PROJ-300, to open it. Nua learns a code after one visit, on this Mac only and never in a private window."
                 )
             )
             .modifier(SettingsFooter())

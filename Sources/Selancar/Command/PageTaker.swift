@@ -116,7 +116,7 @@ final class PageTaker: PageEngineDelegate, PageGuardian {
         case .stopped(_, let warning) where warning.kind == .networkSignIn:
             throw Failure(end: .needsPerson, words: say("The network wants you to sign in first."))
         case .stopped:
-            throw Failure(end: .dangerous, words: say("Selancar warns of this site and did not open it."))
+            throw Failure(end: .dangerous, words: say("Nua warns of this site and did not open it."))
         case .crashed: throw Failure(end: .failed, words: say("The page stopped working."))
         case nil: break
         }
@@ -133,7 +133,7 @@ final class PageTaker: PageEngineDelegate, PageGuardian {
             guard found.isPage, !isLate else { break }
             try await pause(500)
         }
-        let words = say("The site tests whether a person is there. Open it in Selancar and do it there.")
+        let words = say("The site tests whether a person is there. Open it in Nua and do it there.")
         throw Failure(end: .needsPerson, words: words)
     }
 

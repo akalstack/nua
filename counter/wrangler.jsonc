@@ -11,6 +11,8 @@
   // Only these. Everything else in the bucket, such as the Gallery, is served without it.
   "routes": [
     { "pattern": "selancar-downloads.akalstack.com/appcast.xml*", "zone_name": "akalstack.com" },
+    { "pattern": "selancar-downloads.akalstack.com/Nua-*", "zone_name": "akalstack.com" },
+    // Versions before 0.2.0.
     { "pattern": "selancar-downloads.akalstack.com/Selancar-*", "zone_name": "akalstack.com" }
   ]
 }

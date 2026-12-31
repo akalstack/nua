@@ -143,8 +143,8 @@ public struct ThemeFile: Sendable {
         public var words: String {
             switch self {
             case .tooLarge: say("This file is too large for a theme.")
-            case .notATheme: say("This file isn't a theme for Selancar.")
-            case .tooNew: say("This theme needs a newer version of Selancar.")
+            case .notATheme: say("This file isn't a theme for Nua.")
+            case .tooNew: say("This theme needs a newer version of Nua.")
             }
         }
     }
@@ -269,11 +269,11 @@ extension ThemeScene {
         look.style = style
         for (place, picture) in pictures { look.setPicture(picture, at: place) }
         return BrowserTheme(
-            id: "selancar-" + rawValue, name: name, maker: "Selancar", line: line, look: look,
+            id: "selancar-" + rawValue, name: name, maker: OurName.inFiles, line: line, look: look,
             credits: painters.map {
                 .init(
                     title: name, maker: $0,
-                    license: isCalculated ? say("drawn for Selancar") : say("painted with AI for Selancar"))
+                    license: isCalculated ? say("drawn for Nua") : say("painted with AI for Nua"))
             })
     }
 

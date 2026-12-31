@@ -74,15 +74,15 @@ struct OtherAppsTests {
     @Test func `an app with a command of its own is asked to do it`() async throws {
         let place = try Place(), connector = place.connector
         let program = try place.program(
-            #"if [ "$2" = add ]; then printf '{"mcpServers":{"selancar":{"command":"%s","args":["%s"]}}}' "$7" "$8" > "$HOME/.claude.json"; else echo '{}' > "$HOME/.claude.json"; fi"#
+            #"if [ "$2" = add ]; then printf '{"mcpServers":{"nua":{"command":"%s","args":["%s"]}}}' "$7" "$8" > "$HOME/.claude.json"; else echo '{}' > "$HOME/.claude.json"; fi"#
         )
         let app = try app("claude-code")
         let change = try #require(connector.change(for: app, program: program, pass: place.pass))
-        #expect(change.isCommand && change.words.hasPrefix("claude mcp add --scope user selancar -- /Applications/"))
+        #expect(change.isCommand && change.words.hasPrefix("claude mcp add --scope user nua -- /Applications/"))
         try await connector.add(change, pass: place.pass)
         #expect(try place.text(".claude.json").contains(place.pass))
         #expect(await connector.remove(app, program: program, pass: place.pass))
-        #expect(try !place.text(".claude.json").contains("selancar"))
+        #expect(try !place.text(".claude.json").contains("nua\""))
     }
 
     @Test func `the person hears why a command did not work`() async throws {
@@ -95,12 +95,28 @@ struct OtherAppsTests {
     }
 
     @Test func `an entry that somebody else made is never changed`() async throws {
-        let mine = "{\"mcpServers\": {\"selancar\": {\"command\": \"mine\"}}}"
+        let mine = "{\"mcpServers\": {\"nua\": {\"command\": \"mine\"}}}"
         let place = try Place([".cursor/mcp.json": mine]), app = try app("cursor")
         let change = try #require(place.connector.change(for: app, program: nil, pass: place.pass))
         await #expect(throws: AppSettingsProblem.self) { try await place.connector.add(change, pass: place.pass) }
         #expect(await place.connector.remove(app, program: nil, pass: place.pass))
         #expect(try place.text(".cursor/mcp.json") == mine)
+    }
+
+    @Test func `an entry from before the new name is found, not doubled, and can be taken out`() async throws {
+        for (file, known) in [(".cursor/mcp.json", "cursor"), (".claude.json", "claude-code")] {
+            let helper = "/Applications/Selancar.app/Contents/Helpers/selancar-mcp", pass = "/private/made up/1.json"
+            let old = "{\"mcpServers\": {\"selancar\": {\"command\": \"\(helper)\", \"args\": [\"\(pass)\"]}}}"
+            let place = try Place([file: old]), app = try app(known)
+            let program = try place.program("exit 1")
+            let change = try #require(place.connector.change(for: app, program: program, pass: place.pass))
+            do {
+                try await place.connector.add(change, pass: place.pass)
+                Issue.record("it would be there twice")
+            } catch { #expect(error.words.contains("selancar")) }
+            #expect(await place.connector.remove(app, program: program, pass: place.pass))
+            #expect(try !place.text(file).contains("selancar"))
+        }
     }
 
     @Test func `a program that nobody signed, or that runs others, is said so`() {

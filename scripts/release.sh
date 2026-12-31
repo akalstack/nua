@@ -38,8 +38,8 @@ case "${1:-}" in
   # Made for this run, and gone with it. ".invalid" can never be a real address.
   SELANCAR_KEY_FILE="$work/key"
   SELANCAR_UPDATE_KEY="$(swift scripts/update-key.swift "$SELANCAR_KEY_FILE")"
-  SELANCAR_FEED_URL=https://updates.selancar.invalid/appcast.xml
-  SELANCAR_DOWNLOADS_URL=https://updates.selancar.invalid
+  SELANCAR_FEED_URL=https://updates.nua.invalid/appcast.xml
+  SELANCAR_DOWNLOADS_URL=https://updates.nua.invalid
   ;;
 "")
   dry=no
@@ -76,12 +76,12 @@ notarize() {
 
 step "Build and sign $SELANCAR_VERSION ($SELANCAR_BUILD)"
 if [ -n "${SELANCAR_APP:-}" ] && [ "$dry" = yes ]; then
-  ditto "$SELANCAR_APP" "$work/Selancar.app"
+  ditto "$SELANCAR_APP" "$work/Nua.app"
   for fact in "CFBundleShortVersionString $SELANCAR_VERSION" "CFBundleVersion $SELANCAR_BUILD" \
     "SUFeedURL $SELANCAR_FEED_URL" "SUPublicEDKey $SELANCAR_UPDATE_KEY"; do
-    plutil -replace "${fact%% *}" -string "${fact#* }" "$work/Selancar.app/Contents/Info.plist"
+    plutil -replace "${fact%% *}" -string "${fact#* }" "$work/Nua.app/Contents/Info.plist"
   done
-  scripts/sign.sh "$work/Selancar.app"
+  scripts/sign.sh "$work/Nua.app"
 else
   # Our Chromium for Intel needs the app for Intel too. It is not made for now.
   if [ "${SELANCAR_CHROMIUM:-}" = x64 ]; then scripts/build.sh --universal; else scripts/build.sh; fi
@@ -91,10 +91,10 @@ else
     SELANCAR_SIGN_IDENTITY=- scripts/chromium/bundle.sh "$SELANCAR_CHROMIUM"
     built="build/chromium-$SELANCAR_CHROMIUM/Selancar.app"
   fi
-  ditto "$built" "$work/Selancar.app"
-  scripts/sign.sh "$work/Selancar.app"
+  ditto "$built" "$work/Nua.app"
+  scripts/sign.sh "$work/Nua.app"
 fi
-app="$work/Selancar.app"
+app="$work/Nua.app"
 # One that does what its starter says is only for our own checks.
 if [ "$dry" = no ] && plutil -extract SelancarTakesOptions raw "$app/Contents/Info.plist" >/dev/null 2>&1; then
   fail "This app takes options of whoever starts it."
@@ -105,8 +105,8 @@ if [ "$dry" = no ] && [ ! -f "$app/Contents/embedded.provisionprofile" ]; then
 fi
 
 step "Notarize the app"
-if [ "$dry" = no ]; then ditto -c -k --keepParent "$app" "$work/Selancar.zip"; fi
-notarize "$work/Selancar.zip"
+if [ "$dry" = no ]; then ditto -c -k --keepParent "$app" "$work/Nua.zip"; fi
+notarize "$work/Nua.zip"
 if [ "$dry" = no ]; then
   # So it also opens without the internet.
   xcrun stapler staple "$app"
@@ -114,7 +114,7 @@ if [ "$dry" = no ]; then
 fi
 
 step "Make the dmg"
-name="Selancar-$SELANCAR_VERSION${SELANCAR_CHROMIUM:+-$SELANCAR_CHROMIUM}.dmg"
+name="Nua-$SELANCAR_VERSION${SELANCAR_CHROMIUM:+-$SELANCAR_CHROMIUM}.dmg"
 mkdir "$work/feed" "$work/home"
 scripts/dmg/make.sh "$app" "$work/feed/$name"
 rm -rf "$app"
@@ -138,7 +138,7 @@ grep -q "<sparkle:version>$SELANCAR_BUILD</sparkle:version>" "$work/feed/appcast
 hdiutil verify -quiet "$work/feed/$name"
 # What people drag out of it is still what was signed.
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/seen" "$work/feed/$name"
-sealed=no; if codesign --verify --deep --strict "$work/seen/Selancar.app"; then sealed=yes; fi
+sealed=no; if codesign --verify --deep --strict "$work/seen/Nua.app"; then sealed=yes; fi
 hdiutil detach -quiet "$work/seen"
 [ "$sealed" = yes ] || fail "The app in the dmg is not as it was signed."
 rm -rf "$out"

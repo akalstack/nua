@@ -516,6 +516,6 @@ private struct HeldDownload: View {
         .background(Rounded(10).fill(Theme.warning.opacity(0.08)))
         .padding(.vertical, 5)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(say("Selancar held back \(download.name)"))
+        .accessibilityLabel(say("Nua held back \(download.name)"))
     }
 }

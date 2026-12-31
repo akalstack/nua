@@ -1,6 +1,6 @@
 # Languages
 
-Selancar speaks English and Indonesian. English stands in the code, every other language is one file in `Languages/`.
+Nua speaks English and Indonesian. English stands in the code, every other language is one file in `Languages/`.
 
 ## Add a language
 
@@ -32,13 +32,13 @@ say(all: names)                                                  // "Bali, Lombo
 
 In the core it is `say!("Open {site}?", site)` and `count!`, see [ai-core.md](ai-core.md#parts). Then add the translation to every file in `Languages/`. The check fails when a text is missing or unused, has other blanks, or stands in the code without `say`. A text that no person reads goes into `Languages/not-texts.txt`.
 
-**Not translated:** Selancar's name, names of products and models, names the person gave, the text of web pages, logs, and everything an AI reads (tool descriptions, instructions, the text of skills).
+**Not translated:** Nua's name, names of products and models, names the person gave, the text of web pages, logs, and everything an AI reads (tool descriptions, instructions, the text of skills).
 
 ## Why this way
 
 Apple's string tables were looked at first. Their keys depend on types only the compiler knows, plurals need a second file format, a string catalog keeps all languages in one file, tests cannot change the language, and the Rust core would need something of its own. One small JSON file is read by both sides. What only Apple can do stays with Apple: `scripts/build.sh` makes the `.lproj` folders from the same file, so macOS asks its questions ("… would like to use the camera") in the language, and System Settings offers it for each app.
 
-- **Which language:** the one chosen in macOS, or the one in Settings, General. The setting is kept where macOS keeps its own choice for an app, so both always agree. Changing it starts Selancar again with all tabs.
+- **Which language:** the one chosen in macOS, or the one in Settings, General. The setting is kept where macOS keeps its own choice for an app, so both always agree. Changing it starts Nua again with all tabs.
 - **Dates, numbers, lists and sorting** follow the region of macOS.
 - **Commands** are found by their names in every language of the app, because people mix them.
 - **AI** answers in the language of the question, and otherwise in the one of the app.

@@ -32,7 +32,7 @@ extension EngineCheck {
         let problem = await engine.loadExtension(at: URL(filePath: folder))
         check("Bitwarden loads", problem == nil, problem ?? "")
         check(
-            "Selancar offers once to leave the passwords to it",
+            "Nua offers once to leave the passwords to it",
             await wait { self.shell.notice?.action?.title == "Turn Off" }, shell.notice?.text ?? "no notice")
         shell.notice?.action?.run()
         check("and does", passwords.place == .off)
@@ -61,7 +61,7 @@ extension EngineCheck {
             """
         let left = Double(await say(Self.hand + bar, page)) ?? 0
         check("signing in with something new brings its question", left > 0)
-        check("and none of Selancar", page.passwordQuestion == nil && page.suggestions == nil)
+        check("and none of Nua", page.passwordQuestion == nil && page.suggestions == nil)
         await pause(1)
         let view = page.engine.view
         let place = CGPoint(x: left + 54, y: view.isFlipped ? 158 : view.bounds.height - 158)

@@ -217,7 +217,7 @@ extension EngineCheck {
                 String(format: "first try after %.1f s: ", begun)
                     + "\(early.words); loaded: \(loaded.words); after a change of tabs: \(back.words); "
                     + String(format: "slowest answer %.0f ms; ", slowest * 1000)
-                    + "Selancar stood still over 100 ms \(stands.count) times, longest "
+                    + "Nua stood still over 100 ms \(stands.count) times, longest "
                     + String(format: "%.0f ms", (meter.blocks.map(\.seconds).max() ?? 0) * 1000))
             if let tab { store.close(tab, from: .keyboard) }
         }

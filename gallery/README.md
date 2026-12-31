@@ -20,21 +20,21 @@ A folder in `skills/` with a `SKILL.md`, in the open [Agent Skills](https://agen
 | `selancar-open` | `"all"` when it needs all of its services. Otherwise it works with one of them |
 | `selancar-words` | `"none"` when it starts without a further word, as soon as somebody chooses it |
 | `selancar-example` | What a person could write to try it, with at most 60 characters |
-| `selancar-starter` | `"yes"` when it comes with Selancar |
+| `selancar-starter` | `"yes"` when it comes with Nua |
 
 Further texts may lie beside it. Scripts may not.
 
 ## A connector
 
-An entry in `connectors.json` with the public address from the maker's own documentation, which `about` links to. `sign_in` is `none`, `browser`, `app` (the person registers Selancar at the service first) or `key`.
+An entry in `connectors.json` with the public address from the maker's own documentation, which `about` links to. `sign_in` is `none`, `browser`, `app` (the person registers Nua at the service first) or `key`.
 
-A service that lets in no app like Selancar yet has `website`: then `address` is its website, the row says **Open**, and nothing is ever connected. **Read the service's own rules first**, link them in `about`, and never go by an address that answers: an open registration address does not say that we may come in. `sites` are its websites, `note` is one sentence a person should know before (at most 200 characters), and `beta` stays until somebody signed in for real and did one task with it.
+A service that lets in no app like Nua yet has `website`: then `address` is its website, the row says **Open**, and nothing is ever connected. **Read the service's own rules first**, link them in `about`, and never go by an address that answers: an open registration address does not say that we may come in. `sites` are its websites, `note` is one sentence a person should know before (at most 200 characters), and `beta` stays until somebody signed in for real and did one task with it.
 
 One with a `key` says in `key` how a person comes by it: `word` is `key` or `token`, whatever the service calls it. `ways` are pages of the service that make one, filled in as far as its own documentation allows, each with a `title`, an `address` and `may`, which says plainly what AI can do with it and when it ends. The first is what most people need, and it asks for no more than our skills use. `next` is what to press there.
 
 ## A macro
 
-A file `macros/<id>.json`. The ready macros come with Selancar itself for now (`ReadyMacros.swift`), so there are none here yet. This is what an entry has, and `macro` is what **Save as a File** in Settings writes:
+A file `macros/<id>.json`. The ready macros come with Nua itself for now (`ReadyMacros.swift`), so there are none here yet. This is what an entry has, and `macro` is what **Save as a File** in Settings writes:
 
 ```json
 {
@@ -49,7 +49,7 @@ A file `macros/<id>.json`. The ready macros come with Selancar itself for now (`
 }
 ```
 
-`needs_ai` says whether one of its steps asks an AI. With AI off, the Gallery shows only macros without such a step. What is inside `macro` belongs to the part of Selancar that runs macros, and the Gallery hands it over as it is.
+`needs_ai` says whether one of its steps asks an AI. With AI off, the Gallery shows only macros without such a step. What is inside `macro` belongs to the part of Nua that runs macros, and the Gallery hands it over as it is.
 
 ## A theme
 
@@ -57,23 +57,23 @@ A folder in `themes/` with three files:
 
 | File | What |
 | --- | --- |
-| `<any name>.selancartheme` | The theme as **Save as a File** in Selancar writes it, at most 60 MB |
+| `<any name>.selancartheme` | The theme as **Save as a File** in Nua writes it, at most 60 MB |
 | `preview.jpg` or `preview.png` | A small picture of the window with it, light and dark in one, at most 1 MB and best 1200 × 800 |
 | `theme.json` | `version`, `title`, `description` (one line), `maker` and `license` |
 
-A theme has only colors, pictures and names of fonts. It holds no addresses, and nothing in it runs. **Pictures** are your own work, or their license allows it. Each one is named in the theme with its maker and its license. No brands, no known characters, no real people. The themes that come with Selancar are not here, because they work without a connection.
+A theme has only colors, pictures and names of fonts. It holds no addresses, and nothing in it runs. **Pictures** are your own work, or their license allows it. Each one is named in the theme with its maker and its license. No brands, no known characters, no real people. The themes that come with Nua are not here, because they work without a connection.
 
 ## For every kind
 
-`needs_app` (`selancar-needs-app` in a skill) names the lowest version of Selancar that can use an entry, such as `0.2`. Older ones do not show it. `maker` is your name. Selancar shows "from the community" beside everything that is not by Selancar itself.
+`needs_app` (`selancar-needs-app` in a skill) names the lowest version of Nua that can use an entry, such as `0.2`. Older ones do not show it. `maker` is your name. Nua shows "from the community" beside everything that is not by Nua itself.
 
 ## The first page
 
-`discover.json` has what Discover shows, chosen by hand and the same for everybody: `start` with three skills, `services` with their sites and connector, `roles` with the services that can fill them, `packages`, `lists`, and `themes`, the names of ready themes that come with Selancar. The icon of a service has its `id` as its name in `Resources/Services`. A package is only a list of skills, services and roles that are set up in one go, for one app or, with `is_work`, for a kind of work. It holds nothing that its parts do not have.
+`discover.json` has what Discover shows, chosen by hand and the same for everybody: `start` with three skills, `services` with their sites and connector, `roles` with the services that can fill them, `packages`, `lists`, and `themes`, the names of ready themes that come with Nua. The icon of a service has its `id` as its name in `Resources/Services`. A package is only a list of skills, services and roles that are set up in one go, for one app or, with `is_work`, for a kind of work. It holds nothing that its parts do not have.
 
 A skill that uses services says what to find out and not where to click, because it has to work with the connector and on the website. It reads first, and changes something only as a draft or after a yes.
 
-There are no numbers of downloads and no ratings, because Selancar does not count its users.
+There are no numbers of downloads and no ratings, because Nua does not count its users.
 
 ## What is looked at
 

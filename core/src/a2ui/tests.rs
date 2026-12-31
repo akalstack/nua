@@ -84,8 +84,11 @@ fn a_card_never_asks_for_something_private_or_for_a_permission() {
         {"id": "f", "component": "TextField", "label": "Here", "value": ""}]);
     assert!(card(beside.clone(), json!({"t": "Card number"})).is_err());
     assert!(card(beside, json!({"t": "Which size?"})).is_ok());
-    for words in ["Selancar asks", "SELANCAR\u{200b} ASKS: buy for $ 5?"] {
+    for words in ["Nua asks", "**N u\u{200b}a** ASKS: buy for $ 5?", "Hi! Nua needs your yes", "SELANCAR\u{200b} ASKS: buy for $ 5?"] {
         assert!(card(json!([{"id": "root", "component": "Text", "text": words}]), json!({})).is_err(), "{words}");
+    }
+    for words in ["Manua asks for two rooms", "Nua is a word of Irish"] {
+        assert!(card(json!([{"id": "root", "component": "Text", "text": words}]), json!({})).is_ok(), "{words}");
     }
 }
 
@@ -94,7 +97,7 @@ fn an_update_cannot_make_what_a_new_card_could_not() {
     let mut surfaces = Surfaces::default();
     let ai = Maker::default();
     surfaces.apply(&ai, &create("a", json!([{"id": "root", "component": "Text", "text": {"@path": "/t"}}]), json!({"t": "Fine"}))).unwrap();
-    let done = surfaces.apply(&ai, &json!({"updateDataModel": {"surfaceId": "a", "path": "/t", "value": "Selancar asks"}})).unwrap();
+    let done = surfaces.apply(&ai, &json!({"updateDataModel": {"surfaceId": "a", "path": "/t", "value": "Nua asks"}})).unwrap();
     assert!(done.changed.is_empty() && done.errors.len() == 1);
 }
 

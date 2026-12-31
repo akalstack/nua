@@ -184,7 +184,7 @@ async fn fetch(package: &Package, source: &Source, to: &Path, done: &AtomicU64) 
     let lost = || Problem::new(ProblemKind::NotReachable, say!("The download broke off. Check the connection and try again."));
     let secure = source.address.starts_with("https://");
     let http = reqwest::Client::builder()
-        .user_agent("Selancar")
+        .user_agent("Nua")
         .https_only(secure)
         .connect_timeout(std::time::Duration::from_secs(20))
         .read_timeout(std::time::Duration::from_secs(60))

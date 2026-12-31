@@ -1107,7 +1107,7 @@ impl ChatState {
                 let line = |f: &Found| tools::clip(&tools::visible(&format!("{}: {} {}", f.title, f.key, f.detail)), 400);
                 let lines: Vec<String> = outcome.found.iter().take(40).map(line).collect();
                 let text =
-                    if lines.is_empty() { "Selancar found no errors and no failed requests.".into() } else { tools::untrusted("the page", &lines.join("\n")) };
+                    if lines.is_empty() { "Nua found no errors and no failed requests.".into() } else { tools::untrusted("the page", &lines.join("\n")) };
                 return Reply { text, ..Default::default() };
             }
             _ => {}

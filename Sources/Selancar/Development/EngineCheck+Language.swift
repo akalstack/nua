@@ -135,7 +135,7 @@ extension EngineCheck {
 
     /// Names, which are the same in every language, and what the pages of the check say.
     private static let names: [String] = [
-        "Selancar", "Tide tables", "macOS", "Bahasa Indonesia", "English", "Pretend", "Bing", "Brave Search", "DuckDuckGo",
+        "Nua", "Tide tables", "macOS", "Bahasa Indonesia", "English", "Pretend", "Bing", "Brave Search", "DuckDuckGo",
         "Ecosia",
         "Google", "Startpage", "Antigravity", "Claude Code", "Claude", "Codex", "Grok Build", "Muse", "OpenCode", "Test model",
         "ombak-1", "Arc",

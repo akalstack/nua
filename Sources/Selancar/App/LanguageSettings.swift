@@ -52,8 +52,8 @@ struct LanguageSettings: View {
         Section {
             LanguagePicker(chosen: $chosen)
             if AppLanguage.next != Language.current.code {
-                SettingRow(say("Selancar changes its language when it starts again")) {
-                    Button(say("Restart Selancar")) { center.startAgain() }
+                SettingRow(say("Nua changes its language when it starts again")) {
+                    Button(say("Restart Nua")) { center.startAgain() }
                 }
             }
         } footer: {

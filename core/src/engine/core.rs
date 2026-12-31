@@ -180,7 +180,7 @@ fn megabytes(bytes: u64) -> u32 {
 
 fn package(kind: AiKind) -> std::result::Result<&'static Package, Problem> {
     get::package(kind)
-        .ok_or_else(|| Problem::new(ProblemKind::NotInstalled, say!("Selancar cannot get {name}. Install it from its maker.", name = apps::display_name(kind))))
+        .ok_or_else(|| Problem::new(ProblemKind::NotInstalled, say!("Nua cannot get {name}. Install it from its maker.", name = apps::display_name(kind))))
 }
 
 /// The models of these services hold at least this many tokens. They do not say how many.
@@ -541,12 +541,12 @@ pub struct Core {
 
 impl Core {
     pub(super) async fn on_core<T: Send + 'static>(&self, work: impl Future<Output = Result<T>> + Send + 'static) -> Result<T> {
-        self.handle.spawn(work).await.unwrap_or_else(|_| Err(other(say!("Something went wrong inside Selancar's AI part."))))
+        self.handle.spawn(work).await.unwrap_or_else(|_| Err(other(say!("Something went wrong inside Nua's AI part."))))
     }
 
     pub(super) async fn on_disk<T: Send + 'static>(&self, work: impl FnOnce(&House) -> Result<T> + Send + 'static) -> Result<T> {
         let house = self.house.clone();
-        self.handle.spawn_blocking(move || work(&house)).await.unwrap_or_else(|_| Err(other(say!("Something went wrong inside Selancar's AI part."))))
+        self.handle.spawn_blocking(move || work(&house)).await.unwrap_or_else(|_| Err(other(say!("Something went wrong inside Nua's AI part."))))
     }
 
     /// With a clock of its own, for tests.

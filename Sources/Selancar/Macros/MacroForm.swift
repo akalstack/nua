@@ -25,7 +25,7 @@ extension ShellModel {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? .max
         guard size <= MacroFile.mostBytes, let data = try? Data(contentsOf: url), let macro = MacroFile.read(data) else {
-            return notify(Notice(text: say("This file is no macro that Selancar can use"), kind: "macro"))
+            return notify(Notice(text: say("This file is no macro that Nua can use"), kind: "macro"))
         }
         macros.draft = .init(
             macro: macro, isNew: true, note: say("This macro is from a file. Look at its sites and steps before you save it."))

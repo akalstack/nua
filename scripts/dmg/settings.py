@@ -20,5 +20,5 @@ icon_size = 128
 text_size = 13
 label_pos = "bottom"
 # The arrow of picture.swift is at the same height.
-icon_locations = {"Selancar.app": (170, 180), "Applications": (490, 180)}
+icon_locations = {"Nua.app": (170, 180), "Applications": (490, 180)}
 # No hide_extensions: it writes a mark on the app, and then the app is not as it was signed. Finder hides ".app" anyway.

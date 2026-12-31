@@ -15,14 +15,14 @@ Very welcome now:
 You need a Mac with Apple silicon, macOS 14 or later, Xcode with Swift 6.2 or later, and Rust.
 
 1. Install Rust 1.98 or later once from [rustup.rs](https://rustup.rs). `rustup update` brings an older one up to date
-2. `git clone https://github.com/akalstack/selancar.git && cd selancar`
+2. `git clone https://github.com/akalstack/nua.git && cd nua`
 3. `make dev`
 
 Intel may follow. `make build UNIVERSAL=1` makes an app for both kinds of Mac, after `rustup target add x86_64-apple-darwin`, but nobody tries it for now.
 
 The first build takes a few minutes. You do not need an Apple Developer account or our Chromium build: without one, pages show with WebKit, which comes with macOS. [docs/chromium.md](docs/chromium.md) says how to get one.
 
-`make dev` in a terminal uses the same data as an installed Selancar. Started by a script or by an AI that writes code, the app always begins empty and says so. To leave your data alone yourself, use `make dev ARGS="--scratch"`: it starts empty and forgets everything when it quits.
+`make dev` in a terminal uses the same data as an installed Nua. Started by a script or by an AI that writes code, the app always begins empty and says so. To leave your data alone yourself, use `make dev ARGS="--scratch"`: it starts empty and forgets everything when it quits.
 
 - **Working on the core?** A change in it costs about 20 seconds before the app can use it. Only `make build` and a release optimize it once more as a whole, which takes minutes and changes nothing you would notice while you work.
 - **Rust in another folder?** `git config selancar.rust <folder>`, where the folder holds `rustup/` and `cargo/`. Finished builds of the core are then kept there and shared between checkouts.
@@ -32,7 +32,7 @@ The first build takes a few minutes. You do not need an Apple Developer account 
 ## How the layers fit
 
 ```
-Selancar            the app: windows, views, movements, menus
+Nua            the app: windows, views, movements, menus
   SelancarCore      tabs, groups, addresses, files on disk, import. No interface code
   SelancarEngine    what the app needs from any web engine
     SelancarWebKit    the same with WebKit
@@ -79,7 +79,7 @@ Keep a pull request to one thing. Say what changed in plain words, and add a pic
 ## Where code may come from
 
 - **Write it yourself, or use code under MIT, BSD or Apache-2.0** and keep its notice.
-- **Never copy from GPL or AGPL projects,** although Selancar itself is GPL. We could not offer that code under another license. That includes several browsers you may look at for ideas, and "translating" their code into Swift.
+- **Never copy from GPL or AGPL projects,** although Nua itself is GPL. We could not offer that code under another license. That includes several browsers you may look at for ideas, and "translating" their code into Swift.
 - Formats of files may be learned from documents and from files you made yourself.
 - If an AI tool wrote a large part, say so, and check it as if it were your own.
 

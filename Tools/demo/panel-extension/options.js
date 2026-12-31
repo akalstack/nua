@@ -1,7 +1,7 @@
 // The title is the answer.
 const say = text => { document.title = text };
 const saving = chrome.privacy.services.passwordSavingEnabled;
-const ask = (host, name) => chrome.runtime.sendNativeMessage(host, { hello: 'Selancar' }).then(
+const ask = (host, name) => chrome.runtime.sendNativeMessage(host, { hello: 'Nua' }).then(
   reply => say(`${name} ${JSON.stringify(reply)}`), error => say(`${name} failed: ${error.message}`));
 const steps = {
   // Needs the click itself, so nothing may be waited for before.

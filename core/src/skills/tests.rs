@@ -287,7 +287,7 @@ fn a_folder_brings_its_texts_and_leaves_scripts_and_links_out() {
 
     let skills = Skills::open(&dir.path().join("ai"));
     let made = skills.add(draft).unwrap();
-    assert!(for_ai(&made, &[]).contains("Selancar never runs any"));
+    assert!(for_ai(&made, &[]).contains("Nua never runs any"));
     assert!(!dir.path().join("ai/skills/pdf/scripts").exists());
     assert!(import::look(&dir.path().join("ai/skills/pdf/references")).is_err());
 }

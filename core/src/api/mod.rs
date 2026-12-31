@@ -123,7 +123,7 @@ impl Endpoint {
             // A redirect could carry the key and the chat to somewhere else.
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(10))
-            .user_agent("Selancar")
+            .user_agent("Nua")
             .no_proxy_for_local(address)
             .build()
             .map_err(|_| Problem::new(ProblemKind::Other, say!("The network could not be started.")))?;

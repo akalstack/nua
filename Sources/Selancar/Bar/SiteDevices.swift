@@ -108,9 +108,9 @@ final class QuestionDevices {
     }
     var showsPicture: Bool { shown.contains(.camera) }
     var blockedText: String {
-        if blocked.count > 1 { return say("macOS blocks the camera and the microphone for Selancar.") }
+        if blocked.count > 1 { return say("macOS blocks the camera and the microphone for Nua.") }
         return blocked == [.camera]
-            ? say("macOS blocks the camera for Selancar.") : say("macOS blocks the microphone for Selancar.")
+            ? say("macOS blocks the camera for Nua.") : say("macOS blocks the microphone for Nua.")
     }
 
     static func openSystemSettings(_ kind: SiteDevice.Kind) {

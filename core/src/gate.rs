@@ -758,7 +758,7 @@ pub fn needs(action: &BrowserAction, facts: &Facts, gate: &Gate) -> Check {
         // It changes what Return does later, so the person always sees where it leads first.
         A::SaveQuickLink { .. } => {
             if facts.changes.is_empty() {
-                needs.push(Need::Never("Selancar could not check where this Quick Link leads, so it does nothing.".into()));
+                needs.push(Need::Never("Nua could not check where this Quick Link leads, so it does nothing.".into()));
             }
             needs.push(Need::Review);
         }
@@ -768,7 +768,7 @@ pub fn needs(action: &BrowserAction, facts: &Facts, gate: &Gate) -> Check {
         }
         A::Remove { .. } => {
             if facts.changes.is_empty() {
-                needs.push(Need::Never("Selancar could not list what would change, so it does nothing.".into()));
+                needs.push(Need::Never("Nua could not list what would change, so it does nothing.".into()));
             }
             needs.push(Need::Remove);
         }
@@ -1084,7 +1084,7 @@ pub fn question(action: Option<&BrowserAction>, facts: &Facts, needs: &[Need]) -
                 Important::AccountSettings => say!("Change account settings on {site}?", site = s),
                 Important::SignIn => say!("Sign in or change sign-in settings on {site}?", site = s),
                 Important::DeleteAccount => say!("Delete the account on {site}?", site = s),
-                Important::Unsure => say!("Do this on {site}? Selancar is not sure what it does.", site = s),
+                Important::Unsure => say!("Do this on {site}? Nua is not sure what it does.", site = s),
             },
             Need::Tool(tool) => {
                 let c = &tool.connector;
@@ -1110,7 +1110,7 @@ pub fn question(action: Option<&BrowserAction>, facts: &Facts, needs: &[Need]) -
             Need::Leave(s) | Need::Open(s) => say!("Go on to {site}? This task has read private things, and that site is not part of it.", site = s),
             Need::OwnNetwork(s) => say!("Open {site}, which is on this computer or your own network?", site = s),
             Need::Again(s) => say!("Send this on {site} again? It may have been sent already.", site = s),
-            Need::AfterPage => say!("Change Selancar? This task has read a web page, which may have asked for it."),
+            Need::AfterPage => say!("Change Nua? This task has read a web page, which may have asked for it."),
             Need::History => say!("Search your history?"),
             Need::Review => say!("Save this?"),
             Need::Remove => say!("Remove or install this?"),

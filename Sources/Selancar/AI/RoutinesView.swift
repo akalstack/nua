@@ -398,12 +398,12 @@ struct RoutineSettings: View {
         let isOn = routines.background.map { $0.keepsRunning || $0.login != .off } ?? false
         return isOn
             ? say("Both need a routine that runs by itself. A sleeping Mac is never woken. One that was missed runs once.")
-            : say("They run while Selancar is open. A sleeping Mac is never woken. One that was missed runs once.")
+            : say("They run while Nua is open. A sleeping Mac is never woken. One that was missed runs once.")
     }
 
     @ViewBuilder private func rows(_ background: Background) -> some View {
         SwitchRow(
-            title: say("Keep routines running after I quit"), detail: say("Selancar stays as a small icon in the menu bar"),
+            title: say("Keep routines running after I quit"), detail: say("Nua stays as a small icon in the menu bar"),
             isOn: background.keepsRunning
         ) { background.setKeepsRunning($0) }
         SwitchRow(

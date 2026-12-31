@@ -136,7 +136,7 @@ final class BringModel {
         guard showsGoal, !hasImported, let browser, let profile, !needsFile, profiles.count > 1,
             !ImportGoal.isSameName(profile.name, goalName)
         else { return nil }
-        return say("“\(profile.name)” of \(browser.name) goes into “\(goalName)” of Selancar.")
+        return say("“\(profile.name)” of \(browser.name) goes into “\(goalName)” of Nua.")
     }
 
     /// The import begins now, so a new profile is made now.
@@ -284,7 +284,7 @@ final class BringModel {
         guard
             let chosen = askAccess(
                 door,
-                say("macOS keeps this folder closed. Allow access, so Selancar can read what you chose from \(browser.name)."))
+                say("macOS keeps this folder closed. Allow access, so Nua can read what you chose from \(browser.name)."))
         else {
             refusal = say("Without access nothing was read. You can choose a file from \(browser.name) instead.")
             return false

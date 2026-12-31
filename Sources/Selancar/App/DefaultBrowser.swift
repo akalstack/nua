@@ -122,11 +122,11 @@ struct DefaultBrowserSettings: View {
                     Button(say("Back to \(earlier.name)")) { Task { await browser.goBack() } }
                     Button(say("Keep", meaning: "stay with it")) { browser.close() }
                 } else if browser.isMine {
-                    Text("Selancar").foregroundStyle(Theme.quiet)
+                    Text("Nua").foregroundStyle(Theme.quiet)
                 } else {
                     Button(say("Try It for a Week")) { Task { await browser.tryForAWeek() } }
                     Button(say("Make Default…")) { Task { await browser.ask() } }.accessibilityLabel(
-                        say("Make Selancar the default browser"))
+                        say("Make Nua the default browser"))
                 }
             }
             SwitchRow(
@@ -145,7 +145,7 @@ struct DefaultBrowserSettings: View {
         if browser.offer.isTrying, let ends = browser.offer.ends, ends > .now {
             return say("For a week, until \(ends.formatted(.dateTime.day().month(.wide).locale(Language.current.locale)))")
         }
-        return say("Links from other apps open in Selancar")
+        return say("Links from other apps open in Nua")
     }
 }
 
@@ -174,7 +174,7 @@ struct DefaultBrowserLine: View {
     }
 
     private func words(_ line: DefaultBrowserOffer.Line) -> some View {
-        Text(line == .offer ? say("Selancar works best as your default browser") : say("Keep Selancar as your default browser?"))
+        Text(line == .offer ? say("Nua works best as your default browser") : say("Keep Nua as your default browser?"))
             .words(12.5).foregroundStyle(Theme.quiet)
     }
 

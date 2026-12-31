@@ -66,7 +66,7 @@ struct SiteAppSettings: View {
         } header: {
             Text(say("Sites as Apps"))
         } footer: {
-            Text(say("They use the sign-ins of this profile, are in your Applications folder and need Selancar."))
+            Text(say("They use the sign-ins of this profile, are in your Applications folder and need Nua."))
                 .modifier(SettingsFooter())
         }
         .settings(.siteApps)
