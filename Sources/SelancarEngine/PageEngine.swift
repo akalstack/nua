@@ -13,6 +13,11 @@ public struct PageState {
     public var url: URL?
     public var title = ""
     public var isLoading = false
+    /// It was told to load, and its engine has not said anything since. On a busy Mac that takes a while, and until then a
+    /// page looks as if it had arrived.
+    public var isAsked = false
+    /// Whether there is something to wait for before the page is looked at.
+    public var isArriving: Bool { isLoading || isAsked }
     /// 0 to 1.
     public var progress = 0.0
     public var canGoBack = false

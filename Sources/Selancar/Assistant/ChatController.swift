@@ -904,7 +904,7 @@ private final class TabTools: AssistantTools {
             try await Task.sleep(for: .milliseconds(60))
             guard let page = host.model(tab)?.page else { throw AssistantToolError.tabIsClosed }
             if page.failure != nil { throw AssistantToolError.couldNotLoad }
-            if !page.engine.state.isLoading { return }
+            if !page.engine.state.isArriving { return }
         } while ContinuousClock.now - start < .seconds(8)
     }
 }

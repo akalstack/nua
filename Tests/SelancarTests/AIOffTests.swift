@@ -1,4 +1,5 @@
 import AppKit
+import SelancarAI
 import SelancarAssistant
 import SelancarCore
 import SelancarEngine
@@ -20,6 +21,25 @@ extension AppTests {
             shell.openSetup = { [weak window] in window?.showSetup() }
             // SwiftUI describes its views only once an assistive app is there.
             NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        }
+
+        /// On a busy Mac the engine says late that it loads. An AI that opened a dangerous address again was told that it had
+        /// gone on.
+        @Test func `AI waits for what the engine says about a page it just opened`() async throws {
+            shell.ai.set(.all)
+            let hands = try #require(shell.center?.hands), url = URL(string: "https://trap.example/")!
+            let tab = shell.store.open(url, from: .keyboard)
+            let page = try #require(shell.store.models[tab]?.page?.engine as? BlankPage)
+            page.state.isAsked = true
+            let watch = PageWatch(chat: "a", tab: tab, hands: hands)
+            let waiting = Task { try await hands.waitUntilLoaded(tab, watch) }
+            try await Task.sleep(for: .milliseconds(200))
+            page.state.isAsked = false
+            page.begin()
+            try await Task.sleep(for: .milliseconds(100))
+            page.state.isLoading = false
+            page.fail(.stopped(url, PageWarning(.phishing, canOpen: true)))
+            await #expect(throws: BrowserError.CouldNotLoad(reason: PageWarning.forAI)) { try await waiting.value }
         }
 
         /// Every place where AI could show up, by name, with the AI items found there.

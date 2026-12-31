@@ -824,7 +824,7 @@ final class BrowserHands {
             case .crashed: throw BrowserError.CouldNotLoad(reason: say("The page stopped working."))
             case nil: break
             }
-            if !model.engine.state.isLoading || watch.isAsking { return }
+            if !model.engine.state.isArriving || watch.isAsking { return }
             let time = ContinuousClock.now - start
             let isThere = (model.engine as? any PageActions)?.documentURL != nil
             if isThere, time > .seconds(6) { return }

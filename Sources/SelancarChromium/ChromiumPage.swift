@@ -146,6 +146,7 @@ final class ChromiumPage: @MainActor ReaderPage {
         previousURL = new.previous_url.flatMap { URL(string: String(cString: $0)) }
         state.title = new.title.map { String(cString: $0) } ?? ""
         state.isLoading = new.is_loading
+        state.isAsked = false
         state.progress = new.progress
         state.canGoBack = new.can_go_back
         state.canGoForward = new.can_go_forward
@@ -205,6 +206,7 @@ final class ChromiumPage: @MainActor ReaderPage {
     func load(_ url: URL) {
         state.url = url
         state.failure = nil
+        state.isAsked = true
         delegate?.pageDidChange(self)
         if id == 0 {
             firstURL = url.absoluteString

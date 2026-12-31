@@ -20,6 +20,7 @@
 - "Back to safety" on a warning, with no page before it, no longer closes Nua. You get a new tab. Chromium's own new tab page did the same when you typed its address
 - "Relaunch" on a settings page, or among the experiments of Chromium, starts Nua again. It only closed it
 - Testing a proxy that wants a password, or a page icon through one, no longer opens a message of macOS that sends you to System Settings. Nua says itself whether the password is missing or wrong
+- On a busy Mac, an AI that opened a dangerous address a second time was told that it had opened. The warning stood all the same. Now it hears of the warning every time
 - Dragging the edge of the sidebar or of a panel no longer shifts the page to and fro. The page stands still until you let go, and then takes its new width once
 
 ## 0.1.2

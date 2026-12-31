@@ -285,7 +285,7 @@ final class MacroRun: Identifiable {
             case nil: break
             }
             let time = ContinuousClock.now - start
-            if !page.state.isLoading || page.documentURL != nil && time > .seconds(6) || watch?.isAsking == true { return }
+            if !page.state.isArriving || page.documentURL != nil && time > .seconds(6) || watch?.isAsking == true { return }
             if time > .seconds(25) { throw MacroStop(kind: .page, text: say("The page took too long.")) }
             try await Task.sleep(for: .milliseconds(40))
         }
