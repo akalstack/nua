@@ -1,8 +1,9 @@
 #!/bin/sh
 # Takes the pictures of the website from the real app, in light and dark, with made-up sites, a pretend AI and made-up browsers.
 #   SELANCAR_APP=build/chromium-arm64/Selancar.app scripts/site-pictures.sh [folder, default website/images]
-#   ONLY=themes takes only those of the themes.
+#   ONLY=themes takes only those of the themes, ONLY=task only those of the task, and LOOKS=dark only the dark ones.
 # macOS has to allow Screen Recording for the terminal. Needs Pillow for python3, to write WebP.
+# With a mouse connected macOS draws wide scroll bars. The pictures never have them.
 # Every picture has two pixels for each point, whatever screen is attached: sharp-screen.m makes one that has them.
 set -eu
 cd "$(dirname "$0")/.."
@@ -13,6 +14,9 @@ python3 -B Tools/demo/locked.py 8230 "$work" >/dev/null 2>&1 & sites=$!
 PACE=1.2 python3 -B Tools/demo/pretend_ai.py 8227 >/dev/null 2>&1 & ai=$!
 clang -fobjc-arc -framework Cocoa scripts/sharp-screen.m -o "$work/sharp-screen"
 "$work/sharp-screen" >"$work/screen" & screen=$!
+# Asleep it would only give black pictures.
+caffeinate -u -t 1
+caffeinate -d -w $$ &
 # Without a real screen macOS would keep ours as the last one it had, until the display is woken once.
 trap 'kill $sites $ai $screen 2>/dev/null; sleep 1; caffeinate -u -t 1; rm -rf "$work"' EXIT
 python3 Tools/demo/browsers.py "$work/library" >/dev/null
@@ -20,7 +24,7 @@ while [ ! -s "$work/trusted.key" ]; do kill -0 $sites; sleep 0.1; done
 while [ ! -s "$work/screen" ]; do kill -0 $screen; sleep 0.1; done
 
 take() {
-  "$app/Contents/MacOS/Selancar" --scratch --ai --ai-api http://127.0.0.1:8227/v1 -knowsAIActs YES --browsers "$work/library" \
+  "$app/Contents/MacOS/Selancar" --scratch --ai --ai-api http://127.0.0.1:8227/v1 -knowsAIActs YES -AppleShowScrollBars WhenScrolling --browsers "$work/library" \
     --disable-backgrounding-occluded-windows --mute-audio "--ignore-certificate-errors-spki-list=$(cat "$work/trusted.key")" \
     "--host-resolver-rules=MAP *.example 127.0.0.1:8240" --steps "sharp;size:1200,768;look:$look;$1;quit" >"$work/log" 2>&1 ||
     { cat "$work/log"; exit 1; }
@@ -32,8 +36,9 @@ for look in ${LOOKS:-light dark}; do
   shot() { echo "shot:$work/$1-$look.png"; }
   if [ "${ONLY:-}" != themes ]; then
   # One task from the question to its Replay.
-  take "$tabs;open:https://coastletters.example/;$tidy;tab#:9;wait:2.5;$(shot window);ask:Book a surf lesson for two on Saturday;wait:0.3;button;wait:1;$(shot task-ask);wait:7.6;$(shot task-work);wait:9;growPicture;wait:7;$(shot task-card);answer:Buy;wait:7;$(shot task-done);${REPLAY:-replay:3};wait:3;$(shot task-replay)"
+  take "$tabs;open:https://coastletters.example/;$tidy;tab#:9;wait:2.5;$(shot window);ask:Book a surf lesson for two on Saturday;wait:0.3;button;wait:2;$(shot task-ask);wait:7.1;$(shot task-work);wait:8.5;growPicture;wait:7;$(shot task-card);answer:Buy;wait:6.5;click:500,640;wait:0.5;$(shot task-done);${REPLAY:-replay:3};wait:3;$(shot task-replay)"
   fi
+  [ "${ONLY:-}" != task ] || continue
   # The same window in other clothes, so nothing but the look differs.
   themes="$(for theme in deep-sea carbon night-drive orbit summit night-city cherry-blossom; do echo "wear:selancar-$theme;wait:1.5;$(shot "theme-$theme")"; done | tr '\n' ';')"
   take "$tabs;open:https://coastletters.example/;$tidy;command:t;wait:1;$(shot theme-own);${themes%;}"
@@ -49,7 +54,7 @@ from PIL import Image
 
 work, to = map(pathlib.Path, sys.argv[1:])
 PHONE = {
-    "ask": (848, 8, 1192, 222), "work": (848, 300, 1192, 650), "card": (848, 165, 1178, 600), "done": (848, 165, 1178, 425),
+    "ask": (848, 8, 1192, 294), "work": (848, 8, 1192, 294), "card": (848, 242, 1192, 642), "done": (848, 215, 1192, 464),
     "replay": (242, 425, 590, 742),
 }
 LARGE, SMALL = (2400, 1536), (1200, 768)
@@ -57,6 +62,9 @@ files = sorted(work.glob("*.png"))
 blurred = [file.name for file in files if Image.open(file).size != LARGE]
 if blurred or not files:
     sys.exit(f"Not sharp, so nothing was changed: {blurred or 'no pictures'}")
+black = [file.name for file in files if max(high for _, high in Image.open(file).convert("RGB").getextrema()) < 100]
+if black:
+    sys.exit(f"The display was asleep, so nothing was changed: {black}")
 for file in files:
     picture = Image.open(file).convert("RGB")
     def save(part, name, quality=82):
