@@ -17,7 +17,7 @@ extension EngineCheck {
         let url = site(host, path)
         store.open(url, from: .keyboard)
         _ = await wait { store.activePage?.url == url && store.activePage?.isLoading == false }
-        let page = page
+        let page = self.page(in: store)
         await page.engine.didRenderCurrentSize()
         (open ?? shell).stage?.focusPage()
         await pause(0.3)

@@ -325,7 +325,7 @@ class Quiet(unittest.TestCase):
             self.assertTrue(all("kCGWindowNumber" in window for window in run.windows_on_screen()))
 
     def test_a_folder_goes_with_all_that_works_in_it(self):
-        with run.own_folder("a test") as (folder, _):
+        with run.own_folder() as (folder, _):
             left = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", folder], start_new_session=True)
         self.assertNotEqual(left.wait(5), 0)
         self.assertFalse(os.path.exists(folder))
@@ -334,7 +334,7 @@ class Quiet(unittest.TestCase):
         gone = subprocess.Popen(["true"])
         gone.wait()
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(run, "temporary", lambda: folder), mock.patch.object(run, "SHARED", folder):
-            mine, old = (os.path.join(folder, f"nua-tests-{number}-app-1") for number in (os.getpid(), gone.pid))
+            mine, old = (os.path.join(folder, f"{run.FOLDERS}{number}-1") for number in (os.getpid(), gone.pid))
             os.makedirs(mine), os.makedirs(old)
             run.clean_leftovers()
             self.assertEqual((os.path.exists(mine), os.path.exists(old)), (True, False))
@@ -378,7 +378,7 @@ class Quiet(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(run, "LOGS", folder), mock.patch.object(run, "program", program), \
                 mock.patch.object(run, "say"), mock.patch.object(run, "engine_starts", lambda *_: ([["peek", "links", "input"]], [])), \
-                mock.patch.object(run, "free_ports", lambda: 1), mock.patch.object(run, "own_folder", lambda _: contextlib.nullcontext(("", {}))):
+                mock.patch.object(run, "free_ports", lambda: 1), mock.patch.object(run, "own_folder", lambda: contextlib.nullcontext(("", {}))):
             results = run.run_engine(run.Map(), "app")
         self.assertEqual(asked, [["peek", "links", "input"], ["input"]])
         self.assertEqual([failure.name for result in results for failure in result.failures], ["It ended in the part links"])

@@ -23,6 +23,7 @@ import fcntl
 import fnmatch
 import glob
 import hashlib
+import itertools
 import json
 import os
 import plistlib
@@ -377,13 +378,16 @@ def temporary():
         return "/tmp"
 
 
-FOLDERS = "nua-tests-"
+# Short, because macOS allows a socket below it only 103 characters for its whole path.
+FOLDERS = "nua-t"
+
+folder_numbers = itertools.count(1)
 
 
 @contextlib.contextmanager
-def own_folder(name):
+def own_folder():
     """A temporary folder for one program and all it starts, and what to set for it. Nothing of it stays."""
-    folder = os.path.join(temporary(), f"{FOLDERS}{os.getpid()}-{re.sub(r'[^a-z0-9]+', '-', name)}")
+    folder = os.path.join(temporary(), f"{FOLDERS}{os.getpid()}-{next(folder_numbers)}")
     # macOS makes it too, but then nobody can take it away any more.
     os.makedirs(folder, exist_ok=True)
     try:
@@ -884,7 +888,7 @@ def run_swift(tests_map, groups, choice, scratch, name, files, without=()):
     skips = [part for entry in without for part in ("--skip", re.escape(entry.replace("/", "/`", 1)))]
     direct = test_command("SelancarCoreTests" if groups == ["rules"] else "SelancarTests", chosen, events, skips)
     whole = ["swift", "test", "--skip-build", "--disable-keychain", "--filter", chosen, *skips, "--event-stream-output-path", events]
-    with own_folder(name) as (_, temporary_folder):
+    with own_folder() as (_, temporary_folder):
         # `swift test` writes its events into TMPDIR, and what it starts takes the other one.
         code = program(
             direct or whole, log, beat=[glob.escape(events), live, glob.escape(alive)], waits=name != "rules",
@@ -947,7 +951,7 @@ def run_core(choice, has_company=False):
     names = ["--", "--test-threads", "4"] if has_company else []
     if choice and choice.rust is not None:
         names = ["--", "--exact", *[f"{module}::{test}" for _, module, test in choice.rust]]
-    with own_folder("core") as (_, temporary_folder):
+    with own_folder() as (_, temporary_folder):
         code = program(["scripts/core.sh", "--test", *names], log, env=temporary_folder)
     with open(log, errors="replace") as file:
         text = file.read()
@@ -1268,7 +1272,7 @@ def run_engine(tests_map, app, wanted=None):
         elif parts[0] in tests_map.engine["by name"]:
             # The internet takes as long as it takes.
             more += ["--part-limit", "1800"]
-        with own_folder(name) as (folder, temporary_folder):
+        with own_folder() as (folder, temporary_folder):
             # The app ends a part that hangs after five minutes. This is for one that cannot even do that.
             code = program(
                 [*command, *more], log, silence=1900 if "--part-limit" in more else 400, waits=True,
@@ -1407,7 +1411,7 @@ def report(results, quarantine, start):
 def clean_leftovers():
     """Folders of runs that were killed, and what still works in them."""
     for folder in [*glob.glob(f"{SHARED}/run-*"), *glob.glob(os.path.join(temporary(), f"{FOLDERS}*"))]:
-        number = re.search(r"/(?:run|nua-tests)-(\d+)(?:-[^/]*)?$", folder)
+        number = re.search(r"/(?:run-|nua-t)(\d+)(?:-[^/]*)?$", folder)
         if not number:
             continue
         try:

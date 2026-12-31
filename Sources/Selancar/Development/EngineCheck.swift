@@ -59,6 +59,12 @@ final class EngineCheck {
         check("a tab has a page", false, "there was none")
         return page
     }
+    /// The page in view of another window.
+    func page(in store: BrowserStore) -> PageModel {
+        if let page = store.activePage { return page }
+        check("the other window has a page", false, "there was none")
+        return page
+    }
     private let clock = PartClock()
 
     /// Leaves a hidden tab alone until Chromium's own Memory Saver unloads it, which takes two hours:
@@ -166,7 +172,12 @@ final class EngineCheck {
         check("the site icon arrives", await wait { self.page.favicon != nil })
         // Behind a locked screen macOS never answers with a picture.
         if LaunchOptions.has("--without-picture") { return }
-        let image = await page.engine.snapshot()
+        // The engine gives up on one after a quarter of a second, as when several apps start at once.
+        var image: CGImage?
+        _ = await eventually {
+            image = await self.page.engine.snapshot()
+            return image != nil
+        }
         await checkWindowShowsPage("the page is in the window")
         check("a picture of the page can be taken", image != nil, image.map { "\($0.width) x \($0.height)" } ?? "none")
         if let image, let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) {

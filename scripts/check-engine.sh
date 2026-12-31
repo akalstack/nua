@@ -13,9 +13,9 @@ case " $name $* " in *" --parts "* | *" --webkit "* | " language "*) ;; *) exec 
 # The runner gives a folder that it takes away itself, also when this script is killed. mktemp would not use TMPDIR.
 place="${CHECK_FOLDER:-${TMPDIR:-/tmp}}"; place="${place%/}"
 python3 Tools/demo/server.py ${CHECK_PORT:-8126} & server=$!
-profile="$(mktemp -d "$place/profile.XXXXXX")"
+profile="$(mktemp -d "$place/p.XXXXXX")"
 # A home of its own, with a made-up helper program in it for extensions, as apps put theirs there for Chrome.
-home="$(mktemp -d "$place/home.XXXXXX")"
+home="$(mktemp -d "$place/h.XXXXXX")"
 # The app too: its processes all have the folder of their profile in their words. And the failures once more, at the end.
 end() {
   code=$?
