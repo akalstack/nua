@@ -314,6 +314,8 @@ final class DividerView: NSView, ShapesPointer {
     }
     let line = ResizeHandle()
     private var grip: CGFloat = 0
+    /// The pages before the drag, for Escape.
+    private var before: SplitLayout?
     private var watch: PointerWatch?
 
     init(shell: ShellModel) {
@@ -357,13 +359,28 @@ final class DividerView: NSView, ShapesPointer {
 
     override func mouseDown(with event: NSEvent) {
         line.press()
+        before = nil
         if event.clickCount == 2 { return shell.equalize(divider) }
+        before = shell.split
         grip = position(event) - (divider.isVertical ? frame.midX : frame.midY)
     }
 
-    override func mouseDragged(with event: NSEvent) { shell.drag(divider, to: position(event) - grip) }
+    override func mouseDragged(with event: NSEvent) {
+        guard let before else { return }
+        shell.cancelHold = { [weak self] in self?.giveUp(to: before) }
+        shell.drag(divider, to: position(event) - grip)
+    }
+
+    /// Escape: the room they had, and the hand moves nothing until it presses again.
+    private func giveUp(to before: SplitLayout) {
+        self.before = nil
+        shell.cancelHold = nil
+        shell.cancelDrag(to: before)
+        line.release(isOver: false)
+    }
 
     override func mouseUp(with event: NSEvent) {
+        if before != nil { shell.cancelHold = nil }
         shell.finishResizing()
         line.release(isOver: bounds.contains(convert(event.locationInWindow, from: nil)))
     }

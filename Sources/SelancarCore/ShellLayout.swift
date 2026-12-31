@@ -728,16 +728,10 @@ public struct PageSizing: Equatable, Sendable {
         return keepsPlace && size != .zero ? .fit(target) : .resize(target)
     }
 
-    /// A hand moves the edge. The page may be larger than its area for a while, and grows in steps: a page that
-    /// is laid out for every point of the way cannot follow the hand.
-    public mutating func follow(_ target: CGSize) -> Step {
+    /// A hand moves an edge. The page keeps its size until the hand lets go, see `end`: one that is laid out on the way
+    /// shifts to and fro below the hand.
+    public mutating func wait(for target: CGSize) {
         self.target = target
-        guard target.width > size.width || target.height > size.height else { return .keep }
-        let step: CGFloat = 160
-        size = CGSize(
-            width: target.width > size.width ? target.width + step : size.width,
-            height: target.height > size.height ? target.height + step : size.height)
-        return .resize(size)
     }
 
     /// The hand let go, or the movement ended and no other one began.

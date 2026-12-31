@@ -12,6 +12,7 @@
 **Fixed**
 - "Back to safety" on a warning, with no page before it, no longer closes Nua. You get a new tab. Chromium's own new tab page did the same when you typed its address
 - "Relaunch" on a settings page, or among the experiments of Chromium, starts Nua again. It only closed it
+- Dragging the edge of the sidebar or of a panel no longer shifts the page to and fro. The page stands still until you let go, and then takes its new width once
 
 ## 0.1.2
 

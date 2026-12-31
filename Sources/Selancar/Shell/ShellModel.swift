@@ -623,7 +623,9 @@ final class ShellModel {
         let next = width ?? sides.sidebar
         change(sides: { $0.sidebar = next })
         look.setSidebarWidth(next)
-        if width == nil { stage?.finishResizing() } else { stage?.arrange(motion.panelSpring()) }
+        // A step and a double click are a hand that lets go at once.
+        if width != nil { stage?.followHand() }
+        stage?.finishResizing()
     }
 
     /// The window is closing for good, and an AI that only it had with it.

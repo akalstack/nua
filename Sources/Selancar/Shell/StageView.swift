@@ -643,6 +643,8 @@ final class StageView: NSView, ShellStage {
     private func arrange(_ spring: LayerSpring?, isLive: Bool) {
         // It is arranged once, when it comes back.
         guard !isAway else { return }
+        // Whatever else comes while a hand holds an edge, the pages wait for it to let go.
+        let isLive = isLive || (isFollowingHand && spring == nil)
         let old = layout
         layout = shell.layout(in: bounds.size)
         // Only the edge is on its way, and all the rest has its place when that has arrived.
@@ -1169,6 +1171,7 @@ final class StageView: NSView, ShellStage {
     func arrangePages(_ movement: PageHostView.Movement) {
         let old = layout
         layout = shell.layout(in: bounds.size)
+        if case .live = movement { isFollowingHand = true }
         if layout != old { arrangeAddress(from: old, with: movement.spring) }
         pages.arrange(layout, preview: holder.preview, movement)
         showTint()

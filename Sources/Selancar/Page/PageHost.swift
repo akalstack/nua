@@ -40,6 +40,10 @@ final class PageHostView: SurfaceView {
     /// The page that was here before. It stays on top until the new one has drawn, or an empty frame shows between them.
     private var leaving: NSView? { didSet { content.old = leaving } }
     private let cover = SnapshotView()
+    /// Where the page stands in the window while a hand moves an edge, and until it is drawn at its new size.
+    private var heldX: CGFloat?
+    /// How it looked when the hand let go, until it is drawn anew.
+    private let still = StillPage()
     /// The page whose color is not known yet.
     private weak var waitsForColor: PageModel?
     /// Goes up with every new size or page, so late snapshot work can tell that it is outdated.
@@ -62,6 +66,7 @@ final class PageHostView: SurfaceView {
         }
         cover.isHidden = true
         content.addSubview(cover)
+        content.addSubview(still)
         content.addSubview(overlay)
         addSubview(content)
     }
@@ -94,7 +99,7 @@ final class PageHostView: SurfaceView {
         case fit
         /// Something is held, and the pages only show how it would be. They are not laid out for that.
         case preview(LayerSpring?)
-        /// A hand moves an edge.
+        /// A hand moves an edge. The pane follows it, and the page stands still and is not laid out.
         case live
         case none
 
@@ -117,6 +122,9 @@ final class PageHostView: SurfaceView {
         if pane.tab != tab { pane.tab = tab }
         show(model, after: wasSeen)
         isHidden = model == nil || hides
+        // Where the page is in the window, before the pane is where the hand has it.
+        let standsAt = self.frame.minX + content.frame.minX
+        if isNew || offset != 0 { heldX = nil }
         move(to: frame, with: movement.spring)
 
         showsGround = page is OwnTab
@@ -126,13 +134,18 @@ final class PageHostView: SurfaceView {
         fill = isNew && wasSeen ? Theme.surface : (page is OwnTab ? nil : page?.ground).map { ThemeColor($0) } ?? Theme.surface
         switch movement {
         case .preview where !isNew: break
-        case .live where !isNew: apply(sizing.follow(rest))
+        case .live where !isNew && offset == 0:
+            still.clear()
+            heldX = heldX ?? standsAt
+            sizing.wait(for: rest)
         default:
             let keepsPlace = if case .fit = movement { !isNew } else { false }
             apply(sizing.begin(target: rest, keepsPlace: keepsPlace), keepsOld: keepsOld)
+            if !fit.isWaiting { heldX = nil }
         }
-        content.move(to: CGRect(origin: CGPoint(x: offset, y: 0), size: sizing.size), with: movement.spring)
-        overlay.fill(CGRect(origin: .zero, size: rest))
+        let x = heldX.map { $0 - frame.minX } ?? offset
+        content.move(to: CGRect(origin: CGPoint(x: x, y: 0), size: sizing.size), with: movement.spring)
+        overlay.fill(CGRect(origin: .zero, size: heldX == nil ? rest : sizing.size))
         if !fit.isWaiting { settled = frame } else if keepsOld { look(as: settled) }
         if fit.isWaiting, isUncovered, drawnAt == nil, frame.width > settled.width { drawnAt = settled.minX }
         stayInPlace()
@@ -228,8 +241,13 @@ final class PageHostView: SurfaceView {
 
     /// The movement is over.
     func rest() {
+        let wasHeld = heldX != nil
         apply(sizing.end())
-        content.fill(CGRect(origin: content.frame.origin, size: sizing.size))
+        if !fit.isWaiting { heldX = nil }
+        // A page that stood still goes to its pane with its new size, or now when it needs none.
+        let x = wasHeld && heldX == nil ? 0 : content.frame.minX
+        content.fill(CGRect(origin: CGPoint(x: x, y: 0), size: sizing.size))
+        overlay.fill(CGRect(origin: .zero, size: sizing.size))
     }
 
     /// Its page is in the hand. It is still here, but not seen.
@@ -323,23 +341,55 @@ final class PageHostView: SurfaceView {
                 fit.stop()
                 return setPageSize(size)
             }
-            fit.change(page, to: size, keepsOld: keepsOld)
+            fit.change(page, to: size, keepsOld: keepsOld, holds: heldX != nil)
         }
     }
     private lazy var fit = {
         let fit = PageFit(in: content) { [weak self] page, size, before in
             guard let self, self.page === page else { return }
-            if let before, let tab = pane.tab { (superview as? PagesView)?.oldPicture(before, tab) }
             letGo()
             settled = frame
+            if let heldX {
+                // In one step: the pane has its picture, and behind it the page goes where it belongs and is laid out.
+                if let before { showStill(before, at: heldX - frame.minX, until: size) }
+                self.heldX = nil
+                content.fill(CGRect(origin: .zero, size: content.frame.size))
+            } else if let before, let tab = pane.tab {
+                (superview as? PagesView)?.oldPicture(before, tab)
+            }
             setPageSize(size)
         }
         fit.didEnd = { [weak self] in
+            self?.still.clear()
             self?.drawnAt = nil
             self?.stayInPlace()
         }
         return fit
     }()
+
+    /// How long a page may take to draw its new size before it is shown as it is.
+    private static let stillPatience = Duration.milliseconds(500)
+
+    /// - Parameters:
+    ///   - x: Where the page stood, from the left of the pane.
+    ///   - size: What the page gets now.
+    private func showStill(_ picture: CGImage, at x: CGFloat, until size: CGSize) {
+        guard let page else { return }
+        let place = page.contentPlace
+        // Developer tools beside the page stay as they are and in view.
+        let hasTools = place.size != page.view.bounds.size
+        let left = hasTools ? max(0, x + place.minX) : 0
+        let right = hasTools ? x + place.maxX : max(x + place.maxX, size.width)
+        let bottom = hasTools ? place.maxY : max(place.maxY, size.height)
+        still.fill = fill
+        still.fill(CGRect(x: left, y: 0, width: right - left, height: bottom))
+        still.show(picture, in: CGRect(origin: CGPoint(x: x + place.minX - left, y: place.minY), size: place.size))
+        let generation = generation
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.stillPatience)
+            if let self, generation == self.generation { still.clear() }
+        }
+    }
 
     var placeInView: PagesView.Place? {
         guard !isHidden, !isHeld, let tab = pane.tab, let page else { return nil }
@@ -373,6 +423,35 @@ final class PageHostView: SurfaceView {
         guard let view = page?.view, view.frame.size != size, size.width > 0, size.height > 0 else { return }
         view.setFrameSize(size)
         Self.layoutCount += 1
+    }
+}
+
+/// A page as it was, on the color of the page. Clicks are for the page below.
+final class StillPage: SurfaceView {
+    private let picture = NSView()
+
+    init() {
+        super.init(fill: Theme.surface)
+        picture.wantsLayer = true
+        picture.layer?.contentsGravity = .resize
+        addSubview(picture)
+        isHidden = true
+    }
+
+    required init?(coder: NSCoder) { fatalError("Not used") }
+
+    override var isFlipped: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    func show(_ image: CGImage, in frame: CGRect) {
+        picture.frame = frame
+        picture.layer?.contents = image
+        isHidden = false
+    }
+
+    func clear() {
+        isHidden = true
+        picture.layer?.contents = nil
     }
 }
 
