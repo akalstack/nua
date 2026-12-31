@@ -692,6 +692,15 @@ final class BrowserStore {
         }
     }
 
+    /// The page goes, and the tab is as Cmd+T makes one.
+    private func becomeNewTab(_ id: TabID) {
+        guard let model = models[id] else { return }
+        closeReader(id)
+        removePage(of: id)
+        model.place = .newTab
+        if isInView(id) { didChangeView() }
+    }
+
     func removePage(of id: TabID) {
         guard let model = models[id], let page = model.page else { return }
         model.page = nil
@@ -1327,6 +1336,11 @@ final class BrowserStore {
             }
             let hadFailed = page.trouble != nil, wasHanging = page.isHanging
             page.refresh()
+            // Such as after "Back to safety" with no page before it, a typed address, or an extension.
+            if page.url?.isEngineNewTab == true, peek?.id != id, !needsPage(id), tabs[id]?.isPinned == false {
+                becomeNewTab(id)
+                continue
+            }
             if wasHanging != page.isHanging { didHang() }
             if space.quickLinks.isWaiting, !page.isLoading, page.failure == nil { finished(id, page) }
             if page.wantsProtection || page.url.map({ space.playback?.hasWord(about: $0) == true }) == true { playbackChanged() }

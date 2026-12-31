@@ -52,7 +52,10 @@ constexpr std::string_view kOff =
     // The window of macOS for sharing cannot leave out private windows, and knows no tabs.
     "UseSCContentSharingPicker,"
     // A window of Chromium's own over the tab, which has no place here, instead of the page that says it is not encrypted.
-    "HttpsFirstDialogUi";
+    "HttpsFirstDialogUi,"
+    // The line at the foot of Chromium's new tab page. Only Chrome's own windows have what it takes, and the page ended the
+    // app where that was not there, such as after "Back to safety" on a warning with no page before it.
+    "NtpFooter";
 
 // Chromium only reads the last switch of a name, so what a developer gives has to go into ours.
 std::string TakeSwitch(std::string_view name, std::string_view ours, std::vector<const char*>& arguments) {

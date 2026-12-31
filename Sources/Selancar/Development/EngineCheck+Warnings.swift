@@ -1,3 +1,4 @@
+import SelancarCore
 import SelancarEngine
 import SwiftUI
 
@@ -42,7 +43,101 @@ extension EngineCheck {
         check(
             "the person can go past it", await wait { self.page.failure == nil && self.page.title == "Locked reef" }, page.title)
         await show("page/1")
+        await backToSafetyInTab(locked)
         await backToSafety(locked)
+    }
+
+    /// With no page before the warning, Chromium's button leads to Chromium's new tab page. In a tab of Nua that ended the
+    /// app, and now the tab is a new one of Nua's. Nua's own view lies over the warning there, so a script presses the button.
+    private func backToSafetyInTab(_ locked: URL) async {
+        guard let folder = LaunchOptions.value(after: "--user-data-dir") else {
+            return skip("Back to safety in a tab", "no --user-data-dir")
+        }
+        var address = URLComponents(url: locked, resolvingAgainstBaseURL: false)!
+        address.host = "dune.example"
+        let before = store.activeID
+        store.open(address.url!, from: .keyboard)
+        _ = await wait(15) { self.page.failure?.warning != nil && !self.page.isLoading }
+        let tab = store.activeID
+        guard let line = await ToolsLine(folder: URL(filePath: folder), page: address.url!.absoluteString) else {
+            return check("the warning in a tab can be reached", false, page.title)
+        }
+        _ = await line.value("setTimeout(() => document.getElementById('primary-button').click()); ''", asPerson: true)
+        line.close()
+        check(
+            "Back to safety in a tab leads to Nua's new tab", await wait(15) { self.isNewTab(tab) }, store.activePage?.title ?? ""
+        )
+        // Chromium's page asked for its parts a moment after it showed, and that was the end of the app.
+        await pause(3)
+        for address in ["chrome://newtab/", "chrome://new-tab-page/"] {
+            store.open(URL(string: address)!, from: .keyboard)
+            let made = store.activeID
+            check("\(address) as typed is Nua's new tab", await wait(15) { self.isNewTab(made) }, store.activePage?.title ?? "")
+            await pause(3)
+            if let made, made != tab { shell.closeTabs([made], from: .keyboard) }
+        }
+        if let tab, tab != before { shell.closeTabs([tab], from: .keyboard) }
+        if let before { store.activatePane(before) }
+        await otherWaysToChromiumsNewTab(folder)
+        await show("page/1")
+    }
+
+    private func isNewTab(_ id: TabID?, in other: BrowserStore? = nil) -> Bool {
+        let store = other ?? store
+        guard let id, store.activeID == id else { return false }
+        return store.activePage == nil && store.tabs.tabs.first { $0.id == id }?.url == nil
+    }
+
+    /// A tab that woke, one with history, a private window and an extension.
+    private func otherWaysToChromiumsNewTab(_ folder: String) async {
+        let address = URL(string: "chrome://newtab/")!
+        await show("page/1")
+        let empty = store.openNewTab(from: .keyboard)
+        store.load(address, in: empty)
+        check("a restored tab at that address is Nua's new tab", await wait(15) { self.isNewTab(empty) })
+        await pause(2)
+        shell.closeTabs([empty], from: .keyboard)
+
+        store.open(pages.appending(path: "page/2"), from: .keyboard)
+        _ = await wait { self.page.title == "Reef map" }
+        let second = store.activeID
+        page.engine.load(address)
+        check("a page that goes there is Nua's new tab", await wait(15) { self.isNewTab(second) })
+        await pause(2)
+        if let second { shell.closeTabs([second], from: .keyboard) }
+        if let other = shell.windows?.openPrivate(from: shell.space) {
+            other.shell.store.open(address, from: .keyboard)
+            let made = other.shell.store.activeID
+            check("in a private window it is Nua's new tab", await wait(15) { self.isNewTab(made, in: other.shell.store) })
+            await pause(2)
+            other.window.close()
+            window.makeKeyAndOrderFront(nil)
+        }
+
+        await show("page/1")
+        guard let path = LaunchOptions.value(after: "--tab-extension"), let engine = store.space.engine.extensions else {
+            return skip("an extension opens a tab", "no --tab-extension")
+        }
+        let known = Set(shell.extensions.buttons.map(\.id))
+        _ = await engine.loadExtension(at: URL(filePath: path))
+        await pause(2)
+        if let line = await ToolsLine(folder: URL(filePath: folder), page: "/background.js") {
+            let tabs = Set(store.tabs.tabs.map(\.id))
+            _ = await line.value("chrome.tabs.create({}); ''")
+            line.close()
+            _ = await wait(15) { self.store.tabs.tabs.contains { !tabs.contains($0.id) } }
+            let made = store.tabs.tabs.map(\.id).first { !tabs.contains($0) }
+            check(
+                "a tab an extension opens is Nua's new tab", await wait(15) { self.isNewTab(made) }, store.activePage?.title ?? ""
+            )
+            await pause(2)
+            if let made { shell.closeTabs([made], from: .keyboard) }
+        } else {
+            check("an extension opens a tab", false, "its script cannot be reached")
+        }
+        _ = await wait { self.shell.extensions.buttons.contains { !known.contains($0.id) } }
+        for button in shell.extensions.buttons where !known.contains(button.id) { engine.removeExtension(button.id) }
+        await show("page/1")
     }
 
     /// Chromium draws its own windows for pop-ups, and there its warning page and its buttons are what the person sees.

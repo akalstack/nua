@@ -10,6 +10,7 @@
 - If you load Nua yourself and still have the old one, it offers to keep only the new one
 
 **Fixed**
+- "Back to safety" on a warning, with no page before it, no longer closes Nua. You get a new tab. Chromium's own new tab page did the same when you typed its address
 - "Relaunch" on a settings page, or among the experiments of Chromium, starts Nua again. It only closed it
 - Testing a proxy that wants a password, or a page icon through one, no longer opens a message of macOS that sends you to System Settings. Nua says itself whether the password is missing or wrong
 
