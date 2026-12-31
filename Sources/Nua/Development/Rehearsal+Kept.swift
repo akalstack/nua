@@ -15,20 +15,29 @@ extension Rehearsal {
         let store = shell.store, space = shell.space
         tell("tab", store.tabs.tabs.map { "\($0.isPinned ? "pinned" : "open") \($0.title) \($0.url?.absoluteString ?? "-")" })
         tell("group", store.tabs.groups.map { "\($0.name) \($0.color) \($0.id.number)" })
-        tell("bookmark", space.library.bookmarks.found.map { "\($0.folder)/\($0.bookmark.title) \($0.bookmark.url?.absoluteString ?? "-")" })
+        tell(
+            "bookmark",
+            space.library.bookmarks.found.map { "\($0.folder)/\($0.bookmark.title) \($0.bookmark.url?.absoluteString ?? "-")" })
         tell("visit", await space.library.history.pages(limit: 500).map { "\($0.title) \($0.url.absoluteString)" }.sorted())
         tell("look", [text(space.look.look), "\(shell.look.appearance)"] + space.look.saved.map { "\($0.id) \($0.name)" })
         tell("search", [text(space.search.choice)])
         tell("quick link", space.quickLinks.book.links.map(text))
         tell("macro", space.macros.all.map { "\(space.macros.choices.isOn($0.id) ? "on" : "off") \(text($0))" })
         tell("routine", shell.profile.routines?.all.map { "\($0.routine.id) \($0.routine.plan)" } ?? [])
-        tell("chat", (shell.chats?.recentIDs ?? []).compactMap { shell.chats?.models[$0] }.map { "\($0.id) \($0.title) \($0.entries.count)" })
+        tell(
+            "chat",
+            (shell.chats?.recentIDs ?? []).compactMap { shell.chats?.models[$0] }.map {
+                "\($0.id) \($0.title) \($0.entries.count)"
+            })
         tell("skill", shell.skills?.all.map(\.name).sorted() ?? [])
         await space.extensions.refresh()
         tell("extension", space.extensions.list.map { "\($0.name) \($0.id) \($0.version) \($0.isOn ? "on" : "off")" })
-        await space.passwords.refresh()
+        // Only what is made up lies there. Nobody is asked for a finger.
+        if LaunchOptions.usesPretendKeychain {
+            space.passwords.identify = { true }
+            await space.passwords.unlock()
+        }
         for login in space.passwords.logins.saved {
-            // Only what is made up may be here, see `LaunchOptions.usesPretendKeychain`.
             let isReadable = await space.passwords.password(of: login)?.value.hasSuffix("-made-up-secret") ?? false
             tell("password", ["\(login.site) \(login.username) \(isReadable ? "readable" : "NOT READABLE")"])
         }
