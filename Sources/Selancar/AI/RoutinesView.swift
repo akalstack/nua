@@ -351,7 +351,7 @@ private struct RunRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 10).padding(.vertical, 8)
             .background(
-                Rounded(8).fill(isHovering && run.chat != nil ? Theme.hover : .clear)
+                Rounded(Theme.buttonRadius).fill(isHovering && run.chat != nil ? Theme.hover : .clear)
             )
             .contentShape(.rect)
         }

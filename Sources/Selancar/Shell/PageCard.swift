@@ -71,6 +71,6 @@ struct PageCardSign: View {
     var body: some View {
         Sign(symbol).font(.system(size: 16, weight: .medium)).foregroundStyle(Theme.accent)
             .frame(width: PageCardSize.icon, height: PageCardSize.icon)
-            .background(Rounded(10).fill(Theme.accent.opacity(0.13)))
+            .background(Rounded(Theme.buttonRadius).fill(Theme.accent.opacity(0.13)))
     }
 }

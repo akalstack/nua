@@ -185,7 +185,7 @@ struct ChartView: View {
                 }
             }
             .padding(.horizontal, 9).padding(.vertical, 7)
-            .background(FloatingPanel(shape: Rounded(9)))
+            .background(FloatingPanel(shape: Rounded(Theme.buttonRadius)))
             .allowsHitTesting(false).accessibilityHidden(true)
         }
     }

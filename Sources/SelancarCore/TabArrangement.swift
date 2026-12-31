@@ -184,14 +184,12 @@ public struct VerticalTabArrangement: TabArrangement, Equatable {
     /// Between two tiles.
     public var tileGap: CGFloat = 4
     public var sectionGap: CGFloat = 10
-    /// Without pinned tabs, an empty tile shows where they go.
-    public var showsEmptyTile = false
     /// Of the quiet line over the tabs.
-    public static let headingHeight: CGFloat = 26
-    /// Around the rows of a group, inside its field.
+    public static let headingHeight: CGFloat = 22
+    /// Around the rows of a group, beside its line.
     public static let groupPadding: CGFloat = 4
     /// Its tabs begin a little further in than its name.
-    public static let groupInset: CGFloat = 12
+    public static let groupInset: CGFloat = 24
 
     public init(width: CGFloat, size: TabSize = .comfortable) {
         self.width = width
@@ -209,11 +207,8 @@ public struct VerticalTabArrangement: TabArrangement, Equatable {
             width: tileWidth, height: tileHeight)
     }
 
-    /// How many tiles take room when there are so many pinned tabs.
-    private func tiles(_ pinned: Int) -> Int { pinned == 0 && showsEmptyTile ? 1 : pinned }
-
     private func rowsTop(_ outline: TabOutline) -> CGFloat {
-        let count = tiles(outline.pinned.count)
+        let count = outline.pinned.count
         return count == 0 ? 0 : tile(count - 1).maxY + sectionGap
     }
 
@@ -238,7 +233,6 @@ public struct VerticalTabArrangement: TabArrangement, Equatable {
             let isFirst = outline.pinned.allSatisfy { $0.tabs.contains(where: held.contains) }
             return PinPlace(tile: tile(index), takes: true, hint: isFirst ? hint(after: outline.pinned.count - 1) : nil)
         }
-        if outline.pinned.isEmpty, showsEmptyTile { return PinPlace(tile: tile(0), hint: held.isEmpty ? hint(after: 0) : nil) }
         return held.isEmpty ? nil : nextTile(outline).map { PinPlace(tile: $0) }
     }
 
@@ -305,9 +299,10 @@ public struct VerticalTabArrangement: TabArrangement, Equatable {
     }
 
     public func slot(for frame: CGRect, in outline: TabOutline, current: TabSlot?, isGroup: Bool) -> TabSlot {
-        // With pinned tabs or the empty tile, the section gap is the border. Without any, pull a tab above the first row.
-        let count = outline.pinned.count, tiles = tiles(count + (current?.isPinned == true ? 1 : 0))
-        let border = tiles == 0 ? 0 : tile(tiles - 1).maxY + sectionGap / 2
+        // With pinned tabs the section gap is the border. Without any, pull a tab into the space above the first row.
+        let count = outline.pinned.count, tiles = count + (current?.isPinned == true ? 1 : 0)
+        let space = outline.rowIDs.contains(.heading) ? Self.headingHeight / 2 : 0
+        let border = tiles == 0 ? space : tile(tiles - 1).maxY + sectionGap / 2
         if frame.midY < border, !isGroup {
             let column = Int((frame.midX / (tileWidth + tileGap)).rounded(.down))
             let line = Int((frame.midY / (tileHeight + tileGap)).rounded(.down))

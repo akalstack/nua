@@ -9,6 +9,13 @@
 - AI apps you connected go on working. New connections are called "nua" in their settings
 - If you load Nua yourself and still have the old one, it offers to keep only the new one
 
+**A calmer look**
+- Settings, the first setup and small windows have white cards with fine lines, and longer explanations open from a small "i"
+- The sidebar is quieter: a group is held together by one thin line, and the word "Tabs" with Clear comes up when you point at it
+- There is no empty box for pinned tabs any more. Pull a tab above the first row to pin it, or use its menu
+- The shortcuts of a new tab are simple symbols, and the glow below the input is softer
+- While AI works, the panel says what it does in one row, and nothing lies below its words
+
 ## 0.1.2
 
 **Fixed**

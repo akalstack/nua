@@ -116,7 +116,7 @@ struct RequestCard: View {
         }
     }
 
-    private static let radius: CGFloat = 14
+    private static let radius = Theme.sheetRadius
     /// The few distances every card has: inside its edge, between two parts, above its buttons, and between a heading and
     /// its line.
     static let inset: CGFloat = 16, part: CGFloat = 12, foot: CGFloat = 16, line: CGFloat = 4
@@ -130,7 +130,7 @@ struct RequestCard: View {
                 // No set of a theme changes this one.
                 Image(systemName: "checkmark.shield.fill").font(.system(size: 15, weight: .medium))
                     .foregroundStyle(isOpen ? Theme.onAccent : Theme.accent).frame(width: 30, height: 30)
-                    .background(Rounded(8).fill(isOpen ? Theme.accent : Theme.accent.opacity(0.13)))
+                    .background(Rounded(Theme.buttonRadius).fill(isOpen ? Theme.accent : Theme.accent.opacity(0.13)))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Self.line) {
                     Text(heading).words(12, .semibold).foregroundStyle(Theme.accent).accessibilityHidden(true)
@@ -158,7 +158,7 @@ struct RequestCard: View {
             let shape = Rounded(Self.radius)
             if isOpen {
                 FloatingPanel(shape: shape)
-                shape.strokeBorder(Theme.accent.opacity(DisplayNeeds.shared.increasesContrast ? 1 : 0.45))
+                shape.strokeBorder(DisplayNeeds.shared.increasesContrast ? Theme.accent : Theme.hairline)
             } else {
                 shape.fill(Theme.field)
             }
@@ -353,7 +353,7 @@ private struct AskCard: View {
         }
         .padding(RequestCard.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Rounded(14).fill(Theme.field))
+        .background(Rounded(Theme.cardRadius).fill(Theme.field))
         .disabled(isSent)
     }
 
@@ -367,7 +367,7 @@ private struct AskCard: View {
             .accessibilityLabel(say("Your answer"))
             .padding(.horizontal, 12).padding(.vertical, 9)
             .background(
-                Rounded(8).fill(Theme.highlight)
+                Rounded(Theme.buttonRadius).fill(Theme.highlight)
             )
             .modifier(Placed(name: "", places: $places))
             if many || !own.trimmed.isEmpty {
@@ -398,7 +398,7 @@ private struct AskCard: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 9)
             .background(
-                Rounded(8).fill(
+                Rounded(Theme.buttonRadius).fill(
                     isChosen ? Theme.bubble : isHovering == title ? Theme.hover : Theme.highlight)
             )
             .contentShape(Rectangle())
@@ -497,7 +497,7 @@ private struct PrivateContent: View {
             PromptField(say("Private"), text: $text, prompt: say("Only the page gets it"), isSecret: true, inset: 10)
                 .textFieldStyle(.plain).words(13).foregroundStyle(Theme.ink).onSubmit(fill)
                 .padding(.horizontal, 10).frame(height: 32)
-                .background(Rounded(8).fill(Theme.input).strokeBorder(Theme.hairline))
+                .background(Rounded(Theme.buttonRadius).fill(Theme.input).strokeBorder(Theme.hairline))
                 .accessibilityLabel(say("Private: \(field.label)"))
         }
         CardNote(text: problem ?? say("AI does not see it, and Nua does not keep it."), isWarning: problem != nil)
@@ -611,7 +611,7 @@ private struct ConnectorContent: View {
             PromptField(ask.title, text: $key, prompt: ask.prompt, isSecret: true, inset: 10)
                 .textFieldStyle(.plain).words(13).foregroundStyle(Theme.ink).onSubmit(setUp).accessibilityLabel(ask.title)
                 .padding(.horizontal, 10).frame(height: 32)
-                .background(Rounded(8).fill(Theme.input).strokeBorder(Theme.hairline))
+                .background(Rounded(Theme.buttonRadius).fill(Theme.input).strokeBorder(Theme.hairline))
             if ask.ways.isEmpty { CardNote(text: KeyWords.general) } else { KeyHelpLines(ask: ask, open: actions.openPage) }
         }
         CardNote(
@@ -704,7 +704,7 @@ private struct Uncovered: ViewModifier, Animatable {
         content.mask(alignment: .top) {
             GeometryReader { area in
                 // Its shadow is around it.
-                Rounded(14).padding(.horizontal, -24).padding(.top, -24)
+                Rounded(Theme.cardRadius).padding(.horizontal, -24).padding(.top, -24)
                     .frame(height: 24 + (area.size.height + 24) * max(0, part))
             }
         }

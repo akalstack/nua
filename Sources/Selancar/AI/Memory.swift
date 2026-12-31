@@ -152,14 +152,13 @@ struct MemorySettings: View {
             }
             if let problem = memory.problem, !isOpen { Text(problem).words(12).foregroundStyle(Theme.warning) }
         } header: {
-            Text(say("Notes"))
-        } footer: {
-            Text(
-                say(
-                    "AI finds and reads what fits your question. Notes it reads go to the AI of that chat, and with a local model they stay on this Mac. Nothing is ever deleted or moved."
-                )
+            SettingsHeading(
+                say("Notes"),
+                about:
+                    say(
+                        "AI finds and reads what fits your question. Notes it reads go to the AI of that chat, and with a local model they stay on this Mac. Nothing is ever deleted or moved."
+                    )
             )
-            .modifier(SettingsFooter())
         }
         .task { await memory.look() }
     }
@@ -226,7 +225,7 @@ struct MemoryPage: View {
                 Button(say("Cancel")) { edited = nil }
                 Button(say("Save"), action: save).disabled(words.trimmed.isEmpty)
             }
-            .padding(8).background(Rounded(8).fill(Theme.field))
+            .padding(8).background(Rounded(Theme.buttonRadius).fill(Theme.field))
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(text).words(13).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)

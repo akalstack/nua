@@ -40,6 +40,10 @@ enum Theme {
     static let serviceTile = fixed(0xFFFFFF, 0x20242D)
     /// The input lies on the page color and has to stand out from it.
     static let input = ThemeColor(.lifted(.input, 0.02))
+    /// Rows that belong together lie on it, with a hairline around them and between them.
+    static let card = input
+    /// Below such cards, a breath darker than the page in the light. In the dark the cards are lighter already.
+    static let cardGround = ThemeColor(ThemeColor.Source.cardGround)
     /// Behind the active tab.
     static let highlight = ThemeColor(.raised)
     /// Behind tabs that are selected together.
@@ -160,8 +164,10 @@ enum Theme {
     static let inputRadius = Corner.radius(around: sendButton.size, gap: sendButton.gap)
     /// The command window, and the input without AI.
     static let lineRadius = Corner.radius(around: lineButton.size, gap: lineButton.gap)
-    /// Rows that belong together, on a sheet.
+    /// Rows that belong together, on a sheet, and every other box in it.
     static let cardRadius: CGFloat = 12
+    /// A mark, a tag, a word that can be pressed: what is not as high as a button.
+    static let smallRadius: CGFloat = 6
 
     /// The font of the logo, for the titles of setup. All other text is in the system's font.
     private static func titleFont(_ size: CGFloat) -> Font {

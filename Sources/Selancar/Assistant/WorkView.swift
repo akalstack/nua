@@ -220,7 +220,7 @@ private struct FoldButton<Content: View>: View {
             .frame(height: 24)
             .contentShape(Rectangle())
             .background {
-                Rounded(7).fill(isHovering ? Theme.hover : .clear)
+                Rounded(Theme.smallRadius).fill(isHovering ? Theme.hover : .clear)
                     .padding(.horizontal, -6)
             }
         }
@@ -342,7 +342,7 @@ private struct StepRow: View, Equatable {
                     .opacity(isHovering || isOpen ? 1 : 0)
             }
             .padding(.horizontal, 8).frame(height: 28)
-            .background(Rounded(7).fill(isHovering ? Theme.hover : .clear))
+            .background(Rounded(Theme.smallRadius).fill(isHovering ? Theme.hover : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.985))
@@ -381,8 +381,8 @@ private struct StepDetail: View {
             if let picture {
                 Image(nsImage: picture).resizable().aspectRatio(contentMode: .fill)
                     .frame(width: 200, height: 124, alignment: .top)
-                    .clipShape(Rounded(8))
-                    .overlay(Rounded(8).strokeBorder(Theme.hairline))
+                    .clipShape(Rounded(Theme.buttonRadius))
+                    .overlay(Rounded(Theme.buttonRadius).strokeBorder(Theme.hairline))
                     .accessibilityLabel(say("The page at that moment"))
             } else if step.page == nil {
                 Text(step.startedAt.formatted(date: .omitted, time: .shortened)).words(12).foregroundStyle(
@@ -454,9 +454,11 @@ struct ChoiceButton: View {
             Group { if let isCopied { CopyWords(title: title, isCopied: isCopied) } else { Text(title) } }.words(13, .medium)
                 .foregroundStyle(isMain ? Theme.onAccent : Theme.ink)
                 .lineLimit(1).padding(.horizontal, 12).frame(maxWidth: isInFoot ? .infinity : nil).frame(height: 32)
-                .background(Rounded(8).fill(isMain ? Theme.accent : isHovering ? Theme.hover : Theme.field))
+                .background(Rounded(Theme.buttonRadius).fill(isMain ? Theme.accent : isHovering ? Theme.hover : Theme.field))
                 .overlay {
-                    if !isMain, DisplayNeeds.shared.increasesContrast { Rounded(8).strokeBorder(Theme.strongEdge) }
+                    if !isMain, DisplayNeeds.shared.increasesContrast {
+                        Rounded(Theme.buttonRadius).strokeBorder(Theme.strongEdge)
+                    }
                 }
                 .contentShape(Rectangle())
         }
@@ -472,7 +474,7 @@ struct ActionRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             Sign(symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.accent)
-                .frame(width: 28, height: 28).background(Rounded(8).fill(Theme.accent.opacity(0.13)))
+                .frame(width: 28, height: 28).background(Rounded(Theme.buttonRadius).fill(Theme.accent.opacity(0.13)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(action.title).words(14, .medium).foregroundStyle(Theme.ink)
                 if !action.detail.isEmpty { Text(action.detail).words(12).foregroundStyle(Theme.quiet) }

@@ -345,10 +345,10 @@ private struct TaskField: View {
                 }
         }
         .padding(.horizontal, 10).frame(height: 30)
-        .background(Rounded(8).fill(Theme.field))
+        .background(Rounded(Theme.buttonRadius).fill(Theme.field))
         .overlay {
             if DisplayNeeds.shared.increasesContrast {
-                Rounded(8).strokeBorder(Theme.strongEdge)
+                Rounded(Theme.buttonRadius).strokeBorder(Theme.strongEdge)
             }
         }
     }

@@ -384,7 +384,7 @@ struct PictureRest: Equatable {
     }
 }
 
-/// Only the ground changes below the pointer, and the picture moves once inside its place. The word stands still.
+/// Only the ground changes below the pointer, and the symbol moves once inside its tile. The word stands still.
 private struct StartShortcutButton: View {
     let shortcut: StartShortcut
     let title: String
@@ -463,7 +463,7 @@ struct StartShortcutLabel: View {
         VStack(spacing: 6) {
             StartShortcutPicture(shortcut: shortcut, service: service, side: size.picture, isLit: isLit, isStill: isStill)
             if size != .plain {
-                let word = Text(title).words(size == .usual ? 12.5 : 12, .medium).foregroundStyle(Theme.ink).lineLimit(1)
+                let word = Text(title).words(12).foregroundStyle(Theme.quiet).lineLimit(1)
                 // A name somebody gave can be of any length. Ours are short.
                 if shortcut.isOwn { word.frame(width: size.width - 12) } else { word.fixedSize() }
             }

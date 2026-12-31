@@ -30,8 +30,10 @@ struct BesideOffer: View {
                     }
                 }
                 .padding(.horizontal, 12).padding(.vertical, 7)
-                .background(Rounded(8).fill(isHovering ? Theme.hover : Theme.field))
-                .overlay { if DisplayNeeds.shared.increasesContrast { Rounded(8).strokeBorder(Theme.strongEdge) } }
+                .background(Rounded(Theme.buttonRadius).fill(isHovering ? Theme.hover : Theme.field))
+                .overlay {
+                    if DisplayNeeds.shared.increasesContrast { Rounded(Theme.buttonRadius).strokeBorder(Theme.strongEdge) }
+                }
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle(scale: 0.98))

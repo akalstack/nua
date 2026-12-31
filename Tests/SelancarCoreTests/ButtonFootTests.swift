@@ -35,4 +35,10 @@ struct ButtonFootTests {
             where row.count < 4 { #expect(row.map(\.width).reduce(0, +) + 8 * CGFloat(row.count - 1) == room) }
         }
     }
+
+    @Test func `three answers are equally wide where all of them fit beside each other`() {
+        let places = ButtonFoot.places([90, 70, 60], main: 0, in: 316)
+        #expect(places.map(\.width) == [100, 100, 100] && places.map(\.x) == [0, 108, 216])
+        #expect(Set(places.map(\.row)) == [0])
+    }
 }

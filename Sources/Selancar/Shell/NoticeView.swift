@@ -232,7 +232,7 @@ struct SuggestionCard: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .environment(\.isOnCard, true)
+        .environment(\.isOnField, true)
         .background(Rounded(Theme.cardRadius).fill(Theme.field))
         .background(Rounded(Theme.cardRadius).fill(Theme.panel))
         .accessibilityElement(children: .contain)

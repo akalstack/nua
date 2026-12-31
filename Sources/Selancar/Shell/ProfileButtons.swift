@@ -35,7 +35,7 @@ struct ProfileFace: View {
     let waits: Bool
 
     var body: some View {
-        let color = Theme.group(profile.color), shape = Rounded(7)
+        let color = Theme.group(profile.color), shape = Rounded(Theme.smallRadius)
         Text(profile.letter).words(13, .semibold)
             .foregroundStyle(isHere ? Theme.onAccent : isHovering ? color : Theme.quiet)
             .frame(width: Self.size, height: Self.size)

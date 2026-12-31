@@ -184,6 +184,13 @@ enum Rehearsal {
         case "scroll":
             MotionBench.scroll(
                 Int32(numbers.first ?? 0), at: CGPoint(x: numbers.count > 2 ? numbers[1] : 700, y: 400), in: window)
+        // Pictures for the website have two pixels for every point, whatever screen is attached beside the sharp one.
+        case "sharp":
+            guard let screen = NSScreen.screens.first(where: { $0.backingScaleFactor >= 2 }) else {
+                print("No sharp screen")
+                break
+            }
+            window.setFrameOrigin(CGPoint(x: screen.visibleFrame.minX, y: screen.visibleFrame.minY))
         case "size" where numbers.count == 2:
             window.setContentSize(CGSize(width: numbers[0], height: numbers[1]))
             window.center()

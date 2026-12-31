@@ -14,8 +14,6 @@ extension EngineCheck {
         defer { shell.look.set(TabLayout.vertical) }
         for layout in [TabLayout.vertical, .horizontal] {
             shell.look.set(layout)
-            // The empty tile is only there until something was pinned once, which a part before this one may have done.
-            shell.look.forgetPins()
             let name = layout == .vertical ? "in the sidebar" : "on top"
             let ids = (0..<4).map { store.open(pages.appending(path: "page/\($0)"), activate: false, from: .keyboard) }
             await pause(1.2)
@@ -79,17 +77,21 @@ extension EngineCheck {
         }
     }
 
-    /// Over the tile it is pinned when it is let go, wherever in that row. Somewhere else it is not.
+    /// Pulled above the first row it is pinned when it is let go. Somewhere else it is not.
     private func pin(_ id: TabID, from start: CGRect, other: CGRect) async {
         guard let stage = shell.stage as? StageView, let list = TabArea.arrangement(for: shell) as? VerticalTabArrangement,
-            let tile = list.pinPlace(store.outline, held: [])?.tile.offsetBy(dx: stage.tabs.frame.minX, dy: stage.tabs.frame.minY)
-        else { return check("an empty tile shows where a tab is pinned", false) }
-        for place in [CGPoint(x: other.maxX - 30, y: tile.midY), CGPoint(x: other.midX, y: other.midY)] {
-            let isOver = place.y == tile.midY
+            store.tabs.pinned.isEmpty
+        else { return check("no tab is pinned yet", false) }
+        // Into the space above the first row, and over a row.
+        let above = stage.tabs.frame.minY + 2
+        for place in [CGPoint(x: other.maxX - 30, y: above), CGPoint(x: other.midX, y: other.midY)] {
+            let isOver = place.y == above
             await drag(from: CGPoint(x: start.midX, y: start.midY), to: place, lets: false) {}
             await pause(0.6)
             let now = list.pinPlace(store.outline, held: [id])
-            check(isOver ? "a tab over the row of the tile goes there" : "a tab over the list does not", now?.takes == isOver)
+            check(
+                isOver ? "a tab pulled above the first row gets a tile there" : "a tab over the list does not",
+                (now?.takes == true) == isOver)
             MotionBench.mouse(.leftMouseUp, place, in: window)
             await pause(0.6)
             check("and letting go \(isOver ? "pins it" : "does not pin it")", store.tabs[id]?.isPinned == isOver)

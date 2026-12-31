@@ -23,7 +23,8 @@ struct AISettingsView: View {
         }
         // The one place where AI is still named when it is off: here it can be turned on again.
         Section {
-            AISwitches(ai: shell.ai, explains: true)
+            AISwitches(ai: shell.ai)
+            if shell.ai.isOn(.browsing) { WhatActsMean() }
         } footer: {
             Text(say("On means ready, not running. AI starts with the first question.")).modifier(SettingsFooter())
         }
@@ -46,6 +47,22 @@ struct AISettingsView: View {
     }
 }
 
+/// What the chat says before AI acts on a page for the first time, below the switches and not between them.
+private struct WhatActsMean: View {
+    @State private var isOpen = false
+    @Environment(MotionSettings.self) private var motion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SettingRow(say("When AI works on a page")) {
+                Button(isOpen ? say("Hide") : say("Show")) { withAnimation(motion.fade) { isOpen.toggle() } }
+            }
+            if isOpen { FirstActLines().padding(.bottom, 4).transition(.opacity) }
+        }
+        .setting(say("When AI works on a page"))
+    }
+}
+
 /// The keys of the input.
 private struct WritingSettings: View {
     let look: LookSettings
@@ -64,16 +81,15 @@ private struct WritingSettings: View {
                 look.setReturnMakesNewLine($0)
             }
         } header: {
-            Text(say("Writing"))
-        } footer: {
-            Text(
-                look.returnMakesNewLine
+            SettingsHeading(
+                say("Writing"),
+                about:
+                    look.returnMakesNewLine
                     ? say(
                         "In a chat, Command-Return sends, and Shift-Command-Return does the other of the two. In a new tab, Return still opens and asks."
                     )
                     : say("Command-Return does the other of the two. Shift-Return and Option-Return make a new line.")
             )
-            .modifier(SettingsFooter())
         }
     }
 }
@@ -207,14 +223,13 @@ private struct Permissions: View {
             }
             if sites.isEmpty { Text(say("No site is always allowed")).foregroundStyle(Theme.quiet) }
         } header: {
-            Text(say("What AI may do without asking"))
-        } footer: {
-            Text(
-                say(
-                    "Sites come here when you choose “Always on this site”, and your history once you allow it. Buying, sending and deleting still ask."
-                )
+            SettingsHeading(
+                say("What AI may do without asking"),
+                about:
+                    say(
+                        "Sites come here when you choose “Always on this site”, and your history once you allow it. Buying, sending and deleting still ask."
+                    )
             )
-            .modifier(SettingsFooter())
         }
         Section {
             SettingRow(say("Chats on this Mac")) {

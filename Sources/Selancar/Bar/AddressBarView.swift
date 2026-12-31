@@ -439,7 +439,8 @@ extension View {
     @ViewBuilder func plated(_ look: ProfileLook?, on page: Shade?) -> some View {
         if let page {
             background(
-                Rounded(6).fill(Theme.surface).strokeBorder(Theme.hairline).padding(.horizontal, -4).padding(.vertical, -4)
+                Rounded(Theme.smallRadius).fill(Theme.surface).strokeBorder(Theme.hairline).padding(.horizontal, -4).padding(
+                    .vertical, -4)
             )
             .themed(look)
             .environment(\.colorScheme, Palette.isDark(page: page) ? .dark : .light)

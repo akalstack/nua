@@ -224,8 +224,8 @@ private struct PicturePlacer: View {
             }
             // As it lies in its place.
             .overlay { Color(cgColor: look.palette[place.ground][side].opacity(look.veil(at: place, side)).cgColor) }
-            .clipShape(Rounded(10)).contentShape(Rectangle())
-            .overlay { Rounded(10).strokeBorder(Theme.hairline) }
+            .clipShape(Rounded(Theme.cardRadius)).contentShape(Rectangle())
+            .overlay { Rounded(Theme.cardRadius).strokeBorder(Theme.hairline) }
             .gesture(
                 DragGesture(minimumDistance: 1).onChanged { drag in
                     let step = CGSize(width: drag.translation.width - last.width, height: drag.translation.height - last.height)

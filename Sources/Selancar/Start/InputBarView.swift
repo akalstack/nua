@@ -671,7 +671,7 @@ private struct SharedTabs: View {
         }
         .padding(.leading, 8).padding(.trailing, 5).frame(height: Self.height)
         .background(
-            Rounded(8).fill(Theme.field)
+            Rounded(Theme.buttonRadius).fill(Theme.field)
                 .strokeBorder(DisplayNeeds.shared.increasesContrast ? Theme.hairline : .clear)
         )
         .help(note.map { "\(title). \($0)" } ?? title)
@@ -742,7 +742,7 @@ private struct SkillPlaceMenu: View {
                     ForEach(routes(of: place).filter(\.isUsed)) { route in
                         if let service = route.service { SkillIcon(sites: service.sites, size: 13) }
                     }
-                    Text(words).words(11.5).lineLimit(1)
+                    Text(words).words(12).lineLimit(1)
                     Sign("chevron.down").font(.system(size: 7, weight: .semibold))
                 }
                 .foregroundStyle(Theme.quiet).contentShape(Rectangle())
@@ -822,7 +822,7 @@ private struct DraftIcon: View {
         Group {
             if let picture {
                 Image(nsImage: picture).resizable().scaledToFill().frame(width: 18, height: 18)
-                    .clipShape(Rounded(4))
+                    .clipShape(Rounded(Theme.smallRadius))
             } else {
                 Sign(draft.isPicture ? "photo" : draft.mime == "application/pdf" ? "doc.richtext" : "doc.text")
                     .font(.system(size: 11)).foregroundStyle(Theme.symbol).frame(width: 18)

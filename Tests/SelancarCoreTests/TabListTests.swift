@@ -337,31 +337,25 @@ struct TabArrangementTests {
         #expect(!field.intersects(frames.tabs[ids[0]]!) && !field.intersects(frames.tabs[ids[3]]!))
     }
 
+    /// Nothing stands there at rest. The tile comes with the tab that is pulled up.
     @Test(arguments: TabSize.allCases, [160.0, 220, 360])
-    func `an empty tile stands where the first pinned tab will be, and nothing moves when it is there`(
-        size: TabSize, width: Double
-    ) throws {
-        var list = list(pinned: 0, regular: 5), arrangement = VerticalTabArrangement(width: width, size: size)
+    func `without pinned tabs a tab is pinned by pulling it above the first row`(size: TabSize, width: Double) throws {
+        var list = list(pinned: 0, regular: 5)
+        let arrangement = VerticalTabArrangement(width: width, size: size), ids = list.tabs.map(\.id)
+        let before = arrangement.frames(list.outline(hasHeading: true))
         #expect(arrangement.pinPlace(list.outline(), held: []) == nil)
-        arrangement.showsEmptyTile = true
-        let before = arrangement.frames(list.outline()), place = try #require(arrangement.pinPlace(list.outline(), held: []))
-        let tile = place.tile, hint = try #require(place.hint)
-        let ids = list.tabs.map(\.id)
-        #expect(ids.allSatisfy { before.tabs[$0]!.minY > tile.maxY && before.tabs[$0]!.minY > hint.maxY })
-        #expect(hint.minX > tile.maxX && hint.maxX == width)
-        // A tab over the tile is pinned, one over the rows is not.
-        var rest = list
-        rest.setPinned(false, ids[0])
+        #expect(arrangement.pinPlace(list.outline(), held: [ids[0]]) == nil, "held over the list it shows nothing either")
         func slot(_ y: CGFloat) -> TabSlot {
             arrangement.slot(
-                for: CGRect(x: 0, y: y - 17, width: width, height: 34), in: rest.outline(without: [ids[0]]), current: nil,
-                isGroup: false)
+                for: CGRect(x: 0, y: y - 17, width: width, height: 34), in: list.outline(without: [ids[0]], hasHeading: true),
+                current: nil, isGroup: false)
         }
-        #expect(slot(tile.midY) == TabSlot(.pinned, 0) && slot(before.tabs[ids[3]]!.midY).section == .list)
+        #expect(slot(2) == TabSlot(.pinned, 0))
+        #expect(slot(before.tabs[ids[0]]!.midY).section == .list && slot(before.tabs[ids[3]]!.midY).section == .list)
         list.setPinned(true, ids[0])
-        let after = arrangement.frames(list.outline())
-        #expect(arrangement.pinPlace(list.outline(), held: []) == nil && after.tabs[ids[0]] == tile)
-        #expect(after.tabs[ids[1]]!.minY == before.tabs[ids[0]]!.minY)
+        let place = try #require(arrangement.pinPlace(list.outline(), held: [ids[0]])), hint = try #require(place.hint)
+        #expect(place.takes && place.tile == arrangement.frames(list.outline()).tabs[ids[0]])
+        #expect(hint.minX > place.tile.maxX && hint.maxX == width)
     }
 
     @Test func `one more tile is only offered where it fits beside the others`() {
@@ -376,26 +370,17 @@ struct TabArrangementTests {
         #expect(seen == [false, true, true, true, false, true, true, true, false])
     }
 
-    @Test func `while a tab is dragged only the tile is left, and over it the tile says that it takes the tab`() throws {
-        var list = list(pinned: 0, regular: 5), arrangement = VerticalTabArrangement(width: 220)
-        let ids = list.tabs.map(\.id), known = arrangement
-        arrangement.showsEmptyTile = true
-        let rest = try #require(arrangement.pinPlace(list.outline(), held: []))
-        #expect(!rest.takes && rest.hint != nil)
-        let elsewhere = try #require(arrangement.pinPlace(list.outline(), held: [ids[2]]))
-        #expect(!elsewhere.takes && elsewhere.hint == nil && elsewhere.tile == rest.tile)
-        #expect(known.pinPlace(list.outline(), held: []) == nil)
+    @Test func `over the tiles the one below the hand says that it takes the tab`() throws {
+        var list = list(pinned: 0, regular: 5)
+        let arrangement = VerticalTabArrangement(width: 220), ids = list.tabs.map(\.id)
         list.setPinned(true, ids[2])
-        // Also for somebody who closed the hint: it answers what the hand does now.
-        for arrangement in [arrangement, known] {
-            let over = try #require(arrangement.pinPlace(list.outline(), held: [ids[2]]))
-            #expect(over.takes && over.tile == rest.tile && over.hint == rest.hint)
-        }
+        let first = try #require(arrangement.pinPlace(list.outline(), held: [ids[2]]))
+        #expect(first.takes && first.hint != nil)
         #expect(arrangement.pinPlace(list.outline(), held: []) == nil, "it is pinned")
         list.setPinned(true, ids[0])
         let second = try #require(arrangement.pinPlace(list.outline(), held: [ids[0]]))
         #expect(second.takes && second.hint == nil && second.tile == arrangement.frames(list.outline()).tabs[ids[0]])
-        #expect(second.tile.size == rest.tile.size && !second.tile.intersects(rest.tile))
+        #expect(second.tile.size == first.tile.size && !second.tile.intersects(first.tile))
     }
 
     @Test func `pulling a row above the list pins it`() {

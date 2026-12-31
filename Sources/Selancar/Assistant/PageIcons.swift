@@ -61,7 +61,9 @@ struct PageIcons: View {
         .accessibilityLabel(say("Pages of this task"))
     }
 
-    private var ring: some View { Rounded(8).strokeBorder(Theme.accent, lineWidth: 2).frame(width: 26, height: 26) }
+    private var ring: some View {
+        Rounded(Theme.buttonRadius).strokeBorder(Theme.accent, lineWidth: 2).frame(width: 26, height: 26)
+    }
 
     private func more(_ pages: [TaskPage], after count: Int, of all: Int) -> some View {
         Menu {
@@ -143,7 +145,7 @@ struct PageIcon: View {
     var body: some View {
         SiteIcon(site: site, size: 16, store: store)
             .frame(width: 26, height: 26)
-            .background { if isCurrent { Rounded(8).fill(Theme.field) } }
+            .background { if isCurrent { Rounded(Theme.buttonRadius).fill(Theme.field) } }
             .overlay(alignment: .bottomTrailing) { PageMark(doing: doing) }
     }
 }

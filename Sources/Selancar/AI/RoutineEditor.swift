@@ -537,7 +537,7 @@ private struct DayPicker: View {
                     Text(calendar.veryShortStandaloneWeekdaySymbols[weekday]).words(12, .medium)
                         .foregroundStyle(isOn ? Theme.onAccent : Theme.ink).frame(width: 26, height: 24)
                         .background(
-                            Rounded(6).fill(isOn ? Theme.accent : Theme.highlight)
+                            Rounded(Theme.smallRadius).fill(isOn ? Theme.accent : Theme.field)
                         )
                         .contentShape(.rect)
                 }

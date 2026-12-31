@@ -80,9 +80,9 @@ private struct Chip: View {
                 if isSample { DemoTag() }
             }
             .padding(.leading, 13).padding(.trailing, isSample ? 8 : 13).frame(height: 34)
-            .background(Rounded(11).fill(Theme.surface.opacity(0.6)))
-            .background(Rounded(11).fill(isHovering ? Theme.hover : Theme.field))
-            .overlay(Rounded(11).strokeBorder(Theme.hairline))
+            .background(Rounded(Theme.cardRadius).fill(Theme.surface.opacity(0.6)))
+            .background(Rounded(Theme.cardRadius).fill(isHovering ? Theme.hover : Theme.field))
+            .overlay(Rounded(Theme.cardRadius).strokeBorder(Theme.hairline))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle(scale: 0.97))

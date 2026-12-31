@@ -67,7 +67,7 @@ struct SearchEngineList: View {
 
     var body: some View {
         FadingScroll(upTo: limit) {
-            VStack(spacing: 6) {
+            SetupChoices {
                 ForEach(engines) { engine in
                     SetupChoice(
                         title: engine.name, detail: engine.line, isChosen: search.choice.engine == engine, height: 48
@@ -81,7 +81,7 @@ struct SearchEngineList: View {
             .accessibilityElement(children: .contain).accessibilityLabel(say("Search engines"))
             if search.isChosen {
                 SuggestionSwitch(search: search, inset: SetupChoice<EmptyView, EmptyView>.inset)
-                    .background(Rounded(Theme.cardRadius).fill(Theme.field)).environment(\.isOnCard, true)
+                    .card()
                     .padding(.top, 14).transition(.opacity)
             }
         }
@@ -204,18 +204,17 @@ struct SearchEngineSettings: View {
                 Button(say("Add…")) { edited = Edited() }.accessibilityLabel(say("Add a search engine"))
             }
         } header: {
-            Text(say("Search"))
-        } footer: {
-            Text(
-                say(
-                    "For \(shell.space.profile.displayName). Each profile has its own. Suggestions are asked for without cookies, and never with an address, a question for AI, pasted text or a long number, or in a private window."
-                )
+            SettingsHeading(
+                say("Search"),
+                about:
+                    say(
+                        "For \(shell.space.profile.displayName). Each profile has its own. Suggestions are asked for without cookies, and never with an address, a question for AI, pasted text or a long number, or in a private window."
+                    )
             )
-            .modifier(SettingsFooter())
         }
         .settings(.search)
         .disabled(shell.space.isPrivate)
-        .sheet(item: $edited) { SearchEngineForm(engine: $0.engine, search: search).environment(\.isOnCard, false) }
+        .sheet(item: $edited) { SearchEngineForm(engine: $0.engine, search: search).environment(\.isOnField, false) }
     }
 }
 

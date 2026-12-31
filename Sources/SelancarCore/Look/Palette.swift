@@ -113,7 +113,7 @@ public struct Palette: Hashable, Sendable {
         case .strongEdge: Tone(0x0E1729, 0xEDF2FB, alpha: (0.6, 0.6))
         case .floatingEdge: Tone(0x102248, 0xFFFFFF, alpha: (0.05, 0.09), strongAlpha: 0.55)
         case .selection: Tone(0x1F57B8, 0x6DB3FF, alpha: (0.24, 0.34))
-        case .glow: Tone(0x5A96F0, 0x2E6CD6, alpha: (0.38, 0.55))
+        case .glow: Tone(0x5A96F0, 0x2E6CD6, alpha: (0.2, 0.3))
         case .shadow: Tone(0x14326E, 0x000000)
         case .veil: Tone(0x14326E, 0x000000, alpha: (0.12, 0.32))
         case .logoLowerTail: Tone(0x2268D6, 0x3C95FF)

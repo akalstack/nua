@@ -162,6 +162,6 @@ private struct ChartTable: View {
             .textSelection(.enabled).padding(.horizontal, 12)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-        .background(Rounded(10).fill(Theme.field))
+        .background(Rounded(Theme.cardRadius).fill(Theme.field))
     }
 }

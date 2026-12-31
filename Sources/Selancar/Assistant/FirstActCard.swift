@@ -52,7 +52,7 @@ struct FirstActCard: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Rounded(14).fill(Theme.field))
+        .background(Rounded(Theme.cardRadius).fill(Theme.field))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(say("When AI works on a page"))
         .accessibilityIdentifier(AIMark.prefix + "acts")

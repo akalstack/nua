@@ -348,7 +348,7 @@ struct PickerRow<Content: View, Trailing: View>: View {
             }
             .padding(.horizontal, 10).frame(height: height)
             .background(
-                Rounded(8)
+                Rounded(Theme.buttonRadius)
                     .fill(shell.picker.selection == index ? Theme.hover : .clear)
             )
             .contentShape(Rectangle())

@@ -116,12 +116,10 @@ struct TabStrip: View {
                 .transition(.opacity)
             }
             if isVertical, outline.rows.contains(.newTab) {
-                NewTabButton(isTarget: store.isLinkOverList, reach: frames.reach(of: .newTab)) {
-                    shell.perform(.newTab, from: .pointer)
-                }
-                .frame(width: frames.newTabButton.width, height: frames.newTabButton.height)
-                .offset(x: frames.newTabButton.minX, y: frames.newTabButton.minY)
-                .transition(.opacity)
+                NewTabRow(shell: shell, reach: frames.reach(of: .newTab))
+                    .frame(width: frames.newTabButton.width, height: frames.newTabButton.height)
+                    .offset(x: frames.newTabButton.minX, y: frames.newTabButton.minY)
+                    .transition(.opacity)
                 TidyButton(shell: shell)
                     .frame(width: 28, height: frames.newTabButton.height)
                     .offset(x: frames.newTabButton.maxX - TidyButton.width, y: frames.newTabButton.minY)
@@ -152,7 +150,6 @@ struct TabStrip: View {
         }
         .frame(width: frames.size.width, height: frames.size.height, alignment: .topLeading)
         .coordinateSpace(.named(Self.space))
-        .onChange(of: store.tabs.pinned.isEmpty, initial: true) { learnPins() }
         .onChange(of: store.activeID) {
             // While tabs are held, the pages below them change and the card stays.
             guard held?.isDragging != true else { return }
@@ -162,14 +159,14 @@ struct TabStrip: View {
         }
     }
 
-    /// Where a tab goes to be pinned: until the first one is, and while a tab is held.
+    /// Where a tab goes to be pinned, while it is held.
     @ViewBuilder private func pinPlace(_ outline: TabOutline) -> some View {
         if let place = (arrangement as? VerticalTabArrangement)?.pinPlace(outline, held: heldForPin) {
             EmptyTile(isWaiting: place.takes).frame(width: place.tile.width, height: place.tile.height)
                 .offset(x: place.tile.minX, y: place.tile.minY)
                 .transition(.opacity)
             if let hint = place.hint {
-                PinHint(takes: place.takes) { withAnimation(motion.move(.neighbors)) { shell.look.learnPins() } }
+                PinHint()
                     .frame(width: hint.width, height: hint.height)
                     .offset(x: hint.minX, y: hint.minY)
                     .transition(.opacity)
@@ -184,9 +181,6 @@ struct TabStrip: View {
         else { return [] }
         return held.tabs
     }
-
-    /// A tab that is still held may go back.
-    private func learnPins() { if held == nil, !store.tabs.pinned.isEmpty { shell.look.learnPins() } }
 
     /// The item that is the target already looks as it will after letting go.
     private func framesNow(_ outline: TabOutline) -> (TabFrames, joining: [CGRect]) {
@@ -309,11 +303,7 @@ struct TabStrip: View {
             let isHeld = held?.group == group.id && held?.isInList == true
             // On top the line below them says it, until the group is lifted.
             if isVertical || isHeld, let frame = frames.groups[group.id], frame.intersects(visible) || held?.group == group.id {
-                Rounded(isVertical ? corner + 2 : corner)
-                    .fill(Theme.group(group.color).opacity(0.08))
-                    .background {
-                        if isHeld { TabCard(isLifted: true) }
-                    }
+                GroupMark(color: group.color, isHeld: isHeld, line: isVertical ? groupLine(frame, frames, group.id) : nil)
                     .frame(width: frame.width, height: frame.height)
                     .modifier(LiveOffset(offset: isHeld ? held!.offset(in: frame.size) : .zero, live: nil, name: "group.grip"))
                     .modifier(LiveOffset(offset: isHeld ? held!.pointer : frame.origin, live: nil, name: "group"))
@@ -323,6 +313,15 @@ struct TabStrip: View {
                     .transition(.opacity)
             }
         }
+    }
+
+    /// Beside the tabs of an open group, below its dot. Folded there is nothing to hold together.
+    private func groupLine(_ field: CGRect, _ frames: TabFrames, _ id: TabGroup.ID) -> CGRect? {
+        guard let heading = frames.rows[.group(id)], field.maxY > heading.maxY + 8 else { return nil }
+        let top = heading.maxY - field.minY + 2
+        return CGRect(
+            x: GroupHeading.dotMiddle - 0.75, y: top, width: 1.5,
+            height: field.height - top - VerticalTabArrangement.groupPadding - 2)
     }
 
     private func groupLines(_ outline: TabOutline, _ frames: TabFrames) -> some View {
@@ -695,7 +694,6 @@ struct TabStrip: View {
         guard let held else { return }
         shell.cancelHold = nil
         let target = target
-        defer { learnPins() }
         dropAim()
         aim.reset()
         if held.isDragging, let group = held.group { store.markFolding(group) }
@@ -877,7 +875,8 @@ private struct TabGround: View {
     }
 }
 
-/// Which tab is open must not depend on a slightly lighter color. A row below the pointer has no edge.
+/// The open tab is a plain light shape with a soft shadow. With Increase Contrast it has an edge, so that it does not depend
+/// on a slightly lighter color.
 private struct OpenEdge: ViewModifier {
     let corner: CGFloat
     var isOn = true
@@ -885,8 +884,30 @@ private struct OpenEdge: ViewModifier {
     func body(content: Content) -> some View {
         let isStrong = DisplayNeeds.shared.increasesContrast
         content.overlay {
-            Rounded(corner).strokeBorder(!isOn ? .clear : isStrong ? Theme.accent : Theme.hairline, lineWidth: isStrong ? 1.5 : 1)
+            Rounded(corner).strokeBorder(isOn && isStrong ? Theme.accent : .clear, lineWidth: 1.5)
         }
+    }
+}
+
+/// What holds a group together: in the sidebar one thin line in its color beside its tabs. In the hand it is a card.
+private struct GroupMark: View {
+    let color: TabGroup.Color
+    let isHeld: Bool
+    let line: CGRect?
+    @Environment(\.tabCorner) private var corner
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if isHeld {
+                TabCard(isLifted: true)
+                Rounded(corner).fill(Theme.group(color).opacity(0.08))
+            }
+            if let line {
+                Capsule().fill(Theme.group(color).opacity(Theme.presence(0.45)))
+                    .frame(width: line.width, height: max(0, line.height)).offset(x: line.minX, y: line.minY)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
@@ -908,7 +929,6 @@ private struct EmptyTile: View {
     }
 }
 
-/// Said until a tab is pinned, or until it is closed. Over the tile it says what letting go does.
 /// The same list in the same room. SwiftUI of macOS 26 cannot compare an arrangement of any kind, and built the whole list
 /// again whenever the sidebar or the panel moved.
 extension TabStrip: Equatable {
@@ -920,18 +940,13 @@ extension TabStrip: Equatable {
     }
 }
 
+/// Beside the tile that takes the first tab: what letting go does.
 private struct PinHint: View {
-    let takes: Bool
-    let close: () -> Void
 
     var body: some View {
         let _ = WorkCount.built("PinHint")
-        HStack(spacing: 4) {
-            Text(takes ? say("Let go to pin") : say("Drag a tab here to pin it")).words(12)
-                .foregroundStyle(takes ? Theme.ink : Theme.quiet)
-                .lineLimit(2).minimumScaleFactor(0.85).frame(maxWidth: .infinity, alignment: .leading)
-            if !takes { RowButton(symbol: "xmark", label: say("Don’t show this again"), action: close).padding(.trailing, 4) }
-        }
+        Text(say("Let go to pin")).words(12).foregroundStyle(Theme.ink)
+            .lineLimit(2).minimumScaleFactor(0.85).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -946,8 +961,8 @@ private struct TabCard: View {
             .fill(Theme.highlight(of: profileColor))
             .modifier(OpenEdge(corner: corner))
             .shadow(
-                color: .black.opacity(motion.effects == .full ? (isLifted ? 0.24 : 0.10) : 0),
-                radius: isLifted ? 9 : 2, y: isLifted ? 5 : 1)
+                color: .black.opacity(motion.effects == .full ? (isLifted ? 0.2 : 0.09) : 0),
+                radius: isLifted ? 9 : 2.5, y: isLifted ? 5 : 1)
     }
 }
 
@@ -1345,6 +1360,24 @@ private struct TabCell: View {
     }
 }
 
+/// The way to a new tab, below the last one. While the open tab is an empty new one already, the row steps back, so the same
+/// two words do not stand there twice. Its place stays, and nothing moves.
+private struct NewTabRow: View {
+    let shell: ShellModel
+    let reach: EdgeReach
+
+    var body: some View {
+        let store = shell.store, isTarget = store.isLinkOverList
+        let isThere =
+            shell.view != .start || isTarget || store.showsCursor && store.selection.cursor == .newTab
+            || store.tabs.activeID.map { store.tabs[$0]?.isPinned == true } == true
+        NewTabButton(isTarget: isTarget, reach: reach) { shell.perform(.newTab, from: .pointer) }
+            .opacity(isThere ? 1 : 0).allowsHitTesting(isThere).accessibilityHidden(!isThere)
+            // It is gone with the click, as the page is there with it.
+            .animation(nil, value: isThere)
+    }
+}
+
 private struct NewTabButton: View {
     /// A link is held over the list.
     let isTarget: Bool
@@ -1361,7 +1394,8 @@ private struct NewTabButton: View {
                 Sign("plus").font(.system(size: 12, weight: .medium)).frame(width: 20)
                 Text(say("New Tab")).words(13).lineLimit(1).fixedSize()
             }
-            .foregroundStyle(Theme.ink)
+            // It is no tab, so it steps back behind them.
+            .foregroundStyle(isTarget || isHovering ? Theme.ink : Theme.quiet)
             // The symbol and the word stand below those of the tabs.
             .padding(.leading, 9).padding(.trailing, 7)
             .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

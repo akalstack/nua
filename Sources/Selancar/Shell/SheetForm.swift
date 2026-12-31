@@ -19,7 +19,7 @@ struct SheetForm<Content: View, Buttons: View>: View {
                 .padding(.horizontal, Theme.formEdge).padding(.vertical, 16)
         }
         .frame(width: width, height: height)
-        .background(Theme.surface)
+        .background(Theme.cardGround).background(Theme.surface)
         .asSheet()
         .buttonStyle(.quiet).tint(Theme.accent)
     }
@@ -80,12 +80,13 @@ struct PanelSheet<List: View, Content: View>: View {
     var body: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) { list }
-                .environment(\.isOnCard, true)
+                .environment(\.isOnField, true)
                 // Below the buttons of the window.
                 .padding(.horizontal, 8).padding(.top, 44).padding(.bottom, 10)
                 .frame(width: listWidth, alignment: .topLeading).frame(maxHeight: .infinity, alignment: .top)
             VStack(spacing: 0) { content }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .background(Theme.cardGround)
                 .clipShape(Rounded(Theme.sheetRadius))
                 .background(
                     Rounded(Theme.sheetRadius).fill(Theme.pageLayer).shadow(color: Theme.shadow.opacity(0.08), radius: 6, y: 1)

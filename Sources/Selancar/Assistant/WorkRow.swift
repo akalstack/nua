@@ -15,14 +15,21 @@ struct WorkRow: View {
                     Color.clear.frame(width: shell.workPictureWidth, height: 1)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(chat.work.words).words(13, .medium).foregroundStyle(Theme.ink).lineLimit(1)
-                        .contentTransition(.opacity)
+                    HStack(spacing: 2) {
+                        Text(chat.work.words).words(13, .medium).foregroundStyle(Theme.ink).lineLimit(1)
+                            .contentTransition(.opacity)
+                        tabsArrow(chats, chat)
+                    }
                     if let site = tab.map(shell.siteOfPage), !site.isEmpty {
-                        Text(site).words(11.5).foregroundStyle(Theme.quiet).lineLimit(1).truncationMode(.middle)
+                        Text(site).words(12).foregroundStyle(Theme.quiet).lineLimit(1).truncationMode(.middle)
                     }
                     if pages.count > 1 { others(chats, chat.id, pages, tab) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // There is no picture on AI's own page, so there is room for it.
+                if shell.view == .page, let page = shell.ownPage {
+                    WayBack(shell: shell, page: page, most: 170).padding(.trailing, -8)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityElement(children: .contain)
@@ -30,9 +37,27 @@ struct WorkRow: View {
         }
     }
 
+    /// Opens the list of the task's tabs below this row, as its line does while nothing runs.
+    @ViewBuilder private func tabsArrow(_ chats: ChatController, _ chat: ChatModel) -> some View {
+        let count = chats.openedTabs(of: chat.id).count, isOpen = chat.folds.isOpen(TaskTabs.fold)
+        if count > 0 {
+            Button {
+                chat.folds.toggle(TaskTabs.fold)
+            } label: {
+                Sign("chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.symbol)
+                    .rotationEffect(.degrees(isOpen ? 90 : 0))
+                    .frame(width: 20, height: 20).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle(radius: Theme.smallRadius))
+            .padding(.vertical, -2)
+            .accessibilityLabel(say(count, "1 tab of this task", "\(count) tabs of this task"))
+            .accessibilityValue(isOpen ? say("Open") : say("Closed"))
+        }
+    }
+
     private func others(_ chats: ChatController, _ id: ChatID, _ pages: [TaskPage], _ tab: TabID?) -> some View {
         let done = pages.count { $0.doing == .done }
-        let words = Text(say("\(done) of \(pages.count) pages done")).words(11.5).monospacedDigit().foregroundStyle(Theme.quiet)
+        let words = Text(say("\(done) of \(pages.count) pages done")).words(12).monospacedDigit().foregroundStyle(Theme.quiet)
             .lineLimit(1).fixedSize()
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {

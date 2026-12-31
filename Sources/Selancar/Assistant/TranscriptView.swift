@@ -14,7 +14,7 @@ struct TranscriptView: View {
         Group {
             if let chat = shell.shownChat {
                 VStack(spacing: 0) {
-                    TaskTabs(shell: shell, chats: chats, chat: chat).id(chat.id)
+                    TaskTabs(shell: shell, chats: chats, chat: chat).id(chat.id).zIndex(1)
                     ChatScroll(shell: shell, chats: chats, chat: chat).id(chat.id)
                 }
                 .coordinateSpace(.named("chat"))
@@ -391,7 +391,7 @@ private struct QuestionRow: View {
                 .words(13, .medium)
                 .foregroundStyle(Theme.accent).lineLimit(2)
                 .padding(.horizontal, 12).padding(.vertical, 7)
-                .background(Rounded(12).fill(Theme.bubble))
+                .background(Rounded(Theme.cardRadius).fill(Theme.bubble))
                 .accessibilityElement(children: .ignore).accessibilityLabel(say("With the skill \(skill)"))
             }
             if entry.isUnread {
@@ -441,7 +441,7 @@ private struct QuestionRow: View {
                 .onSubmit(send)
                 .onExitCommand { draft = nil }
                 .padding(.horizontal, 14).padding(.vertical, 9)
-                .background(Rounded(12).fill(Theme.bubble))
+                .background(Rounded(Theme.cardRadius).fill(Theme.bubble))
             HStack(spacing: 8) {
                 ChoiceButton(title: say("Cancel"), isMain: false) { draft = nil }
                 ChoiceButton(title: say("Send"), isMain: true, action: send).keyboardShortcut(.return, modifiers: .command)
@@ -533,7 +533,7 @@ struct DemoTag: View {
     var body: some View {
         Text(say("Demo")).words(11, .semibold).foregroundStyle(Theme.accent)
             .padding(.horizontal, 6).frame(height: 18)
-            .background(Rounded(5).fill(Theme.accent.opacity(0.13)))
+            .background(Rounded(Theme.smallRadius).fill(Theme.accent.opacity(0.13)))
             .fixedSize()
             .help(say("Answers are prepared. No AI is connected yet."))
             .accessibilityLabel(say("Demo. Answers are prepared, no AI is connected yet."))

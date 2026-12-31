@@ -127,7 +127,8 @@ struct SymbolTile: View {
 
     var body: some View {
         Sign(symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(Theme.accent)
-            .frame(width: 40, height: 40).background(Rounded(9.6).fill(Theme.accent.opacity(0.14))).accessibilityHidden(true)
+            .frame(width: 40, height: 40).background(Rounded(Theme.buttonRadius).fill(Theme.accent.opacity(0.14)))
+            .accessibilityHidden(true)
     }
 }
 

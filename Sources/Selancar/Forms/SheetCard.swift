@@ -207,7 +207,8 @@ struct SheetCard: View {
                                 .lineLimit(1)
                         }
                         .padding(.horizontal, 10).frame(height: Self.row)
-                        .background(Rounded(8).fill(over == index ? Theme.hover : .clear)).contentShape(Rectangle())
+                        .background(Rounded(Theme.buttonRadius).fill(over == index ? Theme.hover : .clear)).contentShape(
+                            Rectangle())
                     }
                     .buttonStyle(.plain)
                     .pointed { over = $0 ? index : nil }

@@ -329,7 +329,7 @@ struct SkillPicture: View {
         VStack(spacing: 0) {
             if !example.isEmpty {
                 Text(example).words(12.5).foregroundStyle(Theme.ink).lineLimit(2).multilineTextAlignment(.leading)
-                    .padding(.horizontal, 12).padding(.vertical, 8).background(Rounded(14).fill(Theme.input))
+                    .padding(.horizontal, 12).padding(.vertical, 8).background(Rounded(Theme.cardRadius).fill(Theme.input))
                     .frame(maxWidth: .infinity, alignment: .trailing).padding(.leading, 28)
             }
             Spacer(minLength: 8)

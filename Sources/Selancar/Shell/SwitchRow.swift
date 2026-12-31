@@ -25,14 +25,14 @@ struct SwitchRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 7) {
-                    Text(title).words(13, .medium).foregroundStyle(Theme.ink)
+                    Text(title).words(13).foregroundStyle(Theme.ink)
                     if let tag {
-                        Text(tag).words(10.5, .medium).foregroundStyle(Theme.quiet)
+                        Text(tag).words(11).foregroundStyle(Theme.quiet)
                             .padding(.horizontal, 6).frame(height: 16)
-                            .background(Rounded(5).fill(Theme.field))
+                            .background(Rounded(Theme.smallRadius).fill(Theme.field))
                     }
                 }
-                if !detail.isEmpty { Text(detail).words(12).foregroundStyle(Theme.quiet).lineLimit(inset > 0 ? 1 : 3) }
+                if !detail.isEmpty { Text(detail).words(11).foregroundStyle(Theme.quiet).lineLimit(inset > 0 ? 1 : 3) }
             }
             .opacity(isAvailable ? 1 : 0.55)
             Spacer(minLength: 0)
@@ -41,7 +41,7 @@ struct SwitchRow: View {
         .padding(.horizontal, inset)
         .frame(minHeight: height, maxHeight: inset > 0 ? height : nil).fixedSize(horizontal: false, vertical: true)
         .background {
-            Rounded(8)
+            Rounded(Theme.buttonRadius)
                 .fill(isHovering && isAvailable ? Theme.hover.opacity(0.6) : .clear)
                 .strokeBorder(isFocused && KeyboardRing.shared.isShown ? Theme.accent : .clear, lineWidth: 2)
                 .padding(.horizontal, inset > 0 ? 5 : -7).padding(.vertical, inset > 0 ? 3 : -5)
@@ -136,8 +136,6 @@ private struct SwitchMark: View {
 struct AISwitches: View {
     let ai: AISettings
     var inset: CGFloat = 0
-    /// Says below AI browsing what the chat says before the first time.
-    var explains = false
 
     var body: some View {
         ForEach(AIFeature.allCases) { feature in
@@ -147,10 +145,6 @@ struct AISwitches: View {
                 title: feature.title, detail: missing.map { say("Needs \($0.title)") } ?? feature.summary,
                 isOn: ai.isOn(feature), isAvailable: missing == nil, inset: inset
             ) { ai.set(feature, $0) }
-            if feature == .browsing, explains, ai.isOn(.browsing) {
-                FirstActLines().padding(.horizontal, inset).padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
         }
     }
 }

@@ -182,17 +182,17 @@ private struct SignInForAISection: View {
                 }
             }
         } header: {
-            Text(say("Sign in for AI"))
-        } footer: {
-            Text(
-                passwords.forAI.canKeep
+            SettingsHeading(
+                say("Sign in for AI"),
+                about:
+                    passwords.forAI.canKeep
                     ? say(
                         "AI can sign in for you without ever seeing your password. You confirm it with Touch ID. For banks, payment, email and accounts that open others you confirm every time. Nua knows many of them but not all, so look at this list now and then. Codes and passkeys stay with you."
                     )
                     : say(
                         "AI can sign in for you without ever seeing your password. You confirm it with Touch ID. “Always Here” needs a place in the Keychain that only Nua can write into, and macOS gives it only to a build with our signature. Codes and passkeys stay with you."
                     )
-            ).modifier(SettingsFooter())
+            )
         }
         .task { passwords.forAI.read() }
     }
@@ -477,14 +477,13 @@ private struct ImportSection: View {
             }
             ImportState(passwords: passwords)
         } header: {
-            Text(say("Import passwords"))
-        } footer: {
-            Text(
-                say(
-                    "Passwords are copied into Nua. Import Again brings what is new or changed, and asks when both sides changed. It only runs when you click, and nothing goes back to the other browser."
-                )
+            SettingsHeading(
+                say("Import passwords"),
+                about:
+                    say(
+                        "Passwords are copied into Nua. Import Again brings what is new or changed, and asks when both sides changed. It only runs when you click, and nothing goes back to the other browser."
+                    )
             )
-            .modifier(SettingsFooter())
         }
         .disabled(passwords.importing == .working)
     }
