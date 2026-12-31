@@ -290,7 +290,24 @@ final class EngineCheck {
         shell.closeBar(from: .keyboard)
     }
 
+    /// A long page gives no width to a scroll bar, also with a mouse connected. See `ScrollBars`.
+    private func thinScrollBars() async {
+        guard UserDefaults.standard.string(forKey: ScrollBars.key) != "Always" else {
+            report.notes["scroll bars"] = "This Mac always shows them."
+            return
+        }
+        let widths = await say(
+            """
+            document.body.style.minHeight = '5000px';
+            return innerWidth + '|' + document.documentElement.clientWidth
+            """, page)
+        let parts = widths.components(separatedBy: "|")
+        check("a long page gives no width to a scroll bar", parts.count == 2 && parts[0] == parts[1], widths)
+    }
+
     private func resizing() async {
+        await show("page/1")
+        await thinScrollBars()
         await show("page/1")
         let old = window.frame
         var slowest = 0.0

@@ -8,6 +8,8 @@ public func startSelancar() {
     AppFolders.isTheApp = true
     // Whoever starts an app that people use gives it nothing: no choices, and no environment.
     if !LaunchOptions.takesAll { LaunchOptions.forgetStarter() }
+    // Early: AppKit asks once how scroll bars look. After forgetStarter, which empties what a start was given.
+    ScrollBars.start()
     if LaunchOptions.usesScratch {
         Preferences.useScratch()
     } else if let folder = LaunchOptions.dataFolder {

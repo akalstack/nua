@@ -1781,6 +1781,8 @@ This is the main thing that should make Selancar feel special.
 - **Nothing travels by accident.** Only what the table names, or what the person moves, goes from place to place. A label, small window, notice or mark that shows somewhere else stands there at once. It never slides over from its old place.
 - **Nothing new appears when the pointer only passes.** A row or button may light up at once. Whatever appears, covers something or takes clicks waits until the pointer rests.
 
+**Scroll bars are thin and show only while something scrolls** (the owner, 2026-12-31), on pages and in Nua's own interface. With "Automatically" in System Settings macOS draws wide ones that stay as soon as a mouse is connected, and Chromium follows it. So Nua registers "when scrolling" as its own default before AppKit asks (`ScrollBars`), and writes nothing into anybody's settings. Whoever chose "Always" keeps the wide bars: it is their choice, and some need them. Pages that style their own scroll bars stay as they are.
+
 **Switching**, decided on 2026-12-23 after the owner saw odd movement between a page, a task's tab and its chat.
 
 Going to something that is already open is not opening it. It shows at once, finished, the way it was left. In the tab list only the background changes, at once.

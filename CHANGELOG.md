@@ -22,6 +22,7 @@
 - Testing a proxy that wants a password, or a page icon through one, no longer opens a message of macOS that sends you to System Settings. Nua says itself whether the password is missing or wrong
 - On a busy Mac, an AI that opened a dangerous address a second time was told that it had opened. The warning stood all the same. Now it hears of the warning every time
 - Dragging the edge of the sidebar or of a panel no longer shifts the page to and fro. The page stands still until you let go, and then takes its new width once
+- With a mouse connected, pages and lists no longer have a wide scroll bar that always shows. A thin one comes up while you scroll. If you chose "Always" for scroll bars in System Settings, you keep the wide ones
 
 ## 0.1.2
 
