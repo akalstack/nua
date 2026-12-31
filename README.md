@@ -2,9 +2,9 @@
 
 The calm browser that works with your own AI. Free, open source. For Mac, by akalstack.
 
-Nua, said "NOO-ah", is Irish for "new". Until version 0.1.2 it was called Selancar, and the code inside [still is](docs/name.md).
+Nua, said "NOO-ah", is Irish for "new". Nua was called Selancar. Version 0.1.2 still has the old name, and so has [the code inside](docs/name.md).
 
-**Version 0.2.0 is a beta.** [Download it for Macs with Apple silicon](https://selancar-downloads.akalstack.com/Nua-0.2.0-arm64.dmg), or build it yourself. It browses with Nua's own build of Chromium, or, without that build, with the engine that comes with macOS. The [changelog](CHANGELOG.md) says what it does and what does not work yet, and the [complete plan](docs/PLAN.md) what comes when. What was measured and what was not tested is in the findings of each stage in [docs](docs).
+**Version 0.1.2 is a beta.** [Download it for Macs with Apple silicon](https://selancar-downloads.akalstack.com/Selancar-0.1.2-arm64.dmg), or build it yourself. It browses with Nua's own build of Chromium, or, without that build, with the engine that comes with macOS. The [changelog](CHANGELOG.md) says what it does and what does not work yet, and the [complete plan](docs/PLAN.md) what comes when. What was measured and what was not tested is in the findings of each stage in [docs](docs).
 
 It is young, and much will still change. AI answers with Claude Code, Codex or OpenCode if they are installed, or with a local model or API you add in Settings. Large added models work through [OpenCode](https://github.com/anomalyco/opencode) (MIT license), which Nua can fetch after you click.
 
@@ -13,8 +13,8 @@ It is young, and much will still change. AI answers with Claude Code, Codex or O
 You need a Mac with Apple silicon, macOS 14 or later, Xcode with Swift 6.2 or later, and Rust 1.98 or later for the AI part ([rustup.rs](https://rustup.rs)). Intel may follow.
 
 ```sh
-git clone git@github.com:akalstack/nua.git
-cd nua
+git clone git@github.com:akalstack/selancar.git
+cd selancar
 make dev
 ```
 
@@ -99,7 +99,7 @@ Every spring is in one file, `Sources/Selancar/Motion/Motion.swift`.
 
 ## Contributing
 
-Sites that open with Protected playback are in [lists/protected-playback.json](lists/protected-playback.json). A site gets in with [this form](https://github.com/akalstack/nua/issues/new?template=protected_site.yml): under `sites` once somebody saw it play, under `offers` with a source that says its videos are protected.
+Sites that open with Protected playback are in [lists/protected-playback.json](lists/protected-playback.json). A site gets in with [this form](https://github.com/akalstack/selancar/issues/new?template=protected_site.yml): under `sites` once somebody saw it play, under `offers` with a source that says its videos are protected.
 
 Bug reports and feedback on how the motion feels are welcome. Outside code cannot be accepted yet: [CONTRIBUTING.md](CONTRIBUTING.md) explains why. Please report security problems [privately](SECURITY.md).
 

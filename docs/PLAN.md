@@ -1,4 +1,4 @@
-# Selancar: complete plan
+# Nua: complete plan
 
 Updated 2026-12-22. **Stage 0A is done, approved by the owner on 2026-12-22. Stage 0B is done for Apple silicon with a [go](stage-0b-findings.md#decision-go), and its Intel build waits.** Later stages have not started.
 
@@ -6,7 +6,7 @@ Updated 2026-12-22. **Stage 0A is done, approved by the owner on 2026-12-22. Sta
 
 **In one line,** for the website and everywhere else (the owner, 2026-12-25): "The calm browser that works with your own AI. Free, open source."
 
-**The name stays Selancar** (the owner, 2026-12-25). People abroad do not know the word, so the website and the README say it once, near the top: "Selancar (se-lan-char), Indonesian for surfing."
+**The name is Nua from 0.2.0 on** (the owner, 2026-12-31), Irish for "new", said "NOO-ah". It was Selancar before, and older parts of this plan say so. [name.md](name.md) says what keeps the old name and why.
 
 Selancar is an open source Mac browser from akalstack. It is simple like Dia, moves beautifully, and can use the AI already on your Mac.
 
@@ -1520,7 +1520,7 @@ Decided on 2026-12-23 for version 1. Work and personal use stay apart for AI as 
 
 ### First-run setup and import
 **Steps**
-1. **Welcome:** the two drops of the logo glide in, circle each other and settle into the S.
+1. **Welcome:** the stem of the logo comes up, then the arch comes to it.
 2. **Import:** choose a browser and what to bring (below).
 3. **AI:** **All AI features**, **Choose what I want** or **No AI**. A small picture of the window changes with the choice, so the AI button and the suggestions visibly come and go.
 4. **Your AIs:** every AI that works with Selancar, each with a switch (below). Not shown after **No AI**.
@@ -1748,7 +1748,7 @@ This is the main thing that should make Selancar feel special.
 | Choose a pinned tab | It presses in and springs back. Its own background stays, and only its color changes, where it is (the owner, 2026-12-24). |
 | Open or close a tab | Neighbours make room in under 0.2 seconds and stop without a bounce. The new tab is there at once |
 | Switch profile | By a click, the tabs fade over in place and the letters change color where they stand. By a swipe, the sidebar's tabs follow the fingers and settle on the other profile, and can go back halfway. The page changes with a short fade once it is decided. Shortcuts change at once |
-| First start | The logo's drops settle into the S, then setup opens into the window |
+| First start | The stem of the logo comes up and the arch comes to it, then setup opens into the window |
 | Send from a new tab | The input glides from the center to the bottom, and the transcript appears above it |
 | Send a message | The text leaves the input and becomes the person's bubble in the chat. The input is empty and ready at once |
 | Answer a question | The chosen answer lifts out of the card, travels to its place and becomes the person's bubble, while the other choices fade and the question stays. A typed answer does the same from the input |
@@ -1864,7 +1864,7 @@ A short recording of the Duet animations you like will guide the final feel.
 - **Dark:** black, with navy only as light, selection and highlight. No large flat navy areas.
 - **Light:** almost white, with a clear blue accent.
 - Text has at least 4.5:1 contrast on every background, also over the moving one.
-- **Logo:** it has depth. Each drop goes from deep to bright. Chosen by the owner on 2026-12-22.
+- **Logo:** a calm n of a stem and an arch, with depth. Chosen by the owner on 2026-12-31. Before, it was an S of two drops.
 
 ### What lies on what
 Decided on 2026-12-29, after a menu opened that belonged to a part nobody saw.
@@ -1886,7 +1886,7 @@ Decided on 2026-12-23. A theme always has a light and a dark side that belong to
   - **Everywhere:** the window, sidebar, tabs, toolbar and address bar, new tab, chat, cards, inputs, menus of our own, small windows, Settings, the Gallery and setup. Nobody has to look for what changed.
   - **One to five colors.** With two or more they run into each other over the whole window as one gradient behind everything, with a direction to choose. Panels lie over it as one lighter or darker layer, so they still stand apart.
   - **The slider Color** goes from a breath of color to all of it. Ready themes and new ones begin clearly colored.
-  - **Icons and the logo take the color too:** the symbols in the interface, the mark on the new tab and the S in the chat. Their shapes stay. Only Arcade, and themes made from it, have them in pixels.
+  - **Icons and the logo take the color too:** the symbols in the interface, the mark on the new tab and the n in the chat. Their shapes stay. Only Arcade, and themes made from it, have them in pixels.
 - **What never changes:** the meaning of warnings, the look of approval cards that says they come from Selancar, group colors, the icons of websites, services and AIs, and websites themselves. Websites only learn whether it is light or dark.
 - **For each profile.** A profile with a theme of its own needs no extra glow. The others keep the soft glow in their color.
 - **Where:** the look step in setup, **Customize** on the new tab, Settings, the command bar, or by asking AI, which can be undone.

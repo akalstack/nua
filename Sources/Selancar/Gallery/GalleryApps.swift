@@ -251,7 +251,7 @@ extension ShellModel {
 
     /// Opens a prepared page of the public repository. It has the name of the app and nothing else, and the person sends it.
     func requestApp(_ name: String) {
-        var page = URLComponents(string: "https://github.com/akalstack/nua/issues/new")!
+        var page = URLComponents(string: "https://github.com/akalstack/selancar/issues/new")!
         page.queryItems = [URLQueryItem(name: "title", value: "App: \(name.trimmed.prefix(60))")]
         if let url = page.url { store.open(url, from: .pointer) }
     }

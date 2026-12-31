@@ -91,11 +91,11 @@ nonisolated enum AppIconDrawing {
         return context.makeImage().flatMap { withShadow($0, side: side) }
     }
 
-    /// From design/logo/final. In tests there is no app around the code.
+    /// From design/logo/nua. In tests there is no app around the code.
     private static let real: CGImage? = {
         let file =
             Bundle.main.url(forResource: "icon-1024", withExtension: "png")
-            ?? sourceFile().appending(path: "../../../../design/logo/final/icon-1024.png").standardized
+            ?? sourceFile().appending(path: "../../../../design/logo/nua/icon-1024.png").standardized
         return CGImageSourceCreateWithURL(file as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) }
     }()
 
@@ -122,7 +122,7 @@ nonisolated enum AppIconDrawing {
         return context.makeImage()
     }
 
-    /// Only its colors, as design/logo/README.md has them, without the shape around them.
+    /// Only its colors, as design/logo/nua/README.md has them, without the shape around them.
     private static func draw(_ colors: IconColors, _ context: CGContext, side: Int) {
         // From the top, on 1024 points.
         let scale = CGFloat(side) / 1024
@@ -133,24 +133,21 @@ nonisolated enum AppIconDrawing {
         fill(
             CGPath(rect: CGRect(x: 0, y: 0, width: 1024, height: 1024), transform: nil), from: CGPoint(x: 512, y: tile.minY),
             colors.top, to: CGPoint(x: 512, y: tile.maxY), colors.bottom, context)
-        // The mark has 90 of the 96 points it is drawn on, and 66% of the width.
-        let size = tile.width * 0.66 / 90
-        context.translateBy(x: 512 - 48 * size, y: 512 - 48 * size)
-        context.scaleBy(x: size, y: size)
-        for (tail, head, isUpper) in [
-            (colors.lowerTail, colors.lowerHead, false), (colors.upperTail, colors.upperHead, true),
+        // The layers of the icon are drawn on 1024 points that become the tile. One unit of the mark is 7.5 of them.
+        context.translateBy(x: tile.minX, y: tile.minY)
+        context.scaleBy(x: tile.width / 1024 * 7.5, y: tile.width / 1024 * 7.5)
+        context.translateBy(x: 152 / 7.5, y: 152 / 7.5)
+        // From the foot to the top. The first tenth has the color of the foot.
+        for (path, foot, start, top, end) in [
+            (LogoShape.stem.path, colors.lowerTail, CGPoint(x: 19, y: 85.4), colors.lowerHead, CGPoint(x: 19, y: 8)),
+            (LogoShape.arch.path, colors.upperTail, CGPoint(x: 78.3, y: 69.2), colors.upperHead, CGPoint(x: 36, y: 8)),
         ] {
+            // Its side lies below it, 14 of those points thick. How much darker it is comes with the glass.
             context.saveGState()
-            if isUpper {
-                context.translateBy(x: 96, y: 96)
-                context.scaleBy(x: -1, y: -1)
-            }
-            // Its side lies below it, 14 of the icon's 1024 points thick. How much darker it is comes with the glass.
-            let lift: CGFloat = isUpper ? -0.93 : 0.93
-            context.translateBy(x: 0, y: lift)
-            fill(LogoLayerView.drop, from: .zero, tail, to: CGPoint(x: 96, y: 96), tail, context)
-            context.translateBy(x: 0, y: -2 * lift)
-            fill(LogoLayerView.drop, from: CGPoint(x: 17.7, y: 26.8), tail, to: CGPoint(x: 60, y: 88), head, context)
+            context.translateBy(x: 0, y: 7 / 7.5)
+            fill(path, from: .zero, foot, to: CGPoint(x: 96, y: 96), foot, context)
+            context.translateBy(x: 0, y: -14 / 7.5)
+            fill(path, from: start, foot, to: end, top, context)
             context.restoreGState()
         }
     }

@@ -66,10 +66,10 @@ The commit has to be clean. The app and the dmg go to Apple's notary service and
 Only with the owner's yes. The files first and `appcast.xml` last, because the feed must not name a file that does not exist yet. One file can have up to 300 MB.
 
 ```sh
-v=0.1.2
+v=0.2.0
 cd build/release
-wrangler r2 object put selancar-downloads/Selancar-$v-arm64.dmg --file Selancar-$v-arm64.dmg --content-type application/x-apple-diskimage --remote
-curl -sI "https://selancar-downloads.akalstack.com/Selancar-$v-arm64.dmg?check" | head -1    # has to say 200
+wrangler r2 object put selancar-downloads/Nua-$v-arm64.dmg --file Nua-$v-arm64.dmg --content-type application/x-apple-diskimage --remote
+curl -sI "https://selancar-downloads.akalstack.com/Nua-$v-arm64.dmg?check" | head -1    # has to say 200
 for f in *.delta; do                                  # small updates from older versions, which the feed names too
   wrangler r2 object put "selancar-downloads/$f" --file "$f" --content-type application/octet-stream --remote
 done
@@ -78,7 +78,7 @@ cd ../..
 
 git tag -a v$v -m "Nua $v" <the commit the app was built from>
 git push origin v$v
-gh release create v$v build/release/Selancar-$v-arm64.dmg --prerelease --title "Nua $v" --notes-file <its part of CHANGELOG.md>
+gh release create v$v build/release/Nua-$v-arm64.dmg --prerelease --title "Nua $v" --notes-file <its part of CHANGELOG.md>
 ```
 
 Then put the link into the website and deploy it, see [its README](../website/README.md#the-download).
@@ -95,15 +95,15 @@ WRANGLER_SEND_METRICS=false wrangler deploy
 cd ..
 ```
 
-1. In Cloudflare's dashboard, look that **Fail open** is on for both routes of `selancar-counter`. A deploy can take it away. Without a paid plan a Worker runs 100,000 times a day. After that the files are then served without being counted, and not refused.
+1. In Cloudflare's dashboard, look that **Fail open** is on for all routes of `selancar-counter`. A deploy can take it away. Without a paid plan a Worker runs 100,000 times a day. After that the files are then served without being counted, and not refused.
 2. Look whether everything is still served. Cloudflare does not describe a Worker in front of an address that belongs to a bucket. It worked on 2026-12-30, and has to be looked at right away each time:
 
    ```sh
    at=https://selancar-downloads.akalstack.com
    curl -s "$at/appcast.xml?check" | cmp - build/release/appcast.xml                                      # has to say nothing
-   curl -s "$at/Selancar-$v-arm64.dmg?check" | cmp - build/release/Selancar-$v-arm64.dmg                   # has to say nothing
+   curl -s "$at/Selancar-$v-arm64.dmg?check" | cmp - build/release/Nua-$v-arm64.dmg                   # has to say nothing
    curl -s -r 1000-1999 -o /dev/null -w '%{http_code} %{size_download}\n' "$at/Selancar-$v-arm64.dmg?check"  # 206 1000
-   curl -s -o /dev/null -w '%{http_code}\n' "$at/Selancar-0.0.0-arm64.dmg?check"                           # 404
+   curl -s -o /dev/null -w '%{http_code}\n' "$at/Nua-0.0.0-arm64.dmg?check"                           # 404
    ```
 
 3. Load it once without `?check`, wait a few minutes, and `scripts/counts.py` has to show one download more.

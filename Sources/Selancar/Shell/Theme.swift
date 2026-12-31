@@ -68,7 +68,7 @@ enum Theme {
     static let glassTint = ThemeColor(.glassTint)
     static let glassCover = ThemeColor(.glassCover)
 
-    /// The two drops of the logo, each from its thin tail to its round head. From design/logo/README.md.
+    /// Stem and arch of the logo, each from its foot (tail) to its top (head). From design/logo/nua/README.md.
     static let logoLower = [ThemeColor(.logoLowerTail), ThemeColor(.logoLowerHead)]
     static let logoUpper = [ThemeColor(.logoUpperTail), ThemeColor(.logoUpperHead)]
     /// Too small for a gradient.

@@ -1,20 +1,20 @@
 import AppKit
 import SwiftUI
 
-/// The two drops of the logo as layers. Core Animation moves them, so motion costs the app nothing.
+/// Stem and arch of the logo as layers. Core Animation moves them, so motion costs the app nothing.
 final class LogoLayerView: SeenView {
     enum Motion: Equatable {
         case still
-        /// Plays once: the drops glide together, turn upright, go slightly too far and settle into the S.
+        /// Plays once: the stem comes up, then the arch comes to it.
         case settle
     }
 
-    private let turn = CALayer()
+    private let mark = CALayer()
     private let lower = CAGradientLayer()
     private let upper = CAGradientLayer()
     /// How much it stands out: 0 is flat, 1 as in the icon.
     private(set) var height: CGFloat = 0
-    private let raised = [RaisedDrop(isTurned: false), RaisedDrop(isTurned: true)]
+    private let raised = [RaisedPart(.stem), RaisedPart(.arch)]
     /// Stands out from what is behind it, as in the app's icon. Only while it is large: small, the edges are only noise.
     var isRaised = false { didSet { if isRaised != oldValue { (needsLayout, needsDisplay) = (true, true) } } }
     var motion = Motion.still { didSet { if motion != oldValue { motionChanged() } } }
@@ -32,25 +32,22 @@ final class LogoLayerView: SeenView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        for part in [turn, lower, upper] {
+        for part in [mark, lower, upper] {
             part.bounds = CGRect(x: 0, y: 0, width: 96, height: 96)
             part.position = CGPoint(x: 48, y: 48)
         }
-        for drop in [lower, upper] {
-            drop.mask = CAShapeLayer()
-            drop.startPoint = CGPoint(x: 13.0 / 96, y: 20.0 / 96)
-            drop.endPoint = CGPoint(x: 60.0 / 96, y: 88.0 / 96)
-            drop.locations = [0.1, 1]
+        for (part, shape) in [(lower, LogoShape.stem), (upper, .arch)] {
+            part.mask = CAShapeLayer()
+            (part.startPoint, part.endPoint) = shape.gradient
+            part.locations = [0.1, 1]
         }
-        // One drop is the other turned by half a circle, gradient and all.
-        upper.transform = CATransform3DMakeRotation(.pi, 0, 0, 1)
-        // Both sides lie under both drops, so that no drop has the shadow of the other one on it.
-        for part in raised { turn.addSublayer(part.shadow) }
-        for part in raised { turn.addSublayer(part.side) }
-        turn.addSublayer(lower)
-        turn.addSublayer(upper)
-        for (part, drop) in zip(raised, [lower, upper]) { drop.addSublayer(part.light) }
-        layer?.addSublayer(turn)
+        // Both sides lie under both parts, so that no part has the shadow of the other one on it.
+        for part in raised { mark.addSublayer(part.shadow) }
+        for part in raised { mark.addSublayer(part.side) }
+        mark.addSublayer(lower)
+        mark.addSublayer(upper)
+        for (part, face) in zip(raised, [lower, upper]) { face.addSublayer(part.light) }
+        layer?.addSublayer(mark)
         setAccessibilityElement(false)
     }
 
@@ -59,9 +56,9 @@ final class LogoLayerView: SeenView {
     override func updateLayer() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        for (drop, tones, flat) in [(lower, Theme.logoLower, Theme.logoLowerFlat), (upper, Theme.logoUpper, Theme.logoUpperFlat)]
+        for (part, tones, flat) in [(lower, Theme.logoLower, Theme.logoLowerFlat), (upper, Theme.logoUpper, Theme.logoUpperFlat)]
         {
-            drop.colors = (isSmall ? [flat, flat] : tones).map { $0.cg(in: self) }
+            part.colors = (isSmall ? [flat, flat] : tones).map { $0.cg(in: self) }
         }
         for (part, tones) in zip(raised, [Theme.logoLower, Theme.logoUpper]) {
             part.color(tones.map { $0.cg(in: self) }, light: Theme.logoLight.cg(in: self))
@@ -81,18 +78,19 @@ final class LogoLayerView: SeenView {
         super.layout()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        turn.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        mark.position = CGPoint(x: bounds.midX, y: bounds.midY)
         let scale = min(bounds.width, bounds.height) / 96
-        turn.transform = CATransform3DMakeScale(scale, scale, 1)
-        for shape in [lower, upper].compactMap({ $0.mask as? CAShapeLayer }) {
-            shape.path = isSmall ? Self.smallDrop : Self.drop
+        mark.transform = CATransform3DMakeScale(scale, scale, 1)
+        for (part, form) in [(lower, LogoShape.stem), (upper, .arch)] {
+            guard let shape = part.mask as? CAShapeLayer else { continue }
+            shape.path = isSmall ? form.small : form.path
             // Drawn on 96 points and then scaled, so a larger logo needs more pixels.
             shape.contentsScale = (window?.backingScaleFactor ?? 2) * max(1, scale)
         }
         // It grows with the logo, so that nothing jumps while setup makes the logo smaller.
         height = isRaised ? min(max((bounds.width - 44) / (96 - 44), 0), 1) : 0
         for part in raised { part.rise(height, pixels: (window?.backingScaleFactor ?? 2) * max(1, scale)) }
-        for (drop, part) in zip([lower, upper], raised) { drop.position = CGPoint(x: 48, y: 48 - part.lift) }
+        for (face, part) in zip([lower, upper], raised) { face.position = CGPoint(x: 48, y: 48 - part.lift) }
         CATransaction.commit()
     }
 
@@ -112,11 +110,11 @@ final class LogoLayerView: SeenView {
     }
 
     private func stop() {
-        for part in [turn, lower, upper] + raised.flatMap { [$0.shadow, $0.side] } { part.removeAllAnimations() }
+        for part in [mark, lower, upper] + raised.flatMap { [$0.shadow, $0.side] } { part.removeAllAnimations() }
     }
 
     /// For tests.
-    var isPlaying: Bool { turn.animationKeys()?.isEmpty == false }
+    var isPlaying: Bool { [mark, lower, upper].contains { $0.animationKeys()?.isEmpty == false } }
 
     private func motionChanged() {
         isOwed = true
@@ -141,103 +139,108 @@ final class LogoLayerView: SeenView {
         fade.fillMode = .backwards
         fade.fromValue = 0
         fade.duration = 0.3
-        turn.add(fade, forKey: "appear")
+        mark.add(fade, forKey: "appear")
     }
 
-    /// The approved motion, the same numbers as design/logo/animation/selancar-settle.svg.
+    /// The same numbers as design/logo/nua/animation/nua-settle.svg.
     private func settle() {
-        appear()
-        let glide = CAMediaTimingFunction(controlPoints: 0.77, 0, 0.175, 1)
-        let rotation = CAKeyframeAnimation(keyPath: "transform.rotation.z")
-        rotation.fillMode = .backwards
-        rotation.values = [-42, -42, 4, 0].map { $0 * Double.pi / 180 }
-        rotation.keyTimes = [0, 0.12, 0.72, 1]
-        rotation.timingFunctions = [glide, glide, glide]
-        rotation.duration = 1.8
-        turn.add(rotation, forKey: "settle")
-        let left = CGPoint(x: -5, y: 5), right = CGPoint(x: 5, y: -5)
-        let lowers = [lower, raised[0].side, raised[0].shadow], uppers = [upper, raised[1].side, raised[1].shadow]
-        for (drop, distance) in lowers.map({ ($0, left) }) + uppers.map({ ($0, right) }) {
-            let position = CABasicAnimation(keyPath: "position")
-            position.fillMode = .backwards
-            position.fromValue = NSValue(point: CGPoint(x: drop.position.x + distance.x, y: drop.position.y + distance.y))
-            let scale = CABasicAnimation(keyPath: "transform.scale")
-            scale.fillMode = .backwards
-            scale.fromValue = 0.86
-            for animation in [position, scale] {
-                animation.duration = 1.1
-                animation.timingFunction = glide
-                drop.add(animation, forKey: animation.keyPath)
+        let now = mark.convertTime(CACurrentMediaTime(), from: nil)
+        for (part, raised, distance, begin, time) in [
+            (lower, raised[0], CGPoint(x: 0, y: 8), 0, 0.6), (upper, raised[1], CGPoint(x: 8, y: 0), 0.2, 0.7),
+        ] {
+            for layer in [part, raised.side, raised.shadow] {
+                let fade = CABasicAnimation(keyPath: "opacity")
+                fade.fromValue = 0
+                let position = CABasicAnimation(keyPath: "position")
+                position.fromValue = NSValue(
+                    point: CGPoint(x: layer.position.x + distance.x, y: layer.position.y + distance.y))
+                for animation in [fade, position] {
+                    animation.beginTime = now + begin
+                    animation.duration = time
+                    // Not to be seen before its turn.
+                    animation.fillMode = .backwards
+                    animation.timingFunction = CAMediaTimingFunction(controlPoints: 0.23, 1, 0.32, 1)
+                    layer.add(animation, forKey: animation.keyPath)
+                }
             }
         }
     }
+}
 
-    // MARK: Shape
+/// The two parts of the n on a canvas of 96, from design/logo/nua/mark/mark-color.svg.
+nonisolated enum LogoShape {
+    case stem, arch
 
-    /// The lower drop on a canvas of 96, from design/logo/final/mark/mark-color.svg.
-    nonisolated(unsafe) static let drop = shape(
-        from: CGPoint(x: 12.98, y: 19.74), foot: CGPoint(x: 48, y: 93), middle: CGPoint(x: 48, y: 54),
-        tip: CGPoint(x: 16.53, y: 21.09), radii: [45, 19.5, 31.5, 2])
-    /// The same with a wider gap for less than 24 points, from design/logo/final/small/mark-16.svg.
-    nonisolated(unsafe) static let smallDrop = shape(
-        from: CGPoint(x: 12.18, y: 20.76), foot: CGPoint(x: 48, y: 93), middle: CGPoint(x: 48, y: 54),
-        tip: CGPoint(x: 16.5, y: 22.2), radii: [45, 19.5, 31.5, 2.4])
+    var path: CGPath {
+        switch self {
+        case .stem: Self.stem(CGRect(x: 8, y: 8, width: 22, height: 80))
+        case .arch: Self.arch(CGRect(x: 35.5, y: 8, width: 52.5, height: 80), thick: 22, corner: 5, outer: 40, inner: 20)
+        }
+    }
 
-    nonisolated private static func shape(from start: CGPoint, foot: CGPoint, middle: CGPoint, tip: CGPoint, radii: [CGFloat])
-        -> CGPath
-    {
-        let path = CGMutablePath()
-        path.move(to: start)
-        arc(path, to: foot, radius: radii[0], increasing: false)
-        arc(path, to: middle, radius: radii[1], increasing: false)
-        arc(path, to: tip, radius: radii[2], increasing: true)
-        arc(path, to: start, radius: radii[3], increasing: false)
+    /// The same on whole pixels and with a wider gap for less than 24 points, from design/logo/nua/small/mark-16.svg.
+    var small: CGPath {
+        switch self {
+        case .stem: Self.stem(CGRect(x: 6, y: 6, width: 24, height: 84))
+        case .arch: Self.arch(CGRect(x: 42, y: 6, width: 48, height: 84), thick: 24, corner: 6, outer: 42, inner: 18)
+        }
+    }
+
+    /// From the foot to the top, on a canvas of 1.
+    var gradient: (from: CGPoint, to: CGPoint) {
+        switch self {
+        case .stem: (CGPoint(x: 19.0 / 96, y: 94.0 / 96), CGPoint(x: 19.0 / 96, y: 8.0 / 96))
+        case .arch: (CGPoint(x: 83.0 / 96, y: 76.0 / 96), CGPoint(x: 36.0 / 96, y: 8.0 / 96))
+        }
+    }
+
+    private static func stem(_ box: CGRect) -> CGPath {
+        CGPath(roundedRect: box, cornerWidth: box.width / 2, cornerHeight: box.width / 2, transform: nil)
+    }
+
+    /// From the corners beside the stem over the curve to the foot, and back on the inside.
+    private static func arch(_ box: CGRect, thick: CGFloat, corner: CGFloat, outer: CGFloat, inner: CGFloat) -> CGPath {
+        let path = CGMutablePath(), foot = thick / 2
+        func arc(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ from: CGFloat, _ to: CGFloat) {
+            path.addArc(
+                center: CGPoint(x: x, y: y), radius: radius, startAngle: from * .pi, endAngle: to * .pi, clockwise: to < from)
+        }
+        arc(box.minX + corner, box.minY + corner, corner, 1, 1.5)
+        arc(box.maxX - outer, box.minY + outer, outer, -0.5, 0)
+        arc(box.maxX - foot, box.maxY - foot, foot, 0, 1)
+        arc(box.maxX - thick - inner, box.minY + thick + inner, inner, 0, -0.5)
+        arc(box.minX + corner, box.minY + thick - corner, corner, 0.5, 1)
         path.closeSubpath()
         return path
     }
-
-    /// The shorter way around a circle, as "A" in SVG draws it.
-    nonisolated private static func arc(_ path: CGMutablePath, to end: CGPoint, radius: CGFloat, increasing: Bool) {
-        let start = path.currentPoint
-        let chord = CGVector(dx: end.x - start.x, dy: end.y - start.y)
-        let length = hypot(chord.dx, chord.dy)
-        let height = max(0, radius * radius - length * length / 4).squareRoot() * (increasing ? 1 : -1)
-        let center = CGPoint(
-            x: (start.x + end.x) / 2 - chord.dy / length * height, y: (start.y + end.y) / 2 + chord.dx / length * height)
-        path.addArc(
-            center: center, radius: radius, startAngle: atan2(start.y - center.y, start.x - center.x),
-            endAngle: atan2(end.y - center.y, end.x - center.x), clockwise: !increasing)
-    }
 }
 
-/// What makes a drop stand out: its side below it, light along its edges and a soft shadow, as macOS draws them in the icon.
-private final class RaisedDrop {
+/// What makes a part stand out: its side below it, light along its edges and a soft shadow, as macOS draws them in the icon.
+private final class RaisedPart {
     let shadow = CALayer()
     let side = CAGradientLayer()
     let light = CAGradientLayer()
     private let edge = CAShapeLayer()
-    /// Half of the drop's thickness, so the logo stays in the middle. The same share of the logo as in the icon.
+    /// Half of the part's thickness, so the logo stays in the middle. The same share of the logo as in the icon.
     private(set) var lift: CGFloat = 0
 
-    init(isTurned: Bool) {
+    init(_ form: LogoShape) {
         for part in [shadow, side, light] {
             part.bounds = CGRect(x: 0, y: 0, width: 96, height: 96)
             part.position = CGPoint(x: 48, y: 48)
         }
         let shape = CAShapeLayer()
-        shape.path = LogoLayerView.drop
+        shape.path = form.path
         side.mask = shape
-        (side.startPoint, side.endPoint) = (CGPoint(x: 13.0 / 96, y: 20.0 / 96), CGPoint(x: 60.0 / 96, y: 88.0 / 96))
-        shadow.shadowPath = LogoLayerView.drop
+        (side.startPoint, side.endPoint) = form.gradient
+        shadow.shadowPath = form.path
         shadow.shadowOpacity = 0.28
         shadow.shadowRadius = 2.4
-        // It falls down also from the drop that is turned by half a circle.
-        shadow.shadowOffset = CGSize(width: 0, height: isTurned ? -1.6 : 1.6)
-        if isTurned { for part in [shadow, side] { part.transform = CATransform3DMakeRotation(.pi, 0, 0, 1) } }
+        shadow.shadowOffset = CGSize(width: 0, height: 1.6)
         light.locations = [0.03, 0.3, 0.62, 0.97]
-        edge.path = LogoLayerView.drop
+        edge.path = form.path
         edge.fillColor = nil
-        // The drop cuts off the outer half.
+        // The part cuts off the outer half.
         edge.lineWidth = 1.2
         light.mask = edge
     }
@@ -255,10 +258,10 @@ private final class RaisedDrop {
         light.colors = [0.5, 0, 0, 0.6].map { white.copy(alpha: $0) ?? white }
         // In a mask only how solid it is counts.
         edge.strokeColor = white
-        guard let tail = tones.first.flatMap(NSColor.init(cgColor:)), let head = tones.last.flatMap(NSColor.init(cgColor:)) else {
+        guard let foot = tones.first.flatMap(NSColor.init(cgColor:)), let top = tones.last.flatMap(NSColor.init(cgColor:)) else {
             return
         }
-        side.colors = [tail, head.blended(withFraction: 0.5, of: tail) ?? tail].map(Self.shaded)
+        side.colors = [foot, top.blended(withFraction: 0.5, of: foot) ?? foot].map(Self.shaded)
     }
 
     private static func shaded(_ color: NSColor) -> CGColor {

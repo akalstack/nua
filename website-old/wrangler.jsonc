@@ -1,5 +1,5 @@
 {
-  // selancar.akalstack.com, the address before 0.2.0: it leads people to nua.akalstack.com. Not deployed yet, see docs/name.md.
+  // selancar.akalstack.com, the address before 0.2.0: it leads people to nua.akalstack.com. See docs/name.md.
   // It has the name of the Worker that serves the old website, so a deploy takes its place, and a rollback brings it back.
   "name": "selancar",
   "main": "worker.js",

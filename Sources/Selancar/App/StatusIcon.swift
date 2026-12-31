@@ -109,25 +109,19 @@ final class StatusIcon: NSObject, NSMenuDelegate {
 
     private static let size = CGSize(width: 18, height: 18)
 
-    /// The two drops of the logo. A sign sits in the lower right corner, with a gap around it, so it reads without a color.
+    /// Stem and arch of the logo. A sign sits in the lower right corner, with a gap around it, so it reads without a color.
     static func image(_ sign: Sign) -> NSImage {
-        let drop = Path(LogoLayerView.smallDrop)
+        let parts = [Path(LogoShape.stem.small), Path(LogoShape.arch.small)]
         // macOS draws it when and where it needs it, also on another thread.
         let image = NSImage(size: size, flipped: true) { @Sendable frame in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             context.setFillColor(.black)
             context.saveGState()
-            // As in design/logo/final/small/MenuBarTemplate.svg.
-            context.translateBy(x: frame.midX, y: frame.midY)
-            context.scaleBy(x: 15 / 90, y: 15 / 90)
-            for turn in [0, CGFloat.pi] {
-                context.saveGState()
-                context.rotate(by: turn)
-                context.translateBy(x: -48, y: -48)
-                context.addPath(drop.cgPath)
-                context.fillPath()
-                context.restoreGState()
-            }
+            // As in design/logo/nua/small/MenuBarTemplate.svg, on whole pixels.
+            context.translateBy(x: frame.minX + 1, y: frame.minY + 1)
+            context.scaleBy(x: 1.0 / 6, y: 1.0 / 6)
+            for part in parts { context.addPath(part.cgPath) }
+            context.fillPath()
             context.restoreGState()
             let side: CGFloat
             switch sign {

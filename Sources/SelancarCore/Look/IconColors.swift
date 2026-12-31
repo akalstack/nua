@@ -1,8 +1,8 @@
 /// The colors of the app's icon in the Dock. The shape is always the same.
 public struct IconColors: Hashable, Sendable {
-    /// Behind the drops, from top to bottom.
+    /// Behind the letter, from top to bottom.
     public var top, bottom: Shade
-    /// Each drop from its thin tail to its round head.
+    /// Stem (lower) and arch (upper), each from its foot (tail) to its top (head).
     public var lowerTail, lowerHead, upperTail, upperHead: Shade
 
     public init(top: Shade, bottom: Shade, lowerTail: Shade, lowerHead: Shade, upperTail: Shade, upperHead: Shade) {
@@ -13,7 +13,7 @@ public struct IconColors: Hashable, Sendable {
         (self.upperTail, self.upperHead) = (exact(upperTail), exact(upperHead))
     }
 
-    /// From design/logo/README.md.
+    /// From design/logo/nua/README.md.
     public static let selancar = IconColors(
         top: Shade(0x24508F), bottom: Shade(0x0F2A57), lowerTail: Shade(0x3C95FF), lowerHead: Shade(0x97D1FF),
         upperTail: Shade(0x9CC4F5), upperHead: Shade(0xFFFFFF))
@@ -24,7 +24,7 @@ public struct IconColors: Hashable, Sendable {
         top: Shade(0xFFFFFF), bottom: Shade(0xF1F5FB), lowerTail: Shade(0x2268D6), lowerHead: Shade(0x4B94F0),
         upperTail: Shade(0x33599B), upperHead: Shade(0x122850))
 
-    /// In the colors of a theme. Each part is as bright as in the usual icon, so the drops can be seen as well.
+    /// In the colors of a theme. Each part is as bright as in the usual icon, so the letter can be seen as well.
     ///
     /// It takes the colors themselves and not the large areas of the window, which are calmer: an icon is small.
     /// - Parameter amount: The slider **Color**. Like the accent, it has all of the color from the middle on.

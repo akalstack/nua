@@ -28,6 +28,7 @@ published = Path(os.environ["SELANCAR_OLD_APP"]) if os.environ.get("SELANCAR_OLD
 has_chromium = (source / "Contents/Frameworks/Chromium Framework.framework").exists()
 only_first_day = "--first-day" in sys.argv
 only_routines = "--routines" in sys.argv
+only_kept = "--kept" in sys.argv
 places = [part for part in sys.argv[1:] if not part.startswith("--")]
 pictures = Path(places[0]) if places else None
 # macOS starts the new version, and passes on that an app should quit, only for programs of the login session.
@@ -256,26 +257,29 @@ def files_of_the_person():
 def everything_is_kept():
     print("Everything the person has is still there under the new name")
     fresh()
+    # The old version only gets the update in the second run, or one of these runs would already be the new one.
+    run("defaults", "write", ID, "SUEnableAutomaticChecks", "-bool", "NO")
     said = play(f"open:{address}/page/keep;wait:2;run:toggleBookmark;wait:0.5;open:{address}/page/boat;wait:1.5;run:togglePin;wait:0.5;"
                 f"open:{address}/page/sail;wait:1.5;open:{address}/page/reef;wait:1.5;group:1,2=Harbour;"
                 "remember:Likes made-up harbours;keeptheme:Evening tide;"
-                f"routine:Morning mail|every||Look at {address}/page/keep;profile:Second;wait:2;quit", 90)
+                f"routine:Morning mail|days||Look at {address}/page/keep;profile:Second;wait:2;quit", 90)
     root = LEFT[0]
     before = files_of_the_person()
     links = root / "home/.local/bin"
     links.mkdir(parents=True)
     (links / "selancar").symlink_to(app / "Contents/Resources/Command/selancar")
     helper = app / "Contents/Helpers/selancar-mcp"
-    check("the old version left something to keep", len(before) > 5, said)
-    play("updateWait:60;quit", 120)
-    check("the new version is in place", until(lambda: version(app) == NEW, 40), version(app))
+    check("the old version left something to keep, and quit by itself", len(before) > 5 and "took too long" not in said, said)
+    run("defaults", "write", ID, "SUEnableAutomaticChecks", "-bool", "YES")
+    said = play("updateCheck;updateWait:60;quit", 120)
+    check("the new version is in place", until(lambda: version(app) == NEW, 40), f"{version(app)}, {said}")
     check("the file keeps its name, and there is no second one", [path.name for path in app.parent.iterdir()] == [BEFORE],
           list(app.parent.iterdir()))
     check("macOS shows the new name", shown_name() == "Nua", shown_name())
     until(lambda: not processes(), 20)
-    said = play("wait:4;print;quit", 60)
+    said = play("wait:1;print;quit", 60)
     check("the first start says once that it is Nua now", "Selancar is now Nua" in said, said)
-    said = play("wait:4;print;quit", 60)
+    said = play("wait:1;print;quit", 60)
     check("and never again", "Selancar is now Nua" not in said, said)
     lost = sorted(path for path in before - files_of_the_person())
     check("no file of the person is gone", not lost, lost)
@@ -304,7 +308,8 @@ def small_update():
     publish(work / "key")
     fresh()
     requests.clear()
-    said = play("updateWait:60;quit", 120)
+    run("defaults", "write", ID, "SUEnableAutomaticChecks", "-bool", "YES")
+    said = play("updateCheck;updateWait:60;quit", 120)
     # Other programs on this Mac look at open ports too, and ask for "/". Only what an update can load counts.
     files = [path for path, _ in requests if path.endswith((".dmg", ".delta", ".zip"))]
     check("a small update is enough", until(lambda: version(app) == NEW, 20) and len(files) == 1 and files[0].endswith(".delta"),
@@ -337,6 +342,9 @@ try:
     if not has_chromium:
         with_routines()
     if only_routines:
+        raise Done
+    if only_kept:
+        everything_is_kept()
         raise Done
     print("A becomes B by itself")
     fresh()

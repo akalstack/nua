@@ -114,7 +114,7 @@ enum MoveToApplications {
     /// An alert of macOS itself. One of AppKit would make the app object, and Chromium needs to make its own.
     private static func ask(_ title: String, _ words: String, yes: String, no: String?) -> Bool {
         var answer: CFOptionFlags = 0
-        let icon = Bundle.main.url(forResource: "Selancar", withExtension: "icns")
+        let icon = Bundle.main.url(forResource: "Nua", withExtension: "icns")
         CFUserNotificationDisplayAlert(
             0, kCFUserNotificationPlainAlertLevel, icon as CFURL?, nil, nil, title as CFString, words as CFString,
             yes as CFString, no as CFString?, nil, &answer)

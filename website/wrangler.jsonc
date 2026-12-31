@@ -9,7 +9,7 @@
     "directory": ".",
     "not_found_handling": "404-page"
   },
-  // The address before 0.2.0 leads here, see website-old/.
+  // The old address leads here, see website-old/.
   // Cloudflare makes the DNS record and the HTTPS certificate for this.
   "routes": [{ "pattern": "nua.akalstack.com", "custom_domain": true }]
 }

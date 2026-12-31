@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.2.0, not released yet
 
 **Selancar is now Nua.** Nua is Irish for "new", and said "NOO-ah". It is the same browser by the same people. Everything stays where you left it: tabs, bookmarks, passwords, passkeys, extensions, chats and settings.
 

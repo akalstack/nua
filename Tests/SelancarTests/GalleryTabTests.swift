@@ -146,7 +146,7 @@ extension AppTests {
             shell.requestApp("Willow notes")
             #expect(
                 store.activePage?.url?.absoluteString
-                    == "https://github.com/akalstack/nua/issues/new?title=App:%20Willow%20notes")
+                    == "https://github.com/akalstack/selancar/issues/new?title=App:%20Willow%20notes")
             await shell.profile.end()
         }
 

@@ -7,7 +7,7 @@ filesystem = "APFS"
 files = [app]
 symlinks = {"Applications": "/Applications"}
 # The icon is the one of the app, whichever it has.
-icon = os.path.join(app, "Contents/Resources/Selancar.icns")
+icon = os.path.join(app, "Contents/Resources/Nua.icns")
 background = defines["picture"]  # noqa: F821
 
 # The picture is 420 high, and the title bar comes on top of it.

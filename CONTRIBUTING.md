@@ -15,7 +15,7 @@ Very welcome now:
 You need a Mac with Apple silicon, macOS 14 or later, Xcode with Swift 6.2 or later, and Rust.
 
 1. Install Rust 1.98 or later once from [rustup.rs](https://rustup.rs). `rustup update` brings an older one up to date
-2. `git clone https://github.com/akalstack/nua.git && cd nua`
+2. `git clone https://github.com/akalstack/selancar.git && cd selancar`
 3. `make dev`
 
 Intel may follow. `make build UNIVERSAL=1` makes an app for both kinds of Mac, after `rustup target add x86_64-apple-darwin`, but nobody tries it for now.

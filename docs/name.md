@@ -1,6 +1,6 @@
 # From Selancar to Nua
 
-The owner chose the name Nua on 2026-12-31. It is Irish for "new", and said "NOO-ah". It comes with version 0.2.0. Nothing of it is public before the owner says yes.
+The owner chose the name Nua on 2026-12-31. It is Irish for "new", and said "NOO-ah". The app has it from version 0.2.0 on, which is not released yet. The website and the code have it since 2026-12-31. The repository on GitHub and the address of the downloads keep the old name for now.
 
 ## Why the inner name stays
 
@@ -32,25 +32,34 @@ Some of them must never change, because people would lose something:
 - The file name in a Terminal, for who updated, and the program file in both
 - "Selancar Safe Storage" and the other entries in Keychain Access, and in a question of macOS about them
 - The entry in the settings of AI apps that were connected before 0.2.0
-- `selancar-downloads.akalstack.com`, under a download and on the privacy page
+- `selancar-downloads.akalstack.com`, under a download and on the privacy page, and `akalstack/selancar` on GitHub
 - Endings of files, and `selancar:` in the address of Settings
 - The one line after the update, the changelog of older versions, and the notes of earlier stages in this folder
 
-## Publish
+## The website
+
+It is at nua.akalstack.com, a Worker named `nua` from `website/`. The Worker `selancar` from `website-old/` leads every page of selancar.akalstack.com there, with its path and what comes after `?`.
+
+- **The app loads nothing from selancar.akalstack.com.** Versions 0.1.x name it in links and in a header that says who asks. The list for protected video comes from GitHub, updates and the Gallery from selancar-downloads.akalstack.com. So nothing needs an exception.
+- The page gives version 0.1.2 and says that it still has the old name, until 0.2.0 is out.
+
+## Publish 0.2.0
 
 Only with the owner's yes, in this order. The commands of a release are in [releasing.md](releasing.md#publish).
 
-1. **Repository.** Rename it on GitHub to `akalstack/nua` (Settings > General). Old links, clones and the list for protected video that 0.1.x loads from GitHub go on working, as long as nobody makes a new `akalstack/selancar`. Then in each checkout `git remote set-url origin git@github.com:akalstack/nua.git`, push `main`, and set the description and the website of the repository.
-2. **New website,** beside the old one: `cd website && wrangler deploy`. It is a new Worker named `nua` at nua.akalstack.com. Look at it before anything leads there. Its download does not work until step 4.
-3. **Counter:** `cd counter && wrangler deploy`, for the files called `Nua-…`. Look that **Fail open** is on for all three routes, and check it as [releasing.md](releasing.md#the-counter) says.
-4. **The release:** the disk image, the small updates, and `appcast.xml` last. Then the tag and the release on GitHub.
-5. **The Gallery's list,** number 11, whose notes say Nua.
-6. **The old address:** `cd website-old && wrangler deploy`. It takes the place of the old website and leads every page to the new one.
-7. **Our own links:** akalstack.com names Selancar in `README.md`, `scripts/og.html`, `src/components/apps.tsx`, `src/components/hero.tsx`, `src/pages/index.astro`, `privacy.astro`, `terms.astro` and `public/apps/selancar.svg`. It is another repository and gets its own change. So do profiles and posts elsewhere.
+1. **Counter:** `cd counter && wrangler deploy`, for the files called `Nua-…`. Look that **Fail open** is on for all three routes, and check it as [releasing.md](releasing.md#the-counter) says.
+2. **The release:** the disk image, the small updates, and `appcast.xml` last. Then the tag and the release on GitHub.
+3. **The website:** version and address of the download, and without the line about the old name in 0.1.2, see [its README](../website/README.md#the-download).
+4. **The Gallery's list,** number 11, whose notes say Nua.
+
+On their own, whenever the owner wants:
+
+- **The repository:** rename it on GitHub to `akalstack/nua` (Settings > General). Old links, clones and the list for protected video go on working, as long as nobody makes a new `akalstack/selancar`. Then change our links in `README.md`, `CONTRIBUTING.md`, `.github/`, `website/`, `GalleryApps.swift` and `PlaybackLists.swift`, and in each checkout `git remote set-url origin git@github.com:akalstack/nua.git`.
+- **akalstack.com** names Selancar in `README.md`, `scripts/og.html`, `src/components/apps.tsx`, `src/components/hero.tsx`, `src/pages/index.astro`, `privacy.astro`, `terms.astro` and `public/apps/selancar.svg`. It is another repository and gets its own change. So do profiles and posts elsewhere.
 
 ## The way back
 
-- **The website:** `wrangler rollback --name selancar` brings the old one back at its address. The new one can stay or be deleted with `wrangler delete --name nua`.
+- **The old address:** `wrangler rollback --name selancar` brings the old website back there. The new one can stay or be deleted with `wrangler delete --name nua`. Browsers remember the redirect for an hour.
 - **The counter:** `wrangler rollback --name selancar-counter`.
 - **The Gallery:** a list with a higher number and the old words. Apps take no lower number.
 - **The repository:** rename it back. GitHub then leads the other way.

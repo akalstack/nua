@@ -2,6 +2,8 @@
 
 Selancar means surfing. The mark is two drops gliding around each other, and the calm path between them is an S.
 
+**This is the old logo, kept as history. The one in use is in [nua](nua/README.md).**
+
 ![Selancar app icon](final/icon-1024.png)
 
 ## Directions
@@ -12,7 +14,7 @@ Selancar means surfing. The mark is two drops gliding around each other, and the
 | Wave (not used) | A wave rises around a resting sun. | The clearest picture of surfing, and the most its own. | No link to the initial. |
 | Circle (not used) | A flowing S completes a round world. | The most readable S. | An S in a circle is a common idea. |
 
-`directions/` holds all three as they were first drawn, in the old yellow and green. They are kept as history and are not used. The logo in use is in `final/`. Earlier sketches are in git history: `git show --stat 6cdba20:design/logo/explorations`.
+`directions/` holds all three as they were first drawn, in the old yellow and green. They are kept as history and are not used. The S as it was used is in `final/`. Earlier sketches are in git history: `git show --stat 6cdba20:design/logo/explorations`.
 
 ## Geometry
 
