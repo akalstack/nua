@@ -4,6 +4,9 @@
 #   SELANCAR_TAKES_OPTIONS=1 SELANCAR_SIGN_TIME=none scripts/with-signature.sh scripts/chromium/bundle.sh arm64
 #   python3 -B scripts/testing/run.py --screen scripts/check-keychain.sh
 # The profile is made up and deleted afterwards, and so is the app: it takes orders of whoever starts it. The key "Selancar Safe Storage" stays: it is the one of the app.
+#
+# OLD_APP takes a version that is out already, signed in the same way. It then makes the cookie, the entry and the passkey,
+# and the new one has to read them, as after an update. It is deleted afterwards too, so give it a copy.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 app="${APP:-build/chromium-arm64/Selancar.app}"
@@ -17,12 +20,14 @@ port=8127
 work="$(mktemp -d)"
 python3 Tools/demo/server.py $port >/dev/null 2>&1 &
 server=$!
-# It takes orders and has the real rights, so it never stays behind.
-finish() { rm -rf "$app"; kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; rm -rf "$work"; }
+# They take orders and have the real rights, so none stays behind.
+finish() { rm -rf "$app" ${OLD_APP:+"$OLD_APP"}; kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; rm -rf "$work"; }
 trap finish EXIT
 
+# Who makes something, and who finds it.
+maker="${OLD_APP:-$app}" running="$app"
 run() {
-  "$app/Contents/MacOS/Selancar" --scratch --real-keychain --user-data-dir="$work/profile" --steps "$1" >"$work/said" 2>/dev/null &
+  "$running/Contents/MacOS/Selancar" --scratch --real-keychain --user-data-dir="$work/profile" --steps "$1" >"$work/said" 2>/dev/null &
   local app_id=$! tries=0
   while kill -0 "$app_id" 2>/dev/null; do
     tries=$((tries + 1))
@@ -35,7 +40,7 @@ visit() {
   run "wait:1;open:http://127.0.0.1:$port/cookie;wait:3;print;quit"
   grep -q "page .* Cookie $1 " "$work/said" || { echo "FAIL  the cookie should be there: $1" >&2; exit 1; }
 }
-visit no
+running="$maker"; visit no; running="$app"
 locked="$(sqlite3 "file:$work/profile/Default/Cookies?immutable=1" "select count(*) from cookies where value = '' and substr(encrypted_value, 1, 3) = x'763131'")"
 [ "$locked" -gt 0 ] || { echo "FAIL  the cookie is not locked with the key" >&2; exit 1; }
 visit yes
@@ -55,7 +60,7 @@ guarded() {
 for part in sign-in webauthn; do
   group="$(plutil -extract keychain-access-groups json -o - - <<<"$rights" 2>/dev/null | tr -d '[]"' | tr ',' '\n' | grep "\.$part$")" || {
     echo "FAIL  the app was signed without its part of the Keychain for $part, see docs/releasing.md" >&2; exit 1; }
-  guarded write Harbour "Selancar cannot use its own part of the Keychain"
+  running="$maker"; guarded write Harbour "The app cannot use its own part of the Keychain"; running="$app"
   codesign --force --sign - "$work/stranger" 2>/dev/null
   stranger "another program"
   [ "$(grep -c "^refused" "$work/tried")" = 5 ] || { echo "FAIL  the other program did not try everything" >&2; exit 1; }
@@ -67,16 +72,18 @@ for part in sign-in webauthn; do
   guarded read Harbour "the entry was changed"
   guarded remove nothing "the entry could not be removed"
 done
-echo "ok    another program can neither read nor write what only Selancar may use"
+echo "ok    another program can neither read nor write what only the app may use"
 
 # The passkeys of this Mac, on a made-up page that does not want to know who is there, so nobody has to touch anything.
 page="http://localhost:$port/passkey"
 says() { grep -q "$1" "$work/said" || { echo "FAIL  $2" >&2; grep "passkey\|  page" "$work/said" >&2 || true; exit 1; }; }
 trap 'run "wait:1;passkey:delete;quit" || true; finish' EXIT
+running="$maker"
 run "wait:1;open:$page?make;wait:2;passkey:offers;passkey:agree;print;passkey:list;quit"
 says "passkey offers this Mac" "this Mac is not one of the choices for a new passkey"
 says "passkey card says it stays here" "nobody says that the passkey stays on this Mac"
 says "page .* Passkey made " "no passkey was made"
+running="$app"
 run "wait:1;passkey:list;open:$page?use;wait:2;passkey:agree;print;quit"
 says "passkeys 1 .*localhost ann" "the passkey is not in the list after a restart"
 says "page .* Passkey used " "the passkey does not sign in after a restart"

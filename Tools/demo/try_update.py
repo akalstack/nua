@@ -33,6 +33,8 @@ pictures = Path(places[0]) if places else None
 # macOS starts the new version, and passes on that an app should quit, only for programs of the login session.
 if subprocess.run(["launchctl", "managername"], capture_output=True, text=True).stdout.strip() != "Aqua":
     sys.exit("This runs outside of the login session, where no app can be updated. Start it in Terminal instead.")
+#: Until 0.1.2 the file had the first name. An update has to keep it, because the Dock and other apps lead there.
+BEFORE, AFTER = "Selancar.app", "Nua.app"
 work = Path(tempfile.mkdtemp(prefix="selancar-update-"))
 site = work / "site"
 if pictures:
@@ -95,7 +97,7 @@ OLD, NEW = (version(published), version(source)) if published else ("0.1.0", "0.
 
 
 def make(origin, number, build, folder):
-    app = folder / "Selancar Update Test.app"
+    app = folder / (BEFORE if folder.name == "A" else AFTER)
     run("cp", "-cR", origin, app)
     facts = app / "Contents/Info.plist"
     data = plistlib.loads(facts.read_bytes())
@@ -164,9 +166,9 @@ def fresh(has_seen_setup=True):
     for path in LEFT:
         shutil.rmtree(path, ignore_errors=True) if path.is_dir() else path.unlink(missing_ok=True)
     shutil.rmtree(work / "app", ignore_errors=True)
-    app = work / "app/Selancar Update Test.app"
+    app = work / "app" / BEFORE
     app.parent.mkdir()
-    run("cp", "-cR", work / "A/Selancar Update Test.app", app)
+    run("cp", "-cR", work / "A" / BEFORE, app)
     if has_seen_setup:
         run("defaults", "write", ID, "hasSeenSetup", "-bool", "YES")
 
@@ -225,7 +227,7 @@ def with_routines():
     fresh()
     run("defaults", "write", ID, "toldBackground", "-bool", "YES")
     process = start(f"{routine}updateWait:40;leave;wait:40")
-    check("Selancar stays with only the icon", until(lambda: kind() == "UIElement", 60), kind())
+    check("it stays with only the icon", until(lambda: kind() == "UIElement", 60), kind())
     check("it takes its place by itself", until(lambda: version(app) == NEW, 80), f"{version(app)}, {kind()}")
     check("it came back with only the icon", until(lambda: kind() == "UIElement", 20), kind())
     left = [path for path in LEFT[0].glob("AI/profiles/*/routines.json") if "Morning mail" in path.read_text()]
@@ -236,6 +238,60 @@ def with_routines():
 
 def is_whole():
     return subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], capture_output=True).returncode == 0
+
+
+def shown_name():
+    """What Finder and the Dock write below it, in the language of this Mac."""
+    script = 'import Foundation; print(FileManager.default.displayName(atPath: CommandLine.arguments[1]))'
+    (work / "name.swift").write_text(script)
+    return run("swift", work / "name.swift", app)
+
+
+def files_of_the_person():
+    """What the app wrote itself. Chromium's caches and logs come and go."""
+    return {str(path.relative_to(LEFT[0])) for path in LEFT[0].rglob("*")
+            if path.is_file() and "Chromium" not in path.relative_to(LEFT[0]).parts and "lock" not in path.name.lower()}
+
+
+def everything_is_kept():
+    print("Everything the person has is still there under the new name")
+    fresh()
+    said = play(f"open:{address}/page/keep;wait:2;run:toggleBookmark;wait:0.5;open:{address}/page/boat;wait:1.5;run:togglePin;wait:0.5;"
+                f"open:{address}/page/sail;wait:1.5;open:{address}/page/reef;wait:1.5;group:1,2=Harbour;"
+                "remember:Likes made-up harbours;keeptheme:Evening tide;"
+                f"routine:Morning mail|every||Look at {address}/page/keep;profile:Second;wait:2;quit", 90)
+    root = LEFT[0]
+    before = files_of_the_person()
+    links = root / "home/.local/bin"
+    links.mkdir(parents=True)
+    (links / "selancar").symlink_to(app / "Contents/Resources/Command/selancar")
+    helper = app / "Contents/Helpers/selancar-mcp"
+    check("the old version left something to keep", len(before) > 5, said)
+    play("updateWait:60;quit", 120)
+    check("the new version is in place", until(lambda: version(app) == NEW, 40), version(app))
+    check("the file keeps its name, and there is no second one", [path.name for path in app.parent.iterdir()] == [BEFORE],
+          list(app.parent.iterdir()))
+    check("macOS shows the new name", shown_name() == "Nua", shown_name())
+    until(lambda: not processes(), 20)
+    said = play("wait:4;print;quit", 60)
+    check("the first start says once that it is Nua now", "Selancar is now Nua" in said, said)
+    said = play("wait:4;print;quit", 60)
+    check("and never again", "Selancar is now Nua" not in said, said)
+    lost = sorted(path for path in before - files_of_the_person())
+    check("no file of the person is gone", not lost, lost)
+    text = "\n".join(path.read_text(errors="ignore").replace("\\/", "/") for path in root.rglob("*")
+                     if path.is_file() and "Chromium" not in path.relative_to(root).parts)
+    for what, mark in [("tabs", "/page/sail"), ("groups", "Harbour"), ("pins", "/page/boat"), ("bookmarks and history", "/page/keep"),
+                       ("memory of AI", "Likes made-up harbours"), ("themes", "Evening tide"), ("routines", "Morning mail"),
+                       ("profiles", "Second")]:
+        check(f"{what} are there", mark in text)
+    settings = subprocess.run(["defaults", "read", ID, "hasSeenSetup"], capture_output=True, text=True).stdout.strip()
+    check("the settings are the same", settings == "1")
+    check("other AI apps still find the program they start", os.access(helper, os.X_OK))
+    for name in ["selancar", "nua"]:
+        link = links / name
+        answer = subprocess.run([str(link), "--version"], capture_output=True, text=True).stdout.strip() if link.exists() else "missing"
+        check(f"the command {name} works", answer == NEW, answer)
 
 
 def picture(name):
@@ -259,7 +315,7 @@ def small_update():
 server = QuickServer(("127.0.0.1", 0), Server)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 address = f"http://127.0.0.1:{server.server_port}"
-app = work / "app/Selancar Update Test.app"
+app = work / "app" / BEFORE
 try:
     for name in ["A", "B", "site", "stage"]:
         (work / name).mkdir()
@@ -267,8 +323,8 @@ try:
     run("swift", "scripts/update-key.swift", work / "other-key")
     make(published or source, OLD, build_number(published, 1), work / "A")
     make(source, NEW, build_number(source, 2), work / "B")
-    good = site / f"Selancar-{NEW}.dmg"
-    run("hdiutil", "create", "-volname", "Selancar", "-srcfolder", work / "B", "-format", "ULFO", good)
+    good = site / f"Nua-{NEW}.dmg"
+    run("hdiutil", "create", "-volname", "Nua", "-srcfolder", work / "B", "-format", "ULFO", good)
     whole = good.read_bytes()
     publish(work / "key")
     feed = (site / "appcast.xml").read_bytes()
@@ -312,6 +368,7 @@ try:
     check("it does not open again", not processes())
     if has_chromium:
         if published:
+            everything_is_kept()
             small_update()
         raise Done
 

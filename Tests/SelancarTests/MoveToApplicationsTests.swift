@@ -13,9 +13,9 @@ extension AppTests {
             func make(_ app: URL, _ words: String) throws {
                 let inside = app.appending(path: "Contents/MacOS")
                 try files.createDirectory(at: inside, withIntermediateDirectories: true)
-                try Data(words.utf8).write(to: inside.appending(path: "Nua"))
+                try Data(words.utf8).write(to: inside.appending(path: "Selancar"))
             }
-            let app = home.appending(path: "Downloads/Selancar.app"), program = "Contents/MacOS/Nua"
+            let app = home.appending(path: "Downloads/Selancar.app"), program = "Contents/MacOS/Selancar"
             try make(app, "new")
             try make(there, "old")
             for file in [app, app.appending(path: program)] { setxattr(file.path, "com.apple.quarantine", "0083", 4, 0, 0) }
@@ -32,7 +32,7 @@ extension AppTests {
             for file in [there, there.appending(path: program)] {
                 #expect(getxattr(file.path, "com.apple.quarantine", nil, 0, 0, 0) == -1, "macOS would run it from a copy again")
             }
-            #expect(trashed == [there, app])
+            #expect(trashed.map(\.path) == [there.path, app.path])
             #expect(try files.contentsOfDirectory(atPath: there.deletingLastPathComponent().path) == ["Selancar.app"])
         }
     }
