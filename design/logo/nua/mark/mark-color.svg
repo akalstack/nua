@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Nua">
+  <defs>
+    <linearGradient id="stem-light" gradientUnits="userSpaceOnUse" x1="19" y1="94" x2="19" y2="8"><stop offset=".1" stop-color="#2268D6"/><stop offset="1" stop-color="#4B94F0"/></linearGradient>
+    <linearGradient id="arch-light" gradientUnits="userSpaceOnUse" x1="83" y1="76" x2="36" y2="8"><stop offset=".1" stop-color="#33599B"/><stop offset="1" stop-color="#122850"/></linearGradient>
+  </defs>
+  <path id="stem" fill="url(#stem-light)" d="M8 19A11 11 0 0 1 30 19V77A11 11 0 0 1 8 77Z"/>
+  <path id="arch" fill="url(#arch-light)" d="M35.5 13A5 5 0 0 1 40.5 8H48A40 40 0 0 1 88 48V77A11 11 0 0 1 66 77V50A20 20 0 0 0 46 30H40.5A5 5 0 0 1 35.5 25Z"/>
+</svg>
