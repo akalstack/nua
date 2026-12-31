@@ -35,8 +35,8 @@ def number(text, label):
 def answer(asked):
     """The next step: open the form, read it, type a name, press Save, and say so."""
     names = [t["name"] for t in asked.get("tools", [])]
-    if "mcp__selancar__open_page" not in names:
-        return ("ToolSearch", {"query": "select:mcp__selancar__open_page,mcp__selancar__read_page,mcp__selancar__type_text,mcp__selancar__click"}) \
+    if "mcp__nua__open_page" not in names:
+        return ("ToolSearch", {"query": "select:mcp__nua__open_page,mcp__nua__read_page,mcp__nua__type_text,mcp__nua__click"}) \
             if "ToolSearch" in names and len(results(asked["messages"])) < 2 else "Fine."
     said = [r for r in results(asked["messages"]) if "<functions>" not in r and "tool_reference" not in r and r.strip()]
     page = next((r for r in reversed(said) if "[1]" in r), "")
@@ -44,7 +44,7 @@ def answer(asked):
              ("type_text", {"element": number(page, "Name"), "text": "Made Up"}), ("click", {"element": number(page, "Save")})]
     if len(said) < len(steps):
         name, arguments = steps[len(said)]
-        return "mcp__selancar__" + name, arguments
+        return "mcp__nua__" + name, arguments
     return "The name is saved."
 
 
@@ -93,7 +93,7 @@ with open(place) as file:
 clean = {"HOME": start["home"], "CLAUDE_CONFIG_DIR": start["home"], "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "TMPDIR": os.environ.get("TMPDIR", "/tmp"), "TERM": "dumb",
          "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}", "ANTHROPIC_API_KEY": "made-up", "DISABLE_AUTOUPDATER": "1",
          "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_TELEMETRY": "1", "DISABLE_ERROR_REPORTING": "1"}
-done = subprocess.run([start["program"], "-p", "Save the name Made Up in the form in Selancar.", "--allowedTools", "mcp__selancar"],
+done = subprocess.run([start["program"], "-p", "Save the name Made Up in the form in Nua.", "--allowedTools", "mcp__nua"],
                       env=clean, cwd=start["home"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=150)
 with open(os.path.join(folder, "claude.tmp"), "w") as log:
     log.write(done.stdout)
