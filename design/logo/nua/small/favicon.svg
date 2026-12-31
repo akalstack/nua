@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Nua">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#24508F"/><stop offset="1" stop-color="#0F2A57"/></linearGradient>
+    <linearGradient id="stem-dark" gradientUnits="userSpaceOnUse" x1="3.65" y1="14.9" x2="3.65" y2="2"><stop offset=".1" stop-color="#3C95FF"/><stop offset="1" stop-color="#97D1FF"/></linearGradient>
+    <linearGradient id="arch-dark" gradientUnits="userSpaceOnUse" x1="13.25" y1="12.2" x2="6.2" y2="2"><stop offset=".1" stop-color="#9CC4F5"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="16" height="16" rx="4" fill="url(#g)"/>
+  <path id="stem" fill="url(#stem-dark)" d="M2 3.5A1.5 1.5 0 0 1 5 3.5V12.5A1.5 1.5 0 0 1 2 12.5Z"/>
+  <path id="arch" fill="url(#arch-dark)" d="M6.25 2.75A0.75 0.75 0 0 1 7 2H8.75A5.25 5.25 0 0 1 14 7.25V12.5A1.5 1.5 0 0 1 11 12.5V7.25A2.25 2.25 0 0 0 8.75 5H7A0.75 0.75 0 0 1 6.25 4.25Z"/>
+</svg>

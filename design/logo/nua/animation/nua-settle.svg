@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Nua">
+  <!-- The stem comes up first, then the arch comes to it. Plays once, 0.9 s. The last frame is mark/mark-color.svg. -->
+  <style>
+    path { transform-box: view-box }
+    #stem { fill: url(#stem-fill); animation: stem .6s cubic-bezier(.23,1,.32,1) both }
+    #arch { fill: url(#arch-fill); animation: arch .7s .2s cubic-bezier(.23,1,.32,1) both }
+    @keyframes stem { from { opacity: 0; transform: translateY(8px) } }
+    @keyframes arch { from { opacity: 0; transform: translateX(8px) } }
+    @keyframes appear { from { opacity: 0 } }
+    #stem-fill .low { stop-color: #2268D6 } #stem-fill .high { stop-color: #4B94F0 }
+    #arch-fill .low { stop-color: #33599B } #arch-fill .high { stop-color: #122850 }
+    @media (prefers-color-scheme: dark) {
+      #stem-fill .low { stop-color: #3C95FF } #stem-fill .high { stop-color: #97D1FF }
+      #arch-fill .low { stop-color: #9CC4F5 } #arch-fill .high { stop-color: #FFFFFF }
+    }
+    @media (prefers-reduced-motion: reduce) { #stem, #arch { animation: appear .3s ease both } }
+  </style>
+  <defs>
+    <linearGradient id="stem-fill" gradientUnits="userSpaceOnUse" x1="19" y1="94" x2="19" y2="8"><stop class="low" offset=".1"/><stop class="high" offset="1"/></linearGradient>
+    <linearGradient id="arch-fill" gradientUnits="userSpaceOnUse" x1="83" y1="76" x2="36" y2="8"><stop class="low" offset=".1"/><stop class="high" offset="1"/></linearGradient>
+  </defs>
+  <path id="stem" d="M8 19A11 11 0 0 1 30 19V77A11 11 0 0 1 8 77Z"/>
+  <path id="arch" d="M35.5 13A5 5 0 0 1 40.5 8H48A40 40 0 0 1 88 48V77A11 11 0 0 1 66 77V50A20 20 0 0 0 46 30H40.5A5 5 0 0 1 35.5 25Z"/>
+</svg>
