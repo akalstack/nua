@@ -263,6 +263,8 @@ On 2026-12-26 on the same Mac, which nobody else used:
 | The whole engine check, up to four apps side by side (2026-12-27) | about 23 min | 7 min 31 s |
 | Everything `make test` can choose, with building. The screen was locked, so without films and drags | 1102 s | 419 s |
 
+On 2026-12-31, with short waits for what the engine says, a time limit for each part and more checks in real tabs, the whole engine check took about 10 min on a Mac that others used too.
+
 On 2026-12-28 on the same Mac, all 920 tests with a window:
 
 | What | Before | After |

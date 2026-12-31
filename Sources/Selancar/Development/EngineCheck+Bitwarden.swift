@@ -84,13 +84,19 @@ extension EngineCheck {
             return page
         }
         var tab = await open("login")
-        // It starts with a few pages about itself.
+        // It starts with a few pages about itself, and goes on by itself once it has noted that they were seen. On a busy Mac
+        // that takes a while, and a page loaded before that begins with them again.
+        let pastThem = """
+            const shown = text => [...document.querySelectorAll('button, a')]
+              .find(e => e.textContent.includes(text) && e.getClientRects().length);
+            await until(() => shown('bitwarden.com') || shown('Log in'));
+            if (!shown('bitwarden.com')) shown('Log in').click();
+            await until(() => shown('bitwarden.com'));
+            return 'login';
+            """
         for _ in 1...3 {
-            _ = await say(Self.hand + "(await button('Log in')).click(); await wait(1500); return ''", tab)
-            // It remembers a little later that they were seen, on a busy Mac much later.
-            await pause(3)
+            if await say(Self.hand + pastThem, tab) == "login" { break }
             tab = await open("login")
-            if await say("return location.hash", tab).contains("login") { break }
         }
         let steps = """
             try {
