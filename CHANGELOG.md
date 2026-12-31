@@ -11,10 +11,13 @@
 
 **A calmer look**
 - Settings, the first setup and small windows have white cards with fine lines, and longer explanations open from a small "i"
-- The sidebar is quieter: a group is held together by one thin line, and the word "Tabs" with Clear comes up when you point at it
+- The sidebar is quieter: a group is held together by one thin line, and the word "Tabs" with Clear comes up when you point at it. It takes less room below the pinned tabs
 - There is no empty box for pinned tabs any more. Pull a tab above the first row to pin it, or use its menu
-- The shortcuts of a new tab are simple symbols, and the glow below the input is softer
+- The pictures of the shortcuts on a new tab are finer and equally large, Skills has a new one, and the glow below the input is softer
 - While AI works, the panel says what it does in one row, and nothing lies below its words
+
+**Fixed**
+- "Relaunch" on a settings page, or among the experiments of Chromium, starts Nua again. It only closed it
 
 ## 0.1.2
 

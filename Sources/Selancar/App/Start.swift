@@ -37,7 +37,7 @@ public func startSelancar() {
         ) {
             ChromiumEngine.staysBehind = LaunchOptions.staysBehind
             delegate = AppDelegate(engine: $0)
-            $0.quitAsked = { delegate?.quit() }
+            $0.quitAsked = { $0 ? delegate?.startAgain() : delegate?.quit() }
             delegate?.start()
             links.open = { delegate?.application(NSApp, open: $0) }
             links.reopen = { delegate?.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false) ?? false }

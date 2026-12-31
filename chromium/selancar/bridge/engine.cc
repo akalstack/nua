@@ -1198,7 +1198,12 @@ bool Engine::MayQuit() {
   if (engine.is_quitting_ || !engine.is_running_) {
     return true;
   }
-  engine.client_->quit_asked(engine.client_->context);
+  // Chromium would start the app again itself, but Nua's end forgets that, and could stay behind in the menu bar instead.
+  // Its own way of starting again does neither.
+  PrefService* local = g_browser_process->local_state();
+  const bool to_start_again = local->GetBoolean(prefs::kRestartLastSessionOnShutdown);
+  local->ClearPref(prefs::kRestartLastSessionOnShutdown);
+  engine.client_->quit_asked(engine.client_->context, to_start_again);
   return false;
 }
 

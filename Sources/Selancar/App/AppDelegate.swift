@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     private var isQuitting = false
+    func startAgain() { center.startAgain() }
     private var engine: (any BrowserEngine)?
 
     func applicationDidFinishLaunching(_ notification: Notification) { start() }

@@ -63,7 +63,7 @@ public final class ChromiumEngine: BrowserEngine {
     public func makePage() -> any PageEngine { ChromiumPage(engine: self, size: pageSize) }
 
     /// The Dock, macOS or the menu ends the app. Save, then call `quit`.
-    public var quitAsked: () -> Void {
+    public var quitAsked: (_ toStartAgain: Bool) -> Void {
         get { app.quitAsked }
         set { app.quitAsked = newValue }
     }
@@ -610,7 +610,7 @@ private final class Session {
     private var engines: [SelancarProfileID: ChromiumEngine] = [:]
     /// Not with their engines: the one of a private window is gone before its last file ends.
     private var downloads: [UInt64: ChromiumDownload] = [:]
-    var quitAsked: () -> Void = {}
+    var quitAsked: (Bool) -> Void = { _ in }
     /// From now on Chromium closes everything itself.
     var isQuitting = false
     private let isWhole: @Sendable () -> Bool
@@ -689,7 +689,7 @@ private final class Session {
         client.context = Unmanaged.passUnretained(self).toOpaque()
         client.app_is_whole = { Session.from($0).isWhole() }
         client.ready = { Session.from($0).start() }
-        client.quit_asked = { Session.from($0).quitAsked() }
+        client.quit_asked = { Session.from($0).quitAsked($1) }
         client.will_quit = { Session.from($0).end() }
         client.profile_ready = { Session.from($0).engines[$1]?.loaded($2) }
         client.page_opened = { context, window, page, opener, _, isActive, isPeek in

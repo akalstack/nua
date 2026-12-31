@@ -21,7 +21,7 @@ extern "C" {
 #endif
 
 // Change it with every change to this file. The engine refuses an interface with another version.
-#define SELANCAR_BRIDGE_VERSION 32
+#define SELANCAR_BRIDGE_VERSION 33
 
 // The same number that extensions see as the tab's id. 0 is no page.
 typedef int32_t SelancarPageID;
@@ -351,8 +351,9 @@ typedef struct SelancarClient {
   void (*ready)(void* context);
   // The engine is about to stop. No call may follow.
   void (*will_quit)(void* context);
-  // The Dock, macOS or the menu ends the app. The interface saves what it has and calls `quit`.
-  void (*quit_asked)(void* context);
+  // The Dock, macOS or the menu ends the app. The interface saves what it has and calls `quit`. `to_start_again` when
+  // "Relaunch" on a page of Chromium asks: the interface opens itself again afterwards.
+  void (*quit_asked)(void* context, bool to_start_again);
 
   // Windows can be opened for it now. Not `ok`: its folder could not be read or made.
   void (*profile_ready)(void* context, SelancarProfileID profile, bool ok);
