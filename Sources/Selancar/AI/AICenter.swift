@@ -22,7 +22,7 @@ final class AICenter {
             return Home(folder: support, keys: KeychainKeys())
         }
 
-        nonisolated private static let privateName = "selancar-private-"
+        nonisolated private static let privateName = OldName.privateFolder
 
         /// For a private window. It is gone with the window.
         static func ofPrivateWindow(besides others: Home) -> Home {

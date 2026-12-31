@@ -6,7 +6,7 @@ public struct MovingIn: Equatable, Sendable {
     public enum Place: Equatable, Sendable { case diskImage, downloads, beside }
     /// An update keeps the file name it finds, because the Dock, the command for the terminal and other apps lead there.
     /// macOS shows both as Nua, see Resources/Info.plist.
-    public static let fileName = "Nua.app", oldFileName = "Selancar.app"
+    public static let fileName = "Nua.app", oldFileName = OldName.appFile
 
     public let place: Place
     public let from: URL

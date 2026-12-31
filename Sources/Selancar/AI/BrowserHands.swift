@@ -438,7 +438,7 @@ final class BrowserHands {
             text.removeFirst(wrapped.count)
         }
         guard let scheme = text.split(separator: ":").first else { return true }
-        return !scheme.hasSuffix("extension") && !scheme.hasPrefix("chrome") && scheme != "devtools" && scheme != "selancar"
+        return !scheme.hasSuffix("extension") && !scheme.hasPrefix("chrome") && scheme != "devtools" && scheme != OldName.scheme
     }
 
     func id(_ text: String) throws -> TabID {

@@ -63,7 +63,7 @@ final class TerminalAccess {
     var folder: URL { home.appending(path: ".local/bin", directoryHint: .isDirectory) }
     var link: URL { folder.appending(path: "nua") }
     /// The name of the command before 0.2.0. Who has it keeps it, for scripts that say so.
-    var oldLink: URL { folder.appending(path: "selancar") }
+    var oldLink: URL { folder.appending(path: OldName.command) }
     /// For a terminal that does not look into this folder.
     static let pathLine = #"export PATH="$HOME/.local/bin:$PATH""#
 
@@ -75,7 +75,7 @@ final class TerminalAccess {
     private func isOurs(_ link: URL) -> Bool {
         target(of: link)?.hasSuffix(".app/Contents/Resources/Command/\(link.lastPathComponent)") == true
     }
-    private var oldScript: URL? { script?.deletingLastPathComponent().appending(path: "selancar") }
+    private var oldScript: URL? { script?.deletingLastPathComponent().appending(path: OldName.command) }
 
     func look() {
         // The person wanted the command when it still had its old name. A program of somebody else is never replaced.

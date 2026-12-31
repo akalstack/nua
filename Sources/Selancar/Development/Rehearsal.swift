@@ -152,7 +152,7 @@ enum Rehearsal {
         case "guarded":
             let words = value.split(separator: ",").map(String.init)
             guard words.count == 2, let group = KeychainKeys.group(words[1]) else { return print("guarded no group") }
-            let keys = KeychainKeys(service: "com.akalstack.selancar.check", label: "Selancar check", group: group)
+            let keys = KeychainKeys(service: "\(OldName.appID).check", label: "Selancar check", group: group)
             if words[0] == "write" { print("guarded write", keys.write(id: "made-up", key: "Harbour")) }
             if words[0] == "remove" { keys.remove(id: "made-up") }
             print("guarded", keys.read(id: "made-up") ?? "nothing")
@@ -217,7 +217,7 @@ enum Rehearsal {
             if let skill = shell.skills?.chosen { shell.skills?.draft = Skills.Draft(skill: skill, text: skill.skill) }
         case "readSkill": shell.skills?.open(URL(filePath: value))
         // "gallery:connectors", "gallery:item/github"
-        case "gallery": shell.openGallery(GalleryAddress(URL(string: "selancar:gallery/\(value)")) ?? .part(.discover))
+        case "gallery": shell.openGallery(GalleryAddress(URL(string: "\(OldName.scheme):gallery/\(value)")) ?? .part(.discover))
         // What the person uses for a role, or nothing: "tool:tickets linear"
         case "tool":
             let words = value.split(separator: " ").map(String.init)

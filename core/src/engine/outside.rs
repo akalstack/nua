@@ -104,7 +104,7 @@ impl House {
             return near;
         }
         let name = &proof(&near.to_string_lossy(), "door", "", "")[..16];
-        std::env::temp_dir().join(format!("selancar-{name}")).join("door")
+        std::env::temp_dir().join(format!("{}{name}", crate::old_name::DOOR_FOLDER)).join("door")
     }
 
     fn outside_app(&self, id: &str) -> Option<OutsideApp> {
@@ -247,7 +247,7 @@ async fn come_in(socket: UnixStream, house: Weak<House>, guard: Arc<Guard>) -> O
     let (read, write_half) = socket.into_split();
     let (mut lines, out) = (Lines(BufReader::new(read)), Writer::new(tokio::sync::Mutex::new(write_half)));
     let ours = random_id(24);
-    write(&out, &json!({"selancar": 1, "nonce": ours})).await.then_some(())?;
+    write(&out, &json!({(crate::old_name::DOOR): 1, "nonce": ours})).await.then_some(())?;
     let hello = tokio::time::timeout(Duration::from_secs(10), lines.next()).await.ok()??;
     let hello: Value = serde_json::from_slice(&hello).ok()?;
     let (id, theirs, shown) = (hello["app"].as_str()?.to_owned(), hello["nonce"].as_str()?.to_owned(), hello["proof"].as_str()?.to_owned());

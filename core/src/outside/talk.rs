@@ -61,7 +61,7 @@ pub fn hello(wanted: Option<&str>) -> Value {
     json!({
         "protocolVersion": wanted.unwrap_or("2025-06-18"),
         "capabilities": {"tools": {}},
-        "serverInfo": {"name": "selancar", "title": "Nua", "version": env!("CARGO_PKG_VERSION")},
+        "serverInfo": {"name": crate::old_name::FOR_AIS, "title": "Nua", "version": env!("CARGO_PKG_VERSION")},
         "instructions": INSTRUCTIONS,
     })
 }

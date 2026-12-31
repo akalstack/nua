@@ -22,7 +22,7 @@ final class OtherApps {
 
     init(shared: AICore) {
         self.shared = shared
-        let helper = Bundle.main.bundleURL.appending(path: "Contents/Helpers/selancar-mcp")
+        let helper = Bundle.main.bundleURL.appending(path: "Contents/Helpers/\(OldName.helper)")
         let home =
             LaunchOptions.usesScratch
             ? shared.home.folder.appending(path: "home") : FileManager.default.homeDirectoryForCurrentUser

@@ -121,10 +121,10 @@ extension EngineCheck {
                 rest.replaceSubrange(part, with: " ")
             }
             for name in Self.names { rest = rest.replacing(name, with: " ") }
-            rest = rest.replacing(/selancar:[\w\/]+/, with: " ").replacing(
+            rest = rest.replacing(try! Regex("\(OldName.scheme):[\\w/]+"), with: " ").replacing(
                 /(https?:\/\/)?[\w-]+(\.[\w-]+)+(:\d+)?(\/\S*)?/, with: " ")
             // The command for the terminal, which stands alone as a name.
-            if ["nua", "selancar"].contains(rest.trimmed) { return false }
+            if ["nua", OldName.command].contains(rest.trimmed) { return false }
             // How a skill is called in the input, which is made from its name.
             rest = rest.replacing(/\/[a-z0-9-]+/, with: " ")
             // How a date is written comes from macOS, which does not know the made-up language.

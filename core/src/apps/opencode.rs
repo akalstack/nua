@@ -19,7 +19,7 @@ use std::path::Path;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-pub const AGENT: &str = "selancar";
+pub const AGENT: &str = crate::old_name::FOR_AIS;
 
 /// Deny everything, then allow our tools. The last rule that fits decides.
 pub fn rules() -> Value {

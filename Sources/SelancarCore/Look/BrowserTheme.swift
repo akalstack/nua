@@ -149,7 +149,7 @@ public struct ThemeFile: Sendable {
         }
     }
 
-    public static let ending = "selancartheme"
+    public static let ending = OldName.themeFile
     public static let mostBytes = 60_000_000, mostPicture = 20_000_000, mostPictures = 9
     static let version = 1
 
@@ -160,16 +160,20 @@ public struct ThemeFile: Sendable {
     public init(_ theme: BrowserTheme, pictures: [String: Data]) { (self.theme, self.pictures) = (theme, pictures) }
 
     private struct Content: Codable {
-        var selancarTheme: Int
+        var version: Int
         var theme: BrowserTheme
         var pictures: [String: String]
+        enum CodingKeys: String, CodingKey { case version = "selancarTheme", theme, pictures }
     }
 
     public init(_ data: Data) throws(Problem) {
         guard data.count <= Self.mostBytes else { throw .tooLarge }
-        struct Head: Decodable { let selancarTheme: Int }
-        guard let head = try? JSONDecoder().decode(Head.self, from: data), head.selancarTheme > 0 else { throw .notATheme }
-        guard head.selancarTheme <= Self.version else { throw .tooNew }
+        struct Head: Decodable {
+            let version: Int
+            enum CodingKeys: String, CodingKey { case version = "selancarTheme" }
+        }
+        guard let head = try? JSONDecoder().decode(Head.self, from: data), head.version > 0 else { throw .notATheme }
+        guard head.version <= Self.version else { throw .tooNew }
         guard let content = try? JSONDecoder().decode(Content.self, from: data) else { throw .notATheme }
         let wanted = content.theme.look.files
         guard wanted.count <= Self.mostPictures else { throw .tooLarge }
@@ -189,7 +193,7 @@ public struct ThemeFile: Sendable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         return try encoder.encode(
-            Content(selancarTheme: Self.version, theme: theme, pictures: pictures.mapValues { $0.base64EncodedString() }))
+            Content(version: Self.version, theme: theme, pictures: pictures.mapValues { $0.base64EncodedString() }))
     }
 }
 
@@ -269,7 +273,7 @@ extension ThemeScene {
         look.style = style
         for (place, picture) in pictures { look.setPicture(picture, at: place) }
         return BrowserTheme(
-            id: "selancar-" + rawValue, name: name, maker: OurName.inFiles, line: line, look: look,
+            id: OldName.themeID + rawValue, name: name, maker: OurName.inFiles, line: line, look: look,
             credits: painters.map {
                 .init(
                     title: name, maker: $0,

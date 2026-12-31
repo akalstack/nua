@@ -36,7 +36,7 @@ extension EngineCheck {
 
     private var leftFolders: [String] {
         let files = (try? FileManager.default.contentsOfDirectory(atPath: FileManager.default.temporaryDirectory.path)) ?? []
-        return files.filter { $0.hasPrefix("selancar-command-") }
+        return files.filter { $0.hasPrefix(OldName.commandFolder) }
     }
 
     func commandWithoutWindow() async {

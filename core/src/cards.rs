@@ -90,7 +90,7 @@ pub(crate) fn pretends(text: &str) -> bool {
         before = c;
     }
     let claims = |name: &str, at: &str| at.strip_prefix(name).is_some_and(|rest| rest.starts_with("asks") || rest.starts_with("needsyour"));
-    begins.iter().any(|&i| claims("nua", &plain[i..]) || claims("selancar", &plain[i..]))
+    begins.iter().any(|&i| claims("nua", &plain[i..]) || claims(crate::old_name::SPOKEN, &plain[i..]))
 }
 
 impl ResultCard {

@@ -3,7 +3,7 @@ import Foundation
 /// Settings is a tab like the others, so it has an address: "selancar:settings/tabs". It has no host, so nothing that is
 /// kept for sites, such as history, zoom or permissions, can take it for one.
 public enum SettingsAddress {
-    private static let start = "selancar:settings"
+    private static let start = "\(OldName.scheme):settings"
 
     public static func of(_ page: String) -> URL { URL(string: "\(start)/\(page)")! }
 

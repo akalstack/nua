@@ -6,7 +6,7 @@ import SwiftUI
 enum Preferences {
     private(set) static var store = AppFolders.usesScratch ? emptyScratch() : .standard
     /// Of the store, for what was chosen in there and does not come from macOS.
-    private(set) static var name = AppFolders.usesScratch ? scratchFile : Bundle.main.bundleIdentifier ?? "Selancar"
+    private(set) static var name = AppFolders.usesScratch ? scratchFile : Bundle.main.bundleIdentifier ?? OldName.dataFolder
     /// Each beginning has a file of its own. macOS keeps such files in another process, so one that is emptied and written
     /// again in the same moment is shared with whatever is still on its way there.
     private static var scratchFile: String { AppFolders.root.appending(path: "Preferences-\(beginnings)").path }
@@ -30,7 +30,7 @@ enum Preferences {
 
     /// Choices that belong to a folder of test data. They stay for the next run with it.
     static func use(_ folder: URL) {
-        name = "com.akalstack.selancar.data.\(folder.standardizedFileURL.path.fingerprint)"
+        name = "\(OldName.appID).data.\(folder.standardizedFileURL.path.fingerprint)"
         store = UserDefaults(suiteName: name)!
     }
 

@@ -25,7 +25,7 @@ nonisolated struct KnownApp: Identifiable, Sendable {
 
     static let key = "nua"
     /// Entries from before 0.2.0 have it, and stay as they are.
-    static let oldKey = "selancar"
+    static let oldKey = OldName.entry
     static let names = [key, oldKey]
 
     static let all: [KnownApp] = [

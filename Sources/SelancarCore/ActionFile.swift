@@ -10,7 +10,7 @@ import Foundation
 ///
 /// Such a file still opens and becomes a skill. There is nothing else in it, so it can never bring a permission.
 extension SavedPrompt {
-    public static let fileType = "selancaraction"
+    public static let fileType = OldName.actionFile
     /// More than anyone reads through before adding it.
     public static let longestFile = 20_000
     private static let firstLine = say("Nua App action"), everywhere = "everywhere"

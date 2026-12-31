@@ -79,7 +79,7 @@ final class Skills {
             ?? sourceFile().appending(path: "../../../../gallery/gallery.json").standardized
     }
 
-    private static let log = Logger(subsystem: "com.akalstack.selancar", category: "gallery")
+    private static let log = Logger(subsystem: OldName.appID, category: "gallery")
     /// Of the app, for what needs a newer one.
     private static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
 

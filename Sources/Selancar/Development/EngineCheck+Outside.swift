@@ -168,7 +168,7 @@ extension EngineCheck {
         check("one click shows what will change", change.words.hasPrefix("claude mcp add"), change.words)
         let problem = await apps.connect(ready.app, change)
         func settings() -> String { (try? String(contentsOf: change.file, encoding: .utf8)) ?? "" }
-        check("Claude Code takes it with its own command", problem == nil && settings().contains("selancar-mcp"), problem ?? "")
+        check("Claude Code takes it with its own command", problem == nil && settings().contains(OldName.helper), problem ?? "")
         let place = URL(filePath: folder)
         try? JSONEncoder().encode(["program": program, "home": connector.home.path(percentEncoded: false)])
             .write(to: place.appending(path: "claude.json"), options: .atomic)
@@ -198,7 +198,7 @@ extension EngineCheck {
         check("Claude Code did the task in Nua", page?.title == "pressed", page?.title ?? "no page")
         check("and says so in its terminal", said()?.contains("The name is saved.") == true, said() ?? "nothing")
         if let app = apps.app(ready.app.id) {
-            check("it is taken out again", await apps.remove(app) && !settings().contains("selancar-mcp"))
+            check("it is taken out again", await apps.remove(app) && !settings().contains(OldName.helper))
         }
     }
 

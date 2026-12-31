@@ -158,8 +158,8 @@ public struct WebCommand: Equatable, Sendable {
     /// Only websites. Files of this Mac and pages of the browser itself are nobody's business here.
     static func url(_ address: String) -> URL? {
         let hasScheme =
-            address.contains("://")
-            || address.wholeMatch(of: /(?i)(file|chrome|selancar|javascript|data|about|blob|view-source):.*/) != nil
+            address.contains("://") || address.lowercased().hasPrefix(OldName.scheme + ":")
+            || address.wholeMatch(of: /(?i)(file|chrome|javascript|data|about|blob|view-source):.*/) != nil
         guard let url = URL(string: hasScheme ? address : "https://" + address), let scheme = url.scheme?.lowercased(),
             scheme == "https" || scheme == "http", let host = url.host(), !host.isEmpty, url.user() == nil, url.password() == nil
         else { return nil }

@@ -84,7 +84,7 @@ async fn respond(request: Received, secret: &str, link: &Link) -> Outgoing {
         Some("initialize") => json!({
             "protocolVersion": message.pointer("/params/protocolVersion").and_then(Value::as_str).unwrap_or("2025-06-18"),
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "selancar", "version": env!("CARGO_PKG_VERSION")},
+            "serverInfo": {"name": super::SERVER, "version": env!("CARGO_PKG_VERSION")},
         }),
         Some("ping") => json!({}),
         Some("tools/list") => {

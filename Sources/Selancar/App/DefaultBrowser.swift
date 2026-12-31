@@ -38,7 +38,7 @@ final class DefaultBrowser {
                 }
                 return true
             },
-            ownID: Bundle.main.bundleIdentifier ?? "com.akalstack.selancar")
+            ownID: Bundle.main.bundleIdentifier ?? OldName.appID)
     }
 
     static let shared = DefaultBrowser(.mac)

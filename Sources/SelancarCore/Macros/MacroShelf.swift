@@ -53,8 +53,9 @@ public struct MacroChoices: Codable, Equatable, Sendable {
 public enum MacroFile {
     public static let mostBytes = 200_000
     private struct Content: Codable {
-        var selancarMacro = 1
+        var version = 1
         var macro: Macro
+        enum CodingKeys: String, CodingKey { case version = "selancarMacro", macro }
     }
 
     public static func write(_ macro: Macro) throws -> Data {

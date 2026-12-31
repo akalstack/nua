@@ -19,7 +19,7 @@ public enum GalleryAddress: Hashable, Sendable {
     /// One of the person's own.
     case macro(String)
 
-    private static let start = "selancar:gallery"
+    private static let start = "\(OldName.scheme):gallery"
     /// Where the person's macros were before they moved here. Links to it still work.
     public static let oldMacros = SettingsAddress.of("macros")
 

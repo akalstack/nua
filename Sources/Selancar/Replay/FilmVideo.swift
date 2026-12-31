@@ -14,7 +14,7 @@ enum FilmVideo {
     private static let foot = 52.0
     static let framesPerSecond = 30
     /// The beginning of its name while it is made. After a crash such a file is still there, and goes at the next start.
-    nonisolated static let leftover = "selancar-video-"
+    nonisolated static let leftover = OldName.videoFile
 
     /// - Parameter progress: From 0 to 1.
     static func write(

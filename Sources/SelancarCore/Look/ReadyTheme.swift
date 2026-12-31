@@ -2,7 +2,8 @@ import os
 
 /// The themes that come with Selancar. Few, and each one with a light and a dark side that belong together.
 public enum ReadyTheme: String, CaseIterable, Identifiable, Sendable, Codable {
-    case selancar, graphite, teal, forest, sand, copper, rose, violet
+    // Saved under this name.
+    case selancar = "selancar", graphite, teal, forest, sand, copper, rose, violet
 
     public var id: Self { self }
     public var name: String {

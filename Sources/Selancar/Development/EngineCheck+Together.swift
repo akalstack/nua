@@ -168,7 +168,7 @@ extension EngineCheck {
         check(
             "nothing of the browser is within its reach",
             said.contains("\"attach\":\"yes\"") && said.contains("\"targets\":[\"")
-                && !["chrome://", "selancar://", "file:"].contains { said.contains("\"\($0)") }
+                && !["chrome://", "\(OldName.scheme)://", "file:"].contains { said.contains("\"\($0)") }
                 && !said.replacing("chrome-extension://\(driver)/", with: "").contains("chrome-extension://"),
             String(said.prefix(900)))
         let start = CACurrentMediaTime()

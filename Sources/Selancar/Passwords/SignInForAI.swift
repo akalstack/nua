@@ -42,7 +42,7 @@ final class SignInForAI {
         return SignInForAI(id: id, keys: guarded) { _ = wasMoved }
     }
 
-    private static let service = "com.akalstack.selancar.sign-in", label = "Selancar sign-in for AI"
+    private static let service = "\(OldName.appID).sign-in", label = OldName.signInLabel
     private static let guarded = KeychainKeys.group("sign-in").map { KeychainKeys(service: service, label: label, group: $0) }
     /// Once for each start at most, and only when somebody needs it.
     private static let wasMoved: Bool = {

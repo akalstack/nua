@@ -602,7 +602,7 @@ final class WindowCenter {
 
     /// Something without a page wants one: a notification was clicked, and its tab, its window or all of them are gone.
     func openWanted(_ url: URL, in id: Profile.ID, _ opened: @escaping ((any PageEngine)?) -> Void) {
-        let isSettings = url.absoluteString == "selancar:settings/permissions"
+        let isSettings = url == SettingsAddress.of("permissions")
         guard isSettings || ["http", "https"].contains(url.scheme?.lowercased()) else { return opened(nil) }
         Task {
             if background.isActive { await background.leave() }

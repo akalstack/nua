@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import SelancarCore
 import SelancarAI
 
 /// API keys in the Keychain of this Mac. They are readable only while the Mac is unlocked, and never go to iCloud.
@@ -9,7 +10,7 @@ nonisolated final class KeychainKeys: KeyStorage {
     /// A part of the Keychain that macOS opens only to programs with our signature and the right for it, for reading and writing.
     private let group: String?
 
-    init(service: String = "com.akalstack.selancar.api-keys", label: String = "Selancar API key", group: String? = nil) {
+    init(service: String = "\(OldName.appID).api-keys", label: String = OldName.keyLabel, group: String? = nil) {
         (self.service, self.label, self.group) = (service, label, group)
     }
 
@@ -42,7 +43,7 @@ nonisolated final class KeychainKeys: KeyStorage {
         guard OwnSignature.isWhole, let me = SecTaskCreateFromSelf(nil),
             let mine = SecTaskCopyValueForEntitlement(me, "keychain-access-groups" as CFString, nil) as? [String]
         else { return nil }
-        return mine.first { $0.hasSuffix(".com.akalstack.selancar.\(ending)") }
+        return mine.first { $0.hasSuffix(".\(OldName.appID).\(ending)") }
     }
 
     func read(id: String) -> String? {

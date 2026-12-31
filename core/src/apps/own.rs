@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
 /// The name of our one provider inside OpenCode.
-pub const PROVIDER: &str = "selancar-model";
+pub const PROVIDER: &str = crate::old_name::PROVIDER;
 /// The variable with the key. The configuration only names it.
 const KEY: &str = "SELANCAR_MODEL_KEY";
 
@@ -107,7 +107,7 @@ impl OwnModel {
 /// runs, and the path to Selancar's own folder has the name of the person in it.
 pub struct Home(PathBuf);
 
-const PREFIX: &str = "selancar-opencode-";
+const PREFIX: &str = crate::old_name::HOME;
 
 impl Home {
     pub fn make() -> Result<Self, Problem> {

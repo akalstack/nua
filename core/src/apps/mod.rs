@@ -22,7 +22,7 @@ use crate::chat::*;
 use std::path::{Path, PathBuf};
 
 /// The name our tools carry inside an app.
-pub const SERVER: &str = "selancar";
+pub const SERVER: &str = crate::old_name::FOR_AIS;
 
 /// How to start an app.
 #[derive(Debug, Clone)]

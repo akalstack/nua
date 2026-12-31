@@ -54,7 +54,7 @@ final class ProfileProxy {
         let isReal = folder != nil && !AppFolders.isApart
         return ProfileProxy(
             file: folder?.appending(path: "proxy.json"), id: "proxy.\(profile.id.value)",
-            keys: isReal ? KeychainKeys(service: "com.akalstack.selancar.proxies", label: "Selancar proxy") : KeysInMemory())
+            keys: isReal ? KeychainKeys(service: "\(OldName.appID).proxies", label: OldName.proxyLabel) : KeysInMemory())
     }
 
     var isOn: Bool { choice != nil }

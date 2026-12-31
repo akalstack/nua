@@ -2,8 +2,8 @@ import Foundation
 
 /// Who saves and fills in the passwords of a profile.
 public enum PasswordPlace: String, Codable, CaseIterable, Sendable {
-    /// The store of the engine.
-    case selancar
+    /// The store of the engine. Saved under this name.
+    case selancar = "selancar"
     case apple
     case off
 }

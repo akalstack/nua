@@ -40,7 +40,7 @@ public struct RobotsRules: Equatable, Sendable {
             default: break
             }
         }
-        let own = groups.filter { $0.names.contains("nua") || $0.names.contains("selancar") }
+        let own = groups.filter { $0.names.contains("nua") || $0.names.contains(OldName.robot) }
         let meant = own.isEmpty ? groups.filter { $0.names.contains("*") } : own
         rules = meant.flatMap(\.rules)
         pause = meant.compactMap(\.pause).max()

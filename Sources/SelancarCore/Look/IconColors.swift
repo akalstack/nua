@@ -60,7 +60,8 @@ extension IconColors: Codable {
 
 /// Which icon the app has while it runs. The one in Finder never changes.
 public enum IconChoice: String, CaseIterable, Identifiable, Sendable, Codable {
-    case selancar, theme, night, paper, forest, sunset, violet
+    // Saved under this name.
+    case selancar = "selancar", theme, night, paper, forest, sunset, violet
 
     public var id: Self { self }
     public var name: String {

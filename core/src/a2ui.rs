@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 
-pub const CATALOG: &str = "https://selancar.akalstack.com/a2ui/v1/catalog.json";
+pub const CATALOG: &str = crate::old_name::CATALOG;
 pub const MIME: &str = "application/a2ui+json";
 const VERSION: &str = "1.0";
 

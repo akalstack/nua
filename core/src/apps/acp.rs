@@ -94,7 +94,7 @@ fn start(launch: &Launch, purpose: Purpose, service: Option<&str>) -> Result<Sta
     let home = Home::make()?;
     let place = home.path().join("config/agents");
     private_dir(&place)
-        .and_then(|()| std::fs::write(place.join("selancar.md"), if purpose == Purpose::Chat { AGENT } else { PAINTER }))
+        .and_then(|()| std::fs::write(place.join(format!("{SERVER}.md")), if purpose == Purpose::Chat { AGENT } else { PAINTER }))
         .map_err(|_| Problem::new(ProblemKind::Other, say!("The folder for this AI could not be made.")))?;
     if service.is_none() {
         let own = home.path().join("antigravity-cli");

@@ -6,7 +6,7 @@
 
 use super::key::is_allowed;
 use super::process::{self, Running};
-use super::{Launch, ModelInfo, allowed};
+use super::{Launch, ModelInfo, SERVER, allowed};
 use crate::backend::*;
 use crate::chat::*;
 use crate::say::{count, say};
@@ -34,10 +34,10 @@ pub fn environment(launch: &Launch) -> Vec<(String, String)> {
 fn key_arguments(launch: &Launch) -> Vec<String> {
     let Some(key) = &launch.key else { return vec![] };
     let provider = format!(
-        "model_providers.selancar={{name=\"OpenAI\",base_url=\"{}\",env_key=\"{KEY}\",wire_api=\"responses\",requires_openai_auth=false}}",
+        "model_providers.{SERVER}={{name=\"OpenAI\",base_url=\"{}\",env_key=\"{KEY}\",wire_api=\"responses\",requires_openai_auth=false}}",
         key.service
     );
-    [&provider, "model_provider=\"selancar\"", "features.plugins=false", "features.apps=false", "features.memories=false"]
+    [&provider, &format!("model_provider=\"{SERVER}\""), "features.plugins=false", "features.apps=false", "features.memories=false"]
         .into_iter()
         .flat_map(|c| ["-c".to_owned(), c.to_owned()])
         .collect()
@@ -75,7 +75,7 @@ impl Connection {
         args.extend_from_slice(extra);
         let mut this = Self { app: process::start(&launch.program, &args, &environment(launch), &launch.folder)?, next: 0 };
         let hello =
-            json!({"clientInfo": {"name": "selancar", "title": "Nua", "version": env!("CARGO_PKG_VERSION")}, "capabilities": {"experimentalApi": true}});
+            json!({"clientInfo": {"name": SERVER, "title": "Nua", "version": env!("CARGO_PKG_VERSION")}, "capabilities": {"experimentalApi": true}});
         this.request("initialize", hello).await?;
         this.app.send(&json!({"method": "initialized"})).await?;
         Ok(this)

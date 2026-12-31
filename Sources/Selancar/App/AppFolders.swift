@@ -8,7 +8,7 @@ enum AppFolders {
         path: "\(LaunchOptions.isCommand ? commandName : "selancar-scratch-")\(ProcessInfo.processInfo.processIdentifier)",
         directoryHint: .isDirectory)
 
-    private nonisolated static let commandName = "selancar-command-"
+    private nonisolated static let commandName = OldName.commandFolder
 
     /// What a command left that was ended by force. The number in the name is its process.
     nonisolated static func removeOldCommands() {
@@ -29,8 +29,8 @@ enum AppFolders {
 
     /// A test build with a name of its own, as scripts/try-update.sh makes, never sees the person's data.
     static let isTestBuild =
-        Bundle.main.bundleIdentifier.map { $0 != "com.akalstack.selancar" && $0.hasPrefix("com.akalstack.") } ?? false
-    private static let name = isTestBuild ? Bundle.main.bundleIdentifier! : "Selancar"
+        Bundle.main.bundleIdentifier.map { $0 != OldName.appID && $0.hasPrefix("com.akalstack.") } ?? false
+    private static let name = isTestBuild ? Bundle.main.bundleIdentifier! : OldName.dataFolder
 
     static var root: URL {
         if let folder = LaunchOptions.dataFolder { return folder }

@@ -26,6 +26,7 @@ pub mod macros;
 pub mod notebook;
 pub mod notes;
 pub mod offers;
+pub mod old_name;
 pub mod outside;
 pub mod pictures;
 pub mod routines;
