@@ -384,7 +384,7 @@ struct PictureRest: Equatable {
     }
 }
 
-/// Only the ground changes below the pointer, and the symbol moves once inside its tile. The word stands still.
+/// Only the ground changes below the pointer, and the picture moves once inside its own place. The word stands still.
 private struct StartShortcutButton: View {
     let shortcut: StartShortcut
     let title: String

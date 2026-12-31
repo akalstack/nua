@@ -46,32 +46,36 @@ extension FeaturePictureView {
         let accent = Theme.accent, light = Theme.input, words = Self.words, behind = Self.behind, quiet = Theme.quiet
         switch drawing {
         case .skills:
-            block(behind, 4, 1, 11, 9)
-            block(light, 1, 4, 13, 9, isRaised: true)
-            fill(accent, [(5, 6, 1, 1), (4, 7, 1, 2), (3, 9, 1, 2)])
-            fill(words, [(7, 8, 3, 1)])
-            blink(fill(accent, [(11, 6, 1, 5)]))
+            block(behind, 5, 1, 10, 12)
+            block(light, 2, 3, 11, 11, isRaised: true)
+            fill(words, [(5, 12, 5, 1)])
+            // The spark is a small one for a moment.
+            fill(accent, [(7, 6, 1, 3), (6, 7, 3, 1)])
+            blink(fill(accent, [(7, 4, 1, 2), (7, 9, 1, 2), (4, 7, 2, 1), (9, 7, 2, 1), (6, 6, 3, 3)]))
         case .routines:
-            fill(behind, [(5, 2, 6, 12), (3, 3, 10, 10), (2, 5, 12, 6)])
-            block(light, 4, 4, 8, 8)
+            fill(behind, [(5, 1, 6, 14), (3, 2, 10, 12), (2, 3, 12, 10), (1, 5, 14, 6)])
+            block(light, 5, 5, 6, 6)
             fill(quiet, [(7, 6, 1, 3), (8, 8, 2, 1)])
-            // The two arrows change places and are where they were.
-            let arrows = CALayer()
-            arrows.frame = canvas.bounds
-            canvas.addSublayer(arrows)
-            let arrow = [
-                (5, 1, 6, 1), (3, 2, 2, 1), (11, 2, 2, 1), (2, 3, 1, 2), (1, 5, 1, 3), (14, 1, 1, 1), (13, 2, 2, 1),
-                (12, 3, 3, 1),
-            ]
-            fill(accent, arrow + arrow.map { (16 - $0 - $2, 16 - $1 - $3, $2, $3) }, in: arrows)
-            move(arrows, "transform.rotation.z", [0, .pi / 2, .pi], at: [0, 0.3, 0.65, 1], inSteps: true)
+            // It goes around in quarters.
+            let around = CALayer()
+            around.frame = canvas.bounds
+            canvas.addSublayer(around)
+            fill(
+                accent,
+                [
+                    (5, 2, 5, 1), (4, 3, 1, 1), (3, 4, 1, 1), (2, 5, 1, 6), (3, 11, 1, 1), (4, 12, 1, 1), (5, 13, 6, 1),
+                    (11, 12, 1, 1), (12, 11, 1, 1), (13, 7, 1, 4), (9, 1, 1, 3), (10, 2, 1, 1),
+                ], in: around)
+            move(
+                around, "transform.rotation.z", [0, .pi / 2, .pi, .pi * 1.5, .pi * 2], at: [0, 0.15, 0.4, 0.65, 0.9, 1],
+                inSteps: true)
         case .tasks:
             block(behind, 5, 1, 10, 12)
             block(light, 2, 3, 11, 11, isRaised: true)
             fill(words, [(9, 6, 3, 1), (4, 10, 3, 1), (4, 12, 3, 1), (4, 11, 1, 1), (6, 11, 1, 1), (8, 11, 3, 1)])
             blink(fill(accent, [(3, 6, 1, 1), (4, 7, 1, 1), (5, 6, 1, 1), (6, 5, 1, 1), (7, 4, 1, 1)]))
         case .gallery:
-            for (x, ink, side) in [(1, behind, -1), (8, accent.opacity(0.45), 1)] {
+            for (x, ink, side) in [(1, behind, -1), (8, Self.behindToo, 1)] {
                 let card = fill(ink, [(x + 1, 4, 5, 1), (x, 5, 7, 7), (x + 1, 12, 5, 1)])
                 step(card, "x", [0, side, side, 0])
             }
@@ -94,7 +98,7 @@ extension FeaturePictureView {
             fill(accent, [(8, 2, 3, 2)])
             step(fill(accent, [(8, 3, 3, 3), (8, 6, 1, 1), (10, 6, 1, 1)]), "y", [0, 1, 1, 0])
         case .history:
-            fill(behind, [(6, 1, 7, 1), (5, 2, 9, 1), (13, 3, 2, 9)])
+            fill(behind, [(6, 1, 7, 1), (5, 2, 9, 1), (10, 3, 3, 2), (13, 3, 2, 9)])
             fill(Self.edge, [(5, 14, 7, 1), (11, 13, 2, 1), (13, 6, 1, 6), (12, 12, 1, 1)])
             fill(light, [(4, 3, 6, 1), (2, 4, 10, 1), (2, 5, 11, 7), (2, 12, 10, 1), (4, 13, 6, 1), (1, 6, 1, 5)])
             fill(words, [(7, 4, 1, 1), (11, 8, 1, 1), (7, 12, 1, 1), (2, 8, 1, 1)])

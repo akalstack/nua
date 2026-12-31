@@ -186,7 +186,7 @@ private struct ClearButton: View {
             Text(say("Clear", meaning: "the open tabs")).words(12, .medium).lineLimit(1).fixedSize()
                 .foregroundStyle(isOver ? Theme.ink : Theme.quiet)
                 .opacity(isAwake ? 1 : 0)
-                .padding(.horizontal, 7).frame(height: 20)
+                .padding(.horizontal, 7).frame(maxHeight: 20)
                 .background(Rounded(Theme.smallRadius).fill(isOver ? Theme.hover(of: profileColor) : .clear))
                 .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
@@ -239,8 +239,10 @@ struct TabsHeading: View {
             )
             if canClear { ClearButton(shell: shell, command: .clearTabs, isAwake: isAwake) }
             if isFolded {
-                RowButton(symbol: "plus", label: say("New Tab")) { shell.perform(.newTab, from: .pointer) }
-                    .transition(.opacity)
+                RowButton(symbol: "plus", label: say("New Tab"), size: RowButton.compact) {
+                    shell.perform(.newTab, from: .pointer)
+                }
+                .transition(.opacity)
             }
         }
         .padding(.trailing, 5)

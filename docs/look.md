@@ -93,7 +93,7 @@ Pinned tabs are tiles of one size at the top of the sidebar. Without one nothing
 
 A group is a dot in its color with its name in quiet ink, and one thin line in that color below the dot, beside its tabs (`GroupMark`). The tabs stand 24 further in (`groupInset`). There is no box around it, except while it is held.
 
-New Tab is a row below the last tab, in quiet ink. While an empty new tab is open it would be there twice, so the row hides and its place stays. The word "Tabs" above the list is only seen with the pointer or the arrow keys there, when the list is folded, and always with Increase Contrast. VoiceOver finds it at any time.
+New Tab is a row below the last tab, in quiet ink. While an empty new tab is open it would be there twice, so the row hides and its place stays. The word "Tabs" above the list is only seen with the pointer or the arrow keys there, when the list is folded, and always with Increase Contrast. VoiceOver finds it at any time. Its line is 16 high (`headingHeight`) and is itself the space below the pinned tabs, 18 in all, so the word comes up without moving a row.
 
 | Tab | Look |
 | --- | --- |
@@ -107,7 +107,9 @@ The toolbar has two ends. At the start: the window, back, forward and reload. At
 
 ## The new tab
 
-The shortcuts are symbols with a word below, in one row, at most four (`StartShortcuts.most`), each 92 wide (`FeaturePictureView`, `StartShortcutLabel`). There are ten, and all are the same: a thin symbol of 17 points in the ink on a `card` of 44. It grows a little and comes back, once, in half a second, when the pointer or the keyboard comes. The glow below the input is the only color on the page besides the logo, and it is faint. Every theme shows them. Arcade has its own versions on 16 by 16 pixels (`FeaturePixels`), which move in steps. A skill, routine or macro of the person's own shows the icon of its service when there is exactly one.
+The shortcuts are drawn pictures of 48 points with a word in quiet ink below, in one row, at most four (`StartShortcuts.most`), each 92 wide (`FeaturePictureView`, `StartShortcutLabel`). There is no tile or box around them.
+
+There are ten, all made the same way: a pale shape in the accent color behind (`behind`, 18 %), a light card with a hairline and a small shadow in front, quiet lines of 2.2, and one thing in the full accent color. Each reaches from about 6 to 42, so all look equally large and stand on one line. The one thing in the accent color moves, once, in half a second, when the pointer or the keyboard comes. Cards are as round as the theme wants, and a circle stays a circle. With Increase Contrast the quiet lines get all of the quiet ink. The glow below the input is the only color on the page besides the logo, and it is faint. Every theme shows them. Arcade has its own versions on 16 by 16 pixels (`FeaturePixels`), which move in steps. A skill, routine or macro of the person's own shows the icon of its service when there is exactly one.
 
 A narrow window has pictures of 34 points, and the words go last.
 

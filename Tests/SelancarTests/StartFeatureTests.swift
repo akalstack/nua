@@ -70,6 +70,28 @@ extension AppTests {
             }
         }
 
+        @Test(arguments: [false, true]) func `all pictures are equally high and stand on one line`(_ isInPixels: Bool) throws {
+            let side = Int(FeaturePictureView.side)
+            for drawing in FeaturePictureView.Drawing.allCases {
+                let picture = FeaturePictureView(drawing, isInPixels: isInPixels)
+                picture.layoutSubtreeIfNeeded()
+                picture.updateLayer()
+                var pixels = [UInt8](repeating: 0, count: side * side * 4)
+                pixels.withUnsafeMutableBytes { bytes in
+                    let page = CGContext(
+                        data: bytes.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                    page.translateBy(x: 0, y: CGFloat(side))
+                    page.scaleBy(x: 1, y: -1)
+                    picture.canvas.render(in: page)
+                }
+                // More than the shadow.
+                let rows = (0..<side).filter { y in (0..<side).contains { pixels[(y * side + $0) * 4 + 3] > 40 } }
+                let top = try #require(rows.first), bottom = try #require(rows.last) + 1
+                #expect((3...7).contains(top) && (41...46).contains(bottom), "\(drawing) from \(top) to \(bottom)")
+            }
+        }
+
         @Test func `a hand that trembles did not leave, and one that went away did`() {
             var rest = PictureRest()
             rest.pointerCameOrWent(at: .zero)

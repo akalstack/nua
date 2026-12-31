@@ -184,8 +184,11 @@ public struct VerticalTabArrangement: TabArrangement, Equatable {
     /// Between two tiles.
     public var tileGap: CGFloat = 4
     public var sectionGap: CGFloat = 10
-    /// Of the quiet line over the tabs.
-    public static let headingHeight: CGFloat = 22
+    /// Of the quiet line over the tabs: just room for its words. At rest it is only the space between the pinned tabs and
+    /// the others, so it is no higher than such a space should be.
+    public static let headingHeight: CGFloat = 16
+    /// Between the pinned tabs and that line.
+    private static let headingGap: CGFloat = 2
     /// Around the rows of a group, beside its line.
     public static let groupPadding: CGFloat = 4
     /// Its tabs begin a little further in than its name.
@@ -209,7 +212,7 @@ public struct VerticalTabArrangement: TabArrangement, Equatable {
 
     private func rowsTop(_ outline: TabOutline) -> CGFloat {
         let count = outline.pinned.count
-        return count == 0 ? 0 : tile(count - 1).maxY + sectionGap
+        return count == 0 ? 0 : tile(count - 1).maxY + (outline.rows.first?.id == .heading ? Self.headingGap : sectionGap)
     }
 
     /// Where one more tile fits beside the others, so nothing below them has to move.
@@ -262,7 +265,7 @@ public struct VerticalTabArrangement: TabArrangement, Equatable {
             switch row {
             case .heading:
                 frames.rows[row.id] = CGRect(x: 0, y: y, width: width, height: Self.headingHeight)
-                y += Self.headingHeight + gap
+                y += Self.headingHeight
                 continue
             case .group(let id, _, _, _):
                 frames.rows[row.id] = CGRect(x: 0, y: y, width: width, height: rowHeight)

@@ -84,11 +84,30 @@ struct TabHeadingTests {
         let frames = arrangement.frames(outline())
         let heading = try #require(frames.rows[.heading]), first = try #require(frames.tabs[ids[0]])
         #expect(heading.height == VerticalTabArrangement.headingHeight && heading.width == 200)
-        #expect(first.minY == heading.maxY + arrangement.gap)
+        #expect(first.minY == heading.maxY)
         list.isListFolded = true
         let folded = arrangement.frames(outline())
         #expect(folded.tabs[ids[1]]?.minY == first.minY, "the tab in view comes up to it")
         #expect(folded.size.height == first.maxY)
+    }
+
+    @Test(arguments: TabSize.allCases) mutating func `at rest there is only a usual space between the pinned tabs and the others`(
+        _ size: TabSize
+    ) throws {
+        let ids = open("abcd"), arrangement = VerticalTabArrangement(width: 200, size: size)
+        list.setPinned(true, [ids[0]])
+        func space() throws -> CGFloat {
+            let frames = arrangement.frames(outline()), tile = try #require(frames.tabs[ids[0]])
+            let heading = try #require(frames.rows[.heading])
+            #expect(heading.minY >= tile.maxY, "the word has room of its own, so nothing moves when it comes up")
+            let rows = outline().rows.map(\.id).filter { $0 != .heading }.compactMap { frames.rows[$0]?.minY }
+            return try #require(rows.min()) - tile.maxY
+        }
+        #expect(try space() == 18, "less than half a row")
+        list.group([ids[1], ids[2]], name: "Trip")
+        #expect(try space() == 18, "also with a group first")
+        list.isListFolded = true
+        #expect(try space() == 18, "and with the list folded")
     }
 
     // MARK: Clear

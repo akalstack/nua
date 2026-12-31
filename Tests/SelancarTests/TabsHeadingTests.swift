@@ -54,7 +54,9 @@ extension AppTests {
             #expect(store.outline.rowIDs.contains(.heading) && store.outline.rowIDs.contains(.newTab))
             press(try await button("Tabs", with: "open"))
             #expect(store.outline.rowIDs == [.heading, .unit(ids[2])])
-            #expect(try await button("New Tab").frame.height < VerticalTabArrangement.headingHeight, "the plus in the heading")
+            #expect(
+                try await button("New Tab").frame.height < VerticalTabArrangement(width: 200).rowHeight,
+                "the plus in the heading, and not the row")
             store.select(ids[0], from: .keyboard)
             #expect(store.outline.rowIDs == [.heading, .unit(ids[0])])
             press(try await button("Tabs", with: "folded"))
