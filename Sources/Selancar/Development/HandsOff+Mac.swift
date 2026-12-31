@@ -167,6 +167,28 @@ extension HandsOff {
             }
             replace(type, "beginWithCompletionHandler:", begins)
         }
+        // Chromium asks for a printer with these too.
+        let prints: @convention(block) (NSPrintPanel, NSPrintInfo) -> Int = { _, _ in
+            unanswered.append("a panel for printing")
+            return cancel
+        }
+        replace(NSPrintPanel.self, "runModalWithPrintInfo:", prints)
+        typealias Printed = @convention(block) (Int) -> Void
+        let printsOn: @convention(block) (NSPrintPanel, NSPrintInfo, NSWindow, Printed?) -> Void = { _, _, _, done in
+            unanswered.append("a panel for printing")
+            done?(cancel)
+        }
+        replace(NSPrintPanel.self, "beginSheetUsingPrintInfo:onWindow:completionHandler:", printsOn)
+        // The older way tells an object how it went, with a selector.
+        typealias Told = @convention(c) (NSObject, Selector, NSPrintPanel, Int, UnsafeMutableRawPointer?) -> Void
+        let printsOld:
+            @convention(block) (NSPrintPanel, NSPrintInfo, NSWindow, NSObject?, Selector?, UnsafeMutableRawPointer?) -> Void = {
+                panel, _, _, asker, selector, context in
+                unanswered.append("a panel for printing")
+                guard let asker, let selector, let way = asker.method(for: selector) else { return }
+                unsafeBitCast(way, to: Told.self)(asker, selector, panel, cancel, context)
+            }
+        replace(NSPrintPanel.self, "beginSheetWithPrintInfo:modalForWindow:delegate:didEndSelector:contextInfo:", printsOld)
     }
 
     nonisolated static func tellNobody() {

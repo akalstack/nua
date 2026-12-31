@@ -131,7 +131,7 @@ final class ResizeHandle: SurfaceView, EdgeHandle {
 /// Changes the width of the sidebar or of the AI panel. A double click brings back the usual one.
 final class SurfaceEdge: NSView, ShapesPointer {
     enum Surface { case sidebar, panel }
-    private let surface: Surface
+    let surface: Surface
     private let shell: ShellModel
     let line = ResizeHandle()
     private var grip: CGFloat = 0

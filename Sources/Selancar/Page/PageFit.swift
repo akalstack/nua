@@ -44,11 +44,11 @@ final class PageFit {
         didEnd()
     }
 
-    /// The last size counts. One that was only wanted for a moment is never laid out.
     /// A page that stood still while a hand moved an edge. Nobody waits for it, and without its picture it would move first
     /// and be laid out a moment later.
     private static let standingPatience = Duration.milliseconds(250)
 
+    /// The last size counts. One that was only wanted for a moment is never laid out.
     /// - Parameters:
     ///   - keepsOld: Something slides over a part of the page that goes away, and its old picture is seen there.
     ///   - holds: Its picture covers it while it moves to where it belongs.

@@ -114,6 +114,7 @@ extension EngineCheck {
             window.makeKeyAndOrderFront(nil)
         }
 
+        await chromiumsNewTabThatStays(address)
         await show("page/1")
         guard let path = LaunchOptions.value(after: "--tab-extension"), let engine = store.space.engine.extensions else {
             return skip("an extension opens a tab", "no --tab-extension")
@@ -138,6 +139,45 @@ extension EngineCheck {
         _ = await wait { self.shell.extensions.buttons.contains { !known.contains($0.id) } }
         for button in shell.extensions.buttons where !known.contains(button.id) { engine.removeExtension(button.id) }
         await show("page/1")
+    }
+
+    /// A pinned tab, one that an AI works in and a look at a link keep their page. Chromium's is seen there, and must not end
+    /// the app.
+    private func chromiumsNewTabThatStays(_ address: URL) async {
+        let isNeeded = store.needsPage
+        defer { store.needsPage = isNeeded }
+        for name in ["a pinned tab", "a tab an AI works in", "a look at a link"] {
+            await show("page/1")
+            let home = store.activeID, isLook = name.hasSuffix("link")
+            if isLook {
+                _ = store.peekAt(pages.appending(path: "page/2"), from: page.engine)
+            } else {
+                store.open(pages.appending(path: "page/2"), from: .keyboard)
+            }
+            func seen() -> PageModel? { isLook ? shell.peekPage : store.activePage }
+            guard await wait(until: { seen()?.title == "Reef map" }), let there = seen() else {
+                check("\(name) opens", false)
+                continue
+            }
+            let id = store.activeID
+            if name.contains("pinned"), let id { store.setPinned(true, [id], from: .keyboard) }
+            if name.contains("AI") { store.needsPage = { $0 == id || isNeeded($0) } }
+            there.engine.load(address)
+            let arrived = await wait(15) { there.url?.isEngineNewTab == true && !there.isLoading }
+            // Its parts come a moment after it.
+            await pause(3)
+            check("Chromium's new tab page stands in \(name)", arrived && seen() === there, there.url?.absoluteString ?? "none")
+            there.engine.load(pages.appending(path: "page/3"))
+            check("and another page follows it in \(name)", await wait { there.title == "Wind forecast" }, there.title)
+            if isLook {
+                shell.closePeek(from: .keyboard, always: true)
+            } else if let id, id != home {
+                if name.contains("pinned") { store.setPinned(false, [id], from: .keyboard) }
+                shell.closeTabs([id], from: .keyboard)
+            }
+            store.needsPage = isNeeded
+            await pause(0.3)
+        }
     }
 
     /// Chromium draws its own windows for pop-ups, and there its warning page and its buttons are what the person sees.

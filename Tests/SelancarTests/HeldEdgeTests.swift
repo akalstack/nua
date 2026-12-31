@@ -173,6 +173,115 @@ extension AppTests {
             #expect(shell.sides.sidebar == width && PageHostView.layoutCount == layouts)
         }
 
+        // MARK: Other shapes of the window
+
+        @Test func `with the tabs on top the page stands still while the panel is dragged`() async throws {
+            shell.look.set(TabLayout.horizontal)
+            await pageAndChat()
+            let tab = try #require(store.activeID)
+            try await expectOneChange(
+                "the panel", of: [tab], [400, 430, 470], move: shell.resizePanel, letGo: { shell.finishPanel() })
+        }
+
+        @Test func `with less movement the page stands still and changes once too`() async throws {
+            shell.motion.override(.reduced)
+            let tab = await page("reef")
+            try await expectOneChange(
+                "the sidebar", of: [tab], [240, 280, 330], move: shell.resizeSidebar, letGo: { shell.finishSidebar() })
+        }
+
+        @Test func `a sidebar that only peeks over the page never lays it out`() async throws {
+            let tab = await page("reef")
+            shell.toggleSidebar(from: .keyboard)
+            await window.rest()
+            shell.setPeeking(true, from: .keyboard)
+            await window.rest()
+            let host = try host(tab), before = try seen(host), layouts = PageHostView.layoutCount
+            for width in [240.0, 280, 330] {
+                shell.resizeSidebar(to: width)
+                CATransaction.flush()
+                #expect(try seen(host) == before, "at \(width)")
+                #expect(window.stage.layout.sidebarWidth == width)
+            }
+            shell.finishSidebar()
+            await window.rest()
+            #expect(try seen(host) == before && PageHostView.layoutCount == layouts)
+        }
+
+        /// Two pages above each other, and the line between them.
+        private func stacked() async throws -> (pages: [TabID], line: DividerView) {
+            let pages = [await page("bay"), await page("cove")]
+            shell.openSideBySide(pages, from: .keyboard)
+            await window.rest()
+            shell.movePage(.bottom, from: .keyboard)
+            await window.rest()
+            let line = try #require(all(DividerView.self).first { !$0.isHidden && !$0.divider.isVertical })
+            return (pages, line)
+        }
+
+        /// How large the page itself is, which its pane may cut off.
+        private func size(_ tab: TabID) throws -> CGSize { try #require(store.models[tab]?.page?.engine.view.frame.size) }
+
+        private func hand(_ type: NSEvent.EventType, _ point: CGPoint) throws -> NSEvent {
+            try #require(
+                NSEvent.mouseEvent(
+                    with: type, location: point, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+
+        @Test func `pages above each other keep their size while the line between them is dragged`() async throws {
+            let (pages, line) = try await stacked()
+            let before = try pages.map(size), layouts = PageHostView.layoutCount
+            let start = line.convert(CGPoint(x: line.bounds.midX, y: line.bounds.midY), to: nil)
+            line.mouseDown(with: try hand(.leftMouseDown, start))
+            for distance in [20.0, 50, 90] {
+                line.mouseDragged(with: try hand(.leftMouseDragged, CGPoint(x: start.x, y: start.y - distance)))
+                CATransaction.flush()
+                #expect(try pages.map(size) == before, "at \(distance)")
+            }
+            #expect(PageHostView.layoutCount == layouts)
+            line.mouseUp(with: try hand(.leftMouseUp, CGPoint(x: start.x, y: start.y - 90)))
+            await window.rest()
+            let after = try pages.map(size)
+            #expect(after.map(\.width) == before.map(\.width))
+            #expect(after.map(\.height).sorted() != before.map(\.height).sorted())
+            #expect(abs(after[0].height + after[1].height - before[0].height - before[1].height) < 1)
+        }
+
+        @Test(arguments: [true, false])
+        func `Escape on a line between pages gives them back their room`(isVertical: Bool) async throws {
+            let line: DividerView, pages: [TabID]
+            if isVertical {
+                pages = [await page("bay"), await page("cove")]
+                shell.openSideBySide(pages, from: .keyboard)
+                await window.rest()
+                line = try #require(all(DividerView.self).first { !$0.isHidden && $0.divider.isVertical })
+            } else {
+                (pages, line) = try await stacked()
+            }
+            let split = shell.split, before = try pages.map(size), layouts = PageHostView.layoutCount
+            let start = line.convert(CGPoint(x: line.bounds.midX, y: line.bounds.midY), to: nil)
+            func at(_ distance: CGFloat) -> CGPoint {
+                isVertical ? CGPoint(x: start.x + distance, y: start.y) : CGPoint(x: start.x, y: start.y - distance)
+            }
+            line.mouseDown(with: try hand(.leftMouseDown, start))
+            line.mouseDragged(with: try hand(.leftMouseDragged, at(60)))
+            #expect(shell.split != split)
+            window.sendEvent(
+                try #require(
+                    NSEvent.keyEvent(
+                        with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                        context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false,
+                        keyCode: 53)))
+            #expect(shell.split == split)
+            // The hand still holds the button, and moves nothing any more.
+            line.mouseDragged(with: try hand(.leftMouseDragged, at(90)))
+            line.mouseUp(with: try hand(.leftMouseUp, at(90)))
+            await window.rest()
+            #expect(shell.split == split && PageHostView.layoutCount == layouts)
+            #expect(try pages.map(size) == before)
+        }
+
         @Test func `a centred form of a real page does not move under the hand`() async throws {
             let (shell, window) = testWindow(engine: WebKitEngine())
             shell.motion.override(.full)

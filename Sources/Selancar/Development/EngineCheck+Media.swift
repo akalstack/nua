@@ -26,6 +26,61 @@ extension EngineCheck {
 
     private func item(_ id: TabID) -> MediaItem? { player.items[id] }
 
+    /// A hand moves the edge of the sidebar while a film plays: it goes on, and its page is laid out once, at the end.
+    private func filmBesideHeldEdge() async {
+        guard await begin("film") != nil, let actions = page.engine as? any PageActions else { return }
+        func edges(in view: NSView) -> [SurfaceEdge] {
+            (view as? SurfaceEdge).map { [$0] } ?? view.subviews.flatMap(edges)
+        }
+        guard let edge = edges(in: window.stage).first(where: { $0.surface == .sidebar && !$0.isHidden }) else {
+            return check("the sidebar has an edge", false)
+        }
+        // Frames that were drawn, how often the page got another size, and its width.
+        func film() async -> [Int] {
+            let script = """
+                const film = document.querySelector('video'), root = document.documentElement;
+                if (!root.dataset.sizes) { root.dataset.sizes = '0'; addEventListener('resize', () => root.dataset.sizes++); }
+                return [film.paused ? -1 : film.getVideoPlaybackQuality().totalVideoFrames, root.dataset.sizes, innerWidth].join();
+                """
+            return ((try? await actions.run(script, [:])) ?? "").split(separator: ",").compactMap { Int($0) }
+        }
+        let width = shell.sides.sidebar, place = edge.convert(CGPoint(x: edge.bounds.midX, y: edge.bounds.midY), to: nil)
+        func hand(_ type: NSEvent.EventType, _ distance: CGFloat) -> NSEvent {
+            NSEvent.mouseEvent(
+                with: type, location: CGPoint(x: place.x + distance, y: place.y), modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0,
+                clickCount: 1, pressure: 1)!
+        }
+        let before = await film()
+        edge.mouseDown(with: hand(.leftMouseDown, 0))
+        for step in 1...20 {
+            edge.mouseDragged(with: hand(.leftMouseDragged, CGFloat(step) * 4))
+            await pause(0.04)
+        }
+        let held = await film()
+        check(
+            "a film goes on while a hand moves the edge of the sidebar",
+            before.count == 3 && held.count == 3 && before[0] >= 0 && held[0] > before[0], "\(before), \(held)")
+        check("and its page keeps its size", before.dropFirst() == held.dropFirst(), "\(before), \(held)")
+        edge.mouseUp(with: hand(.leftMouseUp, 80))
+        var after: [Int] = []
+        for _ in 0..<40 {
+            after = await film()
+            if after.count == 3, held.count == 3, after[2] < held[2], after[0] > held[0] { break }
+            await pause(0.1)
+        }
+        await pause(0.5)
+        after = await film()
+        check(
+            "it changes once when the hand lets go, and the film goes on",
+            after.count == 3 && held.count == 3 && after[1] == held[1] + 1 && after[2] < held[2] && after[0] > held[0],
+            "\(held), \(after)")
+        shell.finishSidebar(at: width)
+        await page.engine.didRenderCurrentSize()
+        // Nothing of it plays on in the parts that follow.
+        if let id = store.activeID { store.close(id, from: .keyboard) }
+    }
+
     /// Without a TV: that the video is found, that Apple's player can load it, and what is said when it cannot go there.
     private func airPlay() async {
         guard await begin("film") != nil else { return }
@@ -51,6 +106,7 @@ extension EngineCheck {
     func media() async {
         guard page.engine is any PageMediaSource else { return lacks("the player") }
         await airPlay()
+        await filmBesideHeldEdge()
         let quiet = store.activeID!
         guard let song = await begin("song") else { return }
         check("what plays in the tab in view is not in the player", player.rows.isEmpty && item(song)?.media.isPlaying == true)
