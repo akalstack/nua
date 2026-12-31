@@ -44,4 +44,8 @@ public enum EngineSettingsAddress {
 extension URL {
     public var isSettings: Bool { SettingsAddress.page(in: self) != nil }
     public var isEngineSettings: Bool { scheme == "chrome" && ["settings", "certificate-manager"].contains(host()) }
+    /// Chromium's own new tab page, by any of its names. A tab that gets there is a new tab of Nua.
+    public var isEngineNewTab: Bool {
+        scheme == "chrome" && ["newtab", "new-tab-page", "new-tab-page-third-party"].contains(host())
+    }
 }
