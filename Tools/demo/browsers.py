@@ -1,9 +1,9 @@
 """Makes a folder with made-up browsers, to try importing without touching a real one.
 
     python3 Tools/demo/browsers.py /tmp/browsers
-    .build/debug/Selancar --data /tmp/selancar --browsers /tmp/browsers --setup
+    .build/debug/Nua --data /tmp/nua --browsers /tmp/browsers --setup
 
-It holds every browser Selancar can import from, in a copy of the folder "Library". Safari can be read there, as if Full Disk
+It holds every browser Nua can import from, in a copy of the folder "Library". Safari can be read there, as if Full Disk
 Access was given. Zen has a primary password, "reef-made-up-secret", and the cookies of Opera say that they are of a much newer version. With "locked" at the end it cannot, and "Safari Export.zip" is what Safari saves for others.
 
 Run it again with "more" at the end to add a bookmark and a visit, for "Keep up to date from Chrome", and to change one

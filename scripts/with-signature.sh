@@ -3,13 +3,13 @@
 #   scripts/with-signature.sh scripts/chromium/bundle.sh arm64
 #
 # The certificate goes into a keychain that exists only while the command runs. The login keychain is never touched, and
-# nothing asks for a password. SELANCAR_SIGNING_FOLDER holds developer-id.p12 and p12-password. It lies outside of the
+# nothing asks for a password. NUA_SIGNING_FOLDER holds developer-id.p12 and p12-password. It lies outside of the
 # repository and stays there.
 set -euo pipefail
-folder="${SELANCAR_SIGNING_FOLDER:-$HOME/.ramu-signing/apple}"
+folder="${NUA_SIGNING_FOLDER:-$HOME/.ramu-signing/apple}"
 [ $# -gt 0 ] || { echo "usage: scripts/with-signature.sh <command>" >&2; exit 1; }
 for file in developer-id.p12 p12-password; do
-  [ -r "$folder/$file" ] || { echo "error: $folder/$file is missing. SELANCAR_SIGNING_FOLDER says where it is." >&2; exit 1; }
+  [ -r "$folder/$file" ] || { echo "error: $folder/$file is missing. NUA_SIGNING_FOLDER says where it is." >&2; exit 1; }
 done
 
 work="$(mktemp -d)"
@@ -40,4 +40,4 @@ identity="$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"
 [ -n "$identity" ] || { echo "error: there is no usable Developer ID certificate in $folder." >&2; exit 1; }
 # codesign finds the certificates between ours and Apple's only in this list.
 security list-keychains -d user -s "${list[@]}" "$keychain"
-SELANCAR_SIGN_IDENTITY="$identity" SELANCAR_SIGN_KEYCHAIN="$keychain" "$@"
+NUA_SIGN_IDENTITY="$identity" NUA_SIGN_KEYCHAIN="$keychain" "$@"

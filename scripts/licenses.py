@@ -42,7 +42,7 @@ for p in sorted((packages[c] for c in used), key=lambda p: (p["name"], p["versio
         text = "\n".join(l.rstrip() for l in f.read_text(errors="replace").strip().splitlines())
         texts.setdefault(text, []).append(line)
 
-parts = [f"Selancar's AI core uses these crates. Thank you to everybody who made them.\n{stamp}\n"]
+parts = [f"Nua's AI core uses these crates. Thank you to everybody who made them.\n{stamp}\n"]
 if missing:
     parts.append("They name their license and bring no text of it. The one of MPL-2.0 is at https://mozilla.org/MPL/2.0/\n" + "\n".join(missing) + "\n")
 for text, names in sorted(texts.items(), key=lambda t: t[1]):

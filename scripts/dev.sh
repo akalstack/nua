@@ -6,10 +6,10 @@
 # --webkit, the app uses WebKit. An old engine is never used without a word.
 #
 # "--my-data" opens the data of the person, and only when a person typed this into a terminal. A script or an AI gets an
-# empty folder, see Sources/SelancarCore/Storage/Starter.swift.
+# empty folder, see Sources/NuaCore/Storage/Starter.swift.
 set -eu
 cd "$(dirname "$0")/.."
-plain=build/Selancar.app/Contents/MacOS/Selancar
+plain=build/Nua.app/Contents/MacOS/Selancar
 webkit() { scripts/build.sh --debug; exec "$plain" --my-data "$@"; }
 for word in "$@"; do [ "$word" != --webkit ] || webkit "$@"; done
 out="${CHROMIUM_ROOT:-/Volumes/Drive/DeveloperData/selancar-chromium}/src/out/arm64"
@@ -22,14 +22,14 @@ fi
 scripts/build.sh --debug
 wanted="$(cat "$out/selancar-made-from")"
 
-app=build/chromium-dev/Selancar.app
+app=build/chromium-dev/Nua.app
 mark=build/chromium-dev/made-from
 # Which build it is, and who signed it.
-sign="$PWD/scripts/with-signature.sh"; folder="${SELANCAR_SIGNING_FOLDER:-$HOME/.ramu-signing/apple}"
+sign="$PWD/scripts/with-signature.sh"; folder="${NUA_SIGNING_FOLDER:-$HOME/.ramu-signing/apple}"
 # With options it is for trying something. Our certificate would take them away, and opens what the person keeps.
 for word in "$@"; do case "$word" in --scratch|--webkit|--my-data|http*) ;; *) tries=1 ;; esac; done
 if [ -n "${tries:-}" ]; then
-  sign=env app=build/chromium-try/Selancar.app mark=build/chromium-try/made-from
+  sign=env app=build/chromium-try/Nua.app mark=build/chromium-try/made-from
 elif [ ! -r "$folder/developer-id.p12" ]; then
   sign=env
   echo "Without our certificate macOS asks for the Keychain after every build. See docs/chromium.md."
@@ -39,6 +39,6 @@ now="$(stat -f '%m %z' "$inside/Chromium Framework" "$inside"/Resources/*.pak | 
 keeps=
 if [ -d "$app" ] && [ "$(cat "$mark" 2>/dev/null)" = "$now" ]; then keeps=1; fi
 rm -f "$mark"
-SELANCAR_SIGN_TIME=none SELANCAR_BUNDLE="$app" SELANCAR_KEEP_CHROMIUM="$keeps" "$sign" scripts/chromium/bundle.sh arm64
+NUA_SIGN_TIME=none NUA_BUNDLE="$app" NUA_KEEP_CHROMIUM="$keeps" "$sign" scripts/chromium/bundle.sh arm64
 echo "$now" > "$mark"
 exec "$app/Contents/MacOS/Selancar" --my-data "$@"

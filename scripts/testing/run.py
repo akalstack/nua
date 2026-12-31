@@ -38,16 +38,16 @@ import time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 LOGS = os.path.join(ROOT, ".build/test")
 # The same for all checkouts of this person, and never the temporary folder of one terminal.
-SHARED = f"/tmp/selancar-tests-{os.getuid()}"
+SHARED = f"/tmp/nua-tests-{os.getuid()}"
 # A test that says nothing for so long hangs. Tests with a window have a limit of their own that is shorter.
-SILENCE = int(os.environ.get("SELANCAR_TEST_SILENCE", "180"))
+SILENCE = int(os.environ.get("NUA_TEST_SILENCE", "180"))
 # How long macOS may take to say what a silent program does. Now and then its "sample" hangs itself.
 LOOK = 40
-WAIT = int(os.environ.get("SELANCAR_TEST_WAIT", "2400"))
+WAIT = int(os.environ.get("NUA_TEST_WAIT", "2400"))
 SWIFT_GROUPS = ("rules", "window", "movement", "ai")
 # As many processes test windows at the same time. There are as many places for the screen, for all checkouts together.
 # Window tests wait two thirds of their time: six on a small Mac and on GitHub, nine with ten cores.
-LANES = int(os.environ.get("SELANCAR_LANES") or min(9, max(6, (os.cpu_count() or 6) - 1)))
+LANES = int(os.environ.get("NUA_LANES") or min(9, max(6, (os.cpu_count() or 6) - 1)))
 # So many of them are for films and counted work, which need pictures at an even pace.
 PAIRS = max(1, min(3, (LANES + 1) // 3))
 # What did not run, because the display stays dark.
@@ -162,7 +162,7 @@ class Map:
             with open(os.path.join(self.root, path)) as file:
                 if count == 0 and "@Test" in file.read():
                     found.append(f"[groups] {path} belongs to no group, so nothing would run it")
-        folders = glob.glob(os.path.join(self.root, "Sources/*/")) + glob.glob(os.path.join(self.root, "Sources/Selancar/*/"))
+        folders = glob.glob(os.path.join(self.root, "Sources/*/")) + glob.glob(os.path.join(self.root, "Sources/Nua/*/"))
         for folder in sorted(folders):
             folder = os.path.relpath(folder, self.root) + "/"
             if folder not in self.changes:
@@ -748,8 +748,8 @@ def swift_filter(files, choice):
         parts = {f"/{re.escape(suite)}/|\\.{re.escape(suite)}/" for suite in whole}
         parts |= {f"{re.escape(t[1])}/`?{re.escape(t[2])}`?\\(" for t in chosen if t[1] not in whole}
         return "|".join(sorted(parts))
-    if all(path.startswith("Tests/SelancarCoreTests/") for path in files):
-        return "^SelancarCoreTests\\."
+    if all(path.startswith("Tests/NuaCoreTests/") for path in files):
+        return "^NuaCoreTests\\."
     names = [re.escape(os.path.basename(path)) for path in files]
     return f"/({'|'.join(names)}):"
 
@@ -883,10 +883,10 @@ def run_swift(tests_map, groups, choice, scratch, name, files, without=()):
     live = f"{glob.escape(scratch)}/swiftpm-test-output-*/event-stream-*.jsonl"
     # A test with many films says nothing for minutes, so each film writes a line here.
     alive = fresh(f"{name}-alive.log")
-    env = {"SELANCAR_TEST_PICTURES": pictures, "SELANCAR_SOURCES": ROOT, "SELANCAR_TEST_ALIVE": alive}
+    env = {"NUA_TEST_PICTURES": pictures, "NUA_SOURCES": ROOT, "NUA_TEST_ALIVE": alive}
     chosen, start = swift_filter(files, choice), time.time()
     skips = [part for entry in without for part in ("--skip", re.escape(entry.replace("/", "/`", 1)))]
-    direct = test_command("SelancarCoreTests" if groups == ["rules"] else "SelancarTests", chosen, events, skips)
+    direct = test_command("NuaCoreTests" if groups == ["rules"] else "NuaTests", chosen, events, skips)
     whole = ["swift", "test", "--skip-build", "--disable-keychain", "--filter", chosen, *skips, "--event-stream-output-path", events]
     with own_folder() as (_, temporary_folder):
         # `swift test` writes its events into TMPDIR, and what it starts takes the other one.
@@ -1009,7 +1009,7 @@ def fingerprint(files=None):
 
 def passed_file(code):
     # Shared by all worktrees of this clone.
-    return os.path.join(os.path.abspath(os.path.join(ROOT, (git("rev-parse", "--git-common-dir") or ".git").strip())), "selancar-tests-passed", code)
+    return os.path.join(os.path.abspath(os.path.join(ROOT, (git("rev-parse", "--git-common-dir") or ".git").strip())), "nua-tests-passed", code)
 
 
 def remember(known, text, files):
@@ -1175,7 +1175,7 @@ def run_groups(tests_map, groups, choice, scratch, checks, is_all=False):
 
     if "rules" in groups:
         # Without the app and without the core, that is much less to build.
-        built = build("rules", swift_build("SelancarCoreTests", "--resolve"), "make test ONLY=rules")
+        built = build("rules", swift_build("NuaCoreTests", "--resolve"), "make test ONLY=rules")
         build_times += built.seconds
         if built.failures:
             return end(built)
@@ -1191,7 +1191,7 @@ def run_groups(tests_map, groups, choice, scratch, checks, is_all=False):
     app = [group for group in groups if group in APP_GROUPS]
     if app:
         check_mac()
-        built = build("app", swift_build("SelancarTests"), "make check")
+        built = build("app", swift_build("NuaTests"), "make check")
         build_times += built.seconds
         if built.failures:
             return end(built)
@@ -1209,7 +1209,7 @@ def run_groups(tests_map, groups, choice, scratch, checks, is_all=False):
 
 def engine_parts(root=ROOT):
     """The parts of the check, in their order, as its own code names them. A new one is in the run by itself."""
-    with open(os.path.join(root, "Sources/Selancar/Development/EngineCheck.swift")) as file:
+    with open(os.path.join(root, "Sources/Nua/Development/EngineCheck.swift")) as file:
         text = file.read()
     text = text[text.index("let parts:"):text.index("let wanted")]
     return [name for name in re.findall(r'\("(\w+)", \w+\)', text) if name != "loading"]
@@ -1320,9 +1320,9 @@ def on_screen(tests_map, choice):
 
 
 def takes_options(app):
-    """A build that is signed for people does not, see Sources/Selancar/Development/LaunchOptions.swift."""
+    """A build that is signed for people does not, see Sources/Nua/Development/LaunchOptions.swift."""
     with open(os.path.join(app, "Contents/Info.plist"), "rb") as file:
-        return plistlib.load(file).get("SelancarTakesOptions") is True
+        return plistlib.load(file).get("NuaTakesOptions") is True
 
 
 def run_named(tests_map, named):
@@ -1331,7 +1331,7 @@ def run_named(tests_map, named):
         result = simple(name, ["scripts/try-update.sh"], "make test ONLY=updates")
     else:
         asked = os.environ.get("APP")
-        app = asked or next((a for a in ("build/chromium-arm64/Selancar.app", "build/Selancar.app") if os.path.isdir(os.path.join(ROOT, a))), None)
+        app = asked or next((a for a in ("build/chromium-arm64/Nua.app", "build/Nua.app") if os.path.isdir(os.path.join(ROOT, a))), None)
         if not app:
             raise Problem("The engine is checked in a built app. Run make build first.")
         if not takes_options(os.path.join(ROOT, app)):

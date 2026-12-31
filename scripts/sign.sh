@@ -1,23 +1,23 @@
 #!/bin/sh
 # Signs an app from the inside out: everything nested first, the app itself last.
-#   scripts/sign.sh build/Selancar.app
-# Without SELANCAR_SIGN_IDENTITY it is only signed for this Mac.
+#   scripts/sign.sh build/Nua.app
+# Without NUA_SIGN_IDENTITY it is only signed for this Mac.
 #
-# scripts/with-signature.sh sets that and SELANCAR_SIGN_KEYCHAIN, where the certificate is.
-# SELANCAR_SIGN_SKIP names a part that is signed already.
-# SELANCAR_SIGN_TIME=none leaves out Apple's time stamp, for builds that stay on this Mac.
+# scripts/with-signature.sh sets that and NUA_SIGN_KEYCHAIN, where the certificate is.
+# NUA_SIGN_SKIP names a part that is signed already.
+# NUA_SIGN_TIME=none leaves out Apple's time stamp, for builds that stay on this Mac.
 #
 # It finds nested apps, frameworks and programs by itself, so Chromium's framework and helper apps need nothing new here.
 # A part that needs special rights gets them from Resources/Entitlements/<its name>.entitlements.
 #
 # The app gets a part of the Keychain that only it may use when Apple's profile for it is there and fits the certificate.
-# SELANCAR_PROFILE says where it is. macOS does not start an app with this right and without the profile, so scripts/rights.py
+# NUA_PROFILE says where it is. macOS does not start an app with this right and without the profile, so scripts/rights.py
 # looks at both, and an app where something is missing is made without the right.
 set -eu
 here="$(cd "$(dirname "$0")/.." && pwd)"
 app="$1"
-identity="${SELANCAR_SIGN_IDENTITY:--}"
-profile="${SELANCAR_PROFILE:-$HOME/.ramu-signing/selancar/Selancar.provisionprofile}"
+identity="${NUA_SIGN_IDENTITY:--}"
+profile="${NUA_PROFILE:-$HOME/.ramu-signing/selancar/Selancar.provisionprofile}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -27,8 +27,8 @@ sign() {
   set -- "$1" --force --sign "$identity"
   # Notarization asks for the hardened runtime and a time. Neither works without a real identity.
   if [ "$identity" != - ]; then
-    set -- "$@" --options runtime "--timestamp${SELANCAR_SIGN_TIME:+=$SELANCAR_SIGN_TIME}"
-    if [ -n "${SELANCAR_SIGN_KEYCHAIN:-}" ]; then set -- "$@" --keychain "$SELANCAR_SIGN_KEYCHAIN"; fi
+    set -- "$@" --options runtime "--timestamp${NUA_SIGN_TIME:+=$NUA_SIGN_TIME}"
+    if [ -n "${NUA_SIGN_KEYCHAIN:-}" ]; then set -- "$@" --keychain "$NUA_SIGN_KEYCHAIN"; fi
     if [ -f "$rights" ]; then set -- "$@" --entitlements "$rights"; fi
   fi
   part="$1"; shift
@@ -44,14 +44,14 @@ sign() {
     case "$file" in *"/$(basename "$file").framework/"*) continue ;; esac
     if file -b "$file" | grep -q "Mach-O"; then echo "$file"; fi
   done
-} | { if [ -n "${SELANCAR_SIGN_SKIP:-}" ]; then grep -vF "/$SELANCAR_SIGN_SKIP"; else cat; fi; } |
+} | { if [ -n "${NUA_SIGN_SKIP:-}" ]; then grep -vF "/$NUA_SIGN_SKIP"; else cat; fi; } |
   awk '{ print gsub("/", "/") "\t" $0 }' | sort -rn | cut -f2- | while IFS= read -r part; do sign "$part" || exit 1; done
 
 # An app that can reach what the person keeps takes no orders from the program that starts it, see LaunchOptions.swift.
-# SELANCAR_TAKES_OPTIONS=1 is only for the check of the Keychain. Sign again without it afterwards.
-if [ "$identity" != - ] && [ -z "${SELANCAR_TAKES_OPTIONS:-}" ]; then
-  plutil -remove SelancarTakesOptions "$app/Contents/Info.plist" 2>/dev/null || true
-  if plutil -extract SelancarTakesOptions raw "$app/Contents/Info.plist" >/dev/null 2>&1; then
+# NUA_TAKES_OPTIONS=1 is only for the check of the Keychain. Sign again without it afterwards.
+if [ "$identity" != - ] && [ -z "${NUA_TAKES_OPTIONS:-}" ]; then
+  plutil -remove NuaTakesOptions "$app/Contents/Info.plist" 2>/dev/null || true
+  if plutil -extract NuaTakesOptions raw "$app/Contents/Info.plist" >/dev/null 2>&1; then
     echo "error: $app would still take options of whoever starts it." >&2; exit 1
   fi
 fi
@@ -60,9 +60,9 @@ fi
 rm -f "$app/Contents/embedded.provisionprofile"
 rights=
 if [ "$identity" != - ]; then
-  if security find-certificate -c "$identity" -p ${SELANCAR_SIGN_KEYCHAIN:+"$SELANCAR_SIGN_KEYCHAIN"} >"$work/certificate" 2>/dev/null &&
+  if security find-certificate -c "$identity" -p ${NUA_SIGN_KEYCHAIN:+"$NUA_SIGN_KEYCHAIN"} >"$work/certificate" 2>/dev/null &&
     python3 -B "$here/scripts/rights.py" "$profile" "$work/certificate" "$app/Contents/Info.plist" \
-      "$here/Resources/Entitlements/Selancar.entitlements" >"$work/rights"; then
+      "$here/Resources/Entitlements/Nua.entitlements" >"$work/rights"; then
     install -m 644 "$profile" "$app/Contents/embedded.provisionprofile"
     xattr -c "$app/Contents/embedded.provisionprofile"
     rights="$work/rights"

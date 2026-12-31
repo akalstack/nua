@@ -1,7 +1,7 @@
 #!/bin/bash
 # Looks whether what Chromium locks with its key in the real Keychain can be read after a restart, without a question from
 # macOS. Then it looks whether another program gets into the part of the Keychain that holds Always Here. Needs the app signed with our certificate:
-#   SELANCAR_TAKES_OPTIONS=1 SELANCAR_SIGN_TIME=none scripts/with-signature.sh scripts/chromium/bundle.sh arm64
+#   NUA_TAKES_OPTIONS=1 NUA_SIGN_TIME=none scripts/with-signature.sh scripts/chromium/bundle.sh arm64
 #   python3 -B scripts/testing/run.py --screen scripts/check-keychain.sh
 # The profile is made up and deleted afterwards, and so is the app: it takes orders of whoever starts it. The key "Selancar Safe Storage" stays: it is the one of the app.
 #
@@ -9,11 +9,11 @@
 # and the new one has to read them, as after an update. It is deleted afterwards too, so give it a copy.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-app="${APP:-build/chromium-arm64/Selancar.app}"
+app="${APP:-build/chromium-arm64/Nua.app}"
 # Not through a pipe: grep ends at the first match, and codesign would sometimes count as failed for that.
 grep -q "^TeamIdentifier=[A-Z0-9]\{10\}$" <<<"$(codesign -dv "$app" 2>&1)" || { echo "error: $app has no signature of a team." >&2; exit 1; }
 
-[ "$(plutil -extract SelancarTakesOptions raw "$app/Contents/Info.plist" 2>/dev/null)" = true ] || {
+[ "$(plutil -extract NuaTakesOptions raw "$app/Contents/Info.plist" 2>/dev/null)" = true ] || {
   echo "error: $app takes no options, see the first lines of this script." >&2; exit 1; }
 
 port=8127
@@ -46,7 +46,7 @@ locked="$(sqlite3 "file:$work/profile/Default/Cookies?immutable=1" "select count
 visit yes
 echo "ok    a cookie is locked with the key of the Keychain, and still readable after a restart"
 
-# The parts that only Selancar may use. A made-up entry goes in, others try to reach it, and it has to be there unchanged.
+# The parts that only Nua may use. A made-up entry goes in, others try to reach it, and it has to be there unchanged.
 rights="$(codesign -d --entitlements - --xml "$app" 2>/dev/null)"
 swiftc -o "$work/stranger" scripts/keychain-stranger.swift
 stranger() {

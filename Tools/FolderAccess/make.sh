@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds "build/Folder Access.app", see main.swift.
-#   scripts/with-signature.sh sh Tools/FolderAccess/make.sh   signs it like Selancar, so macOS remembers a yes the same way
+#   scripts/with-signature.sh sh Tools/FolderAccess/make.sh   signs it like Nua, so macOS remembers a yes the same way
 set -eu
 cd "$(dirname "$0")/../.."
 app="build/Folder Access.app"

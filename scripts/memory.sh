@@ -11,7 +11,7 @@ before="$(mktemp)"
 trap 'kill $server 2>/dev/null; rm -f "$before"' EXIT
 pages() { pgrep -f 'com.apple.WebKit.WebContent' | sort || true; }
 pages > "$before"
-build/Selancar.app/Contents/MacOS/Selancar --pages "http://127.0.0.1:$port" \
+build/Nua.app/Contents/MacOS/Selancar --pages "http://127.0.0.1:$port" \
   --steps "wait:1; fill:$tabs; wait:12; print; wait:12; idle:maximum; wait:14; quit" &
 app=$!
 measure() {

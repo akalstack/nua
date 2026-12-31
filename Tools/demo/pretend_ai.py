@@ -1,7 +1,7 @@
-"""A pretend AI service, for the tests and for looking at Selancar without a real AI.
+"""A pretend AI service, for the tests and for looking at Nua without a real AI.
 
     python3 Tools/demo/pretend_ai.py [port]        prints its address; port 0 takes a free one
-    Selancar --scratch --ai-api http://127.0.0.1:8125/v1
+    Nua --scratch --ai-api http://127.0.0.1:8125/v1
 
 It speaks the OpenAI dialect. What it answers is a list of steps, one for each time it is asked:
     {"text": "words", "slow": 0.05}     an answer, with a pause between its words

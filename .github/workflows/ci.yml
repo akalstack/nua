@@ -142,8 +142,8 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: |
-            core/SelancarAI/SelancarAIFFI.xcframework
-            core/SelancarAI/Sources/SelancarAI/SelancarAI.swift
+            core/NuaAI/NuaAIFFI.xcframework
+            core/NuaAI/Sources/NuaAI/NuaAI.swift
           key: made-core-${{ hashFiles('core/Cargo.toml', 'core/Cargo.lock', 'core/uniffi.toml', 'core/scripts/build-apple.sh', 'core/src/**') }}
       # What failed, with its log and a picture of the window. Always when somebody started the run by hand, to look at it.
       - if: ${{ failure() || github.event_name == 'workflow_dispatch' }}

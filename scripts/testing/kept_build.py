@@ -14,8 +14,8 @@ import subprocess
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 # What the compiler reads. The second line is made from the core and not in git.
-INPUTS = ["Sources", "Tests", "Package.swift", "Package.resolved", "chromium/selancar/public", "core/SelancarAI/Package.swift", "core/SelancarAI/Sources"]
-MADE = ["core/SelancarAI/SelancarAIFFI.xcframework", "core/SelancarAI/Sources"]
+INPUTS = ["Sources", "Tests", "Package.swift", "Package.resolved", "chromium/nua/public", "core/NuaAI/Package.swift", "core/NuaAI/Sources"]
+MADE = ["core/NuaAI/NuaAIFFI.xcframework", "core/NuaAI/Sources"]
 
 
 def inputs(root):

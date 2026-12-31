@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Speaks like the helper program of Apple Passwords, with made-up passwords in memory. Written without a look at how
-Selancar does it, so that both have to agree on what the messages mean.
+Nua does it, so that both have to agree on what the messages mean.
 
   apple_helper.py <state.json>   The file says what is saved, and receives the code it "shows" and what it was asked.
 """

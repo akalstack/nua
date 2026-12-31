@@ -14,7 +14,7 @@ python3 Tools/demo/server.py "$port" & server=$!
 # app for as long as nobody answers. So the log and the result are written here first.
 said="$(mktemp -d)"
 trap 'kill $server 2>/dev/null || true; rm -rf "$said"' EXIT INT TERM
-app="$(cd "${APP:-build/Selancar.app}" && pwd)"
+app="$(cd "${APP:-build/Nua.app}" && pwd)"
 rm -f "$out/$name.json" "$out/$name.log"
 # Opened as the Finder does it, see bench.sh. The first time macOS checks the app, and `open` may give up before that ends.
 open -n -F -o "$said/log" --stderr "$said/log" "$app" --args \

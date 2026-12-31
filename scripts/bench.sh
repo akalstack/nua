@@ -18,7 +18,7 @@ while nc -z 127.0.0.1 "$port" 2>/dev/null; do port=$((port + 1)); done
 python3 Tools/demo/server.py "$port" & server=$!
 trap 'kill $server 2>/dev/null || true' EXIT INT TERM
 rm -f "$out/$name.json"
-app="$(cd "${APP:-build/Selancar.app}" && pwd)"
+app="$(cd "${APP:-build/Nua.app}" && pwd)"
 # Opened as the Finder does it. Started from a terminal, macOS may give it less time than an app gets.
 # BENCH_ARCH=x86_64 runs the Intel half through Rosetta.
 open -n -F --arch "${BENCH_ARCH:-arm64}" "$app" --args \

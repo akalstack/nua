@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Counts what Selancar writes to the disk, for each of its processes and files, on empty data of its own.
+"""Counts what Nua writes to the disk, for each of its processes and files, on empty data of its own.
 
-  scripts/writes.py [first] [again] [idle] [browsing] [video] [ai] [--seconds 60] [--app build/chromium-arm64/Selancar.app]
+  scripts/writes.py [first] [again] [idle] [browsing] [video] [ai] [--seconds 60] [--app build/chromium-arm64/Nua.app]
 
 first     the first start on empty data, with one page. Chromium loads parts of it from the internet then, once
 again     the next start on the same data, from its first moment
@@ -54,7 +54,7 @@ def family(root):
     """Every process that comes from this one, with the kind Chromium gives it."""
     lines = subprocess.run(["ps", "-axo", "pid=,ppid=,command="], capture_output=True, text=True).stdout.splitlines()
     rows = [line.split(None, 2) for line in lines]
-    found, more = {root: "Selancar"}, True
+    found, more = {root: "Nua"}, True
     while more:
         more = False
         for pid, parent, *command in rows:
@@ -135,7 +135,7 @@ def tell(api, seconds, pages):
 
 def measure(scene, app, seconds, port, ai, used=None, keep=None):
     pages = f"http://shore.example:{port}"
-    data = pathlib.Path(tempfile.mkdtemp(prefix=f"selancar-writes-{scene}-"))
+    data = pathlib.Path(tempfile.mkdtemp(prefix=f"nua-writes-{scene}-"))
     if used:
         shutil.copytree(used, data, dirs_exist_ok=True, symlinks=True)
     ready, wait, steps = steps_of(scene, seconds, pages)
@@ -152,7 +152,7 @@ def measure(scene, app, seconds, port, ai, used=None, keep=None):
     try:
         start = began + (0.5 if scene in ("first", "again") else 3 + wait + (10 if scene == "idle" else 0))
         time.sleep(start - time.monotonic())
-        assert process.poll() is None, f"{scene}: Selancar ended, see {log.name}"
+        assert process.poll() is None, f"{scene}: Nua ended, see {log.name}"
         folder = Folder(data)
         first, last, kinds = {}, {}, family(process.pid)
         for pid in kinds:
@@ -167,7 +167,7 @@ def measure(scene, app, seconds, port, ai, used=None, keep=None):
             folder.look()
             turn += 1
             time.sleep(0.5)
-        assert process.poll() is None, f"{scene}: Selancar ended, see {log.name}"
+        assert process.poll() is None, f"{scene}: Nua ended, see {log.name}"
         said = re.search(r"currentTime = ([\d.]+)", pathlib.Path(log.name).read_text(errors="replace"))
         if scene == "video":
             assert said and float(said[1]) > seconds / 2, f"the video did not play: {said and said[1]}"
@@ -202,7 +202,7 @@ def show(result):
         if asked or disk:
             print(f"  {kind:38}{mb(asked)} {mb(disk)}")
     is_engine = lambda name: name.startswith("Chromium/")
-    for title, test in (("Selancar's own files", lambda n: not is_engine(n)), ("Chromium's profile and cache", is_engine)):
+    for title, test in (("Nua's own files", lambda n: not is_engine(n)), ("Chromium's profile and cache", is_engine)):
         files = {name: value for name, value in result["files"].items() if test(name)}
         print(f"  {title}: {mb(sum(size for _, size in files.values())).strip()}")
         for name, (times, size) in sorted(files.items(), key=lambda f: (-f[1][1], -f[1][0]))[:9]:
@@ -214,7 +214,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("scenes", nargs="*")
     parser.add_argument("--seconds", type=float, default=60)
-    parser.add_argument("--app", default="build/chromium-arm64/Selancar.app")
+    parser.add_argument("--app", default="build/chromium-arm64/Nua.app")
     parser.add_argument("--port", type=int, default=8151)
     parser.add_argument("--json")
     given = parser.parse_args()
@@ -226,7 +226,7 @@ def main():
     try:
         time.sleep(1)
         scenes = given.scenes or ["first", "again", "idle", "browsing", "video", "ai"]
-        used = pathlib.Path(tempfile.mkdtemp(prefix="selancar-writes-used-"))
+        used = pathlib.Path(tempfile.mkdtemp(prefix="nua-writes-used-"))
         # Chromium asks for its parts after about a minute.
         first = measure("first", os.path.abspath(given.app), 150, given.port, api, keep=used)
         if "first" in scenes:

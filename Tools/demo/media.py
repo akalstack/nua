@@ -97,7 +97,7 @@ SPOKEN = {"talk.m4a": "m4a", "talk.aac": "aac", "talk-he.aac": "he"}
 def spoken(kind):
     """What /media/talk says, made by the Mac's own voice, so no sound of anybody lies in the repository. It is as small
     as a voice message: 22 kHz, one channel."""
-    path = os.path.join(tempfile.gettempdir(), f"selancar-talk-{kind}")
+    path = os.path.join(tempfile.gettempdir(), f"nua-talk-{kind}")
     if not os.path.exists(path):
         new = f"{path}-{os.getpid()}.m4a"
         subprocess.run(["say", "-v", "Samantha", "-o", new, "--data-format=aac", TALK], check=True)

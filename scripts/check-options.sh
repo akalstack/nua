@@ -4,14 +4,14 @@
 # The app begins empty, because a script starts it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-app="$(cd "${APP:-build/chromium-arm64/Selancar.app}" && pwd)"
+app="$(cd "${APP:-build/chromium-arm64/Nua.app}" && pwd)"
 grep -q "^TeamIdentifier=[A-Z0-9]\{10\}$" <<<"$(codesign -dv "$app" 2>&1)" || { echo "error: $app has no signature of a team." >&2; exit 1; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 ln -s "$app" "$work/link"
-ln -s "$app" "$work/Selancar.APP"
-for path in "$app" "$work/link" "$work/Selancar.APP"; do
+ln -s "$app" "$work/Nua.APP"
+for path in "$app" "$work/link" "$work/Nua.APP"; do
   # With options it would make this folder, play the steps and quit.
   "$path/Contents/MacOS/Selancar" --data "$work/data" --steps "wait:1;quit" >/dev/null 2>&1 &
   id=$!
@@ -40,10 +40,10 @@ start() {
   [ -s "$seen" ] || { echo "FAIL  Chromium did not start, so nothing was seen" >&2; exit 1; }
   if grep -qi "probe" "$seen"; then echo "FAIL  what the starter gave reached Chromium: $1" >&2; exit 1; fi
 }
-named() { exec -a "--disable-features=SelancarProbe" "$app/Contents/MacOS/Selancar" --scratch; }
+named() { exec -a "--disable-features=NuaProbe" "$app/Contents/MacOS/Selancar" --scratch; }
 start named
 start env HTTPS_PROXY=http://probe.invalid GOOGLE_API_KEY=probe "$app/Contents/MacOS/Selancar" --scratch
-start "$app/Contents/MacOS/Selancar" --scratch -AppleLanguages "(probe)" -SelancarProbe yes
+start "$app/Contents/MacOS/Selancar" --scratch -AppleLanguages "(probe)" -NuaProbe yes
 for name in CFProcessPath CFFIXED_USER_HOME; do
   env "$name=$work" "$app/Contents/MacOS/Selancar" --scratch >/dev/null 2>&1 &
   id=$!

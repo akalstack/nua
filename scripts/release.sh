@@ -6,26 +6,26 @@
 # It never uploads anything. The result lies in build/release/, and docs/releasing.md says what to do with it.
 #
 # The real one needs these. Nothing of it belongs into the repository:
-#   SELANCAR_VERSION          such as 0.2.0
-#   SELANCAR_SIGN_IDENTITY    "Developer ID Application: Name (TEAM)", as `security find-identity -v -p codesigning` shows
-#   SELANCAR_NOTARY_PROFILE   the name given to `xcrun notarytool store-credentials`, or instead a key of App Store Connect:
-#     SELANCAR_NOTARY_KEY, SELANCAR_NOTARY_KEY_ID and SELANCAR_NOTARY_ISSUER, the file and the two ids that belong to it
-#   SELANCAR_SAFE_BROWSING_KEY  Google's key for its list of dangerous sites
-#   SELANCAR_KEY_FILE         the private key for updates, from scripts/update-key.swift
-#   SELANCAR_UPDATE_KEY       the public key that belongs to it
-#   SELANCAR_FEED_URL         https address of appcast.xml
-#   SELANCAR_DOWNLOADS_URL    https address of the folder with the dmg files
+#   NUA_VERSION          such as 0.2.0
+#   NUA_SIGN_IDENTITY    "Developer ID Application: Name (TEAM)", as `security find-identity -v -p codesigning` shows
+#   NUA_NOTARY_PROFILE   the name given to `xcrun notarytool store-credentials`, or instead a key of App Store Connect:
+#     NUA_NOTARY_KEY, NUA_NOTARY_KEY_ID and NUA_NOTARY_ISSUER, the file and the two ids that belong to it
+#   NUA_SAFE_BROWSING_KEY  Google's key for its list of dangerous sites
+#   NUA_KEY_FILE         the private key for updates, from scripts/update-key.swift
+#   NUA_UPDATE_KEY       the public key that belongs to it
+#   NUA_FEED_URL         https address of appcast.xml
+#   NUA_DOWNLOADS_URL    https address of the folder with the dmg files
 # Optional:
-#   SELANCAR_BUILD            a number that always grows. By default the number of commits
-#   SELANCAR_OLD_RELEASES     folder with the dmg files of older versions, for small updates from them
-#   SELANCAR_CHROMIUM         arm64 or x64: with our Chromium inside, which has to be built before. Each needs its own feed
-#   SELANCAR_APP              an app that is built already, to try only the steps after building
+#   NUA_BUILD            a number that always grows. By default the number of commits
+#   NUA_OLD_RELEASES     folder with the dmg files of older versions, for small updates from them
+#   NUA_CHROMIUM         arm64 or x64: with our Chromium inside, which has to be built before. Each needs its own feed
+#   NUA_APP              an app that is built already, to try only the steps after building
 set -eu
 cd "$(dirname "$0")/.."
 
 fail() { echo "error: $1" >&2; exit 1; }
 step() { echo "== $1"; }
-unset SELANCAR_TAKES_OPTIONS
+unset NUA_TAKES_OPTIONS
 
 out=build/release
 work="$(mktemp -d)"
@@ -33,70 +33,70 @@ trap 'rm -rf "$work"' EXIT
 case "${1:-}" in
 --dry-run)
   dry=yes
-  : "${SELANCAR_VERSION:=0.0.0}"
-  SELANCAR_SIGN_IDENTITY=-
+  : "${NUA_VERSION:=0.0.0}"
+  NUA_SIGN_IDENTITY=-
   # Made for this run, and gone with it. ".invalid" can never be a real address.
-  SELANCAR_KEY_FILE="$work/key"
-  SELANCAR_UPDATE_KEY="$(swift scripts/update-key.swift "$SELANCAR_KEY_FILE")"
-  SELANCAR_FEED_URL=https://updates.nua.invalid/appcast.xml
-  SELANCAR_DOWNLOADS_URL=https://updates.nua.invalid
+  NUA_KEY_FILE="$work/key"
+  NUA_UPDATE_KEY="$(swift scripts/update-key.swift "$NUA_KEY_FILE")"
+  NUA_FEED_URL=https://updates.nua.invalid/appcast.xml
+  NUA_DOWNLOADS_URL=https://updates.nua.invalid
   ;;
 "")
   dry=no
-  [ -n "${SELANCAR_NOTARY_KEY:-}" ] || : "${SELANCAR_NOTARY_PROFILE:?is missing, and SELANCAR_NOTARY_KEY too. To practice without an account: scripts/release.sh --dry-run}"
+  [ -n "${NUA_NOTARY_KEY:-}" ] || : "${NUA_NOTARY_PROFILE:?is missing, and NUA_NOTARY_KEY too. To practice without an account: scripts/release.sh --dry-run}"
   for name in VERSION SIGN_IDENTITY SAFE_BROWSING_KEY KEY_FILE UPDATE_KEY FEED_URL DOWNLOADS_URL; do
-    eval "value=\${SELANCAR_$name:-}"
-    [ -n "$value" ] || fail "SELANCAR_$name is missing. To practice without an account: scripts/release.sh --dry-run"
+    eval "value=\${NUA_$name:-}"
+    [ -n "$value" ] || fail "NUA_$name is missing. To practice without an account: scripts/release.sh --dry-run"
   done
-  case "$SELANCAR_FEED_URL $SELANCAR_DOWNLOADS_URL" in
+  case "$NUA_FEED_URL $NUA_DOWNLOADS_URL" in
   https://*" "https://*) ;;
   *) fail "Updates may only come over https." ;;
   esac
-  [ -f "$SELANCAR_KEY_FILE" ] || fail "There is no key at SELANCAR_KEY_FILE."
-  case "$(cd "$(dirname "$SELANCAR_KEY_FILE")" && pwd)/" in "$PWD"/*) fail "The private key must not lie in the repository." ;; esac
+  [ -f "$NUA_KEY_FILE" ] || fail "There is no key at NUA_KEY_FILE."
+  case "$(cd "$(dirname "$NUA_KEY_FILE")" && pwd)/" in "$PWD"/*) fail "The private key must not lie in the repository." ;; esac
   [ -z "$(git status --porcelain)" ] || fail "There are changes that are not committed."
   ;;
 *) fail "Unknown option $1" ;;
 esac
-echo "$SELANCAR_VERSION" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || fail "SELANCAR_VERSION should look like 0.2.0."
-: "${SELANCAR_BUILD:=$(git rev-list --count HEAD)}"
-export SELANCAR_VERSION SELANCAR_BUILD SELANCAR_SIGN_IDENTITY SELANCAR_UPDATE_KEY SELANCAR_FEED_URL
+echo "$NUA_VERSION" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || fail "NUA_VERSION should look like 0.2.0."
+: "${NUA_BUILD:=$(git rev-list --count HEAD)}"
+export NUA_VERSION NUA_BUILD NUA_SIGN_IDENTITY NUA_UPDATE_KEY NUA_FEED_URL
 
 notarize() {
   if [ "$dry" = yes ]; then echo "skipped: notarizing $(basename "$1") needs the Apple Developer account"; return; fi
-  if [ -n "${SELANCAR_NOTARY_KEY:-}" ]; then
-    set -- "$1" --key "$SELANCAR_NOTARY_KEY" --key-id "$SELANCAR_NOTARY_KEY_ID" --issuer "$SELANCAR_NOTARY_ISSUER"
+  if [ -n "${NUA_NOTARY_KEY:-}" ]; then
+    set -- "$1" --key "$NUA_NOTARY_KEY" --key-id "$NUA_NOTARY_KEY_ID" --issuer "$NUA_NOTARY_ISSUER"
   else
-    set -- "$1" --keychain-profile "$SELANCAR_NOTARY_PROFILE"
+    set -- "$1" --keychain-profile "$NUA_NOTARY_PROFILE"
   fi
   # It ends well also when Apple says no, so its word is looked at.
   xcrun notarytool submit "$@" --wait | tee "$work/notarized"
   grep -q "status: Accepted" "$work/notarized" || fail "Apple did not notarize $(basename "$1")."
 }
 
-step "Build and sign $SELANCAR_VERSION ($SELANCAR_BUILD)"
-if [ -n "${SELANCAR_APP:-}" ] && [ "$dry" = yes ]; then
-  ditto "$SELANCAR_APP" "$work/Nua.app"
-  for fact in "CFBundleShortVersionString $SELANCAR_VERSION" "CFBundleVersion $SELANCAR_BUILD" \
-    "SUFeedURL $SELANCAR_FEED_URL" "SUPublicEDKey $SELANCAR_UPDATE_KEY"; do
+step "Build and sign $NUA_VERSION ($NUA_BUILD)"
+if [ -n "${NUA_APP:-}" ] && [ "$dry" = yes ]; then
+  ditto "$NUA_APP" "$work/Nua.app"
+  for fact in "CFBundleShortVersionString $NUA_VERSION" "CFBundleVersion $NUA_BUILD" \
+    "SUFeedURL $NUA_FEED_URL" "SUPublicEDKey $NUA_UPDATE_KEY"; do
     plutil -replace "${fact%% *}" -string "${fact#* }" "$work/Nua.app/Contents/Info.plist"
   done
   scripts/sign.sh "$work/Nua.app"
 else
   # Our Chromium for Intel needs the app for Intel too. It is not made for now.
-  if [ "${SELANCAR_CHROMIUM:-}" = x64 ]; then scripts/build.sh --universal; else scripts/build.sh; fi
-  built=build/Selancar.app
-  if [ -n "${SELANCAR_CHROMIUM:-}" ]; then
+  if [ "${NUA_CHROMIUM:-}" = x64 ]; then scripts/build.sh --universal; else scripts/build.sh; fi
+  built=build/Nua.app
+  if [ -n "${NUA_CHROMIUM:-}" ]; then
     # It works with a home folder of its own, where the signing identity is not found. So signing comes after it.
-    SELANCAR_SIGN_IDENTITY=- scripts/chromium/bundle.sh "$SELANCAR_CHROMIUM"
-    built="build/chromium-$SELANCAR_CHROMIUM/Selancar.app"
+    NUA_SIGN_IDENTITY=- scripts/chromium/bundle.sh "$NUA_CHROMIUM"
+    built="build/chromium-$NUA_CHROMIUM/Nua.app"
   fi
   ditto "$built" "$work/Nua.app"
   scripts/sign.sh "$work/Nua.app"
 fi
 app="$work/Nua.app"
 # One that does what its starter says is only for our own checks.
-if [ "$dry" = no ] && plutil -extract SelancarTakesOptions raw "$app/Contents/Info.plist" >/dev/null 2>&1; then
+if [ "$dry" = no ] && plutil -extract NuaTakesOptions raw "$app/Contents/Info.plist" >/dev/null 2>&1; then
   fail "This app takes options of whoever starts it."
 fi
 # Without it everybody who updates would lose what they allowed with Always Here.
@@ -114,27 +114,27 @@ if [ "$dry" = no ]; then
 fi
 
 step "Make the dmg"
-name="Nua-$SELANCAR_VERSION${SELANCAR_CHROMIUM:+-$SELANCAR_CHROMIUM}.dmg"
+name="Nua-$NUA_VERSION${NUA_CHROMIUM:+-$NUA_CHROMIUM}.dmg"
 mkdir "$work/feed" "$work/home"
 scripts/dmg/make.sh "$app" "$work/feed/$name"
 rm -rf "$app"
 if [ "$dry" = no ]; then
-  codesign --sign "$SELANCAR_SIGN_IDENTITY" --timestamp "$work/feed/$name"
+  codesign --sign "$NUA_SIGN_IDENTITY" --timestamp "$work/feed/$name"
   notarize "$work/feed/$name"
   xcrun stapler staple "$work/feed/$name"
 fi
 
 step "Make the feed, and small updates from older versions"
-if [ -n "${SELANCAR_OLD_RELEASES:-}" ]; then cp "$SELANCAR_OLD_RELEASES"/*.dmg "$work/feed/"; fi
+if [ -n "${NUA_OLD_RELEASES:-}" ]; then cp "$NUA_OLD_RELEASES"/*.dmg "$work/feed/"; fi
 # The folder in the middle has the name of the checkout.
 tools="$(ls -d .build/artifacts/*/Sparkle/bin)"
 # It keeps unpacked copies of every version in Library/Caches. Here they go with the rest of the working folder.
-CFFIXED_USER_HOME="$work/home" "$tools/generate_appcast" --ed-key-file "$SELANCAR_KEY_FILE" --download-url-prefix "${SELANCAR_DOWNLOADS_URL%/}/" \
+CFFIXED_USER_HOME="$work/home" "$tools/generate_appcast" --ed-key-file "$NUA_KEY_FILE" --download-url-prefix "${NUA_DOWNLOADS_URL%/}/" \
   --maximum-deltas 3 "$work/feed"
 
 step "Check"
-"$tools/sign_update" --ed-key-file "$SELANCAR_KEY_FILE" --verify "$work/feed/appcast.xml"
-grep -q "<sparkle:version>$SELANCAR_BUILD</sparkle:version>" "$work/feed/appcast.xml" || fail "The feed does not name this version."
+"$tools/sign_update" --ed-key-file "$NUA_KEY_FILE" --verify "$work/feed/appcast.xml"
+grep -q "<sparkle:version>$NUA_BUILD</sparkle:version>" "$work/feed/appcast.xml" || fail "The feed does not name this version."
 hdiutil verify -quiet "$work/feed/$name"
 # What people drag out of it is still what was signed.
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/seen" "$work/feed/$name"

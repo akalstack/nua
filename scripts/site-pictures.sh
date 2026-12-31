@@ -1,13 +1,13 @@
 #!/bin/sh
 # Takes the pictures of the website from the real app, in light and dark, with made-up sites, a pretend AI and made-up browsers.
-#   SELANCAR_APP=build/chromium-arm64/Selancar.app scripts/site-pictures.sh [folder, default website/images]
+#   NUA_APP=build/chromium-arm64/Nua.app scripts/site-pictures.sh [folder, default website/images]
 #   ONLY=themes takes only those of the themes, ONLY=task only those of the task, and LOOKS=dark only the dark ones.
 # macOS has to allow Screen Recording for the terminal. Needs Pillow for python3, to write WebP.
 # With a mouse connected macOS draws wide scroll bars. The pictures never have them.
 # Every picture has two pixels for each point, whatever screen is attached: sharp-screen.m makes one that has them.
 set -eu
 cd "$(dirname "$0")/.."
-app="${SELANCAR_APP:-build/chromium-arm64/Selancar.app}"
+app="${NUA_APP:-build/chromium-arm64/Nua.app}"
 to="${1:-website/images}"
 work="$(mktemp -d)"
 python3 -B Tools/demo/locked.py 8230 "$work" >/dev/null 2>&1 & sites=$!

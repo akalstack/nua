@@ -10,15 +10,15 @@ runs:
         swift --version
         echo "XCODE=$(xcodebuild -version | tr -s ' \n' '-')" >> "$GITHUB_ENV"
         # Not optimized: the core has the same code then, and much less to compile.
-        echo SELANCAR_CORE=fast >> "$GITHUB_ENV"
+        echo NUA_CORE=fast >> "$GITHUB_ENV"
     # The core that is linked into the app, by the hash of its sources. With it a Mac needs no Rust at all.
     # The package cannot be read without one. An older one is only where the build of this one begins, see ci.yml.
     - uses: actions/cache/restore@v5
       id: core
       with:
         path: |
-          core/SelancarAI/SelancarAIFFI.xcframework
-          core/SelancarAI/Sources/SelancarAI/SelancarAI.swift
+          core/NuaAI/NuaAIFFI.xcframework
+          core/NuaAI/Sources/NuaAI/NuaAI.swift
         key: made-core-${{ hashFiles('core/Cargo.toml', 'core/Cargo.lock', 'core/uniffi.toml', 'core/scripts/build-apple.sh', 'core/src/**') }}
         restore-keys: made-core-
     # All its packages, as the tests of the core built them. For those tests, or when the core has to be built here.

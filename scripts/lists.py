@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetches the lists of ads and trackers that come with the app, into Resources/Blocking/. Before a release.
 
-Selancar fetches newer ones itself, see core/src/blocking.rs, which has the same addresses."""
+Nua fetches newer ones itself, see core/src/blocking.rs, which has the same addresses."""
 
 import pathlib
 import re

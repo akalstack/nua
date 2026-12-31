@@ -15,7 +15,7 @@ core-check:
 dev: ## Build from source and run (debug)
 	scripts/dev.sh $(ARGS)
 
-build: ## Build build/Selancar.app for Apple silicon (release). For Intel too: make build UNIVERSAL=1
+build: ## Build build/Nua.app for Apple silicon (release). For Intel too: make build UNIVERSAL=1
 	scripts/build.sh $(if $(UNIVERSAL),--universal)
 
 test: ## Test what your change touches. One part: make test ONLY=RoutineTests. Only look: make test PLAN=1
@@ -43,13 +43,13 @@ bench: build ## Play every movement and measure the frame timing
 typing: build ## Type in every input with much made-up data and measure each letter. More: ARGS=--busy
 	@$(TESTS) --screen scripts/typing.sh typing --much $(ARGS)
 
-memory: ## Measure how much memory 100 sleeping tabs give back. Needs build/Selancar.app
+memory: ## Measure how much memory 100 sleeping tabs give back. Needs build/Nua.app
 	@$(TESTS) --screen sh scripts/memory.sh
 
-idle: ## Measure what the app uses while nobody touches it, for six minutes. Needs build/Selancar.app
+idle: ## Measure what the app uses while nobody touches it, for six minutes. Needs build/Nua.app
 	@$(TESTS) --screen sh scripts/idle.sh 60 $(ARGS)
 
-writes: ## Count what Selancar writes to the disk: first and next start, idle, browsing, a video, a long AI task. About four minutes
+writes: ## Count what Nua writes to the disk: first and next start, idle, browsing, a video, a long AI task. About four minutes
 	@$(TESTS) --screen python3 -B scripts/writes.py $(ARGS)
 
 try-update: ## Update a test app from a server on this Mac, also with a wrong signature and a broken download

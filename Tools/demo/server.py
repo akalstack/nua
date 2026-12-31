@@ -1,4 +1,4 @@
-"""Local pages for trying and measuring Selancar. Usage: python3 Tools/demo/server.py [port]
+"""Local pages for trying and measuring Nua. Usage: python3 Tools/demo/server.py [port]
 
 /page/<n>   an ordinary page that counts how often it was laid out at a new size
 /slow       takes about three seconds to load
@@ -203,7 +203,7 @@ TIDES = """<!doctype html><html lang=en><meta charset=utf-8><title>Tides today</
 body { font: 17px/1.6 -apple-system; margin: 0; padding: 56px 64px; background: light-dark(#fff, #0c1118) } h1 { font-size: 44px; letter-spacing: -1.2px; margin: 0; line-height: 1.1 }
 p { max-width: 620px; opacity: .8 } svg { width: 100%; height: 190px; margin: 20px 0 28px; display: block } table { border-collapse: collapse; width: 100%; max-width: 620px }
 td, th { text-align: left; padding: 9px 0; border-bottom: 1px solid #8883; font-variant-numeric: tabular-nums } th { font-weight: 600 }</style>
-<h1>Tides today</h1><p>A made-up beach for trying out Selancar. The best time to paddle out is two hours before high water.</p>
+<h1>Tides today</h1><p>A made-up beach for trying out Nua. The best time to paddle out is two hours before high water.</p>
 <svg viewBox="0 0 800 190" preserveAspectRatio=none><path d="M0 150 C90 150 110 30 200 30 S310 160 400 160 S510 50 600 50 S710 150 800 150 V190 H0Z" fill="var(--soft)"/>
 <path d="M0 150 C90 150 110 30 200 30 S310 160 400 160 S510 50 600 50 S710 150 800 150" fill=none stroke="var(--line)" stroke-width=3 vector-effect=non-scaling-stroke /></svg>
 <table><tr><th>Time<th>Water<th>Height<tr><td>05:40<td>High<td>1.9 m<tr><td>11:55<td>Low<td>0.4 m<tr><td>17:50<td>High<td>1.7 m</table>"""

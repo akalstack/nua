@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The real Claude Code with a pretend model, for scripts/check-engine.sh: it works in Selancar as it would for a person,
+"""The real Claude Code with a pretend model, for scripts/check-engine.sh: it works in Nua as it would for a person,
 and uses no plan, no key and nothing of the person's own settings.
 
     pretend_claude.py <folder> <port> <address of the demo pages>

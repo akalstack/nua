@@ -20,7 +20,7 @@ def install(home):
     # The second one is for another extension, so ours may not start it.
     for name, extension in (("helper", EXTENSION), ("others", "a" * 32)):
         manifest = {
-            "name": "example.selancar." + name, "description": "Made up", "path": program, "type": "stdio",
+            "name": "example.nua." + name, "description": "Made up", "path": program, "type": "stdio",
             "allowed_origins": ["chrome-extension://%s/" % extension],
         }
         with open(os.path.join(folder, manifest["name"] + ".json"), "w") as file:

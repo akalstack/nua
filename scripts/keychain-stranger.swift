@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 // Another program of the same person, for scripts/check-keychain.sh. It tries to read, change, delete and add in the part of
-// the Keychain that belongs to Selancar. Only the made-up entry of the check is ever named.
+// the Keychain that belongs to Nua. Only the made-up entry of the check is ever named.
 //   keychain-stranger <group>
 let place: [CFString: Any] = [
     kSecClass: kSecClassGenericPassword, kSecAttrService: "com.akalstack.selancar.check", kSecAttrAccount: "made-up",

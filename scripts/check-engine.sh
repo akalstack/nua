@@ -2,7 +2,7 @@
 # Uses the built app to check its web engine: loading, history, typing, resizing, tabs, page control
 # and crash recovery. Takes a few minutes; with "--parts input,crash" only those.
 #   scripts/check-engine.sh <name> [extra app arguments, such as --webkit]
-# APP chooses another app, such as build/chromium-arm64/Selancar.app. Results go to build/check/<name>.json.
+# APP chooses another app, such as build/chromium-arm64/Nua.app. Results go to build/check/<name>.json.
 # ENGINE_ARCH=x86_64 runs the Intel half through Rosetta.
 set -eu
 cd "$(dirname "$0")/.."
@@ -76,12 +76,12 @@ case " $* " in *solve* | *several* | *picture* | *drafts* | *sending* | *shops* 
 esac
 # Real clicks and offers of pages are for AI. It has to be on, and is asked nothing.
 case " $* " in *hands* | *offers* | *replay*) set -- --ai "$@" ;; esac
-# Another AI app that works in Selancar. It stands beside it, because one that Selancar starts itself gets nothing.
+# Another AI app that works in Nua. It stands beside it, because one that Nua starts itself gets nothing.
 case " $* " in *outside*)
   python3 -B Tools/demo/other_app.py "$home" "http://shop.example:${CHECK_PORT:-8126}" & other=$!
   set -- --other-app "$home" "$@" ;;
 esac
-# The real Claude Code with a pretend model and an empty home. It is started beside Selancar, as from a terminal.
+# The real Claude Code with a pretend model and an empty home. It is started beside Nua, as from a terminal.
 # macOS keeps it away from the person's own settings and from the Keychain.
 case " $* " in *claude*)
   if [ -x "$HOME/.local/bin/claude" ]; then
@@ -94,7 +94,7 @@ END
   fi
   python3 -B Tools/demo/pretend_claude.py "$home" $((${CHECK_PORT:-8126} + 21)) "http://shop.example:${CHECK_PORT:-8126}" & other=$!
   set -- --other-app "$home" "$@"
-  # Selancar looks for programs there, and has to find the one behind the wall.
+  # Nua looks for programs there, and has to find the one behind the wall.
   export HOME="$home" ;;
 esac
 # Another language than English: "id", or a made-up one, "eo", with every text longer and with other letters.
@@ -137,13 +137,13 @@ case " $* " in *youtube*) names="" ;; esac
 set -- "--host-resolver-rules=MAP *.example 127.0.0.1$names" "$@"
 # None of an earlier run.
 rm -f "build/check/$name.json"
-CFFIXED_USER_HOME="$home" arch -"${ENGINE_ARCH:-arm64}" "${APP:-build/Selancar.app}"/Contents/MacOS/Selancar --check-engine "build/check/$name.json" \
+CFFIXED_USER_HOME="$home" arch -"${ENGINE_ARCH:-arm64}" "${APP:-build/Nua.app}"/Contents/MacOS/Selancar --check-engine "build/check/$name.json" \
   --pages http://127.0.0.1:${CHECK_PORT:-8126} --user-data-dir="$profile" --tab-extension "$PWD/Tools/demo/extension" --panel-extension "$PWD/Tools/demo/panel-extension" \
   --apple-helper "$home/apple_helper.py" --apple-state "$home/apple.json" "$@" 2>"build/check/$name.log"
 # This part ends the app, which has to start again by itself. It opens again as a test copy does, empty, and is then no
 # program of this script.
 case " $* " in *relaunch*)
-  again="$(cd "${APP:-build/Selancar.app}" && pwd -P)/Contents/MacOS/Selancar --scratch --hands-off\$"
+  again="$(cd "${APP:-build/Nua.app}" && pwd -P)/Contents/MacOS/Selancar --scratch --hands-off\$"
   wait_for=30
   until pgrep -f -- "$again" > /dev/null; do
     [ $wait_for -gt 0 ] || { echo "FAILED   Nua comes back after Chromium's Relaunch"; exit 1; }

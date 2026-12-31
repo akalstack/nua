@@ -19,7 +19,7 @@ import rights
 import kept_build
 import run
 
-NAME = "SelancarTests.AppTests/TabsAndSplitTests/`a page moves`()/TabsAndSplitTests.swift:78:10"
+NAME = "NuaTests.AppTests/TabsAndSplitTests/`a page moves`()/TabsAndSplitTests.swift:78:10"
 
 
 def event(kind, test=None, at=1.0, **more):
@@ -92,13 +92,13 @@ class Choosing(unittest.TestCase):
             self.assertEqual(self.needs(path), list(self.map.groups), path)
 
     def test_the_longest_match_counts(self):
-        self.assertEqual(self.needs("Sources/SelancarCore/TabList.swift"), ["rules", "window", "ai"])
-        self.assertEqual(self.needs("Sources/SelancarCore/Import/ZipFile.swift"), ["rules", "window"])
+        self.assertEqual(self.needs("Sources/NuaCore/TabList.swift"), ["rules", "window", "ai"])
+        self.assertEqual(self.needs("Sources/NuaCore/Import/ZipFile.swift"), ["rules", "window"])
 
     def test_a_test_needs_itself_and_a_helper_all_who_use_it(self):
-        self.assertEqual(self.needs("Tests/SelancarTests/MovementTests.swift"), ["movement"])
-        self.assertEqual(self.needs("Tests/SelancarCoreTests/TabListTests.swift"), ["rules"])
-        self.assertEqual(self.needs("Tests/SelancarTests/PretendAI.swift"), ["window", "movement", "ai"])
+        self.assertEqual(self.needs("Tests/NuaTests/MovementTests.swift"), ["movement"])
+        self.assertEqual(self.needs("Tests/NuaCoreTests/TabListTests.swift"), ["rules"])
+        self.assertEqual(self.needs("Tests/NuaTests/PretendAI.swift"), ["window", "movement", "ai"])
 
     def test_words_need_nothing(self):
         self.assertEqual(self.needs("README.md"), [])
@@ -110,13 +110,13 @@ class Choosing(unittest.TestCase):
 
     def test_the_check_finds_what_is_missing(self):
         with tempfile.TemporaryDirectory() as root:
-            for path in ["Tests/SelancarTests/NewTests.swift", "Sources/Selancar/New/View.swift"]:
+            for path in ["Tests/NuaTests/NewTests.swift", "Sources/Nua/New/View.swift"]:
                 os.makedirs(os.path.dirname(os.path.join(root, path)))
                 with open(os.path.join(root, path), "w") as file:
                     file.write("@Test func works() {}")
             problems = "\n".join(run.Map(root=root).problems())
         self.assertIn("NewTests.swift belongs to no group", problems)
-        self.assertIn("Sources/Selancar/New/ is missing", problems)
+        self.assertIn("Sources/Nua/New/ is missing", problems)
         self.assertIn("MovementTests, which is gone", problems)
 
 
@@ -141,7 +141,7 @@ class Names(unittest.TestCase):
 
     def test_no_test_is_overlooked(self):
         written = 0
-        for folder in ("SelancarCoreTests", "SelancarTests"):
+        for folder in ("NuaCoreTests", "NuaTests"):
             for path in glob.glob(os.path.join(run.ROOT, "Tests", folder, "*.swift")):
                 with open(path) as file:
                     written += len(re.findall(r"^\s*@Test\b", file.read(), re.M))
@@ -168,18 +168,18 @@ class Reading(unittest.TestCase):
         self.assertEqual((unfinished, ended), ([NAME], False))
 
     def test_a_failure_says_where_what_and_how_to_run_it_again(self):
-        place = {"filePath": run.ROOT + "/Tests/SelancarTests/TabsAndSplitTests.swift", "line": 80}
+        place = {"filePath": run.ROOT + "/Tests/NuaTests/TabsAndSplitTests.swift", "line": 80}
         issue = json.loads(event("issueRecorded", NAME, issue={"isFailure": True, "sourceLocation": place}))["payload"]
         issue["messages"] = [{"text": "Expectation failed: a == b"}, {"text": "a → 1"}]
         failure = run.swift_failure(NAME, [issue], os.path.join(run.LOGS, "app.log"))
         self.assertEqual(failure.name, "TabsAndSplitTests/a page moves()")
-        self.assertEqual(failure.place, "Tests/SelancarTests/TabsAndSplitTests.swift:80")
+        self.assertEqual(failure.place, "Tests/NuaTests/TabsAndSplitTests.swift:80")
         self.assertIn("a → 1", "\n".join(failure.lines))
         self.assertEqual(failure.again, 'make test ONLY="TabsAndSplitTests/a page moves"')
 
 
     def test_a_data_race_fails_the_run_although_swift_only_warns(self):
-        warning = "warning: data race detected: @MainActor function at Selancar/Theme.swift:122 was not called on the main thread"
+        warning = "warning: data race detected: @MainActor function at Nua/Theme.swift:122 was not called on the main thread"
         with tempfile.NamedTemporaryFile("w", suffix=".log") as log:
             self.assertEqual(run.races(log.name), [])
             log.write(f"Test run started.\n{warning}\n{warning}\n")
@@ -248,7 +248,7 @@ class KeptBuild(unittest.TestCase):
                 os.utime(os.path.join(root, path), ns=(time, time))
 
             time = lambda path: os.stat(os.path.join(root, path)).st_mtime_ns
-            header = "core/SelancarAI/SelancarAIFFI.xcframework/a.h"
+            header = "core/NuaAI/NuaAIFFI.xcframework/a.h"
             subprocess.run(["git", "init", "-q", root], check=True)
             for path in ("Sources/a.swift", "Sources/b.swift", header):
                 write(path, "one", 1_000)
@@ -452,7 +452,7 @@ class Programs(unittest.TestCase):
                 with mock.patch.object(run, "LOGS", f"{folder}/logs"), mock.patch.object(run, "program", pretend), \
                         mock.patch.object(run, "test_command", lambda *_: None), mock.patch.object(run, "read_events", side_effect=InterruptedError):
                     with self.assertRaises(InterruptedError):
-                        run.run_swift(run.Map(), ["window"], None, f"{folder}/tmp", "app-1", ["Tests/SelancarTests/ThemeTests.swift"])
+                        run.run_swift(run.Map(), ["window"], None, f"{folder}/tmp", "app-1", ["Tests/NuaTests/ThemeTests.swift"])
                 self.assertEqual(seen, [os.path.join(folder, place)])
 
     def test_one_that_hangs_is_ended_with_all_it_started(self):

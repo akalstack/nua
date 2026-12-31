@@ -6,7 +6,7 @@
     scripts/counts.py --json      for keeping: one object in a line, with day, kind, version and count
 
 Needs a token of Cloudflare that can only read numbers ("Account Analytics: Read") in ~/.ramu-signing/selancar/counts-token,
-and the number of the account in SELANCAR_CLOUDFLARE_ACCOUNT. It only reads. See docs/releasing.md, "How many people use it".
+and the number of the account in NUA_CLOUDFLARE_ACCOUNT. It only reads. See docs/releasing.md, "How many people use it".
 """
 import argparse
 import collections
@@ -61,10 +61,10 @@ def report(rows):
 
 
 def ask(days):
-    account = os.environ.get("SELANCAR_CLOUDFLARE_ACCOUNT", "")
-    file = pathlib.Path(os.environ.get("SELANCAR_COUNTS_TOKEN_FILE", "~/.ramu-signing/selancar/counts-token")).expanduser()
+    account = os.environ.get("NUA_CLOUDFLARE_ACCOUNT", "")
+    file = pathlib.Path(os.environ.get("NUA_COUNTS_TOKEN_FILE", "~/.ramu-signing/selancar/counts-token")).expanduser()
     if not re.fullmatch(r"[0-9a-f]{32}", account):
-        sys.exit("SELANCAR_CLOUDFLARE_ACCOUNT has to be the number of the account: 32 characters, on the first page of the dashboard.")
+        sys.exit("NUA_CLOUDFLARE_ACCOUNT has to be the number of the account: 32 characters, on the first page of the dashboard.")
     if not file.is_file():
         sys.exit(f"There is no token in {file}. docs/releasing.md says how to make one.")
     request = urllib.request.Request(

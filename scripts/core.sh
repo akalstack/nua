@@ -14,13 +14,13 @@
 #   scripts/core.sh --version    of Rust
 #
 # Needs Rust from https://rustup.rs. Rust in another place is found with
-#   git config selancar.rust <folder with rustup/ and cargo/>
+#   git config nua.rust <folder with rustup/ and cargo/>
 # which then also keeps finished builds there, so several checkouts do not build the same core again.
 set -eu
-[ -n "${SELANCAR_GENTLE:-}" ] || exec "$(dirname "$0")/gently.sh" "$0" "$@"
+[ -n "${NUA_GENTLE:-}" ] || exec "$(dirname "$0")/gently.sh" "$0" "$@"
 cd "$(dirname "$0")/.."
 
-rust="$(git config selancar.rust 2>/dev/null || true)"
+rust="$(git config nua.rust 2>/dev/null || true)"
 if [ -n "$rust" ] && [ -d "$rust/cargo" ]; then
   export RUSTUP_HOME="$rust/rustup" CARGO_HOME="$rust/cargo" PATH="$rust/cargo/bin:$PATH"
 else
@@ -48,15 +48,15 @@ case "${1:-}" in
 --version) exec rustc --version ;;
 esac
 
-# SELANCAR_CORE=fast, silicon or universal does the same for every make command.
-flavor="${SELANCAR_CORE:-quick}"
+# NUA_CORE=fast, silicon or universal does the same for every make command.
+flavor="${NUA_CORE:-quick}"
 case "${1:-}" in
 --fast) flavor=fast ;;
 --silicon) flavor=silicon ;;
 --universal) flavor=universal ;;
 esac
-made=core/SelancarAI/SelancarAIFFI.xcframework
-swift=core/SelancarAI/Sources/SelancarAI/SelancarAI.swift
+made=core/NuaAI/NuaAIFFI.xcframework
+swift=core/NuaAI/Sources/NuaAI/NuaAI.swift
 stamp=$made/built-from
 
 # Fetches Sparkle once, after the core: the package cannot be read without it. By itself, SwiftPM would look for a GitHub
@@ -81,8 +81,8 @@ fi
 kept="$rust/built/$source-$flavor"
 if [ -n "$rust" ] && [ -d "$kept" ]; then
   rm -rf "$made"
-  cp -Rc "$kept/SelancarAIFFI.xcframework" "$made"
-  cp "$kept/SelancarAI.swift" "$swift"
+  cp -Rc "$kept/NuaAIFFI.xcframework" "$made"
+  cp "$kept/NuaAI.swift" "$swift"
   # The copy keeps its old date. With that, Swift goes on with the header of the core before this one.
   find "$made" -type f -exec touch {} +
   finish

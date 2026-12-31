@@ -100,7 +100,7 @@ def skill(folder):
 
 
 def theme(folder):
-    """A theme as Selancar saves it, and a small picture of it. They lie beside the list, which only says what they are."""
+    """A theme as Nua saves it, and a small picture of it. They lie beside the list, which only says what they are."""
     more = json.loads((folder / "theme.json").read_text(encoding="utf-8"))
     need(set(more) <= {"version", "title", "description", "maker", "license", "needs_app"}, "theme.json holds something unknown")
     files = sorted(p for p in folder.iterdir() if p.name != "theme.json" and not p.name.startswith("."))
@@ -111,7 +111,7 @@ def theme(folder):
     need(len(data) <= LARGEST_THEME, "the theme is larger than 60 MB")
     need(len(picture) <= LARGEST_PREVIEW and picture.startswith((b"\xff\xd8\xff", b"\x89PNG")), "the preview is no JPEG or PNG, or larger than 1 MB")
     content = json.loads(data)
-    need(set(content) == {"selancarTheme", "theme", "pictures"} and content["selancarTheme"] == 1, "this is no theme that Selancar saved")
+    need(set(content) == {"selancarTheme", "theme", "pictures"} and content["selancarTheme"] == 1, "this is no theme that Nua saved")
     made = content["theme"]
     credits = made.get("credits", [])
     need("://" not in json.dumps({k: v for k, v in made.items() if k != "credits"}), "a theme holds no addresses")

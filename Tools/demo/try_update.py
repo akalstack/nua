@@ -22,9 +22,9 @@ HOME = Path.home() / "Library"
 LEFT = [HOME / "Application Support" / ID, HOME / "Caches" / ID, HOME / "WebKit" / ID, HOME / "HTTPStorages" / ID,
         HOME / "Preferences" / f"{ID}.plist", HOME / "Saved Application State" / f"{ID}.savedState"]
 TOOLS = next(Path(".build/artifacts").glob("*/Sparkle/bin"))
-source = Path(os.environ.get("SELANCAR_APP") or "build/Selancar.app")
+source = Path(os.environ.get("NUA_APP") or "build/Nua.app")
 #: A version that is out already. The test then goes from exactly that one to `source`, and both keep their numbers.
-published = Path(os.environ["SELANCAR_OLD_APP"]) if os.environ.get("SELANCAR_OLD_APP") else None
+published = Path(os.environ["NUA_OLD_APP"]) if os.environ.get("NUA_OLD_APP") else None
 has_chromium = (source / "Contents/Frameworks/Chromium Framework.framework").exists()
 only_first_day = "--first-day" in sys.argv
 only_routines = "--routines" in sys.argv
@@ -36,7 +36,7 @@ if subprocess.run(["launchctl", "managername"], capture_output=True, text=True).
     sys.exit("This runs outside of the login session, where no app can be updated. Start it in Terminal instead.")
 #: Until 0.1.2 the file had the first name. An update has to keep it, because the Dock and other apps lead there.
 BEFORE, AFTER = "Selancar.app", "Nua.app"
-work = Path(tempfile.mkdtemp(prefix="selancar-update-"))
+work = Path(tempfile.mkdtemp(prefix="nua-update-"))
 site = work / "site"
 if pictures:
     pictures.mkdir(parents=True, exist_ok=True)
@@ -103,10 +103,12 @@ def make(origin, number, build, folder):
     facts = app / "Contents/Info.plist"
     data = plistlib.loads(facts.read_bytes())
     data.update(CFBundleIdentifier=ID, CFBundleShortVersionString=number, CFBundleVersion=str(build),
-                SUFeedURL=f"{address}/appcast.xml", SUPublicEDKey=public, SelancarTestAI=f"{address}/ai")
+                SUFeedURL=f"{address}/appcast.xml", SUPublicEDKey=public, NuaTestAI=f"{address}/ai")
     if published:
-        # A release takes no orders from whoever starts it. This copy has to.
-        data["SelancarTakesOptions"] = True
+        # A release takes no orders from whoever starts it. This copy has to. Up to the first builds of 0.2.0 an app reads
+        # both under the old name.
+        data["NuaTakesOptions"] = data["SelancarTakesOptions"] = True
+        data["SelancarTestAI"] = data["NuaTestAI"]
     facts.write_bytes(plistlib.dumps(data))
     run("scripts/sign.sh", app)
     return app
@@ -215,7 +217,7 @@ def quit_from_outside():
 
 
 def with_routines():
-    """An update still gets in when Selancar stays after quitting."""
+    """An update still gets in when Nua stays after quitting."""
     routine = "wait:2;ai:all;wait:1;routine:Morning mail|days|example.com|Read the mail;keep:on;wait:1;"
     print("An update gets in although routines go on after quitting")
     fresh()
@@ -304,7 +306,7 @@ def picture(name):
 
 def small_update():
     print("Only what changed is loaded")
-    run("hdiutil", "create", "-volname", "Selancar", "-srcfolder", work / "A", "-format", "ULFO", site / f"Selancar-{OLD}.dmg")
+    run("hdiutil", "create", "-volname", "Nua", "-srcfolder", work / "A", "-format", "ULFO", site / f"Nua-{OLD}.dmg")
     publish(work / "key")
     fresh()
     requests.clear()

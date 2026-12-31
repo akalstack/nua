@@ -9,8 +9,8 @@ const steps = {
   more: () => chrome.permissions.request({ permissions: ['history'] }).then(yes => say(`more ${yes}`), error => say(String(error))),
   take: () => saving.set({ value: false }).then(async () => say(`take ${(await saving.get({})).levelOfControl}`)),
   give: () => saving.clear({}).then(async () => say(`give ${(await saving.get({})).value}`)),
-  native: () => ask('example.selancar.helper', 'native'),
-  other: () => ask('example.selancar.others', 'other'),
+  native: () => ask('example.nua.helper', 'native'),
+  other: () => ask('example.nua.others', 'other'),
 };
 let windowId;
 chrome.windows.getCurrent().then(found => { windowId = found.id; say('ready') });

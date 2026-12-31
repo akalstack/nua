@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The texts of Selancar and their translations in Languages/, see docs/languages.md.
+"""The texts of Nua and their translations in Languages/, see docs/languages.md.
 
     scripts/languages.py --check       every text is in every language, with the same blanks, and none is left over
     scripts/languages.py --missing id  what a language does not have yet, ready to be filled in
@@ -25,7 +25,7 @@ PLURALS = {"none": ["other"], "one": ["one", "other"], "zero-one": ["one", "othe
 # Nothing in these is read by a person: pages, an AI, the log of a test, or answers of the pretend AI.
 NOT_FOR_THE_PERSON = re.compile(
     r"/Development/|/Demo\w+\.swift|PageScript|ReaderScript|TranslateScript|BrowserHands|DiagramPainter|"
-    r"AppleMessages|/CodeReader|/ToolSocket|FormulaSigns|FormulaReader|PlaybackLists|WebKitTools|OwnPictures|SelancarLanguage/"
+    r"AppleMessages|/CodeReader|/ToolSocket|FormulaSigns|FormulaReader|PlaybackLists|WebKitTools|OwnPictures|NuaLanguage/"
 )
 # What stands before a text that only the code reads.
 CODE = re.compile(

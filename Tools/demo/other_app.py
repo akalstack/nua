@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A pretend AI app that works in Selancar, for scripts/check-engine.sh. It thinks nothing: it takes a fixed way over the
+"""A pretend AI app that works in Nua, for scripts/check-engine.sh. It thinks nothing: it takes a fixed way over the
 demo pages through the small program in the bundle, as Claude Code would.
 
     other_app.py <folder> <address of the demo pages>
