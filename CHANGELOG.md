@@ -9,6 +9,9 @@
 - AI apps you connected go on working. New connections are called "nua" in their settings
 - If you load Nua yourself and still have the old one, it offers to keep only the new one
 
+**Fixed**
+- "Relaunch" on a settings page, or among the experiments of Chromium, starts Nua again. It only closed it
+
 ## 0.1.2
 
 **Fixed**

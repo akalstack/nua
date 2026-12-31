@@ -101,7 +101,7 @@ case " $* " in *" cast "*)
   set -- "--media-router-cast-device-ips=$address:8010" "--cast-developer-certificate-path=$home/generated_root_cast_receiver.crt" --cast-log "$PWD/build/check/cast-receiver.log" "$@" ;;
 esac
 # A pretend key for passkeys can only be plugged in through Chromium's tools, and only they find the buttons of a warning.
-case " $* " in *passkeys* | *warnings*) set -- --remote-debugging-port=0 "$@" ;; esac
+case " $* " in *passkeys* | *warnings* | *relaunch*) set -- --remote-debugging-port=0 "$@" ;; esac
 # A site whose certificate nobody vouches for, and two that the list of dangerous sites would have.
 port="${CHECK_PORT:-8126}"
 python3 -B Tools/demo/locked.py $((port + 2)) "$home" & locked=$!
@@ -120,9 +120,27 @@ names="$names,MAP www.google.com 127.0.0.1,MAP *.hcaptcha.com 127.0.0.1,MAP chal
 # YouTube asks there whether a browser is real, and gives a video no more than its first half minute without an answer.
 case " $* " in *youtube*) names="" ;; esac
 set -- "--host-resolver-rules=MAP *.example 127.0.0.1$names" "$@"
+# None of an earlier run.
+rm -f "build/check/$name.json"
 CFFIXED_USER_HOME="$home" arch -"${ENGINE_ARCH:-arm64}" "${APP:-build/Selancar.app}"/Contents/MacOS/Selancar --check-engine "build/check/$name.json" \
   --pages http://127.0.0.1:${CHECK_PORT:-8126} --user-data-dir="$profile" --tab-extension "$PWD/Tools/demo/extension" --panel-extension "$PWD/Tools/demo/panel-extension" \
   --apple-helper "$home/apple_helper.py" --apple-state "$home/apple.json" "$@" 2>"build/check/$name.log"
+# This part ends the app, which has to start again by itself. It opens again as a test copy does, empty, and is then no
+# program of this script.
+case " $* " in *relaunch*)
+  again="$(cd "${APP:-build/Selancar.app}" && pwd -P)/Contents/MacOS/Selancar --scratch\$"
+  wait_for=30
+  until pgrep -f -- "$again" > /dev/null; do
+    [ $wait_for -gt 0 ] || { echo "FAILED   Nua comes back after Chromium's Relaunch"; exit 1; }
+    sleep 1; wait_for=$((wait_for - 1))
+  done
+  # One that starts and ends at once does not count.
+  sleep 5
+  pgrep -f -- "$again" > /dev/null || { echo "FAILED   Nua stays after Chromium's Relaunch"; exit 1; }
+  echo "ok       Nua comes back after Chromium's Relaunch"
+  pkill -f -- "$again" || true ;;
+esac
+[ -s "build/check/$name.json" ] || { echo "no report"; exit 1; }
 # Every password of the check ends like this. None may be in what the app or Chromium writes down.
 if grep -q -- "-made-up-secret" "build/check/$name.log" "build/check/$name.json"; then
   echo "a password is in the log or the report"

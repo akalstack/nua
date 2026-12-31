@@ -106,7 +106,7 @@ final class EngineCheck {
             ("sleeping", sleeping),
             ("tabs", manyTabs), ("tabrow", tabRow), ("extensions", tabExtension), ("blocker", adBlocker),
             ("blocking", blocking), ("clicks", clicks), ("clickcost", clickCost), ("realsites", realSites),
-            ("dangerous", dangerousPages),
+            ("dangerous", dangerousPages), ("relaunch", relaunch),
             ("youtube", youTube), ("youtubekinds", youTubeKinds), ("youtubeads", youTubeAds),
             ("youtubesubtitles", youTubeSubtitles), ("youtubeairplay", youTubeAirPlay), ("cast", casting),
             ("panel", panelExtension),
@@ -831,7 +831,7 @@ final class EngineCheck {
         content.hitTest(content.superview?.convert(point, from: nil) ?? point)?.scrollWheel(with: wheel)
     }
 
-    private func save() {
+    func save() {
         let failed = report.checks.count { !$0.isFine }
         let rest = skipped > 0 ? ", \(skipped) not checked" : ""
         print("\(report.checks.count - failed) of \(report.checks.count) checks passed\(rest)")

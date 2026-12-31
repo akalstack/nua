@@ -2,6 +2,8 @@
 
 The first version with the name Nua and the new logo. **It is not published.** Signed and notarized on 2026-12-31. What stays under the old name is in [name.md](name.md).
 
+**Build it again before publishing.** The signed file below is from `130c09d1` and lacks a fix made since: "Relaunch" on a page of Chromium closes the app instead of starting it again. The fix changes the engine bridge, so Chromium is built again too. Then sign, notarize and check again.
+
 | | |
 | --- | --- |
 | Commit | `130c09d1`, build 839. When the app changes before it is published, build it again and repeat the checks |
