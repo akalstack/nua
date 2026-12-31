@@ -51,7 +51,19 @@ public final class ChromiumEngine: BrowserEngine {
     /// The one used last is the last.
     private var rows: [Row] = []
     /// For pages without a window, when AI looks something up while none is open.
-    private lazy var backstage = makeRow(nil)
+    private lazy var backstage = Row(
+        id: bridge.window_open(id, Unmanaged.passUnretained(Self.unseen).toOpaque()), window: nil)
+    /// Chromium lays a clear window over the one it is given. Without one, that stood alone in a corner of the screen, a dot
+    /// with a shadow. This one is never shown, and stays because Chromium only holds its address.
+    private static let unseen: NSWindow = {
+        let dot = CGRect(x: 0, y: 0, width: 1, height: 1)
+        let window = NSWindow(contentRect: dot, styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true
+        window.isExcludedFromWindowsMenu = true
+        return window
+    }()
     /// Chromium does not allow a change to its tabs while it makes or reports one. A change can bring the window
     /// forward, and the shell answers to that at once.
     private var isListening = false
@@ -248,8 +260,8 @@ public final class ChromiumEngine: BrowserEngine {
 
     // MARK: Windows
 
-    private func makeRow(_ window: NSWindow?) -> Row {
-        Row(id: bridge.window_open(id, window.map { Unmanaged.passUnretained($0).toOpaque() }), window: window)
+    private func makeRow(_ window: NSWindow) -> Row {
+        Row(id: bridge.window_open(id, Unmanaged.passUnretained(window).toOpaque()), window: window)
     }
 
     func row(_ window: NSWindow) -> Row? { rows.first { $0.window === window } }
