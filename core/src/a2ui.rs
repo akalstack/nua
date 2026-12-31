@@ -225,7 +225,9 @@ impl Surfaces {
             }
             if message.get("callRendererFunction").is_some() {
                 let id = message.pointer("/callRendererFunction/functionCallId").and_then(Value::as_str).unwrap_or_default();
-                out.errors.push(json!({"code": "INVALID_FUNCTION_CALL", "functionCallId": clip(&visible(id), 80), "message": "Nua has no functions that can be called."}));
+                out.errors.push(
+                    json!({"code": "INVALID_FUNCTION_CALL", "functionCallId": clip(&visible(id), 80), "message": "Nua has no functions that can be called."}),
+                );
                 continue;
             }
             let known = ["createSurface", "updateComponents", "updateDataModel", "deleteSurface"].into_iter().find_map(|k| message.get(k).map(|b| (k, b)));

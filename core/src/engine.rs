@@ -164,11 +164,7 @@ impl Drop for Engine {
 impl Engine {
     /// Runs work on the core's threads, whatever thread asks for it.
     async fn on_core<T: Send + 'static>(&self, work: impl Future<Output = Result<T>> + Send + 'static) -> Result<T> {
-        self.inner
-            .handle
-            .spawn(work)
-            .await
-            .unwrap_or_else(|_| Err(Problem::new(ProblemKind::Other, say!("Something went wrong inside Nua's AI part.")).into()))
+        self.inner.handle.spawn(work).await.unwrap_or_else(|_| Err(Problem::new(ProblemKind::Other, say!("Something went wrong inside Nua's AI part.")).into()))
     }
 
     /// The same for work that waits for the disk or the Keychain.
@@ -1173,9 +1169,8 @@ impl Inner {
                 async move { inner.answer(&session, text, attachments, chosen, work).await }
             });
             // Even a bug in the core must not leave a chat that works forever.
-            let ending = task
-                .await
-                .unwrap_or_else(|_| Ending::Failed { problem: Problem::new(ProblemKind::Other, say!("Something went wrong inside Nua's AI part.")) });
+            let ending =
+                task.await.unwrap_or_else(|_| Ending::Failed { problem: Problem::new(ProblemKind::Other, say!("Something went wrong inside Nua's AI part.")) });
             inner.finish(&kept, ending);
         });
         Ok(())

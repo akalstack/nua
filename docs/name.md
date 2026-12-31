@@ -59,7 +59,7 @@ On their own, whenever the owner wants:
 
 ## The way back
 
-- **The old address:** `wrangler rollback --name selancar` brings the old website back there. The new one can stay or be deleted with `wrangler delete --name nua`. Browsers remember the redirect for an hour.
+- **The old address:** `wrangler rollback f4c1a307-77f4-49b7-8c38-3d1c48e64617 --name selancar` brings the old website back there (its version of 2026-12-30). The new one can stay or be deleted with `wrangler delete --name nua`. Browsers remember the redirect for an hour.
 - **The counter:** `wrangler rollback --name selancar-counter`.
 - **The Gallery:** a list with a higher number and the old words. Apps take no lower number.
 - **The repository:** rename it back. GitHub then leads the other way.

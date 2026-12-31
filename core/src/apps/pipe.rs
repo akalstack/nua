@@ -110,11 +110,7 @@ pub fn problem(kind: AiKind, said: &str) -> Problem {
 pub fn unsafe_tool(kind: AiKind, tool: &str) -> Problem {
     Problem::new(
         ProblemKind::NotSafe,
-        say!(
-            "{name} wanted to use its own tool “{tool}”, so Nua stopped it.",
-            name = super::display_name(kind),
-            tool = tools::clip(&tools::visible(tool), 60)
-        ),
+        say!("{name} wanted to use its own tool “{tool}”, so Nua stopped it.", name = super::display_name(kind), tool = tools::clip(&tools::visible(tool), 60)),
     )
 }
 
