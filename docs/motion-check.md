@@ -29,7 +29,8 @@ The commit is where a fault was fixed. "None" means no fault was found.
 | A real page with a bar at its top, or wider than the window, grows | `PageFit` | not measured anew yet, also not with our Chromium | The new strip was white for 40 to 80 ms, see 9c68f19. Now it has the color of the page until the page has drawn itself | |
 | Pages come beside each other | `PagesView` | measured | The new one faded in over dark ground | 18fa15d |
 | A page beside another one closes | `PagesView` | measured | It left a hole | 18fa15d |
-| The line between pages, the edge of the sidebar and of the panel follow the hand | `SurfaceEdge`, `PageDivider` | measured | None. Nothing glides behind the hand and no picture covers the page | |
+| The line between pages, the edge of the sidebar and of the panel follow the hand | `SurfaceEdge`, `DividerView`, `PageHostView` | measured, in `HeldEdgeTests`, and filmed with Chromium on 2026-12-31 | The page moved with the edge and jumped back on letting go: a centred form went right and then left. It was laid out wider than its place, or not at all, while the hand had the edge. Now it stands still and changes once | 2026-12-31 |
+| A hand lets go of an edge | `PageHostView`, `PageFit` | measured, and filmed with Chromium | None on a page that draws in time. One that needs more than half a second is shown as it is, so it moves before it is laid out | |
 | These lines light up below the pointer | `SidebarViews`, `PagesView` | measured | One lit through what covered it, and one that was lit when it went away came back lit | 71a67d5 |
 | Another page beside others becomes the active one | `PaneBarView`, `StageView.arrangeAddress` | looked at in pictures, not measured | None. Only the ink of the bars changes, within 0.12 s. No bar has a field at rest since 2026-12-25 | |
 | A tab is dragged beside a page | `HeldPage`, `GhostView` | measured | None | |

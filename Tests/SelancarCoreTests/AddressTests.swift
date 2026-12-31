@@ -676,21 +676,20 @@ struct SidebarLayoutTests {
 }
 
 struct PageSizingTests {
-    @Test func `a page grows in steps while its edge is held, and fits at the end`() {
+    @Test func `a page keeps its size while its edge is held, and fits once at the end`() {
         var sizing = PageSizing()
         _ = sizing.begin(target: CGSize(width: 500, height: 700), keepsPlace: false)
-        var layouts = 0
-        for width in stride(from: 501.0, through: 800, by: 3) {
-            if case .resize(let size) = sizing.follow(CGSize(width: width, height: 700)) {
-                layouts += 1
-                #expect(size.width >= width)
-            }
-        }
-        #expect(layouts <= 2)
-        for width in stride(from: 800.0, through: 300, by: -3) {
-            #expect(sizing.follow(CGSize(width: width, height: 700)) == .keep)
-        }
+        for width in [650.0, 800, 420, 302] { sizing.wait(for: CGSize(width: width, height: 700)) }
+        #expect(sizing.size.width == 500)
         #expect(sizing.end() == .fit(CGSize(width: 302, height: 700)))
+    }
+
+    @Test func `an edge that goes back where it was lays nothing out`() {
+        var sizing = PageSizing()
+        _ = sizing.begin(target: wide, keepsPlace: false)
+        sizing.wait(for: narrow)
+        sizing.wait(for: wide)
+        #expect(sizing.end() == .keep)
     }
 
     private let wide = CGSize(width: 1000, height: 700), narrow = CGSize(width: 650, height: 700)

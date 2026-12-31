@@ -136,6 +136,9 @@ final class SurfaceEdge: NSView, ShapesPointer {
     let line = ResizeHandle()
     private var grip: CGFloat = 0
     private var isDragging = false
+    /// The width before the drag, for Escape.
+    private var before: CGFloat = 0
+    private var isGivenUp = false
     private var watch: PointerWatch?
 
     init(of surface: Surface, shell: ShellModel) {
@@ -180,6 +183,8 @@ final class SurfaceEdge: NSView, ShapesPointer {
 
     override func mouseDown(with event: NSEvent) {
         line.press()
+        isGivenUp = false
+        before = surface == .sidebar ? shell.sides.sidebar : shell.sides.panel
         guard let layout = layoutNow else { return }
         switch surface {
         case .sidebar:
@@ -192,7 +197,8 @@ final class SurfaceEdge: NSView, ShapesPointer {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let layout = layoutNow else { return }
+        guard !isGivenUp, let layout = layoutNow else { return }
+        if !isDragging { shell.cancelHold = { [weak self] in self?.giveUp() } }
         isDragging = true
         let x = position(event) - grip
         switch surface {
@@ -203,11 +209,27 @@ final class SurfaceEdge: NSView, ShapesPointer {
 
     override func mouseUp(with event: NSEvent) {
         line.release(isOver: bounds.contains(convert(event.locationInWindow, from: nil)))
+        finish()
+    }
+
+    private func finish() {
         guard isDragging else { return }
         isDragging = false
+        shell.cancelHold = nil
         switch surface {
         case .sidebar: shell.finishSidebar()
         case .panel: shell.finishPanel()
         }
+    }
+
+    /// Escape: the width it had, and the hand moves nothing until it presses again.
+    private func giveUp() {
+        isGivenUp = true
+        switch surface {
+        case .sidebar: shell.resizeSidebar(to: before)
+        case .panel: shell.resizePanel(to: before)
+        }
+        line.release(isOver: false)
+        finish()
     }
 }

@@ -583,6 +583,8 @@ extension ShellModel {
         let next = width ?? sides.panel
         change(sides: { $0.panel = next })
         look.setPanelWidth(next)
-        if width == nil { stage?.finishResizing() } else { stage?.arrange(motion.panelSpring()) }
+        // A step and a double click are a hand that lets go at once.
+        if width != nil { stage?.followHand() }
+        stage?.finishResizing()
     }
 }

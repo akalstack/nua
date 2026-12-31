@@ -243,16 +243,23 @@ extension ShellModel {
     /// A hand let go of a line or of the edge of the sidebar.
     func finishResizing() { stage?.finishResizing() }
 
-    func equalize(_ divider: SplitLayout.Divider) { change { $0.equalize(divider) } }
+    /// A drag was given up: the pages get back the room they had.
+    func cancelDrag(to before: SplitLayout) {
+        store.setLayout(before)
+        stage?.arrangePages(.live)
+        finishResizing()
+    }
+
+    func equalize(_ divider: SplitLayout.Divider) { resize { $0.equalize(divider) } }
 
     func equalizeAll(from origin: ActionOrigin) {
         guard let stage else { return }
-        change(from: origin) { split in for (divider, _) in split.dividers(in: stage.pageArea) { split.equalize(divider) } }
+        resize { split in for (divider, _) in split.dividers(in: stage.pageArea) { split.equalize(divider) } }
     }
 
     func nudge(_ divider: SplitLayout.Divider, by distance: CGFloat) {
         guard let area = stage?.pageArea else { return }
-        change(from: .keyboard) { split in
+        resize { split in
             guard let line = split.dividers(in: area).first(where: { $0.divider == divider })?.frame else { return }
             split.move(divider, to: (divider.isVertical ? line.midX : line.midY) + distance, in: area)
         }
@@ -275,10 +282,12 @@ extension ShellModel {
         }
     }
 
-    private func change(from origin: ActionOrigin = .pointer, _ body: (inout SplitLayout) -> Void) {
+    /// A line moves without a hand on it. The pages change as when one lets go.
+    private func resize(_ body: (inout SplitLayout) -> Void) {
         guard var next = split else { return }
         body(&next)
         store.setLayout(next)
-        stage?.arrange(motion.layerSpring(.makeRoom, from: origin))
+        stage?.arrangePages(.live)
+        finishResizing()
     }
 }

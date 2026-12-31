@@ -45,12 +45,19 @@ final class PageFit {
     }
 
     /// The last size counts. One that was only wanted for a moment is never laid out.
-    /// - Parameter keepsOld: Something slides over a part of the page that goes away, and its old picture is seen there.
-    func change(_ page: any PageEngine, to size: CGSize, keepsOld: Bool = false) {
+    /// A page that stood still while a hand moved an edge. Nobody waits for it, and without its picture it would move first
+    /// and be laid out a moment later.
+    private static let standingPatience = Duration.milliseconds(250)
+
+    /// - Parameters:
+    ///   - keepsOld: Something slides over a part of the page that goes away, and its old picture is seen there.
+    ///   - holds: Its picture covers it while it moves to where it belongs.
+    func change(_ page: any PageEngine, to size: CGSize, keepsOld: Bool = false, holds: Bool = false) {
         wanted = size
         guard work == nil else { return }
         work = Task { [weak self] in
-            let picture = keepsOld ? Task { await Self.picture(of: page) } : nil
+            let patience = holds ? Self.standingPatience : Self.picturePatience
+            let picture = keepsOld || holds ? Task { await Self.picture(of: page, within: patience) } : nil
             await Self.atMost(Self.patience) { await page.holdPlace() }
             let before = await picture?.value
             guard !Task.isCancelled, let self else { return }
@@ -76,9 +83,9 @@ final class PageFit {
         if beside.superview !== content { content.addSubview(beside, positioned: .above, relativeTo: page.view) }
     }
 
-    private static func picture(of page: any PageEngine) async -> CGImage? {
+    private static func picture(of page: any PageEngine, within patience: Duration) async -> CGImage? {
         var picture: CGImage?
-        await atMost(picturePatience) { picture = await page.snapshot() }
+        await atMost(patience) { picture = await page.snapshot() }
         return picture
     }
 

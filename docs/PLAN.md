@@ -1842,7 +1842,8 @@ When the sidebar or the AI panel opens or closes, a split view changes, or the t
 - **What is being read stays in view:** the same paragraph is at the same height afterwards, also when the lines wrap differently.
 - **Quickly one after the other,** the last one counts: the page goes straight to that size, and the panel turns around from where it is.
 - **From the keyboard** the panel is there at once too.
-- **Dragging an edge or the window** follows the hand directly. Video and games keep playing.
+- **Dragging the window** follows the hand directly. Video and games keep playing.
+- **Dragging the edge of the sidebar or of the panel, or the line between pages** (the owner, 2026-12-31: "resizing the left sidebar will make the layout shifting"). The edge follows the hand exactly, and the page stands still: it is not laid out and does not move sideways. A wider sidebar slides over it, and where room comes free there is the page's own color, never a stretched picture. On letting go the page takes its size once: its old picture is held until the new one is drawn, for half a second at most. A line between pages above and below takes the lower page along, because a page hangs from its top. Escape gives the edge up and brings back the width it had. A step from the keyboard and the double click that resets are a hand that lets go at once, so nothing slides then.
 - With Reduce Motion the panel is there at once as well.
 
 **Small windows and menus**
