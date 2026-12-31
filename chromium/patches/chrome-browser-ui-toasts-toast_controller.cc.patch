@@ -9,7 +9,7 @@ index 77b520e599..9ad2c47ed1 100644
 -    if (!webui_browser::IsWebUIBrowserEnabled()) {
 -      CHECK_IS_TEST();
 -    }
-+    // Selancar's window has no place for one either.
++    // Nua's window has no place for one either.
      return;
    }
  

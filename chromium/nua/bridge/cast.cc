@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/cast.h"
+#include "nua/bridge/cast.h"
 
 #include <algorithm>
 #include <map>
@@ -32,11 +32,11 @@
 #include "components/media_router/browser/presentation/start_presentation_context.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
-#include "selancar/bridge/sheets.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
+#include "nua/bridge/sheets.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 using media_router::MediaCastMode;
@@ -84,7 +84,7 @@ class Watch : public media_router::MediaRoutesObserver, public ProfileObserver {
     }
     const bool was_casting = is_casting_;
     is_casting_ = std::ranges::any_of(routes, &media_router::MediaRoute::is_local);
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.casting_changed(client.context, Engine::Get().ProfileIDOf(profile_),
                            base::WriteJson(list).value_or("[]").c_str());
     if (was_casting && !is_casting_) {
@@ -215,9 +215,9 @@ class CastSheet : public Sheet, public media_router::CastDialogController::Obser
 
   void Cancel() override { delete this; }
 
-  void Do(SelancarSheetAction action, int index, const std::u16string& text) override {
+  void Do(NuaSheetAction action, int index, const std::u16string& text) override {
     switch (action) {
-      case SELANCAR_SHEET_CHOOSE: {
+      case NUA_SHEET_CHOOSE: {
         // By what was in the list when the person saw it.
         if (index < 0 || index >= static_cast<int>(shown_.size())) {
           return;
@@ -240,13 +240,13 @@ class CastSheet : public Sheet, public media_router::CastDialogController::Obser
         list_->StartCasting(id, Mode());
         return;
       }
-      case SELANCAR_SHEET_OTHER:
+      case NUA_SHEET_OTHER:
         wants_tab_ = !wants_tab_;
         Tell();
         return;
-      case SELANCAR_SHEET_ACCEPT:
+      case NUA_SHEET_ACCEPT:
         return;
-      case SELANCAR_SHEET_CANCEL:
+      case NUA_SHEET_CANCEL:
         delete this;
         return;
     }
@@ -293,4 +293,4 @@ void Cast::Stop(Profile* profile, const char* route) {
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

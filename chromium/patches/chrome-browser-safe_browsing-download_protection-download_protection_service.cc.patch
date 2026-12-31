@@ -6,7 +6,7 @@ index 43739a1f1d..5dcb2d54d9 100644
  #include "extensions/buildflags/buildflags.h"
  #include "net/base/url_util.h"
  #include "net/cert/x509_util.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "services/network/public/cpp/shared_url_loader_factory.h"
  #include "ui/base/mojom/window_open_disposition.mojom.h"
  #include "ui/base/page_transition_types.h"
@@ -14,9 +14,9 @@ index 43739a1f1d..5dcb2d54d9 100644
      download::DownloadItem* item,
      CheckDownloadRepeatingCallback callback,
      base::optional_ref<const std::string> password) {
-+  // Selancar: this would send the address, the name and facts about the file. The list on this Mac was asked already, and
++  // Nua: this would send the address, the name and facts about the file. The list on this Mac was asked already, and
 +  // `IsSupportedDownload` lets Chromium warn by the kind of the file.
-+  if (selancar::GetHooks().safe_browsing_key) {
++  if (nua::GetHooks().safe_browsing_key) {
 +    callback.Run(DownloadCheckResult::UNKNOWN);
 +    return;
 +  }
@@ -28,7 +28,7 @@ index 43739a1f1d..5dcb2d54d9 100644
    }
  
 -  if (delegate_->MayCheckClientDownload(item)) {
-+  if (!selancar::GetHooks().safe_browsing_key &&
++  if (!nua::GetHooks().safe_browsing_key &&
 +      delegate_->MayCheckClientDownload(item)) {
      CheckClientDownload(item, std::move(callback), /*password=*/std::nullopt);
      return true;
@@ -37,8 +37,8 @@ index 43739a1f1d..5dcb2d54d9 100644
  bool DownloadProtectionService::IsSupportedDownload(
      download::DownloadItem& item,
      const base::FilePath& target_path) const {
-+  // Selancar: nobody looks into the file, see `CheckClientDownload`.
-+  if (selancar::GetHooks().safe_browsing_key) {
++  // Nua: nobody looks into the file, see `CheckClientDownload`.
++  if (nua::GetHooks().safe_browsing_key) {
 +    return false;
 +  }
    return delegate_->IsSupportedDownload(item, target_path) !=
@@ -49,7 +49,7 @@ index 43739a1f1d..5dcb2d54d9 100644
      std::unique_ptr<content::FileSystemAccessWriteItem> item,
      CheckDownloadCallback callback) {
 -  if (!delegate_->MayCheckFileSystemAccessWrite(item.get())) {
-+  if (selancar::GetHooks().safe_browsing_key ||
++  if (nua::GetHooks().safe_browsing_key ||
 +      !delegate_->MayCheckFileSystemAccessWrite(item.get())) {
      std::move(callback).Run(DownloadCheckResult::UNKNOWN);
      return;

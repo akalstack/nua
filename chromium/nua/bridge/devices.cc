@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/devices.h"
+#include "nua/bridge/devices.h"
 
 #include <algorithm>
 #include <vector>
@@ -16,12 +16,12 @@
 #include "content/public/browser/media_device_change.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 using blink::mojom::MediaStreamType;
@@ -40,11 +40,11 @@ std::string Json(base::DictValue value) {
 
 }  // namespace
 
-std::string& Devices::Choice::Of(SelancarDevice kind) {
+std::string& Devices::Choice::Of(NuaDevice kind) {
   switch (kind) {
-    case SELANCAR_DEVICE_CAMERA: return camera;
-    case SELANCAR_DEVICE_MICROPHONE: return microphone;
-    case SELANCAR_DEVICE_SPEAKER: return speaker;
+    case NUA_DEVICE_CAMERA: return camera;
+    case NUA_DEVICE_MICROPHONE: return microphone;
+    case NUA_DEVICE_SPEAKER: return speaker;
   }
 }
 
@@ -61,7 +61,7 @@ Devices::Devices() {
   content::SetDeviceReplacedCallback(base::BindRepeating(
       [](content::WebContents* contents, const std::string& gone, const std::string& now) {
         if (Page* page = Engine::Get().Find(contents)) {
-          const SelancarClient& client = Engine::Get().client();
+          const NuaClient& client = Engine::Get().client();
           client.page_device_replaced(client.context, page->id(), gone.c_str(), now.c_str());
         }
       }));
@@ -108,7 +108,7 @@ void Devices::ChooseForAll(Profile* profile, const std::string& id) {
 
 void Devices::ChooseForSite(Profile* profile,
                             const std::string& site,
-                            SelancarDevice kind,
+                            NuaDevice kind,
                             const std::string& id) {
   choices_[{profile->UniqueId(), url::Origin::Create(GURL(site)).Serialize()}].Of(kind) = id;
 }
@@ -127,13 +127,13 @@ void Devices::InUse(content::WebContents* contents, Answer done) {
       std::move(done)));
 }
 
-void Devices::Change(content::WebContents* contents, SelancarDevice kind, const std::string& id) {
-  if (kind == SELANCAR_DEVICE_SPEAKER) {
+void Devices::Change(content::WebContents* contents, NuaDevice kind, const std::string& id) {
+  if (kind == NUA_DEVICE_SPEAKER) {
     content::ChangeSpeaker(contents, id);
     return;
   }
   auto* devices = MediaCaptureDevicesDispatcher::GetInstance();
-  const blink::MediaStreamDevices& all = kind == SELANCAR_DEVICE_CAMERA
+  const blink::MediaStreamDevices& all = kind == NUA_DEVICE_CAMERA
                                              ? devices->GetVideoCaptureDevices()
                                              : devices->GetAudioCaptureDevices();
   if (auto device = std::ranges::find(all, id, &blink::MediaStreamDevice::id); device != all.end()) {
@@ -184,14 +184,14 @@ void Devices::OnDevicesChanged(base::SystemMonitor::DeviceType type) {
           content::GetDevicesInUse(
               page.contents(),
               base::BindOnce(
-                  [](base::WeakPtr<content::WebContents> contents, SelancarPageID id,
+                  [](base::WeakPtr<content::WebContents> contents, NuaPageID id,
                      std::vector<content::OutputDevice> speakers, content::DevicesInUse used) {
                     if (!contents || used.speaker.empty() ||
                         std::ranges::contains(speakers, used.speaker, &content::OutputDevice::id)) {
                       return;
                     }
                     content::ChangeSpeaker(contents.get(), std::string());
-                    const SelancarClient& client = Engine::Get().client();
+                    const NuaClient& client = Engine::Get().client();
                     client.page_device_replaced(client.context, id, used.speaker.c_str(), "");
                   },
                   page.contents()->GetWeakPtr(), page.id(), speakers));
@@ -200,4 +200,4 @@ void Devices::OnDevicesChanged(base::SystemMonitor::DeviceType type) {
   }));
 }
 
-}  // namespace selancar
+}  // namespace nua

@@ -7,7 +7,7 @@ index 84263bcc03..aa6b494809 100644
      BUILDFLAG(IS_ANDROID)
    return base::FeatureList::IsEnabled(kPlatformH264CbpEncoding);
 +#elif BUILDFLAG(IS_MAC)
-+  // Selancar: what the Mac calls Baseline is Constrained Baseline.
++  // Nua: what the Mac calls Baseline is Constrained Baseline.
 +  return true;
  #else
    return false;
@@ -17,7 +17,7 @@ index 84263bcc03..aa6b494809 100644
  bool PLATFORM_EXPORT UseH264AcceleratedEncoderForWebRTC() {
 -#if !BUILDFLAG(IS_ANDROID)
 +#if BUILDFLAG(IS_MAC)
-+  // Selancar: there is no OpenH264, and the Mac's own encoder is always there.
++  // Nua: there is no OpenH264, and the Mac's own encoder is always there.
 +  return true;
 +#elif !BUILDFLAG(IS_ANDROID)
    // On non-Android, H264 HW encoder cannot be used unless SW encoder is also

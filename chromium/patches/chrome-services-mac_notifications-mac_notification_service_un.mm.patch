@@ -6,9 +6,9 @@ index 3d2a65d914..e28ee2a47c 100644
  #include "ui/gfx/image/image.h"
  #include "url/origin.h"
  
-+// macOS tells one object of an app about all of its notifications. In Selancar
++// macOS tells one object of an app about all of its notifications. In Nua
 +// that is News.swift, which passes on what belongs to websites.
-+@protocol SelancarNotificationRouter
++@protocol NuaNotificationRouter
 +- (void)setEngineDelegate:(id<UNUserNotificationCenterDelegate>)delegate;
 +@end
 +
@@ -47,7 +47,7 @@ index 3d2a65d914..e28ee2a47c 100644
      const std::string& notification_id,
      DisplayNotificationCallback& callback) {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-+  // Selancar asks macOS itself, right after the person allowed a site. What is
++  // Nua asks macOS itself, right after the person allowed a site. What is
 +  // known here can be ten minutes old, and the first notification would be lost.
 +  if ((true)) {
 +    return false;

@@ -19,7 +19,7 @@ index 629b7dc221..9bba94c163 100644
      return;
    }
  
-+  // Selancar: HE-AAC often says only half its sample rate, and mono with
++  // Nua: HE-AAC often says only half its sample rate, and mono with
 +  // parametric stereo becomes stereo. The first buffer has the truth.
 +  if (uses_platform_decoder_ && !num_frames_emitted_ &&
 +      !pending_output_buffer_ &&

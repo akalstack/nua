@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_GUARD_H_
-#define SELANCAR_BRIDGE_GUARD_H_
+#ifndef NUA_BRIDGE_GUARD_H_
+#define NUA_BRIDGE_GUARD_H_
 
 #include <string>
 
@@ -11,7 +11,7 @@
 #include "base/memory/weak_ptr.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/javascript_dialog_manager.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 
 class GURL;
 
@@ -20,7 +20,7 @@ class NavigationThrottleRegistry;
 class WebContents;
 }  // namespace content
 
-namespace selancar {
+namespace nua {
 
 class Page;
 
@@ -33,7 +33,7 @@ class Guard : public content::JavaScriptDialogManager {
 
   Page& page() { return *page_; }
 
-  // For selancar::Hooks.
+  // For nua::Hooks.
   static void AddThrottles(content::NavigationThrottleRegistry& registry);
   static base::OnceCallback<void(bool)> CheckDownload(content::WebContents* contents,
                                                       const GURL& url,
@@ -61,7 +61,7 @@ class Guard : public content::JavaScriptDialogManager {
   void DialogAnswered(content::GlobalRenderFrameHostId frame,
                       content::JavaScriptDialogType type,
                       const std::u16string& message,
-                      SelancarAnswer answer);
+                      NuaAnswer answer);
 
   const raw_ref<Page> page_;
   // The page stands still until this has run.
@@ -69,6 +69,6 @@ class Guard : public content::JavaScriptDialogManager {
   base::WeakPtrFactory<Guard> weak_factory_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_GUARD_H_
+#endif  // NUA_BRIDGE_GUARD_H_

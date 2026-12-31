@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/downloads.h"
+#include "nua/bridge/downloads.h"
 
 #include <algorithm>
 #include <set>
@@ -24,15 +24,15 @@
 #include "content/public/browser/download_item_utils.h"
 #include "content/public/browser/download_manager.h"
 #include "extensions/browser/extension_util.h"
-#include "selancar/bridge/engine.h"
+#include "nua/bridge/engine.h"
 #include "url/gurl.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 using download::DownloadItem;
 
-SelancarDownloadDanger DangerOf(const DownloadItem& item) {
+NuaDownloadDanger DangerOf(const DownloadItem& item) {
   if (item.IsDangerous()) {
     switch (item.GetDangerType()) {
       case download::DOWNLOAD_DANGER_TYPE_DANGEROUS_URL:
@@ -40,24 +40,24 @@ SelancarDownloadDanger DangerOf(const DownloadItem& item) {
       case download::DOWNLOAD_DANGER_TYPE_DANGEROUS_HOST:
       case download::DOWNLOAD_DANGER_TYPE_DANGEROUS_ACCOUNT_COMPROMISE:
       case download::DOWNLOAD_DANGER_TYPE_POTENTIALLY_UNWANTED:
-        return SELANCAR_DOWNLOAD_HARMFUL;
+        return NUA_DOWNLOAD_HARMFUL;
       default:
-        return SELANCAR_DOWNLOAD_UNUSUAL;
+        return NUA_DOWNLOAD_UNUSUAL;
     }
   }
-  return item.IsInsecure() ? SELANCAR_DOWNLOAD_INSECURE : SELANCAR_DOWNLOAD_SAFE;
+  return item.IsInsecure() ? NUA_DOWNLOAD_INSECURE : NUA_DOWNLOAD_SAFE;
 }
 
-SelancarDownloadState StateOf(const DownloadItem& item) {
+NuaDownloadState StateOf(const DownloadItem& item) {
   switch (item.GetState()) {
     case DownloadItem::COMPLETE:
-      return SELANCAR_DOWNLOAD_DONE;
+      return NUA_DOWNLOAD_DONE;
     case DownloadItem::CANCELLED:
-      return SELANCAR_DOWNLOAD_CANCELLED;
+      return NUA_DOWNLOAD_CANCELLED;
     case DownloadItem::INTERRUPTED:
-      return SELANCAR_DOWNLOAD_FAILED;
+      return NUA_DOWNLOAD_FAILED;
     default:
-      return item.IsPaused() ? SELANCAR_DOWNLOAD_PAUSED : SELANCAR_DOWNLOAD_RUNNING;
+      return item.IsPaused() ? NUA_DOWNLOAD_PAUSED : NUA_DOWNLOAD_RUNNING;
   }
 }
 
@@ -72,7 +72,7 @@ void Stop(DownloadItem& item) {
 Downloads::Downloads() = default;
 Downloads::~Downloads() = default;
 
-void Downloads::Watch(Profile* profile, SelancarProfileID id) {
+void Downloads::Watch(Profile* profile, NuaProfileID id) {
   std::erase_if(watched_, [](const Watched& one) { return !one.notifier->GetManager(); });
   content::DownloadManager* manager = profile->GetDownloadManager();
   if (std::ranges::any_of(watched_,
@@ -225,16 +225,16 @@ void Downloads::Tell(uint64_t id, Known& known) {
   Send(id, known, StateOf(item));
 }
 
-void Downloads::Send(uint64_t id, Known& known, SelancarDownloadState state) {
+void Downloads::Send(uint64_t id, Known& known, NuaDownloadState state) {
   const DownloadItem& item = *known.item;
-  known.is_over = state == SELANCAR_DOWNLOAD_DONE || state == SELANCAR_DOWNLOAD_CANCELLED;
+  known.is_over = state == NUA_DOWNLOAD_DONE || state == NUA_DOWNLOAD_CANCELLED;
   content::WebContents* contents = content::DownloadItemUtils::GetOriginalWebContents(known.item);
   const std::string url = item.GetURL().spec();
   const std::string path = item.GetTargetFilePath().AsUTF8Unsafe();
-  const std::string problem = state == SELANCAR_DOWNLOAD_FAILED
+  const std::string problem = state == NUA_DOWNLOAD_FAILED
                                   ? base::UTF16ToUTF8(DownloadItemModel(known.item).GetStatusText())
                                   : std::string();
-  const SelancarDownload news = {
+  const NuaDownload news = {
       .id = id,
       .page = contents ? sessions::SessionTabHelper::IdForTab(contents).id() : 0,
       .url = url.c_str(),
@@ -242,11 +242,11 @@ void Downloads::Send(uint64_t id, Known& known, SelancarDownloadState state) {
       .received = item.GetReceivedBytes(),
       .total = item.GetTotalBytes() > 0 ? item.GetTotalBytes() : -1,
       .state = state,
-      .danger = item.IsDone() ? SELANCAR_DOWNLOAD_SAFE : DangerOf(item),
+      .danger = item.IsDone() ? NUA_DOWNLOAD_SAFE : DangerOf(item),
       .can_resume = item.CanResume(),
       .problem = problem.c_str(),
   };
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.download_changed(client.context, known.profile, &news);
 }
 
@@ -259,7 +259,7 @@ void Downloads::OnDownloadDestroyed(content::DownloadManager*, DownloadItem* ite
     if (found->second.item == item) {
       // The last private window can close while its file is on the way.
       if (found->second.is_told && !found->second.is_over) {
-        Send(found->first, found->second, SELANCAR_DOWNLOAD_CANCELLED);
+        Send(found->first, found->second, NUA_DOWNLOAD_CANCELLED);
       }
       known_.erase(found);
       return;
@@ -267,4 +267,4 @@ void Downloads::OnDownloadDestroyed(content::DownloadManager*, DownloadItem* ite
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

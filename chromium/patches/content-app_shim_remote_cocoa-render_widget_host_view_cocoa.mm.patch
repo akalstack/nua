@@ -6,7 +6,7 @@ index 60374203e0..efd30a1ed5 100644
      return NO;
    }
  
-+  // Selancar: what lies on top of the page decides the shape of the pointer.
++  // Nua: what lies on top of the page decides the shape of the pointer.
 +  NSView* content = self.window.contentView;
 +  NSView* top = [content
 +      hitTest:[content.superview

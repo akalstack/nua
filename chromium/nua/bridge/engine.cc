@@ -5,9 +5,9 @@
 #include "chrome/grit/branded_strings.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/strings/grit/components_branded_strings.h"
-#include "selancar/bridge/bookmarks.h"
-#include "selancar/bridge/link_places.h"
-#include "selancar/bridge/engine.h"
+#include "nua/bridge/bookmarks.h"
+#include "nua/bridge/link_places.h"
+#include "nua/bridge/engine.h"
 
 #include <algorithm>
 #include <string>
@@ -61,48 +61,48 @@
 #include "components/tab_groups/tab_group_visual_data.h"
 #include "content/public/browser/web_contents.h"
 #include "components/tabs/public/tab_group.h"
-#include "selancar/bridge/floating.h"
+#include "nua/bridge/floating.h"
 #include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "extensions/browser/unpacked_installer.h"
 #include "extensions/common/extension.h"
-#include "selancar/bridge/browser_window.h"
-#include "selancar/bridge/devices.h"
-#include "selancar/bridge/docked_tools.h"
-#include "selancar/bridge/downloads.h"
-#include "selancar/bridge/drivers.h"
-#include "selancar/bridge/extension_buttons.h"
-#include "selancar/bridge/extension_center.h"
-#include "selancar/bridge/extension_keys.h"
-#include "selancar/bridge/native.h"
-#include "selancar/bridge/offers.h"
-#include "selancar/bridge/page.h"
-#include "selancar/bridge/page_control.h"
-#include "selancar/bridge/page_menu.h"
-#include "selancar/bridge/page_tools.h"
-#include "selancar/bridge/paper.h"
-#include "selancar/bridge/passkeys.h"
-#include "selancar/bridge/passwords.h"
-#include "selancar/bridge/profile_tools.h"
-#include "selancar/bridge/proxy.h"
-#include "selancar/bridge/share.h"
-#include "selancar/bridge/side_panel.h"
-#include "selancar/bridge/site_apps.h"
-#include "selancar/bridge/site_data.h"
-#include "selancar/bridge/site_permissions.h"
-#include "selancar/bridge/forms.h"
-#include "selancar/bridge/cast.h"
-#include "selancar/bridge/sheets.h"
-#include "selancar/bridge/suggestion_list.h"
-#include "selancar/bridge/whole_picture.h"
+#include "nua/bridge/browser_window.h"
+#include "nua/bridge/devices.h"
+#include "nua/bridge/docked_tools.h"
+#include "nua/bridge/downloads.h"
+#include "nua/bridge/drivers.h"
+#include "nua/bridge/extension_buttons.h"
+#include "nua/bridge/extension_center.h"
+#include "nua/bridge/extension_keys.h"
+#include "nua/bridge/native.h"
+#include "nua/bridge/offers.h"
+#include "nua/bridge/page.h"
+#include "nua/bridge/page_control.h"
+#include "nua/bridge/page_menu.h"
+#include "nua/bridge/page_tools.h"
+#include "nua/bridge/paper.h"
+#include "nua/bridge/passkeys.h"
+#include "nua/bridge/passwords.h"
+#include "nua/bridge/profile_tools.h"
+#include "nua/bridge/proxy.h"
+#include "nua/bridge/share.h"
+#include "nua/bridge/side_panel.h"
+#include "nua/bridge/site_apps.h"
+#include "nua/bridge/site_data.h"
+#include "nua/bridge/site_permissions.h"
+#include "nua/bridge/forms.h"
+#include "nua/bridge/cast.h"
+#include "nua/bridge/sheets.h"
+#include "nua/bridge/suggestion_list.h"
+#include "nua/bridge/whole_picture.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "url/gurl.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
-SelancarPageID IdOf(content::WebContents* contents) {
+NuaPageID IdOf(content::WebContents* contents) {
   return sessions::SessionTabHelper::IdForTab(contents).id();
 }
 
@@ -116,14 +116,14 @@ class MainParts : public ChromeBrowserMainExtraParts {
 
 // Runs `body` when the page still exists. The interface may hold an id a little longer than we do.
 template <typename Body>
-void WithPage(SelancarPageID id, Body body) {
+void WithPage(NuaPageID id, Body body) {
   if (Page* page = Engine::Get().Find(id)) {
     body(*page);
   }
 }
 
 template <typename Body>
-void WithCenter(SelancarProfileID id, Body body) {
+void WithCenter(NuaProfileID id, Body body) {
   if (ExtensionCenter* center = Engine::Get().CenterOf(id)) {
     body(*center);
   }
@@ -139,7 +139,7 @@ void WithDownloads(Body body) {
 
 // Answers with a failure when there are none.
 template <typename Body>
-void WithPasswords(SelancarProfileID id, SelancarTextDone done, void* context, Body body) {
+void WithPasswords(NuaProfileID id, NuaTextDone done, void* context, Body body) {
   if (Passwords* passwords = Engine::Get().PasswordsOf(id)) {
     body(*passwords);
   } else {
@@ -148,7 +148,7 @@ void WithPasswords(SelancarProfileID id, SelancarTextDone done, void* context, B
 }
 
 // Answers with a failure when there is none.
-page_control::Control* ControlOf(SelancarPageID id, SelancarTextDone done, void* context) {
+page_control::Control* ControlOf(NuaPageID id, NuaTextDone done, void* context) {
   Page* page = Engine::Get().Find(id);
   if (page && page->HasWarning()) {
     done(context, false, "Only the person can go past this warning.");
@@ -161,7 +161,7 @@ page_control::Control* ControlOf(SelancarPageID id, SelancarTextDone done, void*
   return nullptr;
 }
 
-void LoadExtension(SelancarProfileID id, const char* path, SelancarTextDone done, void* context) {
+void LoadExtension(NuaProfileID id, const char* path, NuaTextDone done, void* context) {
   Profile* profile = Engine::Get().ProfileOf(id);
   if (!profile) {
     return done(context, false, "The profile is not ready.");
@@ -171,7 +171,7 @@ void LoadExtension(SelancarProfileID id, const char* path, SelancarTextDone done
   auto installer = extensions::UnpackedInstaller::Create(profile);
   installer->set_be_noisy_on_failure(false);
   installer->set_completion_callback(base::BindOnce(
-      [](SelancarTextDone done, void* context, const extensions::Extension* extension,
+      [](NuaTextDone done, void* context, const extensions::Extension* extension,
          const base::FilePath&, const std::u16string& error) {
         const std::string text = extension ? extension->id() : base::UTF16ToUTF8(error);
         done(context, extension != nullptr, text.c_str());
@@ -180,67 +180,67 @@ void LoadExtension(SelancarProfileID id, const char* path, SelancarTextDone done
   installer->Load(base::FilePath::FromUTF8Unsafe(path));
 }
 
-void SetMemorySaver(SelancarMemorySaver level) {
+void SetMemorySaver(NuaMemorySaver level) {
   namespace prefs = performance_manager::user_tuning::prefs;
   PrefService* settings = g_browser_process->local_state();
-  if (level != SELANCAR_MEMORY_SAVER_OFF) {
+  if (level != NUA_MEMORY_SAVER_OFF) {
     // Chromium counts the same three levels from 0.
     settings->SetInteger(prefs::kMemorySaverModeAggressiveness,
-                         static_cast<int>(level) - SELANCAR_MEMORY_SAVER_LIGHT);
+                         static_cast<int>(level) - NUA_MEMORY_SAVER_LIGHT);
   }
   settings->SetInteger(prefs::kMemorySaverModeState,
-                       static_cast<int>(level == SELANCAR_MEMORY_SAVER_OFF
+                       static_cast<int>(level == NUA_MEMORY_SAVER_OFF
                                             ? prefs::MemorySaverModeState::kDisabled
                                             : prefs::MemorySaverModeState::kEnabled));
 }
 
-const SelancarEngine kTable = {
-    .version = SELANCAR_BRIDGE_VERSION,
+const NuaEngine kTable = {
+    .version = NUA_BRIDGE_VERSION,
     .profile_open = [](const char* folder) { return Engine::Get().OpenProfile(folder); },
-    .profile_open_private = [](SelancarProfileID id) { return Engine::Get().OpenPrivate(id); },
-    .profile_close = [](SelancarProfileID id) { Engine::Get().CloseProfile(id, false); },
-    .profile_delete = [](SelancarProfileID id) { Engine::Get().CloseProfile(id, true); },
-    .window_open = [](SelancarProfileID profile,
+    .profile_open_private = [](NuaProfileID id) { return Engine::Get().OpenPrivate(id); },
+    .profile_close = [](NuaProfileID id) { Engine::Get().CloseProfile(id, false); },
+    .profile_delete = [](NuaProfileID id) { Engine::Get().CloseProfile(id, true); },
+    .window_open = [](NuaProfileID profile,
                       void* window) { return Engine::Get().OpenWindow(profile, window); },
-    .window_set_active = [](SelancarWindowID id,
+    .window_set_active = [](NuaWindowID id,
                             bool active) { Engine::Get().SetActive(id, active); },
-    .window_close = [](SelancarWindowID id) { Engine::Get().CloseWindow(id); },
-    .page_open = [](SelancarWindowID window, const char* url,
+    .window_close = [](NuaWindowID id) { Engine::Get().CloseWindow(id); },
+    .page_open = [](NuaWindowID window, const char* url,
                     bool active) { return Engine::Get().Open(window, url, active); },
-    .page_give = [](int request, SelancarPageID id) { Engine::Get().GivePage(request, id); },
-    .page_close = [](SelancarPageID id) { Engine::Get().Close(id); },
-    .page_activate = [](SelancarPageID id) { Engine::Get().Activate(id); },
-    .page_move = [](SelancarPageID id, SelancarWindowID window, int index,
+    .page_give = [](int request, NuaPageID id) { Engine::Get().GivePage(request, id); },
+    .page_close = [](NuaPageID id) { Engine::Get().Close(id); },
+    .page_activate = [](NuaPageID id) { Engine::Get().Activate(id); },
+    .page_move = [](NuaPageID id, NuaWindowID window, int index,
                     bool pinned) { Engine::Get().Move(id, window, index, pinned); },
-    .window_group = [](SelancarWindowID window, const char* json) { Engine::Get().Group(window, json); },
-    .page_view = [](SelancarPageID id) -> void* {
+    .window_group = [](NuaWindowID window, const char* json) { Engine::Get().Group(window, json); },
+    .page_view = [](NuaPageID id) -> void* {
       Page* page = Engine::Get().Find(id);
       return page ? page->NativeView() : nullptr;
     },
-    .page_focus = [](SelancarPageID id) { WithPage(id, [](Page& page) { page.Focus(); }); },
+    .page_focus = [](NuaPageID id) { WithPage(id, [](Page& page) { page.Focus(); }); },
     .page_takes_text =
-        [](SelancarPageID id) {
+        [](NuaPageID id) {
           bool takes = false;
           WithPage(id, [&](Page& page) { takes = page.contents()->IsFocusedElementEditable(); });
           return takes;
         },
-    .page_load = [](SelancarPageID id,
+    .page_load = [](NuaPageID id,
                     const char* url) { WithPage(id, [&](Page& page) { page.Load(GURL(url)); }); },
-    .page_show = [](SelancarPageID id, const char* html,
+    .page_show = [](NuaPageID id, const char* html,
                     const char* url) { WithPage(id, [&](Page& page) { page.Show(html, GURL(url)); }); },
-    .page_open_anyway = [](SelancarPageID id) { WithPage(id, [](Page& page) { page.OpenAnyway(); }); },
-    .page_back = [](SelancarPageID id) { WithPage(id, [](Page& page) { page.GoBack(); }); },
-    .page_forward = [](SelancarPageID id) { WithPage(id, [](Page& page) { page.GoForward(); }); },
-    .page_reload = [](SelancarPageID id) { WithPage(id, [](Page& page) { page.Reload(); }); },
-    .page_stop = [](SelancarPageID id) { WithPage(id, [](Page& page) { page.Stop(); }); },
-    .page_restore = [](SelancarWindowID window, const uint8_t* data, size_t length,
+    .page_open_anyway = [](NuaPageID id) { WithPage(id, [](Page& page) { page.OpenAnyway(); }); },
+    .page_back = [](NuaPageID id) { WithPage(id, [](Page& page) { page.GoBack(); }); },
+    .page_forward = [](NuaPageID id) { WithPage(id, [](Page& page) { page.GoForward(); }); },
+    .page_reload = [](NuaPageID id) { WithPage(id, [](Page& page) { page.Reload(); }); },
+    .page_stop = [](NuaPageID id) { WithPage(id, [](Page& page) { page.Stop(); }); },
+    .page_restore = [](NuaWindowID window, const uint8_t* data, size_t length,
                        bool active) { return Engine::Get().Restore(window, data, length, active); },
     .page_state =
-        [](SelancarPageID id, SelancarDataVisitor visitor, void* context) {
+        [](NuaPageID id, NuaDataVisitor visitor, void* context) {
           WithPage(id, [&](Page& page) { VisitState(page.contents(), visitor, context); });
         },
     .page_find =
-        [](SelancarPageID id, const char* text, bool forward, SelancarFindDone done, void* context) {
+        [](NuaPageID id, const char* text, bool forward, NuaFindDone done, void* context) {
           if (Page* page = Engine::Get().Find(id)) {
             page->finder().Find(text, forward, done, context);
           } else {
@@ -248,38 +248,38 @@ const SelancarEngine kTable = {
           }
         },
     .page_find_stop =
-        [](SelancarPageID id) { WithPage(id, [](Page& page) { page.finder().Stop(); }); },
-    .page_zoom = [](SelancarPageID id,
+        [](NuaPageID id) { WithPage(id, [](Page& page) { page.finder().Stop(); }); },
+    .page_zoom = [](NuaPageID id,
                     double factor) { WithPage(id, [&](Page& page) { SetZoom(page.contents(), factor); }); },
     .site_zoom =
-        [](SelancarProfileID id, const char* host, double factor) {
+        [](NuaProfileID id, const char* host, double factor) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             SetSiteZoom(profile, host, factor);
           }
         },
     .page_print =
-        [](SelancarPageID id) {
+        [](NuaPageID id) {
           WithPage(id, [](Page& page) { printing::StartBasicPrint(page.contents()); });
         },
-    .page_mute = [](SelancarPageID id,
+    .page_mute = [](NuaPageID id,
                     bool on) { WithPage(id, [&](Page& page) { page.contents()->SetAudioMuted(on); }); },
     .page_media =
-        [](SelancarPageID id, SelancarMediaAction action, double value) {
+        [](NuaPageID id, NuaMediaAction action, double value) {
           WithPage(id, [&](Page& page) {
             if (page.media()) {
               page.media()->Do(action, value);
             }
           });
         },
-    .page_listen = [](SelancarPageID id, bool on) { WithPage(id, [&](Page& page) { page.Listen(on); }); },
+    .page_listen = [](NuaPageID id, bool on) { WithPage(id, [&](Page& page) { page.Listen(on); }); },
     .page_menu_picture =
-        [](SelancarPageID id, SelancarImageDone done, void* context) {
+        [](NuaPageID id, NuaImageDone done, void* context) {
           Page* page = Engine::Get().Find(id);
           TakeMenuPicture(page ? content::RenderFrameHost::FromID(page->menu_frame()) : nullptr,
                           page ? page->menu_picture() : GURL(), done, context);
         },
     .page_media_watch =
-        [](SelancarPageID id, bool on) {
+        [](NuaPageID id, bool on) {
           WithPage(id, [&](Page& page) {
             if (page.media()) {
               page.media()->Watch(on);
@@ -287,7 +287,7 @@ const SelancarEngine kTable = {
           });
         },
     .page_captions =
-        [](SelancarPageID id, bool on) {
+        [](NuaPageID id, bool on) {
           WithPage(id, [&](Page& page) {
             if (page.media()) {
               page.media()->TurnCaptions(on);
@@ -297,30 +297,30 @@ const SelancarEngine kTable = {
     .floating_do = &floating::Do,
     .floating_moves = &floating::Moves,
     .fullscreen_end =
-        [](SelancarWindowID id) {
-          if (SelancarWindow* window = Engine::Get().WindowFor(id)) {
+        [](NuaWindowID id) {
+          if (NuaWindow* window = Engine::Get().WindowFor(id)) {
             ExclusiveAccessManager::From(window->browser())->ExitExclusiveAccess();
           }
         },
-    .page_wait = [](SelancarPageID id) { WithPage(id, [](Page& page) { page.Wait(); }); },
-    .page_end = [](SelancarPageID id) { WithPage(id, [](Page& page) { page.End(); }); },
+    .page_wait = [](NuaPageID id) { WithPage(id, [](Page& page) { page.Wait(); }); },
+    .page_end = [](NuaPageID id) { WithPage(id, [](Page& page) { page.End(); }); },
     .page_inspect =
-        [](SelancarPageID id, const char* at) {
+        [](NuaPageID id, const char* at) {
           WithPage(id, [&](Page& page) { OpenTools(page.contents(), at); });
         },
     .page_tools_place =
-        [](SelancarPageID id, const char* place, const char* remembered) {
+        [](NuaPageID id, const char* place, const char* remembered) {
           WithPage(id, [&](Page& page) { PlaceTools(page.contents(), place, remembered); });
         },
     .page_source =
-        [](SelancarPageID id) {
+        [](NuaPageID id) {
           WithPage(id, [](Page& page) { page.contents()->GetPrimaryMainFrame()->ViewSource(); });
         },
-    .page_memory = [](SelancarPageID id) -> int64_t {
+    .page_memory = [](NuaPageID id) -> int64_t {
       Page* page = Engine::Get().Find(id);
       return page ? MemoryUse(page->contents()) : 0;
     },
-    .page_process = [](SelancarPageID id) -> int {
+    .page_process = [](NuaPageID id) -> int {
       Page* page = Engine::Get().Find(id);
       const base::Process* process =
           page && page->contents()->GetPrimaryMainFrame()->GetProcess()->IsReady()
@@ -329,7 +329,7 @@ const SelancarEngine kTable = {
       return process && process->IsValid() ? process->Pid() : 0;
     },
     .page_whole_picture =
-        [](SelancarPageID id, SelancarTextDone done, void* context) {
+        [](NuaPageID id, NuaTextDone done, void* context) {
           Page* page = Engine::Get().Find(id);
           if (page && !page->HasWarning()) {
             TakeWholePicture(page->contents(), done, context);
@@ -338,7 +338,7 @@ const SelancarEngine kTable = {
           }
         },
     .page_pdf =
-        [](SelancarPageID id, SelancarTextDone done, void* context) {
+        [](NuaPageID id, NuaTextDone done, void* context) {
           Page* page = Engine::Get().Find(id);
           if (page && !page->HasWarning()) {
             MakePDF(page->contents(), done, context);
@@ -347,7 +347,7 @@ const SelancarEngine kTable = {
           }
         },
     .permissions_list =
-        [](SelancarProfileID id, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, NuaTextDone done, void* context) {
           if (SitePermissions* permissions = Engine::Get().PermissionsOf(id)) {
             done(context, true, permissions->List().c_str());
           } else {
@@ -355,19 +355,19 @@ const SelancarEngine kTable = {
           }
         },
     .permission_set =
-        [](SelancarProfileID id, const char* site, const char* name, SelancarPermission answer) {
+        [](NuaProfileID id, const char* site, const char* name, NuaPermission answer) {
           if (SitePermissions* permissions = Engine::Get().PermissionsOf(id)) {
             permissions->Set(site, name, answer);
           }
         },
     .profile_choose =
-        [](SelancarProfileID id, SelancarChoice choice, int value) {
+        [](NuaProfileID id, NuaChoice choice, int value) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             Choose(profile, choice, value);
           }
         },
     .profile_set_proxy =
-        [](SelancarProfileID id, const char* server, const char* name, const char* password, SelancarDone done,
+        [](NuaProfileID id, const char* server, const char* name, const char* password, NuaDone done,
            void* context) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             SetProxy(profile, server, name, password, base::BindOnce(done, context));
@@ -376,7 +376,7 @@ const SelancarEngine kTable = {
           }
         },
     .text_of =
-        [](SelancarProfileID id, const char* url, size_t limit, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, const char* url, size_t limit, NuaTextDone done, void* context) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             LoadText(profile, GURL(url), limit, done, context);
           } else {
@@ -385,10 +385,10 @@ const SelancarEngine kTable = {
         },
     .set_secure_names = [](const char* mode, const char* server) { return SetSecureNames(mode, server); },
     .devices_list =
-        [](SelancarProfileID id, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, NuaTextDone done, void* context) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             Devices::List(profile, base::BindOnce(
-                                       [](SelancarTextDone done, void* context, std::string found) {
+                                       [](NuaTextDone done, void* context, std::string found) {
                                          done(context, true, found.c_str());
                                        },
                                        done, context));
@@ -397,23 +397,23 @@ const SelancarEngine kTable = {
           }
         },
     .device_choose =
-        [](SelancarProfileID id, const char* device) {
+        [](NuaProfileID id, const char* device) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             Devices::ChooseForAll(profile, device);
           }
         },
     .site_device_choose =
-        [](SelancarProfileID id, const char* site, SelancarDevice kind, const char* device) {
+        [](NuaProfileID id, const char* site, NuaDevice kind, const char* device) {
           Profile* profile = Engine::Get().ProfileOf(id);
           if (Devices* devices = Engine::Get().devices(); devices && profile) {
             devices->ChooseForSite(profile, site, kind, device);
           }
         },
     .page_devices =
-        [](SelancarPageID id, SelancarTextDone done, void* context) {
+        [](NuaPageID id, NuaTextDone done, void* context) {
           if (Page* page = Engine::Get().Find(id)) {
             Devices::InUse(page->contents(), base::BindOnce(
-                                                 [](SelancarTextDone done, void* context, std::string found) {
+                                                 [](NuaTextDone done, void* context, std::string found) {
                                                    done(context, true, found.c_str());
                                                  },
                                                  done, context));
@@ -422,7 +422,7 @@ const SelancarEngine kTable = {
           }
         },
     .page_device_choose =
-        [](SelancarPageID id, SelancarDevice kind, const char* device) {
+        [](NuaPageID id, NuaDevice kind, const char* device) {
           WithPage(id, [&](Page& page) { Devices::Change(page.contents(), kind, device); });
         },
     .share_list = &ListForShare,
@@ -437,13 +437,13 @@ const SelancarEngine kTable = {
     .download_cancel = [](uint64_t id) { WithDownloads([&](Downloads& all) { all.Cancel(id); }); },
     .download_keep = [](uint64_t id) { WithDownloads([&](Downloads& all) { all.Keep(id); }); },
     .downloads_forget =
-        [](SelancarProfileID id, const char* urls, double since) {
+        [](NuaProfileID id, const char* urls, double since) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             WithDownloads([&](Downloads& all) { all.Forget(profile, urls, since); });
           }
         },
     .page_sleep =
-        [](SelancarPageID id, SelancarTextDone done, void* context) {
+        [](NuaPageID id, NuaTextDone done, void* context) {
           if (Page* page = Engine::Get().Find(id)) {
             page->Sleep(done, context);
           } else {
@@ -452,37 +452,37 @@ const SelancarEngine kTable = {
         },
     .set_memory_saver = &SetMemorySaver,
     .set_awake_sites =
-        [](SelancarProfileID id, const char* sites) {
+        [](NuaProfileID id, const char* sites) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             SetAwakeSites(profile, sites);
           }
         },
     .history_delete =
-        [](SelancarProfileID id, const char* urls) {
+        [](NuaProfileID id, const char* urls) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             DeleteFromHistory(profile, urls);
           }
         },
     .history_put_back =
-        [](SelancarProfileID id, const char* pages) {
+        [](NuaProfileID id, const char* pages) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             PutBackIntoHistory(profile, pages);
           }
         },
     .history_delete_since =
-        [](SelancarProfileID id, double since) {
+        [](NuaProfileID id, double since) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             DeleteHistorySince(profile, since);
           }
         },
     .history_delete_site =
-        [](SelancarProfileID id, const char* site) {
+        [](NuaProfileID id, const char* site) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             DeleteHistoryOfSite(profile, site);
           }
         },
     .bookmarks_read =
-        [](SelancarProfileID id, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, NuaTextDone done, void* context) {
           if (Bookmarks* bookmarks = Engine::Get().BookmarksOf(id)) {
             bookmarks->Read(done, context);
           } else {
@@ -490,13 +490,13 @@ const SelancarEngine kTable = {
           }
         },
     .bookmarks_set =
-        [](SelancarProfileID id, const char* json) {
+        [](NuaProfileID id, const char* json) {
           if (Bookmarks* bookmarks = Engine::Get().BookmarksOf(id)) {
             bookmarks->Set(json);
           }
         },
     .page_app_install =
-        [](SelancarPageID id, SelancarTextDone done, void* context) {
+        [](NuaPageID id, NuaTextDone done, void* context) {
           Page* page = Engine::Get().Find(id);
           if (page && !page->HasWarning()) {
             InstallApp(page->contents(), done, context);
@@ -504,26 +504,26 @@ const SelancarEngine kTable = {
             done(context, false, "The page is not there.");
           }
         },
-    .apps_list = [](SelancarProfileID id, SelancarTextDone done,
+    .apps_list = [](NuaProfileID id, NuaTextDone done,
                     void* context) { ListApps(Engine::Get().ProfileOf(id), done, context); },
-    .app_open = [](SelancarProfileID id, const char* app) { OpenApp(Engine::Get().ProfileOf(id), app); },
-    .app_remove = [](SelancarProfileID id, const char* app, SelancarTextDone done,
+    .app_open = [](NuaProfileID id, const char* app) { OpenApp(Engine::Get().ProfileOf(id), app); },
+    .app_remove = [](NuaProfileID id, const char* app, NuaTextDone done,
                      void* context) { RemoveApp(Engine::Get().ProfileOf(id), app, done, context); },
     .link_places_set =
-        [](SelancarProfileID id, const char* json) {
+        [](NuaProfileID id, const char* json) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             SetLinkPlaces(profile, json);
           }
         },
     .cookies_allow_sites =
-        [](SelancarProfileID id, const char* sites) {
+        [](NuaProfileID id, const char* sites) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             AllowOtherSites(profile, sites);
           }
         },
     .energy_saver_set = &SetEnergySaver,
     .data_clear =
-        [](SelancarProfileID id, double since, const char* site, SelancarTextDone done,
+        [](NuaProfileID id, double since, const char* site, NuaTextDone done,
            void* context) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             ClearData(profile, since, site, done, context);
@@ -532,11 +532,11 @@ const SelancarEngine kTable = {
           }
         },
     .data_reach =
-        [](const char* site, SelancarTextDone done, void* context) {
+        [](const char* site, NuaTextDone done, void* context) {
           done(context, true, ReachOf(site).c_str());
         },
     .cookies_list =
-        [](SelancarProfileID id, const char* host, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, const char* host, NuaTextDone done, void* context) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             ListCookies(profile, host, done, context);
           } else {
@@ -544,8 +544,8 @@ const SelancarEngine kTable = {
           }
         },
     .cookies_import =
-        [](SelancarProfileID id, const char* json, const void* values, size_t size,
-           SelancarTextDone done, void* context) {
+        [](NuaProfileID id, const char* json, const void* values, size_t size,
+           NuaTextDone done, void* context) {
           if (Profile* profile = Engine::Get().ProfileOf(id)) {
             ImportCookies(profile, json, values, size, done, context);
           } else {
@@ -553,7 +553,7 @@ const SelancarEngine kTable = {
           }
         },
     .page_snapshot =
-        [](SelancarPageID id, SelancarImageDone done, void* context) {
+        [](NuaPageID id, NuaImageDone done, void* context) {
           if (Page* page = Engine::Get().Find(id)) {
             page->Snapshot(done, context);
           } else {
@@ -561,7 +561,7 @@ const SelancarEngine kTable = {
           }
         },
     .page_did_render =
-        [](SelancarPageID id, SelancarDone done, void* context) {
+        [](NuaPageID id, NuaDone done, void* context) {
           if (Page* page = Engine::Get().Find(id)) {
             page->DidRender(done, context);
           } else {
@@ -569,13 +569,13 @@ const SelancarEngine kTable = {
           }
         },
     .page_activity =
-        [](SelancarPageID id, bool* is_playing, bool* is_capturing, bool* is_edited) {
+        [](NuaPageID id, bool* is_playing, bool* is_capturing, bool* is_edited) {
           WithPage(id, [&](Page& page) { page.Activity(is_playing, is_capturing, is_edited); });
         },
-    .page_control = [](SelancarPageID id,
+    .page_control = [](NuaPageID id,
                        bool on) { WithPage(id, [&](Page& page) { page.SetControlled(on); }); },
     .page_read =
-        [](SelancarPageID id, SelancarTextDone done, void* context) {
+        [](NuaPageID id, NuaTextDone done, void* context) {
           if (Page* page = Engine::Get().Find(id)) {
             page_control::Read(page->contents(), done, context);
           } else {
@@ -583,44 +583,44 @@ const SelancarEngine kTable = {
           }
         },
     .page_scroll =
-        [](SelancarPageID id, double dx, double dy, SelancarTextDone done, void* context) {
+        [](NuaPageID id, double dx, double dy, NuaTextDone done, void* context) {
           if (auto* control = ControlOf(id, done, context)) {
             control->Scroll(dx, dy, done, context);
           }
         },
     .page_type =
-        [](SelancarPageID id, const char* text, SelancarTextDone done, void* context) {
+        [](NuaPageID id, const char* text, NuaTextDone done, void* context) {
           if (auto* control = ControlOf(id, done, context)) {
             control->Type(text, done, context);
           }
         },
     .page_press =
-        [](SelancarPageID id, double x, double y, SelancarTextDone done, void* context) {
+        [](NuaPageID id, double x, double y, NuaTextDone done, void* context) {
           if (auto* control = ControlOf(id, done, context)) {
             control->Press(x, y, done, context);
           }
         },
     .page_key =
-        [](SelancarPageID id, const char* name, SelancarTextDone done, void* context) {
+        [](NuaPageID id, const char* name, NuaTextDone done, void* context) {
           if (auto* control = ControlOf(id, done, context)) {
             control->Key(name, done, context);
           }
         },
     .page_choose =
-        [](SelancarPageID id, double x, double y, const char* words, int number, SelancarTextDone done,
+        [](NuaPageID id, double x, double y, const char* words, int number, NuaTextDone done,
            void* context) {
           if (auto* control = ControlOf(id, done, context)) {
             control->Choose(x, y, base::UTF8ToUTF16(words), number, done, context);
           }
         },
     .page_click =
-        [](SelancarPageID id, int element, SelancarTextDone done, void* context) {
+        [](NuaPageID id, int element, NuaTextDone done, void* context) {
           if (auto* control = ControlOf(id, done, context)) {
             control->Click(element, done, context);
           }
         },
     .page_run =
-        [](SelancarPageID id, const char* script, SelancarTextDone done, void* context) {
+        [](NuaPageID id, const char* script, NuaTextDone done, void* context) {
           if (Page* page = Engine::Get().Find(id)) {
             page->Run(script, done, context);
           } else {
@@ -628,12 +628,12 @@ const SelancarEngine kTable = {
           }
         },
     .page_frames =
-        [](SelancarPageID id, SelancarTextDone done, void* context) {
+        [](NuaPageID id, NuaTextDone done, void* context) {
           Page* page = Engine::Get().Find(id);
           done(context, page != nullptr, page ? page->Frames().c_str() : "The page is closed.");
         },
     .page_run_in =
-        [](SelancarPageID id, int frame, const char* script, SelancarTextDone done, void* context) {
+        [](NuaPageID id, int frame, const char* script, NuaTextDone done, void* context) {
           Page* page = Engine::Get().Find(id);
           if (page && frame) {
             page->Run(script, done, context, frame);
@@ -642,47 +642,47 @@ const SelancarEngine kTable = {
           }
         },
     .page_offers =
-        [](SelancarPageID id, SelancarTextDone done, void* context) {
+        [](NuaPageID id, NuaTextDone done, void* context) {
           if (ControlOf(id, done, context)) {
             Engine::Get().Find(id)->offers()->List(done, context);
           }
         },
     .page_use_offer =
-        [](SelancarPageID id, const char* offer, const char* input, SelancarTextDone done, void* context) {
+        [](NuaPageID id, const char* offer, const char* input, NuaTextDone done, void* context) {
           if (ControlOf(id, done, context)) {
             Engine::Get().Find(id)->offers()->Use(offer, input, done, context);
           }
         },
-    .page_stop_offer = [](SelancarPageID id, bool tells_page) {
+    .page_stop_offer = [](NuaPageID id, bool tells_page) {
           WithPage(id, [&](Page& page) { page.StopOffer(tells_page); });
         },
     .page_paper =
-        [](SelancarPageID id, bool with_text, SelancarTextDone done, void* context) {
+        [](NuaPageID id, bool with_text, NuaTextDone done, void* context) {
           if (Page* page = Engine::Get().Find(id)) {
             paper::Read(page->contents(), with_text,
-                        base::BindOnce([](SelancarTextDone done, void* context,
+                        base::BindOnce([](NuaTextDone done, void* context,
                                           std::string said) { done(context, true, said.c_str()); },
                                        done, context));
           } else {
             done(context, false, "The page is closed.");
           }
         },
-    .page_paper_show = [](SelancarPageID id, int number) {
+    .page_paper_show = [](NuaPageID id, int number) {
       WithPage(id, [&](Page& page) { paper::Show(page.contents(), number); });
     },
-    .page_guard = [](SelancarPageID id,
+    .page_guard = [](NuaPageID id,
                      bool on) { WithPage(id, [&](Page& page) { page.SetGuarded(on); }); },
     .page_answer = &Page::Answer,
     .blocking_rules = [](const char* path, const char* version) { Blocking::Use(path, version); },
-    .blocking_version = [](SelancarTextDone done, void* context) { done(context, true, Blocking::Version().c_str()); },
-    .blocking_set = [](SelancarProfileID id, bool on, const char* off, const char* opens) {
+    .blocking_version = [](NuaTextDone done, void* context) { done(context, true, Blocking::Version().c_str()); },
+    .blocking_set = [](NuaProfileID id, bool on, const char* off, const char* opens) {
       Engine::Get().SetBlocking(id, Blocking::Read(on, off ? off : "", opens ? opens : ""));
     },
-    .page_blocked = [](SelancarPageID id) -> int {
+    .page_blocked = [](NuaPageID id) -> int {
       Page* page = Engine::Get().Find(id);
       return page ? Blocking::Count(page->contents()) : 0;
     },
-    .passwords_set_place = [](SelancarProfileID id, SelancarPasswordPlace place) {
+    .passwords_set_place = [](NuaProfileID id, NuaPasswordPlace place) {
       Engine::Get().SetPasswordPlace(id, place);
     },
     .suggestion_select = &SuggestionList::Select,
@@ -692,107 +692,107 @@ const SelancarEngine kTable = {
     .password_fill = &Passwords::FillOther,
     .form_answer = &Forms::Answer,
     .sheet_act = &Sheet::Act,
-    .cast_open = [](SelancarPageID id) { WithPage(id, [](Page& page) { Cast::Open(page.contents()); }); },
-    .cast_stop = [](SelancarProfileID id, const char* route) { Cast::Stop(Engine::Get().ProfileOf(id), route); },
+    .cast_open = [](NuaPageID id) { WithPage(id, [](Page& page) { Cast::Open(page.contents()); }); },
+    .cast_stop = [](NuaProfileID id, const char* route) { Cast::Stop(Engine::Get().ProfileOf(id), route); },
     .passkeys_list =
-        [](SelancarProfileID id, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, NuaTextDone done, void* context) {
           Passkeys::List(Engine::Get().ProfileOf(id), done, context);
         },
     .passkey_rename =
-        [](SelancarProfileID id, const char* passkey, const char* name, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, const char* passkey, const char* name, NuaTextDone done, void* context) {
           Passkeys::Rename(Engine::Get().ProfileOf(id), passkey, name, done, context);
         },
     .passkey_delete =
-        [](SelancarProfileID id, const char* passkey, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, const char* passkey, NuaTextDone done, void* context) {
           Passkeys::Delete(Engine::Get().ProfileOf(id), passkey, done, context);
         },
     .passkeys_delete_all =
-        [](SelancarProfileID id, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, NuaTextDone done, void* context) {
           Passkeys::DeleteAll(Engine::Get().ProfileOf(id), done, context);
         },
     .forms_list =
-        [](SelancarProfileID id, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, NuaTextDone done, void* context) {
           Forms::List(Engine::Get().ProfileOf(id), done, context);
         },
     .form_save =
-        [](SelancarProfileID id, const char* json, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, const char* json, NuaTextDone done, void* context) {
           Forms::Save(Engine::Get().ProfileOf(id), json, done, context);
         },
-    .form_delete = [](SelancarProfileID id,
+    .form_delete = [](NuaProfileID id,
                       const char* entry) { Forms::Delete(Engine::Get().ProfileOf(id), entry); },
     .passwords_list =
-        [](SelancarProfileID id, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, NuaTextDone done, void* context) {
           WithPasswords(id, done, context, [&](Passwords& all) { all.List(done, context); });
         },
     .password_reveal =
-        [](SelancarProfileID id, const char* entry, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, const char* entry, NuaTextDone done, void* context) {
           WithPasswords(id, done, context,
                         [&](Passwords& all) { all.Reveal(entry, done, context); });
         },
     .password_save =
-        [](SelancarProfileID id, const char* entry, const char* url, const char* username,
-           const char* password, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, const char* entry, const char* url, const char* username,
+           const char* password, NuaTextDone done, void* context) {
           WithPasswords(id, done, context, [&](Passwords& all) {
             all.Save(entry, url, username, password, done, context);
           });
         },
     .password_delete =
-        [](SelancarProfileID id, const char* entry) {
+        [](NuaProfileID id, const char* entry) {
           if (Passwords* all = Engine::Get().PasswordsOf(id)) {
             all->Delete(entry);
           }
         },
     .password_forget_site =
-        [](SelancarProfileID id, const char* site) {
+        [](NuaProfileID id, const char* site) {
           if (Passwords* all = Engine::Get().PasswordsOf(id)) {
             all->ForgetSite(site);
           }
         },
     .passwords_import =
-        [](SelancarProfileID id, const char* json, bool replaces, SelancarTextDone done,
+        [](NuaProfileID id, const char* json, bool replaces, NuaTextDone done,
            void* context) {
           WithPasswords(id, done, context,
                         [&](Passwords& all) { all.Import(json, replaces, done, context); });
         },
     .extensions_visit =
-        [](SelancarWindowID window, SelancarExtensionVisitor visitor, void* context) {
+        [](NuaWindowID window, NuaExtensionVisitor visitor, void* context) {
           if (ExtensionButtons* buttons = Engine::Get().ExtensionsOf(window)) {
             buttons->Visit(visitor, context);
           }
         },
     .extension_press =
-        [](SelancarWindowID window, const char* id) {
+        [](NuaWindowID window, const char* id) {
           if (ExtensionButtons* buttons = Engine::Get().ExtensionsOf(window)) {
             buttons->Press(id);
           }
         },
     .extension_load = &LoadExtension,
     .popup_close =
-        [](SelancarWindowID window) {
+        [](NuaWindowID window) {
           if (ExtensionButtons* buttons = Engine::Get().ExtensionsOf(window)) {
             buttons->HideActivePopup();
           }
         },
     .side_panel_close =
-        [](SelancarWindowID id) {
-          if (SelancarWindow* window = Engine::Get().WindowFor(id)) {
+        [](NuaWindowID id) {
+          if (NuaWindow* window = Engine::Get().WindowFor(id)) {
             window->side_panel()->Close();
           }
         },
     .side_panel_open =
-        [](SelancarWindowID id, const char* extension) {
-          if (SelancarWindow* window = Engine::Get().WindowFor(id)) {
+        [](NuaWindowID id, const char* extension) {
+          if (NuaWindow* window = Engine::Get().WindowFor(id)) {
             window->side_panel()->Open(extension);
           }
         },
     .side_panel_cover =
-        [](SelancarWindowID id, bool covered) {
-          if (SelancarWindow* window = Engine::Get().WindowFor(id)) {
+        [](NuaWindowID id, bool covered) {
+          if (NuaWindow* window = Engine::Get().WindowFor(id)) {
             window->side_panel()->set_covered(covered);
           }
         },
     .extension_set_access =
-        [](SelancarWindowID window, const char* id, SelancarSiteAccess access) {
+        [](NuaWindowID window, const char* id, NuaSiteAccess access) {
           if (ExtensionButtons* buttons = Engine::Get().ExtensionsOf(window)) {
             buttons->SetAccess(id, access);
           }
@@ -800,13 +800,13 @@ const SelancarEngine kTable = {
     .extension_stop_driving = &Drivers::Stop,
     .extension_allow_driving = &Drivers::Allow,
     .extensions_key =
-        [](SelancarWindowID id, void* event) {
-          SelancarWindow* window = Engine::Get().WindowFor(id);
+        [](NuaWindowID id, void* event) {
+          NuaWindow* window = Engine::Get().WindowFor(id);
           return window && window->keys()->Press(native::KeyOf(event));
         },
     .extension_answer = &ExtensionCenter::Answer,
     .extensions_list =
-        [](SelancarProfileID id, SelancarTextDone done, void* context) {
+        [](NuaProfileID id, NuaTextDone done, void* context) {
           if (ExtensionCenter* center = Engine::Get().CenterOf(id)) {
             done(context, true, center->List().c_str());
           } else {
@@ -814,25 +814,25 @@ const SelancarEngine kTable = {
           }
         },
     .extension_set_enabled =
-        [](SelancarProfileID id, const char* extension, bool on) {
+        [](NuaProfileID id, const char* extension, bool on) {
           WithCenter(id, [&](ExtensionCenter& center) { center.SetEnabled(extension, on); });
         },
     .extension_set_private =
-        [](SelancarProfileID id, const char* extension, bool allowed) {
+        [](NuaProfileID id, const char* extension, bool allowed) {
           WithCenter(id, [&](ExtensionCenter& center) { center.SetPrivate(extension, allowed); });
         },
     .extension_set_shortcut =
-        [](SelancarProfileID id, const char* extension, const char* command, const char* keys) {
+        [](NuaProfileID id, const char* extension, const char* command, const char* keys) {
           WithCenter(id, [&](ExtensionCenter& center) {
             center.SetShortcut(extension, command, keys);
           });
         },
     .extension_remove =
-        [](SelancarProfileID id, const char* extension) {
+        [](NuaProfileID id, const char* extension) {
           WithCenter(id, [&](ExtensionCenter& center) { center.Remove(extension); });
         },
     .tasks_record = [](bool on) { Engine::Get().task_clock().Record(on); },
-    .tasks_visit = [](SelancarTaskVisitor visitor,
+    .tasks_visit = [](NuaTaskVisitor visitor,
                       void* context) { Engine::Get().task_clock().Visit(visitor, context); },
     .quit = [] { Engine::Get().Quit(); },
 };
@@ -852,7 +852,7 @@ Engine& Engine::Get() {
 }
 
 // static
-const SelancarEngine* Engine::Table() {
+const NuaEngine* Engine::Table() {
   return &kTable;
 }
 
@@ -865,7 +865,7 @@ BrowserWindow* Engine::CreateWindow(BrowserWindowInterface* browser) {
     return nullptr;
   }
   Shell& shell = engine.shells_.at(engine.making_);
-  auto* window = new SelancarWindow(browser, engine.making_, shell.native_window, shell.is_active);
+  auto* window = new NuaWindow(browser, engine.making_, shell.native_window, shell.is_active);
   shell.window = window;
   browser->GetTabStripModel()->AddObserver(&engine);
   return window;
@@ -914,12 +914,12 @@ void Engine::EachPage(base::RepeatingCallback<void(Page&)> body) {
   }
 }
 
-Passwords* Engine::PasswordsOf(SelancarProfileID id) {
+Passwords* Engine::PasswordsOf(NuaProfileID id) {
   auto found = homes_.find(id);
   return found == homes_.end() ? nullptr : found->second.passwords.get();
 }
 
-Bookmarks* Engine::BookmarksOf(SelancarProfileID id) {
+Bookmarks* Engine::BookmarksOf(NuaProfileID id) {
   auto found = homes_.find(id);
   return found == homes_.end() ? nullptr : found->second.bookmarks.get();
 }
@@ -933,7 +933,7 @@ Passwords* Engine::PasswordsOf(Profile* profile) {
   return nullptr;
 }
 
-SitePermissions* Engine::PermissionsOf(SelancarProfileID id) {
+SitePermissions* Engine::PermissionsOf(NuaProfileID id) {
   auto found = homes_.find(id);
   Profile* profile = ProfileOf(id);
   if (found == homes_.end() || !profile) {
@@ -946,12 +946,12 @@ SitePermissions* Engine::PermissionsOf(SelancarProfileID id) {
   return permissions.get();
 }
 
-ExtensionCenter* Engine::CenterOf(SelancarProfileID id) {
+ExtensionCenter* Engine::CenterOf(NuaProfileID id) {
   auto found = homes_.find(id);
   return found == homes_.end() ? nullptr : found->second.extensions.get();
 }
 
-SelancarProfileID Engine::ProfileIDOf(Profile* profile) const {
+NuaProfileID Engine::ProfileIDOf(Profile* profile) const {
   for (const auto& [id, home] : homes_) {
     if (home.profile && home.profile == profile) {
       return id;
@@ -960,7 +960,7 @@ SelancarProfileID Engine::ProfileIDOf(Profile* profile) const {
   return 0;
 }
 
-void Engine::SetPasswordPlace(SelancarProfileID id, SelancarPasswordPlace place) {
+void Engine::SetPasswordPlace(NuaProfileID id, NuaPasswordPlace place) {
   auto found = homes_.find(id);
   if (found == homes_.end()) {
     return;
@@ -971,14 +971,14 @@ void Engine::SetPasswordPlace(SelancarProfileID id, SelancarPasswordPlace place)
   }
 }
 
-void Engine::SetBlocking(SelancarProfileID id, Blocking::Choice choice) {
+void Engine::SetBlocking(NuaProfileID id, Blocking::Choice choice) {
   if (auto found = homes_.find(id); found != homes_.end()) {
     found->second.blocking = std::move(choice);
   }
 }
 
 Blocking::Choice Engine::BlockingOf(Profile* profile) {
-  const SelancarProfileID owner = profile ? ProfileIDOf(profile->GetOriginalProfile()) : 0;
+  const NuaProfileID owner = profile ? ProfileIDOf(profile->GetOriginalProfile()) : 0;
   for (const auto& [id, home] : homes_) {
     if (owner && (profile->IsOffTheRecord() ? home.parent == owner : id == owner)) {
       return home.blocking;
@@ -987,17 +987,17 @@ Blocking::Choice Engine::BlockingOf(Profile* profile) {
   return {};
 }
 
-SelancarWindow* Engine::WindowFor(SelancarWindowID id) {
+NuaWindow* Engine::WindowFor(NuaWindowID id) {
   auto found = shells_.find(id);
   return found == shells_.end() ? nullptr : found->second.window.get();
 }
 
-ExtensionButtons* Engine::ExtensionsOf(SelancarWindowID id) {
-  SelancarWindow* window = WindowFor(id);
+ExtensionButtons* Engine::ExtensionsOf(NuaWindowID id) {
+  NuaWindow* window = WindowFor(id);
   return window ? window->extensions() : nullptr;
 }
 
-Profile* Engine::ProfileOf(SelancarProfileID id) {
+Profile* Engine::ProfileOf(NuaProfileID id) {
   auto found = homes_.find(id);
   if (found == homes_.end()) {
     return nullptr;
@@ -1009,13 +1009,13 @@ Profile* Engine::ProfileOf(SelancarProfileID id) {
   return parent ? parent->GetPrimaryOTRProfile(/*create_if_needed=*/true) : nullptr;
 }
 
-SelancarProfileID Engine::OpenProfile(const std::string& folder) {
+NuaProfileID Engine::OpenProfile(const std::string& folder) {
   ProfileManager* manager = g_browser_process->profile_manager();
   // Only a name. Nothing may lead out of Chromium's folder.
   const base::FilePath name = base::FilePath::FromUTF8Unsafe(folder);
   CHECK(!name.empty() && name.BaseName() == name && !name.ReferencesParent());
   const base::FilePath path = manager->user_data_dir().Append(name);
-  SelancarProfileID id = 0;
+  NuaProfileID id = 0;
   for (const auto& [known, home] : homes_) {
     if (home.folder == path) {
       id = known;
@@ -1028,7 +1028,7 @@ SelancarProfileID Engine::OpenProfile(const std::string& folder) {
   // The interface gets the id before the news about it.
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
       FROM_HERE, base::BindOnce(
-                     [](base::WeakPtr<Engine> engine, const base::FilePath& path, SelancarProfileID id) {
+                     [](base::WeakPtr<Engine> engine, const base::FilePath& path, NuaProfileID id) {
                        if (engine) {
                          g_browser_process->profile_manager()->CreateProfileAsync(
                              path, base::BindOnce(&Engine::ProfileLoaded, engine, id));
@@ -1038,7 +1038,7 @@ SelancarProfileID Engine::OpenProfile(const std::string& folder) {
   return id;
 }
 
-void Engine::ProfileLoaded(SelancarProfileID id, Profile* profile) {
+void Engine::ProfileLoaded(NuaProfileID id, Profile* profile) {
   auto found = homes_.find(id);
   if (found == homes_.end()) {
     return;
@@ -1062,38 +1062,38 @@ void Engine::ProfileLoaded(SelancarProfileID id, Profile* profile) {
   client_->profile_ready(client_->context, id, profile != nullptr);
 }
 
-SelancarProfileID Engine::OpenPrivate(SelancarProfileID parent) {
+NuaProfileID Engine::OpenPrivate(NuaProfileID parent) {
   for (const auto& [known, home] : homes_) {
     if (home.parent == parent) {
       return known;
     }
   }
-  const SelancarProfileID id = ++last_id_;
+  const NuaProfileID id = ++last_id_;
   homes_[id].parent = parent;
   return id;
 }
 
-void Engine::CloseProfile(SelancarProfileID id, bool deletes) {
+void Engine::CloseProfile(NuaProfileID id, bool deletes) {
   auto found = homes_.find(id);
   if (found == homes_.end()) {
     return;
   }
-  std::vector<SelancarProfileID> privates;
+  std::vector<NuaProfileID> privates;
   for (const auto& [known, home] : homes_) {
     if (home.parent == id) {
       privates.push_back(known);
     }
   }
-  for (SelancarProfileID known : privates) {
+  for (NuaProfileID known : privates) {
     CloseProfile(known, false);
   }
-  std::vector<SelancarWindowID> windows;
+  std::vector<NuaWindowID> windows;
   for (const auto& [known, shell] : shells_) {
     if (shell.profile == id) {
       windows.push_back(known);
     }
   }
-  for (SelancarWindowID window : windows) {
+  for (NuaWindowID window : windows) {
     CloseWindow(window);
   }
   const base::FilePath folder = found->second.folder;
@@ -1113,19 +1113,19 @@ void Engine::CloseProfile(SelancarProfileID id, bool deletes) {
   }
 }
 
-SelancarWindowID Engine::OpenWindow(SelancarProfileID profile, void* native_window) {
-  const SelancarWindowID id = ++last_id_;
+NuaWindowID Engine::OpenWindow(NuaProfileID profile, void* native_window) {
+  const NuaWindowID id = ++last_id_;
   shells_[id] = {.profile = profile, .native_window = native_window};
   return id;
 }
 
-void Engine::CloseWindow(SelancarWindowID id) {
+void Engine::CloseWindow(NuaWindowID id) {
   base::AutoReset<bool> acting(&interface_acts_, true);
   auto found = shells_.find(id);
   if (found == shells_.end()) {
     return;
   }
-  if (SelancarWindow* window = found->second.window) {
+  if (NuaWindow* window = found->second.window) {
     // The native window may be gone right after this call, and Chromium's own only a moment later.
     window->Leave();
     if (TabStripModel* tabs = window->browser()->GetTabStripModel(); !tabs->empty()) {
@@ -1137,7 +1137,7 @@ void Engine::CloseWindow(SelancarWindowID id) {
   shells_.erase(id);
 }
 
-Page* Engine::Find(SelancarPageID id) {
+Page* Engine::Find(NuaPageID id) {
   auto found = pages_.find(id);
   return found == pages_.end() ? nullptr : found->second.get();
 }
@@ -1146,11 +1146,11 @@ Page* Engine::Find(content::WebContents* contents) {
   return Find(IdOf(contents));
 }
 
-SelancarPageID Engine::PageOf(content::WebContents* contents) {
+NuaPageID Engine::PageOf(content::WebContents* contents) {
   return contents && Find(contents) ? IdOf(contents) : 0;
 }
 
-SelancarWindowID Engine::WindowOf(TabStripModel* model) {
+NuaWindowID Engine::WindowOf(TabStripModel* model) {
   for (const auto& [id, shell] : shells_) {
     if (shell.window && shell.window->browser()->GetTabStripModel() == model) {
       return id;
@@ -1159,12 +1159,12 @@ SelancarWindowID Engine::WindowOf(TabStripModel* model) {
   return 0;
 }
 
-TabStripModel* Engine::TabsOf(SelancarWindowID id) {
-  SelancarWindow* window = WindowFor(id);
+TabStripModel* Engine::TabsOf(NuaWindowID id) {
+  NuaWindow* window = WindowFor(id);
   return window ? window->browser()->GetTabStripModel() : nullptr;
 }
 
-TabStripModel* Engine::Find(SelancarPageID id, int* index) {
+TabStripModel* Engine::Find(NuaPageID id, int* index) {
   Page* page = Find(id);
   if (!page) {
     return nullptr;
@@ -1207,7 +1207,7 @@ bool Engine::MayQuit() {
   return false;
 }
 
-void Engine::SetActive(SelancarWindowID id, bool active) {
+void Engine::SetActive(NuaWindowID id, bool active) {
   auto found = shells_.find(id);
   if (found == shells_.end()) {
     return;
@@ -1231,7 +1231,7 @@ void Engine::PlanUpdate() {
       FROM_HERE, base::BindOnce(&Engine::SendUpdate, weak_factory_.GetWeakPtr()), wait);
 }
 
-void Engine::ExtensionsChanged(SelancarWindowID window) {
+void Engine::ExtensionsChanged(NuaWindowID window) {
   changed_extensions_.insert(window);
   PlanUpdate();
 }
@@ -1240,21 +1240,21 @@ void Engine::SendUpdate() {
   is_update_planned_ = false;
   last_update_ = base::TimeTicks::Now();
   // The interface may close a page while it hears about it.
-  std::vector<SelancarPageID> ids;
+  std::vector<NuaPageID> ids;
   for (const auto& [id, page] : pages_) {
     ids.push_back(id);
   }
-  for (SelancarPageID id : ids) {
+  for (NuaPageID id : ids) {
     if (Page* page = Find(id)) {
       page->SendIfChanged();
     }
   }
-  for (SelancarWindowID window : std::exchange(changed_extensions_, {})) {
+  for (NuaWindowID window : std::exchange(changed_extensions_, {})) {
     client_->extensions_changed(client_->context, window);
   }
 }
 
-SelancarWindow* Engine::MakeWindow(SelancarWindowID id) {
+NuaWindow* Engine::MakeWindow(NuaWindowID id) {
   auto found = shells_.find(id);
   if (found == shells_.end()) {
     return nullptr;
@@ -1267,12 +1267,12 @@ SelancarWindow* Engine::MakeWindow(SelancarWindowID id) {
     downloads_->Watch(profile, found->second.profile);
     // Watches from now on.
     PermissionsOf(found->second.profile);
-    base::AutoReset<SelancarWindowID> making(&making_, id);
+    base::AutoReset<NuaWindowID> making(&making_, id);
     CreateBrowserWindow(BrowserWindowCreateParams(*profile, /*from_user_gesture=*/true));
   }
   // Its last page closed a moment ago, and with it Chromium began to close the window. The next one is coming, so it stays.
   // Without this, closing any tab of it later would close all of them.
-  if (SelancarWindow* window = found->second.window; window && TabsOf(id)->empty()) {
+  if (NuaWindow* window = found->second.window; window && TabsOf(id)->empty()) {
     if (auto* unload = UnloadController::From(window->browser()); unload->is_attempting_to_close_browser()) {
       unload->CancelWindowClose();
     }
@@ -1280,16 +1280,16 @@ SelancarWindow* Engine::MakeWindow(SelancarWindowID id) {
   return found->second.window;
 }
 
-void Engine::WindowGone(SelancarWindowID id, const SelancarWindow* window) {
+void Engine::WindowGone(NuaWindowID id, const NuaWindow* window) {
   // It may have another one by now.
   if (auto found = shells_.find(id); found != shells_.end() && found->second.window == window) {
     found->second.window = nullptr;
   }
 }
 
-SelancarPageID Engine::Open(SelancarWindowID window, const char* url, bool active) {
+NuaPageID Engine::Open(NuaWindowID window, const char* url, bool active) {
   base::AutoReset<bool> acting(&interface_acts_, true);
-  SelancarWindow* place = MakeWindow(window);
+  NuaWindow* place = MakeWindow(window);
   if (!place) {
     return 0;
   }
@@ -1301,12 +1301,12 @@ SelancarPageID Engine::Open(SelancarWindowID window, const char* url, bool activ
   return params.navigated_or_inserted_contents ? IdOf(params.navigated_or_inserted_contents) : 0;
 }
 
-SelancarPageID Engine::Restore(SelancarWindowID window,
+NuaPageID Engine::Restore(NuaWindowID window,
                                const uint8_t* data,
                                size_t length,
                                bool active) {
   base::AutoReset<bool> acting(&interface_acts_, true);
-  SelancarWindow* place = MakeWindow(window);
+  NuaWindow* place = MakeWindow(window);
   if (!place) {
     return 0;
   }
@@ -1315,7 +1315,7 @@ SelancarPageID Engine::Restore(SelancarWindowID window,
   return contents ? IdOf(contents) : 0;
 }
 
-void Engine::Close(SelancarPageID id) {
+void Engine::Close(NuaPageID id) {
   base::AutoReset<bool> acting(&interface_acts_, true);
   int index = 0;
   if (TabStripModel* tabs = Find(id, &index)) {
@@ -1324,7 +1324,7 @@ void Engine::Close(SelancarPageID id) {
   }
 }
 
-void Engine::Activate(SelancarPageID id) {
+void Engine::Activate(NuaPageID id) {
   base::AutoReset<bool> acting(&interface_acts_, true);
   int index = 0;
   if (TabStripModel* tabs = Find(id, &index); tabs && index != tabs->active_index()) {
@@ -1343,7 +1343,7 @@ void Engine::ComesForward(content::WebContents* contents) {
 bool Engine::WantsPage(Profile* profile, const GURL& url,
                        base::OnceCallback<void(content::WebContents*)> opened) {
   Engine& engine = Get();
-  const SelancarProfileID id = engine.ProfileIDOf(profile);
+  const NuaProfileID id = engine.ProfileIDOf(profile);
   if (!id || engine.is_quitting_ || !engine.is_running_) {
     return false;
   }
@@ -1353,7 +1353,7 @@ bool Engine::WantsPage(Profile* profile, const GURL& url,
   return true;
 }
 
-void Engine::GivePage(int request, SelancarPageID id) {
+void Engine::GivePage(int request, NuaPageID id) {
   auto waits = wanted_.extract(request);
   if (!waits.empty()) {
     int index = 0;
@@ -1362,7 +1362,7 @@ void Engine::GivePage(int request, SelancarPageID id) {
   }
 }
 
-void Engine::Move(SelancarPageID id, SelancarWindowID window, int index, bool pinned) {
+void Engine::Move(NuaPageID id, NuaWindowID window, int index, bool pinned) {
   base::AutoReset<bool> acting(&interface_acts_, true);
   int from = 0;
   TabStripModel* tabs = Find(id, &from);
@@ -1408,18 +1408,18 @@ void Engine::OnTabStripModelChanged(TabStripModel* model,
                                     const TabStripModelChange& change,
                                     const TabStripSelectionChange& selection) {
   void* context = client_->context;
-  const SelancarWindowID window = WindowOf(model);
+  const NuaWindowID window = WindowOf(model);
   switch (change.type()) {
     case TabStripModelChange::kInserted:
       if (is_moving_) {
         break;
       }
       for (const auto& added : change.GetInsert()->contents) {
-        const SelancarPageID id = IdOf(added.contents);
+        const NuaPageID id = IdOf(added.contents);
         pages_[id] = std::make_unique<Page>(id, added.contents);
         if (!interface_acts_) {
           tabs::TabInterface* opener = model->GetOpenerOfTabAt(added.index);
-          const SelancarPageID from = opener ? IdOf(opener->GetContents()) : 0;
+          const NuaPageID from = opener ? IdOf(opener->GetContents()) : 0;
           client_->page_opened(context, window, id, from, added.index, added.contents == selection.new_contents,
                                from && from == peeks_from_);
           peeks_from_ = 0;
@@ -1431,7 +1431,7 @@ void Engine::OnTabStripModelChanged(TabStripModel* model,
         break;
       }
       for (const auto& removed : change.GetRemove()->contents) {
-        const SelancarPageID id = IdOf(removed.contents);
+        const NuaPageID id = IdOf(removed.contents);
         Passwords::Forget(id);
         Forms::Forget(id);
         ExtensionCenter::Forget(id);
@@ -1452,8 +1452,8 @@ void Engine::OnTabStripModelChanged(TabStripModel* model,
     case TabStripModelChange::kReplaced: {
       // The same tab goes on with other contents. This is how Chromium unloads a tab.
       const auto* replace = change.GetReplace();
-      const SelancarPageID old_id = IdOf(replace->old_contents);
-      const SelancarPageID id = IdOf(replace->new_contents);
+      const NuaPageID old_id = IdOf(replace->old_contents);
+      const NuaPageID id = IdOf(replace->new_contents);
       Passwords::Forget(old_id);
       Forms::Forget(old_id);
       ExtensionCenter::Forget(old_id);
@@ -1488,18 +1488,18 @@ void Engine::OnSplitTabChanged(const SplitTabChange& change) {
   if (change.type != SplitTabChange::Type::kAdded) {
     return;
   }
-  SelancarPageID opener = 0;
-  SelancarPageID opened = 0;
+  NuaPageID opener = 0;
+  NuaPageID opened = 0;
   for (const auto& [tab, index] : change.GetAddedChange()->tabs()) {
     // The higher number is the newer page.
-    const SelancarPageID id = IdOf(tab->GetContents());
+    const NuaPageID id = IdOf(tab->GetContents());
     opener = opened ? std::min(opened, id) : 0;
     opened = std::max(opened, id);
   }
   // Nobody may change the row while it tells about a change.
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
       FROM_HERE, base::BindOnce(
-                     [](SelancarPageID opened, SelancarPageID opener, split_tabs::SplitTabId split) {
+                     [](NuaPageID opened, NuaPageID opener, split_tabs::SplitTabId split) {
                        Engine& engine = Engine::Get();
                        int index = 0;
                        TabStripModel* tabs = engine.Find(opened, &index);
@@ -1518,7 +1518,7 @@ void Engine::OnTabPinnedStateChanged(tabs::TabHandle handle) {
   const tabs::TabInterface* tab = handle.Get();
   if (!interface_acts_ && tab) {
     int index = 0;
-    const SelancarPageID id = IdOf(tab->GetContents());
+    const NuaPageID id = IdOf(tab->GetContents());
     if (TabStripModel* tabs = Find(id, &index)) {
       client_->page_moved(client_->context, id, index, tabs->IsTabPinned(index));
     }
@@ -1569,7 +1569,7 @@ void Engine::TellGroups(TabStripModel* model) {
 
 // The interface has the groups of the person. Chromium gets the same ones, so that extensions see them. Tabs only change
 // their group when it is another one, because each change is an event for the extensions.
-void Engine::Group(SelancarWindowID window, const std::string& json) {
+void Engine::Group(NuaWindowID window, const std::string& json) {
   TabStripModel* tabs = TabsOf(window);
   std::optional<base::DictValue> wish = base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC);
   if (!tabs || !tabs->SupportsTabGroups() || !wish) {
@@ -1580,7 +1580,7 @@ void Engine::Group(SelancarWindowID window, const std::string& json) {
     tab_groups::TabGroupId id;
     tab_groups::TabGroupVisualData look;
   };
-  std::map<SelancarPageID, tab_groups::TabGroupId> groups;
+  std::map<NuaPageID, tab_groups::TabGroupId> groups;
   std::vector<Wanted> looks;
   if (const base::ListValue* list = wish->FindList("groups")) {
     for (const base::Value& value : *list) {
@@ -1603,7 +1603,7 @@ void Engine::Group(SelancarWindowID window, const std::string& json) {
       }
     }
   }
-  std::vector<SelancarPageID> order;
+  std::vector<NuaPageID> order;
   if (const base::ListValue* list = wish->FindList("order")) {
     for (const base::Value& page : *list) {
       // Some may be in no window of Chromium any more.
@@ -1612,7 +1612,7 @@ void Engine::Group(SelancarWindowID window, const std::string& json) {
       }
     }
   }
-  const auto wanted = [&](SelancarPageID page) -> std::optional<tab_groups::TabGroupId> {
+  const auto wanted = [&](NuaPageID page) -> std::optional<tab_groups::TabGroupId> {
     auto found = groups.find(page);
     return found == groups.end() ? std::nullopt : std::optional(found->second);
   };
@@ -1627,7 +1627,7 @@ void Engine::Group(SelancarWindowID window, const std::string& json) {
     return true;
   };
   const auto regroup = [&] {
-    for (const SelancarPageID page : order) {
+    for (const NuaPageID page : order) {
       int index = 0;
       Find(page, &index);
       const std::optional<tab_groups::TabGroupId> now = tabs->GetTabGroupForTab(index), next = wanted(page);
@@ -1674,4 +1674,4 @@ void Engine::Group(SelancarWindowID window, const std::string& json) {
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

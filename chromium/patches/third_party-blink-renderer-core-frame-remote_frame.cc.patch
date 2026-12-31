@@ -6,7 +6,7 @@ index 90726d2251..712578eed4 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-+#include "selancar/click.h"
++#include "nua/click.h"
  #include "third_party/blink/renderer/core/frame/remote_frame.h"
  
  #include "base/check.h"
@@ -22,7 +22,7 @@ index 90726d2251..712578eed4 100644
      is_opener_navigation = window->GetFrame()->Opener() == this;
      initiator_frame_is_ad = window->GetFrame()->IsAdFrame();
      is_ad_script_in_stack = window->GetFrame()->IsAdScriptInStack();
-+    is_on_top_of_click = selancar::IsOnTopOfClick(
++    is_on_top_of_click = nua::IsOnTopOfClick(
 +        *window->GetFrame(), url,
 +        /*is_link=*/frame_request.GetTriggeringEventInfo() ==
 +            mojom::blink::TriggeringEventInfo::kFromTrustedEvent);
@@ -34,7 +34,7 @@ index 90726d2251..712578eed4 100644
        is_ad_script_in_stack);
  
 -  params->started_by_ad = initiator_frame_is_ad || is_ad_script_in_stack;
-+  // Selancar: nothing is measured, so this says what came on top of a click.
++  // Nua: nothing is measured, so this says what came on top of a click.
 +  params->started_by_ad = is_on_top_of_click;
    params->is_container_initiated = frame_request.IsContainerInitiated();
    params->has_rel_opener = frame_request.GetWindowFeatures().explicit_opener;

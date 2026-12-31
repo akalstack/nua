@@ -18,7 +18,7 @@ index 0da7ef18ca..3354cfd147 100644
 -      [NSUserNotificationCenter defaultUserNotificationCenter]);
 -
 -#pragma clang diagnostic pop
-+  // Selancar's own news use UNUserNotificationCenter, and macOS refuses an app
++  // Nua's own news use UNUserNotificationCenter, and macOS refuses an app
 +  // that also uses the old NSUserNotificationCenter: nothing would be shown.
 +  auto new_service = std::make_unique<MacNotificationServiceUN>(
 +      std::move(handler), base::DoNothing(),

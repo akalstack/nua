@@ -6,7 +6,7 @@ index 7f7def9ecf..fe76d1b13b 100644
  #include "chrome/browser/infobars/infobar_features.h"
  #include "chrome/browser/infobars/infobar_spec.h"
  #include "chrome/grit/generated_resources.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/strings/grit/ui_strings.h"
  #endif
@@ -14,7 +14,7 @@ index 7f7def9ecf..fe76d1b13b 100644
    std::set<std::string> suppressed_target_ids_;
  
    base::ScopedObservation<Profile, ProfileObserver> profile_observation_{this};
-+  base::ScopedClosureRunner selancar_mark_;
++  base::ScopedClosureRunner nua_mark_;
    base::WeakPtrFactory<ExtensionDevToolsClientHost> weak_factory_{this};
  };
  
@@ -23,10 +23,10 @@ index 7f7def9ecf..fe76d1b13b 100644
        Manifest::IsPolicyLocation(extension_->location());
  
 -  if (!suppress_warning) {
-+  // Selancar: a line above the page says it, with a way to stop. Also for the
++  // Nua: a line above the page says it, with a way to stop. Also for the
 +  // extensions of a company.
-+  if (const auto began = selancar::GetHooks().debugger_began) {
-+    selancar_mark_ =
++  if (const auto began = nua::GetHooks().debugger_began) {
++    nua_mark_ =
 +        began(agent_host_->GetWebContents(), extension_id(), extension_->name(),
 +              base::BindOnce(&ExtensionDevToolsClientHost::WarningUiDestroyed,
 +                             weak_factory_.GetWeakPtr()));
@@ -38,7 +38,7 @@ index 7f7def9ecf..fe76d1b13b 100644
      return RespondNow(Error(std::move(error)));
    }
  
-+  if (const auto may = selancar::GetHooks().may_debug;
++  if (const auto may = nua::GetHooks().may_debug;
 +      may && !may(agent_host_->GetWebContents(), extension()->id(),
 +                  extension()->name())) {
 +    return RespondNow(Error(kRestrictedError));
@@ -51,7 +51,7 @@ index 7f7def9ecf..fe76d1b13b 100644
              profile, include_incognito_information(), *host)) {
        continue;
      }
-+    // Selancar: what it may not control is not listed either, such as the other
++    // Nua: what it may not control is not listed either, such as the other
 +    // extensions of the person and pages of the browser.
 +    if (std::string error;
 +        extension() && !ExtensionMayAttachToURL(*extension(), profile,

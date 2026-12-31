@@ -6,7 +6,7 @@ index c1b315e96e..33d45c8adf 100644
  #include "third_party/blink/public/mojom/frame/fullscreen.mojom.h"
  #include "third_party/blink/public/mojom/use_counter/metrics/web_feature.mojom.h"
  #include "third_party/blink/public/mojom/window_features/window_features.mojom.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/base/base_window.h"
  #include "ui/base/mojom/window_open_disposition.mojom.h"
  #include "ui/base/page_transition_types.h"
@@ -14,7 +14,7 @@ index c1b315e96e..33d45c8adf 100644
                                    std::move(navigation_handle_callback));
    }
  
-+  if (const auto peeks = selancar::GetHooks().peeks_link;
++  if (const auto peeks = nua::GetHooks().peeks_link;
 +      params.disposition == ui::mojom::WindowOpenDisposition::kNewWindow &&
 +      peeks && peeks(source, params)) {
 +    content::OpenURLParams quiet = params;
@@ -30,7 +30,7 @@ index c1b315e96e..33d45c8adf 100644
    }
    browser_->GetTabStripModel()->ActivateTabAt(index);
    window_->Activate();
-+  if (const auto forward = selancar::GetHooks().comes_forward) {
++  if (const auto forward = nua::GetHooks().comes_forward) {
 +    forward(contents);
 +  }
  }
@@ -40,7 +40,7 @@ index c1b315e96e..33d45c8adf 100644
      content::WebContents* source,
      content::RenderWidgetHost* render_widget_host,
      base::RepeatingClosure hang_monitor_restarter) {
-+  if (const auto hangs = selancar::GetHooks().page_hangs;
++  if (const auto hangs = nua::GetHooks().page_hangs;
 +      hangs && hangs(source, hang_monitor_restarter)) {
 +    return;
 +  }
@@ -51,7 +51,7 @@ index c1b315e96e..33d45c8adf 100644
            actor::JavaScriptDialogInterceptor::MaybeGetForWebContents(source)) {
      return interceptor;
    }
-+  if (const auto find = selancar::GetHooks().dialog_manager) {
++  if (const auto find = nua::GetHooks().dialog_manager) {
 +    if (content::JavaScriptDialogManager* manager = find(source)) {
 +      return manager;
 +    }
@@ -63,7 +63,7 @@ index c1b315e96e..33d45c8adf 100644
      return;
    }
  
-+  if (const auto offers = selancar::GetHooks().offers_links;
++  if (const auto offers = nua::GetHooks().offers_links;
 +      offers && offers(requesting_frame, protocol, url)) {
 +    return;
 +  }

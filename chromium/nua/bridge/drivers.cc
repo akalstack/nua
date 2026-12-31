@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/drivers.h"
+#include "nua/bridge/drivers.h"
 
 #include <algorithm>
 #include <set>
@@ -12,16 +12,16 @@
 #include "base/no_destructor.h"
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
 struct Driver {
   uint64_t id;
-  SelancarPageID page;
+  NuaPageID page;
   std::string extension;
   base::OnceClosure stop;
 };
@@ -32,7 +32,7 @@ std::vector<Driver>& All() {
 }
 
 // A private window and its profile count as one.
-using Stopped = std::pair<SelancarProfileID, std::string>;
+using Stopped = std::pair<NuaProfileID, std::string>;
 std::set<Stopped>& StoppedOnes() {
   static base::NoDestructor<std::set<Stopped>> stopped;
   return *stopped;
@@ -43,8 +43,8 @@ Stopped KeyOf(content::WebContents* contents, const std::string& extension) {
   return {Engine::Get().ProfileIDOf(profile), extension};
 }
 
-void Tell(SelancarPageID page, const std::string& extension, const std::string& name, SelancarDriving state) {
-  const SelancarClient& client = Engine::Get().client();
+void Tell(NuaPageID page, const std::string& extension, const std::string& name, NuaDriving state) {
+  const NuaClient& client = Engine::Get().client();
   client.page_driven(client.context, page, extension.c_str(), name.c_str(), state);
 }
 
@@ -60,11 +60,11 @@ void Ended(uint64_t id) {
           All(), [&](const Driver& one) { return one.page == driver.page && one.extension == driver.extension; })) {
     return;
   }
-  Tell(driver.page, driver.extension, std::string(), SELANCAR_DRIVING_ENDED);
+  Tell(driver.page, driver.extension, std::string(), NUA_DRIVING_ENDED);
 }
 
 // Its answer erases it from the list, so the list is not walked meanwhile.
-void End(SelancarPageID page, const std::string* extension) {
+void End(NuaPageID page, const std::string* extension) {
   std::vector<base::OnceClosure> stops;
   for (Driver& driver : All()) {
     if (driver.page == page && (!extension || driver.extension == *extension) && driver.stop) {
@@ -90,7 +90,7 @@ bool Drivers::May(content::WebContents* contents, const std::string& extension, 
     return false;
   }
   if (StoppedOnes().contains(KeyOf(contents, extension))) {
-    Tell(page->id(), extension, name, SELANCAR_DRIVING_WANTED);
+    Tell(page->id(), extension, name, NUA_DRIVING_WANTED);
     return false;
   }
   return true;
@@ -107,17 +107,17 @@ base::ScopedClosureRunner Drivers::Began(content::WebContents* contents,
     return base::ScopedClosureRunner();
   }
   All().push_back({++last, page->id(), extension, std::move(stop)});
-  Tell(page->id(), extension, name, SELANCAR_DRIVING_BEGAN);
+  Tell(page->id(), extension, name, NUA_DRIVING_BEGAN);
   return base::ScopedClosureRunner(base::BindOnce(&Ended, last));
 }
 
 // static
-bool Drivers::IsDriven(SelancarPageID page) {
+bool Drivers::IsDriven(NuaPageID page) {
   return std::ranges::contains(All(), page, &Driver::page);
 }
 
 // static
-void Drivers::Stop(SelancarPageID id, const char* extension) {
+void Drivers::Stop(NuaPageID id, const char* extension) {
   Page* page = Engine::Get().Find(id);
   if (!page || !extension) {
     return;
@@ -126,7 +126,7 @@ void Drivers::Stop(SelancarPageID id, const char* extension) {
   // First, so that it cannot connect again while it hears of the end.
   StoppedOnes().insert(KeyOf(page->contents(), name));
   // Everywhere: whoever stops it does not want to look for its other tabs.
-  std::vector<SelancarPageID> pages;
+  std::vector<NuaPageID> pages;
   for (const Driver& driver : All()) {
     if (driver.extension == name) {
       Page* other = Engine::Get().Find(driver.page);
@@ -135,21 +135,21 @@ void Drivers::Stop(SelancarPageID id, const char* extension) {
       }
     }
   }
-  for (const SelancarPageID one : pages) {
+  for (const NuaPageID one : pages) {
     End(one, &name);
   }
 }
 
 // static
-void Drivers::Allow(SelancarPageID id, const char* extension) {
+void Drivers::Allow(NuaPageID id, const char* extension) {
   if (Page* page = Engine::Get().Find(id); page && extension) {
     StoppedOnes().erase(KeyOf(page->contents(), extension));
   }
 }
 
 // static
-void Drivers::Forget(SelancarPageID page) {
+void Drivers::Forget(NuaPageID page) {
   End(page, nullptr);
 }
 
-}  // namespace selancar
+}  // namespace nua

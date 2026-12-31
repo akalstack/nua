@@ -6,7 +6,7 @@ index 2e1d3741b7..2f023aee9c 100644
             FILE_PATH_LITERAL(
                 "PrivacySandboxAttestationsPreloaded"),    // Remove in M159+
             FILE_PATH_LITERAL("FirstPartySetsPreloaded"),  // Remove in M165+
-+           // What Selancar has no use for, see above and
++           // What Nua has no use for, see above and
 +           // chrome_main_delegate.cc.
 +           FILE_PATH_LITERAL("OnDeviceHeadSuggestModel"),
 +           FILE_PATH_LITERAL("ActorSafetyLists"),
@@ -24,11 +24,11 @@ index 2e1d3741b7..2f023aee9c 100644
 -  RegisterSubresourceFilterComponent(cus);
 -  RegisterOnDeviceHeadSuggestComponent(
 -      cus, g_browser_process->GetApplicationLocale());
-+  // Not Google's list for sites with very bad ads. Selancar gives the filter
-+  // its own rules, see selancar/bridge/blocking.h.
++  // Not Google's list for sites with very bad ads. Nua gives the filter
++  // its own rules, see nua/bridge/blocking.h.
 +  // Not Google's suggestions for the address bar of Chrome, its lists for
 +  // Google's own AI, and its voices for the reading view of Chrome either.
-+  // Selancar has none of these, and they are 60 MB in each profile.
++  // Nua has none of these, and they are 60 MB in each profile.
    RegisterOptimizationHintsComponent(cus);
    RegisterTrustTokenKeyCommitmentsComponentIfTrustTokensEnabled(cus);
    RegisterPrivateVerificationTokensComponentIfEnabled(cus);

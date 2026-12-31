@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_DEVICES_H_
-#define SELANCAR_BRIDGE_DEVICES_H_
+#ifndef NUA_BRIDGE_DEVICES_H_
+#define NUA_BRIDGE_DEVICES_H_
 
 #include <map>
 #include <string>
@@ -11,7 +11,7 @@
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
 #include "base/system/system_monitor.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 #include "third_party/blink/public/mojom/mediastream/media_stream.mojom-shared.h"
 
 class GURL;
@@ -22,7 +22,7 @@ class RenderFrameHost;
 class WebContents;
 }
 
-namespace selancar {
+namespace nua {
 
 // Cameras, microphones and speakers: which ones there are, which one a site gets, and which ones a page uses now.
 class Devices : public base::SystemMonitor::DevicesChangedObserver {
@@ -35,16 +35,16 @@ class Devices : public base::SystemMonitor::DevicesChangedObserver {
   static void List(Profile* profile, Answer done);
   static void ChooseForAll(Profile* profile, const std::string& id);
   // What this site gets from now on. Empty for what all sites get.
-  void ChooseForSite(Profile* profile, const std::string& site, SelancarDevice kind, const std::string& id);
+  void ChooseForSite(Profile* profile, const std::string& site, NuaDevice kind, const std::string& id);
   static void InUse(content::WebContents* contents, Answer done);
-  static void Change(content::WebContents* contents, SelancarDevice kind, const std::string& id);
+  static void Change(content::WebContents* contents, NuaDevice kind, const std::string& id);
   // Another page is in the tab now. Its site can have a speaker of its own.
   void PageChanged(content::WebContents* contents);
 
  private:
   struct Choice {
     std::string camera, microphone, speaker;
-    std::string& Of(SelancarDevice kind);
+    std::string& Of(NuaDevice kind);
   };
 
   const Choice* ChoiceFor(content::WebContents* contents) const;
@@ -58,6 +58,6 @@ class Devices : public base::SystemMonitor::DevicesChangedObserver {
   base::WeakPtrFactory<Devices> weak_factory_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_DEVICES_H_
+#endif  // NUA_BRIDGE_DEVICES_H_

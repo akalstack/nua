@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_MEDIA_H_
-#define SELANCAR_BRIDGE_MEDIA_H_
+#ifndef NUA_BRIDGE_MEDIA_H_
+#define NUA_BRIDGE_MEDIA_H_
 
 #include <memory>
 #include <optional>
@@ -15,7 +15,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/timer/timer.h"
 #include "mojo/public/cpp/bindings/receiver.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 #include "services/media_session/public/mojom/media_session.mojom.h"
 #include "ui/gfx/geometry/rect_f.h"
 #include "url/gurl.h"
@@ -27,17 +27,17 @@ class MediaSession;
 class WebContents;
 }
 
-namespace selancar {
+namespace nua {
 
 // What plays in one page, from the page's own media session. Chrome's list for its toolbar
 // (global_media_controls) is not used: it begins with a request id that has to be matched to a tab,
 // knows one session of all windows, and mixes in casting. A session belongs to its page already.
 class PageMedia : public media_session::mojom::MediaSessionObserver {
  public:
-  PageMedia(SelancarPageID id, content::WebContents* contents, content::MediaSession* session);
+  PageMedia(NuaPageID id, content::WebContents* contents, content::MediaSession* session);
   ~PageMedia() override;
 
-  void Do(SelancarMediaAction action, double value);
+  void Do(NuaMediaAction action, double value);
   // Pictures of the video while somebody looks at them. The page still counts as hidden.
   void Watch(bool on);
   void TurnCaptions(bool on);
@@ -65,7 +65,7 @@ class PageMedia : public media_session::mojom::MediaSessionObserver {
   bool Has(media_session::mojom::MediaSessionAction action) const;
   bool IsCall() const;
 
-  const SelancarPageID id_;
+  const NuaPageID id_;
   raw_ptr<content::WebContents> contents_;
   raw_ptr<content::MediaSession> session_;
   media_session::mojom::MediaSessionInfoPtr info_;
@@ -92,6 +92,6 @@ class PageMedia : public media_session::mojom::MediaSessionObserver {
   base::WeakPtrFactory<PageMedia> weak_factory_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_MEDIA_H_
+#endif  // NUA_BRIDGE_MEDIA_H_

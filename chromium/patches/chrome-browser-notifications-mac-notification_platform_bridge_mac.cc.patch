@@ -7,8 +7,8 @@ index 49af479e94..0b89d05b11 100644
  }
  
 +// Chromium shows notifications that stay until they are closed with a second
-+// app, which has its own name and its own permission in macOS. In Selancar all
-+// of them come from Selancar, and macOS decides how long they stay.
++// app, which has its own name and its own permission in macOS. In Nua all
++// of them come from Nua, and macOS decides how long they stay.
 +class NoAlerts : public NotificationDispatcherMac {
 + public:
 +  void DisplayNotification(NotificationHandler::Type,

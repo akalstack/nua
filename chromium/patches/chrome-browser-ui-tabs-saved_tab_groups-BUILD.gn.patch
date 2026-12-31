@@ -6,7 +6,7 @@ index e6ab6f6bdf..2d12c0521f 100644
      "//components/tabs:public",
      "//components/user_education/common",
      "//content/public/browser",
-+    "//selancar:hooks",
++    "//nua:hooks",
      "//ui/base",
      "//ui/color:color_headers",
      "//ui/compositor",

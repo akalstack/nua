@@ -6,7 +6,7 @@ index 1abd7bc13e..0cfae79071 100644
      "//chrome/browser/ui/webui_browser",
      "//chrome/browser/ui/webui_browser:headers",
      "//chrome/browser/ui/window_feature_controller",
-+    "//selancar:hooks",
++    "//nua:hooks",
      "//ui/views",
    ]
  

@@ -14,7 +14,7 @@ index 99e6f506cf..7c5ae30ac6 100644
      return codec_context_.get();
    }
  
-+ // Selancar: gives a decoder for what FFmpeg is built without, that is AAC on
++ // Nua: gives a decoder for what FFmpeg is built without, that is AAC on
 +  // the Mac. It must do its work before each call returns.
 +  using PlatformDecoderFactory =
 +      base::RepeatingCallback<std::unique_ptr<AudioDecoder>()>;

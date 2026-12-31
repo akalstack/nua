@@ -7,7 +7,7 @@ index e178a079ab..7cc8cd9cdf 100644
        NOTREACHED();
  #endif
 +#if BUILDFLAG(IS_MAC)
-+    // Selancar: without a decoder FFmpeg does not know the form of the samples.
++    // Nua: without a decoder FFmpeg does not know the form of the samples.
 +    // The Mac's decoder gives floats.
 +    case AudioCodec::kAAC:
 +      sample_format = kSampleFormatPlanarF32;

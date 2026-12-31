@@ -1,9 +1,9 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/hooks.h"
+#include "nua/hooks.h"
 
-namespace selancar {
+namespace nua {
 
 Hooks& GetHooks() {
   // Constant data, so it is ready before any other code runs.
@@ -11,4 +11,4 @@ Hooks& GetHooks() {
   return hooks;
 }
 
-}  // namespace selancar
+}  // namespace nua

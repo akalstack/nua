@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/extension_buttons.h"
+#include "nua/bridge/extension_buttons.h"
 
 #include <utility>
 
@@ -20,27 +20,27 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/browser_window.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/image.h"
+#include "nua/bridge/browser_window.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/image.h"
 #include "extensions/browser/extension_action.h"
 #include "extensions/browser/extension_action_manager.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/manifest_handlers/icons_handler.h"
-#include "selancar/bridge/native.h"
-#include "selancar/bridge/side_panel.h"
-#include "selancar/bridge/site_access.h"
+#include "nua/bridge/native.h"
+#include "nua/bridge/side_panel.h"
+#include "nua/bridge/site_access.h"
 #include "ui/base/models/image_model.h"
 #include "ui/gfx/image/image_skia.h"
 #include "ui/gfx/image/image_skia_rep.h"
 
-namespace selancar {
+namespace nua {
 
 // The page inside a popup, from the press of the button until it closes.
 class ExtensionPopup : public extensions::ExtensionView {
  public:
-  ExtensionPopup(SelancarWindowID window,
+  ExtensionPopup(NuaWindowID window,
                  const std::string& id,
                  std::unique_ptr<extensions::ExtensionViewHost> host,
                  ShowPopupCallback callback,
@@ -61,7 +61,7 @@ class ExtensionPopup : public extensions::ExtensionView {
   }
 
   ~ExtensionPopup() override {
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     if (is_open_) {
       client.popup_closed(client.context, window_);
     }
@@ -79,7 +79,7 @@ class ExtensionPopup : public extensions::ExtensionView {
   void ResizeDueToAutoResize(content::WebContents*, const gfx::Size& size) override {
     size_ = size;
     if (is_open_) {
-      const SelancarClient& client = Engine::Get().client();
+      const NuaClient& client = Engine::Get().client();
       client.popup_resized(client.context, window_, size_.width(), size_.height());
     }
   }
@@ -96,7 +96,7 @@ class ExtensionPopup : public extensions::ExtensionView {
       return;
     }
     is_open_ = true;
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.popup_opened(client.context, window_, id_.c_str(), native::Hand(GetNativeView()),
                         size_.width(), size_.height());
     // The frame that loaded can be another one than the first, and sizes from before it is in a
@@ -121,7 +121,7 @@ class ExtensionPopup : public extensions::ExtensionView {
     base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE, std::move(closed_));
   }
 
-  const SelancarWindowID window_;
+  const NuaWindowID window_;
   const std::string id_;
   std::unique_ptr<extensions::ExtensionViewHost> host_;
   ShowPopupCallback callback_;
@@ -165,7 +165,7 @@ class ActionDelegate : public ExtensionActionDelegate {
 
 }  // namespace
 
-ExtensionButtons::ExtensionButtons(BrowserWindowInterface* browser, SelancarWindowID window)
+ExtensionButtons::ExtensionButtons(BrowserWindowInterface* browser, NuaWindowID window)
     : browser_(browser), window_(window) {
   model_ = std::make_unique<ExtensionsToolbarViewModel>(
       this, browser, ToolbarActionsModel::Get(browser->GetProfile()));
@@ -181,9 +181,9 @@ ExtensionButtons::~ExtensionButtons() {
   model_.reset();
 }
 
-void ExtensionButtons::Visit(SelancarExtensionVisitor visitor, void* context) {
+void ExtensionButtons::Visit(NuaExtensionVisitor visitor, void* context) {
   content::WebContents* contents = browser_->GetTabStripModel()->GetActiveWebContents();
-  SelancarWindow* window = Engine::Get().WindowFor(window_);
+  NuaWindow* window = Engine::Get().WindowFor(window_);
   if (!contents || !window) {
     return;
   }
@@ -209,12 +209,12 @@ void ExtensionButtons::Visit(SelancarExtensionVisitor visitor, void* context) {
     const SharedImage image(icon.isNull() || !has_icon ? SkBitmap() : icon.GetRepresentation(2.0f).GetBitmap());
     const std::string badge = button ? button->GetDisplayBadgeText(tab) : std::string();
     const auto [access, can_change] = known ? SiteAccess::Of(*known, contents) : SiteAccess::Now{};
-    const SelancarExtension extension = {
+    const NuaExtension extension = {
         .id = id.c_str(),
         .name = name.c_str(),
         .tooltip = tooltip.c_str(),
         .enabled = action->IsEnabled(contents),
-        .icon = image.get() ? *image.get() : SelancarImage{},
+        .icon = image.get() ? *image.get() : NuaImage{},
         .badge = badge.c_str(),
         .has_panel = panel && panel->Has(id),
         .access = access,
@@ -232,7 +232,7 @@ void ExtensionButtons::Press(const std::string& id) {
   }
 }
 
-void ExtensionButtons::SetAccess(const std::string& id, SelancarSiteAccess access) {
+void ExtensionButtons::SetAccess(const std::string& id, NuaSiteAccess access) {
   content::WebContents* contents = browser_->GetTabStripModel()->GetActiveWebContents();
   const extensions::Extension* extension =
       extensions::ExtensionRegistry::Get(browser_->GetProfile())->enabled_extensions().GetByID(id);
@@ -307,4 +307,4 @@ void ExtensionButtons::OnActiveWebContentsChanged(bool is_same_document, content
   Changed();
 }
 
-}  // namespace selancar
+}  // namespace nua

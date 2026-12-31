@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/permission_prompt.h"
+#include "nua/bridge/permission_prompt.h"
 
 #include <optional>
 #include <string>
@@ -20,13 +20,13 @@
 #include "components/permissions/permissions_client.h"
 #include "components/permissions/request_type.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
-#include "selancar/bridge/site_permissions.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
+#include "nua/bridge/site_permissions.h"
 #include "ui/gfx/geometry/rect.h"
 #include "url/gurl.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -51,11 +51,11 @@ class Prompt : public permissions::PermissionPrompt {
     // What nobody can ask for is refused, but never while Chromium still makes this object.
     if (names.empty() || !is_known) {
       Page::AnswerSoon(base::BindOnce(&Prompt::Answered, weak_factory_.GetWeakPtr()),
-                       is_known ? SELANCAR_ANSWER_YES : SELANCAR_ANSWER_NONE);
+                       is_known ? NUA_ANSWER_YES : NUA_ANSWER_NONE);
       return;
     }
     page_ = page.id();
-    question_ = page.Ask(SELANCAR_QUESTION_PERMISSION, delegate->GetRequestingOrigin(),
+    question_ = page.Ask(NUA_QUESTION_PERMISSION, delegate->GetRequestingOrigin(),
                          base::JoinString(names, ","),
                          base::BindOnce(&Prompt::Answered, weak_factory_.GetWeakPtr()));
   }
@@ -84,7 +84,7 @@ class Prompt : public permissions::PermissionPrompt {
 
  private:
   // Chromium remembers a yes and a no. Without either it asks again next time, and does not count how often.
-  void Answered(SelancarAnswer answer) {
+  void Answered(NuaAnswer answer) {
     std::vector<ContentSettingsType> types;
     for (const auto& request : delegate_->Requests()) {
       types.push_back(request->GetContentSettingsType());
@@ -96,7 +96,7 @@ class Prompt : public permissions::PermissionPrompt {
     const PromptOptions options = std::monostate();
     // Chromium deletes this object in the calls of the delegate.
     switch (answer) {
-      case SELANCAR_ANSWER_YES:
+      case NUA_ANSWER_YES:
         delegate_->Accept(options);
         if (is_silent) {
           // The person has not said yes to this one.
@@ -104,10 +104,10 @@ class Prompt : public permissions::PermissionPrompt {
               site, GURL(), ContentSettingsType::AUTOMATIC_DOWNLOADS, CONTENT_SETTING_DEFAULT);
         }
         break;
-      case SELANCAR_ANSWER_NO:
+      case NUA_ANSWER_NO:
         delegate_->Deny(options);
         break;
-      case SELANCAR_ANSWER_NONE:
+      case NUA_ANSWER_NONE:
         delegate_->Dismiss(options);
         for (ContentSettingsType type : types) {
           client->GetPermissionDecisionAutoBlocker(profile)->RemoveEmbargoAndResetCounts(site, type);
@@ -117,7 +117,7 @@ class Prompt : public permissions::PermissionPrompt {
   }
 
   bool is_silent_ = false;
-  SelancarPageID page_ = 0;
+  NuaPageID page_ = 0;
   uint64_t question_ = 0;
   const raw_ptr<Delegate> delegate_;
   base::WeakPtrFactory<Prompt> weak_factory_{this};
@@ -132,4 +132,4 @@ std::unique_ptr<permissions::PermissionPrompt> CreatePermissionPrompt(
   return page ? std::make_unique<Prompt>(*page, delegate) : nullptr;
 }
 
-}  // namespace selancar
+}  // namespace nua

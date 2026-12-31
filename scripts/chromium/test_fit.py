@@ -27,7 +27,7 @@ class Fit(unittest.TestCase):
         shutil.copytree(HERE, self.repo / "scripts/chromium")
         self.write(self.repo / "chromium/VERSION", "1.2.3.4\n")
         self.write(self.repo / "chromium/args/common.gn", "is_debug = false\n")
-        self.write(self.repo / "chromium/selancar/hooks.h", "// ours\n")
+        self.write(self.repo / "chromium/nua/hooks.h", "// ours\n")
         self.write(self.repo / "chromium/patches/chrome-tabs.cc.patch", PATCH.format("ours"))
         self.write(self.source / "chrome/VERSION", "MAJOR=1\nMINOR=2\nBUILD=3\nPATCH=4\n")
         self.write(self.source / "chrome/tabs.cc", "one\ntwo\nthree\n")
@@ -57,7 +57,7 @@ class Fit(unittest.TestCase):
         environment = {
             "PATH": os.environ["PATH"], "HOME": str(self.root), "CHROMIUM_ROOT": str(self.root), "METAL_TOOLS": str(self.root / "metal"),
             "SISO": str(self.root / "depot_tools/siso"), "MIN_FREE_WORK": "0", "MIN_FREE_SYSTEM": "0", "CONTINUE_ABOVE": "0",
-            "PAUSE_BELOW": "0", **({"SELANCAR_BUILDS_ENGINE": "1"} if person else {})}
+            "PAUSE_BELOW": "0", **({"NUA_BUILDS_ENGINE": "1"} if person else {})}
         done = subprocess.run(
             ["/bin/bash", str(self.repo / "scripts/chromium" / name), *arguments], env=environment, capture_output=True, text=True,
             stdin=subprocess.DEVNULL)
@@ -99,14 +99,14 @@ class Fit(unittest.TestCase):
 
     def test_a_small_change_is_built_at_once_and_touches_only_what_differs(self):
         self.built()
-        before = (self.source / "selancar/hooks.h").stat().st_mtime_ns
+        before = (self.source / "nua/hooks.h").stat().st_mtime_ns
         self.change()
         code, said = self.fit()
         self.assertEqual((code, self.did()), (0, ["build"]), said)
         self.assertEqual(said.count("\n"), 1)
         self.assertIn("Building 3 parts", said)
         self.assertEqual((self.source / "chrome/tabs.cc").read_text(), "one\nnewer\nthree\n")
-        self.assertEqual((self.source / "selancar/hooks.h").stat().st_mtime_ns, before)
+        self.assertEqual((self.source / "nua/hooks.h").stat().st_mtime_ns, before)
         self.assertEqual(self.fit(), (0, ""))
 
     def test_a_patch_that_is_gone_gives_the_file_its_first_state_back(self):

@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/sheets.h"
+#include "nua/bridge/sheets.h"
 
 #include <map>
 #include <optional>
@@ -28,11 +28,11 @@
 #include "content/public/browser/web_contents.h"
 #include "device/fido/fido_authenticator.h"
 #include "device/fido/public/fido_transport_protocol.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
 #include "ui/display/types/display_constants.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 using Model = AuthenticatorRequestDialogModel;
@@ -209,7 +209,7 @@ class PasskeySheet : public Sheet,
   }
 
   // Each of these can lead to another step, or end all of it with this object.
-  void Do(SelancarSheetAction action, int index, const std::u16string& text) override {
+  void Do(NuaSheetAction action, int index, const std::u16string& text) override {
     if (!view_ || !model_ || model_->ui_disabled_) {
       return;
     }
@@ -220,7 +220,7 @@ class PasskeySheet : public Sheet,
       return Cancel();
     }
     switch (action) {
-      case SELANCAR_SHEET_CHOOSE:
+      case NUA_SHEET_CHOOSE:
         if (index < 0) {
           return;
         }
@@ -238,7 +238,7 @@ class PasskeySheet : public Sheet,
           }
         }
         return;
-      case SELANCAR_SHEET_ACCEPT:
+      case NUA_SHEET_ACCEPT:
         if (AuthenticatorClientPinEntrySheetModel* pin = Pin()) {
           pin->SetPinCode(text);
           // The interface has compared what was typed twice.
@@ -248,12 +248,12 @@ class PasskeySheet : public Sheet,
           sheet->OnAccept();
         }
         return;
-      case SELANCAR_SHEET_OTHER:
+      case NUA_SHEET_OTHER:
         if (sheet->IsOtherMechanismButtonVisible()) {
           model_->StartOver();
         }
         return;
-      case SELANCAR_SHEET_CANCEL:
+      case NUA_SHEET_CANCEL:
         sheet->OnCancel();
         return;
     }
@@ -338,20 +338,20 @@ class DeviceSheet : public Sheet, public permissions::ChooserController::View {
     delete this;
   }
 
-  void Do(SelancarSheetAction action, int index, const std::u16string& text) override {
+  void Do(NuaSheetAction action, int index, const std::u16string& text) override {
     switch (action) {
-      case SELANCAR_SHEET_CHOOSE:
+      case NUA_SHEET_CHOOSE:
         // One at a time, also where a site may take several.
         if (index < 0 || index >= static_cast<int>(controller_->NumOptions())) {
           return;
         }
         controller_->Select({static_cast<size_t>(index)});
         break;
-      case SELANCAR_SHEET_OTHER:
+      case NUA_SHEET_OTHER:
         return controller_->RefreshOptions();
-      case SELANCAR_SHEET_ACCEPT:
+      case NUA_SHEET_ACCEPT:
         return controller_->OpenPermissionPreferences();
-      case SELANCAR_SHEET_CANCEL:
+      case NUA_SHEET_CANCEL:
         controller_->Cancel();
         break;
     }
@@ -378,12 +378,12 @@ Sheet::Sheet(content::WebContents* contents) : id_(NextID()), page_(Engine::Get(
 
 Sheet::~Sheet() {
   Sheets().erase(id_);
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.sheet_closed(client.context, id_);
 }
 
 // static
-void Sheet::Act(uint64_t id, SelancarSheetAction action, int index, const char* text) {
+void Sheet::Act(uint64_t id, NuaSheetAction action, int index, const char* text) {
   const auto found = Sheets().find(id);
   if (found != Sheets().end()) {
     found->second->Do(action, index, base::UTF8ToUTF16(text));
@@ -391,7 +391,7 @@ void Sheet::Act(uint64_t id, SelancarSheetAction action, int index, const char* 
 }
 
 // static
-void Sheet::EndAll(SelancarPageID page) {
+void Sheet::EndAll(NuaPageID page) {
   std::vector<uint64_t> open;
   for (const auto& [id, sheet] : Sheets()) {
     if (sheet->page_ == page) {
@@ -407,7 +407,7 @@ void Sheet::EndAll(SelancarPageID page) {
 }
 
 void Sheet::Send(base::DictValue sheet) {
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.sheet_shown(client.context, page_, id_, base::WriteJson(sheet).value_or("{}").c_str());
 }
 
@@ -431,4 +431,4 @@ base::OnceClosure ShowDeviceSheet(content::RenderFrameHost* owner,
   return base::BindOnce(&DeviceSheet::End, sheet->GetWeakPtr());
 }
 
-}  // namespace selancar
+}  // namespace nua

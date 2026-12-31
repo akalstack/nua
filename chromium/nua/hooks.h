@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_HOOKS_H_
-#define SELANCAR_HOOKS_H_
+#ifndef NUA_HOOKS_H_
+#define NUA_HOOKS_H_
 
 #include <memory>
 #include <optional>
@@ -88,9 +88,9 @@ class PasswordManagerClient;
 class PasswordManagerDriver;
 }  // namespace password_manager
 
-// The only thing Chromium's own files know about Selancar. When nobody sets these, the build
+// The only thing Chromium's own files know about Nua. When nobody sets these, the build
 // behaves like plain Chromium. This target depends on nothing, so that any layer may use it.
-namespace selancar {
+namespace nua {
 
 // Who fills in and saves the passwords of a page. There is always only one.
 enum class PasswordPlace { kNone, kOwn, kOther };
@@ -214,6 +214,6 @@ struct Hooks {
 
 Hooks& GetHooks();
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_HOOKS_H_
+#endif  // NUA_HOOKS_H_

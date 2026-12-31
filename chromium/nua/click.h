@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_CLICK_H_
-#define SELANCAR_CLICK_H_
+#ifndef NUA_CLICK_H_
+#define NUA_CLICK_H_
 
 namespace blink {
 class Element;
@@ -12,7 +12,7 @@ class LocalFrame;
 
 // One click does one thing. Belongs to the process of a page: only there is it known what the person clicked. What
 // comes of it, and whether anything is held back at all, is decided in the browser.
-namespace selancar {
+namespace nua {
 
 // The person pressed the mouse on `element`, or a key when it is null. Comes before any script of the page.
 void NotePress(blink::LocalFrame& frame, const blink::Element* element);
@@ -26,6 +26,6 @@ bool IsOnTopOfClick(blink::LocalFrame& from, const blink::KURL& url, bool is_lin
 void NoteNext(blink::LocalFrame& from, const blink::KURL& url, bool is_link);
 bool IsNextOnTop();
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_CLICK_H_
+#endif  // NUA_CLICK_H_

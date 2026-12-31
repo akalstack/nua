@@ -14,7 +14,7 @@ index ca52815ca2..73561daec0 100644
 -  if (base::PathService::Get(chrome::DIR_USER_DATA, &metrics_dir)) {
 -    PersistentHistogramsCleanup(metrics_dir);
 -  }
-+  // Selancar keeps no persistent histograms, see below. So it makes no file for
++  // Nua keeps no persistent histograms, see below. So it makes no file for
 +  // those of the next start here either.
  
    // Chrome disallows cookies by default. All code paths that want to use
@@ -24,7 +24,7 @@ index ca52815ca2..73561daec0 100644
        InstantiatePersistentHistograms(
            metrics_dir,
 -          /*persistent_histograms_enabled=*/true,
-+          // A file of 4 MB at each start, with numbers for Google that Selancar
++          // A file of 4 MB at each start, with numbers for Google that Nua
 +          // never sends.
 +          /*persistent_histograms_enabled=*/false,
            /*storage=*/kPersistentHistogramStorageMappedFile);

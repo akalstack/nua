@@ -6,7 +6,7 @@ index 24b6bb0671..34cc16aa0f 100644
      "//media/midi",
      "//media/webrtc",
      "//pdf:features",
-+    "//selancar:hooks",
++    "//nua:hooks",
      "//services/device/public/cpp:device_features",
      "//services/device/public/cpp/geolocation",
      "//services/device/public/cpp/geolocation:buildflags",

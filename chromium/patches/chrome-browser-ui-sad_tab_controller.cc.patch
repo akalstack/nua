@@ -8,7 +8,7 @@ index 7a1dfbc6e4..99b1cf74d8 100644
    BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
 -  CHECK(browser_view, base::NotFatalUntil::M162);
 +  if (!browser_view) {
-+    // Selancar's window shows its own message.
++    // Nua's window shows its own message.
 +    return nullptr;
 +  }
  

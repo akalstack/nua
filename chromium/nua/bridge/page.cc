@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/page.h"
+#include "nua/bridge/page.h"
 
 #include <map>
 #include <optional>
@@ -49,13 +49,13 @@
 #include "net/http/http_response_headers.h"
 #include "net/http/http_status_code.h"
 #include "net/http/http_util.h"
-#include "selancar/bridge/devices.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/image.h"
-#include "selancar/bridge/native.h"
-#include "selancar/bridge/one_click.h"
-#include "selancar/bridge/sheets.h"
-#include "selancar/bridge/warnings.h"
+#include "nua/bridge/devices.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/image.h"
+#include "nua/bridge/native.h"
+#include "nua/bridge/one_click.h"
+#include "nua/bridge/sheets.h"
+#include "nua/bridge/warnings.h"
 #include "third_party/blink/public/mojom/loader/resource_load_info.mojom.h"
 #include "third_party/blink/public/mojom/frame/user_activation_notification_type.mojom.h"
 #include "third_party/skia/include/core/SkBitmap.h"
@@ -71,7 +71,7 @@
 #include "ui/gfx/image/image_skia_rep.h"
 #include "url/gurl.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -93,7 +93,7 @@ Questions& OpenQuestions() {
 
 }  // namespace
 
-Page::Page(SelancarPageID id, content::WebContents* contents)
+Page::Page(NuaPageID id, content::WebContents* contents)
     : content::WebContentsObserver(WatchWarnings(contents)), id_(id), finder_(contents) {
   if (auto* driver = favicon::ContentFaviconDriver::FromWebContents(contents)) {
     icons_.Observe(driver);
@@ -147,11 +147,11 @@ void Page::Show(const std::string& html, const GURL& url) {
 }
 
 bool Page::HasWarning() {
-  return WarningOf(contents()).kind != SELANCAR_WARNING_NONE;
+  return WarningOf(contents()).kind != NUA_WARNING_NONE;
 }
 
 void Page::OpenAnyway() {
-  selancar::OpenAnyway(contents());
+  nua::OpenAnyway(contents());
 }
 
 void Page::GoBack() {
@@ -174,7 +174,7 @@ void Page::Stop() {
   contents()->Stop();
 }
 
-void Page::Sleep(SelancarTextDone done, void* context) {
+void Page::Sleep(NuaTextDone done, void* context) {
   using performance_manager::PageNode;
   namespace tuning = performance_manager::user_tuning;
   base::WeakPtr<PageNode> node =
@@ -210,7 +210,7 @@ std::string Page::Frames() {
   return base::WriteJson(all).value_or("[]");
 }
 
-void Page::Run(const char* script, SelancarTextDone done, void* context, int number) {
+void Page::Run(const char* script, NuaTextDone done, void* context, int number) {
   content::RenderFrameHost* page = contents()->GetPrimaryMainFrame();
   content::RenderFrameHost* frame = number ? nullptr : page;
   if (number) {
@@ -237,14 +237,14 @@ void Page::Run(const char* script, SelancarTextDone done, void* context, int num
   // The reader finds it under the same name with every engine.
   std::string source = script;
   if (!troubles_.empty()) {
-    source = base::StrCat({"globalThis.selancarTrouble = ", base::WriteJson(troubles_).value_or("[]"), ";\n", source});
+    source = base::StrCat({"globalThis.nuaTrouble = ", base::WriteJson(troubles_).value_or("[]"), ";\n", source});
   }
   // Without an answer the document went away, for example because the script pressed a link.
   frame->ExecuteJavaScriptInIsolatedWorld(
       base::UTF8ToUTF16(source),
       mojo::WrapCallbackWithDefaultInvokeIfNotRun(
           base::BindOnce(
-              [](SelancarTextDone done, void* context, base::Value result) {
+              [](NuaTextDone done, void* context, base::Value result) {
                 const std::string* text = result.GetIfString();
                 done(context, text, text ? text->c_str() : "The page went on to another one.");
               },
@@ -253,32 +253,32 @@ void Page::Run(const char* script, SelancarTextDone done, void* context, int num
       ISOLATED_WORLD_ID_CHROME_INTERNAL);
 }
 
-uint64_t Page::Ask(SelancarQuestion question, const GURL& url, const std::string& text, Answered next) {
+uint64_t Page::Ask(NuaQuestion question, const GURL& url, const std::string& text, Answered next) {
   Questions& questions = OpenQuestions();
   const uint64_t id = ++questions.last_id;
   questions.open[id] = std::move(next);
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.page_asks(client.context, id_, id, question, url.spec().c_str(), text.c_str());
   return id;
 }
 
 // static
-void Page::EndQuestion(SelancarPageID page, uint64_t id) {
+void Page::EndQuestion(NuaPageID page, uint64_t id) {
   if (OpenQuestions().open.erase(id)) {
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.page_question_ended(client.context, page, id);
   }
 }
 
 // static
-void Page::Answer(uint64_t id, SelancarAnswer answer) {
+void Page::Answer(uint64_t id, NuaAnswer answer) {
   if (auto found = OpenQuestions().open.extract(id)) {
     AnswerSoon(std::move(found.mapped()), answer);
   }
 }
 
 // static
-void Page::AnswerSoon(Answered next, SelancarAnswer answer) {
+void Page::AnswerSoon(Answered next, NuaAnswer answer) {
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
       FROM_HERE, base::BindOnce(std::move(next), answer));
 }
@@ -357,7 +357,7 @@ void Page::Activity(bool* is_playing, bool* is_capturing, bool* is_edited) {
   *is_edited = node && node->HadUserEdits();
 }
 
-void Page::Snapshot(SelancarImageDone done, void* context) {
+void Page::Snapshot(NuaImageDone done, void* context) {
   content::RenderWidgetHostView* view = contents()->GetRenderWidgetHostView();
   if (!view) {
     done(context, nullptr);
@@ -365,7 +365,7 @@ void Page::Snapshot(SelancarImageDone done, void* context) {
   }
   view->CopyFromSurface(gfx::Rect(), gfx::Size(), base::Milliseconds(250),
                         base::BindPostTaskToCurrentDefault(base::BindOnce(
-                            [](base::WeakPtr<Page> page, SelancarImageDone done, void* context,
+                            [](base::WeakPtr<Page> page, NuaImageDone done, void* context,
                                const content::CopyFromSurfaceResult& result) {
                               if (!result.has_value() || !page) {
                                 done(context, nullptr);
@@ -407,7 +407,7 @@ SkBitmap Page::WithoutExtensions(const SkBitmap& picture) {
   return covered;
 }
 
-void Page::DidRender(SelancarDone done, void* context) {
+void Page::DidRender(NuaDone done, void* context) {
   auto answer = base::MakeRefCounted<Once>(
       base::BindOnce(done, base::Unretained(context)));
   // A page in a covered window does not draw, and one that closes never will. Nobody waits for them.
@@ -464,7 +464,7 @@ void Page::SendIfChanged() {
       PreDiscardResourceUsage::FromWebContents(contents());
   const std::optional<SkColor> ground = contents()->GetBackgroundColor();
   const auto indicator = MediaCaptureDevicesDispatcher::GetInstance()->GetMediaStreamCaptureIndicator();
-  const SelancarPageState state = {
+  const NuaPageState state = {
       .url = url.c_str(),
       .document_url = document.c_str(),
       .previous_url = previous.c_str(),
@@ -499,16 +499,16 @@ void Page::SendIfChanged() {
       .needs_protection = needs_protection_,
       .held = OneClick::Count(contents()),
   };
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.page_changed(client.context, id_, &state);
 }
 
 void Page::DidStartNavigation(content::NavigationHandle* navigation) {
   if (navigation->IsInPrimaryMainFrame() && !navigation->IsSameDocument()) {
-    if (failure_ != SELANCAR_FAILURE_NONE) {
+    if (failure_ != NUA_FAILURE_NONE) {
       before_ = {failure_, failure_reason_, warning_};
     }
-    failure_ = SELANCAR_FAILURE_NONE;
+    failure_ = NUA_FAILURE_NONE;
     failure_reason_.clear();
     warning_ = {};
   }
@@ -568,16 +568,16 @@ void Page::DidFinishNavigation(content::NavigationHandle* navigation) {
   }
   if (navigation->IsInPrimaryMainFrame() && navigation->HasCommitted() &&
       navigation->IsErrorPage()) {
-    failure_ = SELANCAR_FAILURE_LOAD;
+    failure_ = NUA_FAILURE_LOAD;
     failure_reason_ = net::ErrorToShortString(navigation->GetNetErrorCode());
     warning_ = WarningOf(contents());
-    if (warning_.kind != SELANCAR_WARNING_NONE) {
-      failure_ = SELANCAR_FAILURE_WARNING;
+    if (warning_.kind != NUA_WARNING_NONE) {
+      failure_ = NUA_FAILURE_WARNING;
     }
   }
   if (navigation->IsInPrimaryMainFrame() && !navigation->IsSameDocument()) {
     // Stopped, or a download. The error page is still there.
-    if (!navigation->HasCommitted() && before_ && failure_ == SELANCAR_FAILURE_NONE) {
+    if (!navigation->HasCommitted() && before_ && failure_ == NUA_FAILURE_NONE) {
       failure_ = before_->failure;
       failure_reason_ = before_->reason;
       warning_ = before_->warning;
@@ -626,7 +626,7 @@ void Page::NavigationEntriesDeleted() {
 
 void Page::PrimaryMainFrameRenderProcessGone(base::TerminationStatus status) {
   wait_.Reset();
-  failure_ = SELANCAR_FAILURE_CRASH;
+  failure_ = NUA_FAILURE_CRASH;
   failure_reason_.clear();
   warning_ = {};
   before_.reset();
@@ -655,8 +655,8 @@ void Page::OnFaviconUpdated(favicon::FaviconDriver* driver,
   }
   // The plain bitmap has only 16 pixels. The one for Retina screens has 32, and is smaller again without loss.
   const SkBitmap sharp = image.AsImageSkia().GetRepresentation(2).GetBitmap();
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.page_icon_changed(client.context, id_, icon_url.spec().c_str(), SharedImage(sharp).get());
 }
 
-}  // namespace selancar
+}  // namespace nua

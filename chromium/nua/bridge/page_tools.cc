@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/page_tools.h"
+#include "nua/bridge/page_tools.h"
 
 #include <algorithm>
 #include <map>
@@ -33,7 +33,7 @@
 #include "content/public/browser/web_contents.h"
 #include "third_party/blink/public/common/page/page_zoom.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -56,7 +56,7 @@ PageFinder::~PageFinder() {
   Answer(0, 0);
 }
 
-void PageFinder::Find(const char* text, bool forward, SelancarFindDone done, void* context) {
+void PageFinder::Find(const char* text, bool forward, NuaFindDone done, void* context) {
   // Whoever asked before gets an answer too.
   Answer(0, 0);
   const std::u16string wanted = base::UTF8ToUTF16(text);
@@ -83,7 +83,7 @@ void PageFinder::Stop() {
 }
 
 void PageFinder::Answer(int current, int count) {
-  if (SelancarFindDone done = std::exchange(done_, nullptr)) {
+  if (NuaFindDone done = std::exchange(done_, nullptr)) {
     void* context = context_;
     context_ = nullptr;
     done(context, current, count);
@@ -136,7 +136,7 @@ int64_t MemoryUse(content::WebContents* contents) {
   return node ? node->EstimatePrivateFootprintSize().InBytes() : 0;
 }
 
-void VisitState(content::WebContents* contents, SelancarDataVisitor visitor, void* context) {
+void VisitState(content::WebContents* contents, NuaDataVisitor visitor, void* context) {
   content::NavigationController& history = contents->GetController();
   const int shown = history.GetLastCommittedEntryIndex();
   if (shown < 0 || history.GetLastCommittedEntry()->IsInitialEntry()) {
@@ -202,4 +202,4 @@ content::WebContents* OpenState(BrowserWindowInterface* browser,
   return contents;
 }
 
-}  // namespace selancar
+}  // namespace nua

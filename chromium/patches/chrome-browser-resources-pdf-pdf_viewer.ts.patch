@@ -7,7 +7,7 @@ index 8a34131fc4..0f31903c9f 100644
   */
  // LINT.IfChange(PdfBackgroundColor)
 -const BACKGROUND_COLOR: number = 0xff282828;
-+// Selancar: as light or dark as every page.
++// Nua: as light or dark as every page.
 +const BACKGROUND_COLOR: number =
 +    window.matchMedia('(prefers-color-scheme: dark)').matches ? 0xff141415 :
 +                                                                0xffececee;

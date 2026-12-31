@@ -8,13 +8,13 @@ index 06ebbb6cb1..c5a9018191 100644
  
 +namespace {
 +
-+// Selancar: whether a script of the interface asks. It looks for private fields before a picture of the page is kept, so
++// Nua: whether a script of the interface asks. It looks for private fields before a picture of the page is kept, so
 +// it has to see what a page closed for its own scripts. The number is ISOLATED_WORLD_ID_CHROME_INTERNAL, which the
 +// bridge checks. No page and no extension can run anything there.
-+bool IsAskedBySelancar(v8::Isolate* isolate) {
-+  constexpr int kWorldOfSelancar = 4;
++bool IsAskedByNua(v8::Isolate* isolate) {
++  constexpr int kWorldOfNua = 4;
 +  return isolate && isolate->InContext() &&
-+         ScriptState::ForCurrentRealm(isolate)->World().GetWorldId() == kWorldOfSelancar;
++         ScriptState::ForCurrentRealm(isolate)->World().GetWorldId() == kWorldOfNua;
 +}
 +
 +}  // namespace
@@ -22,7 +22,7 @@ index 06ebbb6cb1..c5a9018191 100644
  ShadowRoot* Element::OpenShadowRoot() const {
    ShadowRoot* root = GetShadowRoot();
 +  if (root && root->GetMode() == ShadowRootMode::kClosed &&
-+      IsAskedBySelancar(GetDocument().GetAgent().isolate())) {
++      IsAskedByNua(GetDocument().GetAgent().isolate())) {
 +    return root;
 +  }
    return root && root->GetMode() == ShadowRootMode::kOpen ? root : nullptr;

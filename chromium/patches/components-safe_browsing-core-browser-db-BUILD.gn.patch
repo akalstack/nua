@@ -6,7 +6,7 @@ index c3bda091f6..7d374d97bc 100644
      "//base",
      "//components/safe_browsing/core/common",
      "//google_apis",
-+    "//selancar:hooks",
++    "//nua:hooks",
      "//net",
    ]
  }
@@ -14,7 +14,7 @@ index c3bda091f6..7d374d97bc 100644
    deps = [
      "//components/version_info",
      "//google_apis",
-+    "//selancar:hooks",
++    "//nua:hooks",
    ]
  }
  
@@ -22,7 +22,7 @@ index c3bda091f6..7d374d97bc 100644
      "//components/safe_browsing/core/common:features",
      "//components/safe_browsing/core/common:safe_browsing_prefs",
      "//google_apis",
-+    "//selancar:hooks",
++    "//nua:hooks",
      "//net",
      "//url",
    ]
@@ -30,7 +30,7 @@ index c3bda091f6..7d374d97bc 100644
      "//components/safe_browsing/core/common:safe_browsing_prefs",
      "//components/safe_browsing/core/common/proto:webui_proto",
      "//google_apis",
-+    "//selancar:hooks",
++    "//nua:hooks",
      "//net",
      "//services/network/public/cpp",
      "//url",

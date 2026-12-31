@@ -46,7 +46,7 @@ index d7ca1c3111..e554deb942 100644
 +  return *service;
 +}
 +
-+// Selancar: decodes in the media service, which alone may use the Mac's AAC,
++// Nua: decodes in the media service, which alone may use the Mac's AAC,
 +// and lets the caller wait. Web Audio calls this on a thread of its own.
 +class WaitingPlatformDecoder final : public media::AudioDecoder {
 + public:
@@ -169,7 +169,7 @@ index d7ca1c3111..e554deb942 100644
      return nullptr;
    }
  
-+  // Selancar: read first, because only the decoder knows the real sample rate.
++  // Nua: read first, because only the decoder knows the real sample rate.
 +  std::vector<std::unique_ptr<AudioBus>> decoded_audio_packets;
 +  const size_t number_of_frames = reader->Read(&decoded_audio_packets);
    const size_t number_of_channels = reader->channels();

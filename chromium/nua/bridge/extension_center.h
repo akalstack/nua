@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_EXTENSION_CENTER_H_
-#define SELANCAR_BRIDGE_EXTENSION_CENTER_H_
+#ifndef NUA_BRIDGE_EXTENSION_CENTER_H_
+#define NUA_BRIDGE_EXTENSION_CENTER_H_
 
 #include <memory>
 #include <string>
@@ -13,7 +13,7 @@
 #include "chrome/browser/ui/extensions/extension_enable_flow_delegate.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/browser/extension_registry_observer.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 
 class ExtensionEnableFlow;
 class Profile;
@@ -26,14 +26,14 @@ namespace extensions {
 class InstallPromptData;
 }
 
-namespace selancar {
+namespace nua {
 
 // The extensions of one profile, and the questions about them. Chromium's own page for them stays
 // out of sight: the interface has a screen and a card of its own.
 class ExtensionCenter : public extensions::ExtensionRegistryObserver,
                         public ExtensionEnableFlowDelegate {
  public:
-  ExtensionCenter(SelancarProfileID id, Profile* profile);
+  ExtensionCenter(NuaProfileID id, Profile* profile);
   ~ExtensionCenter() override;
 
   // For `Hooks::ask_about_extension`. `done` gets false when nobody can answer, or AI is in the page.
@@ -44,9 +44,9 @@ class ExtensionCenter : public extensions::ExtensionRegistryObserver,
   static void Failed(Profile* profile, const std::u16string& message);
   static void Answer(uint64_t question, bool yes);
   // The page is gone.
-  static void Forget(SelancarPageID page);
+  static void Forget(NuaPageID page);
 
-  // See `extensions_list` in selancar_bridge.h.
+  // See `extensions_list` in nua_bridge.h.
   std::string List() const;
   void SetEnabled(const std::string& id, bool enabled);
   void SetPrivate(const std::string& id, bool allowed);
@@ -76,7 +76,7 @@ class ExtensionCenter : public extensions::ExtensionRegistryObserver,
   // Null when it is none that the person installed.
   const extensions::Extension* Find(const std::string& id) const;
 
-  const SelancarProfileID id_;
+  const NuaProfileID id_;
   const raw_ptr<Profile> profile_;
   // Turning one on again asks first when it wants to do more than before.
   std::unique_ptr<ExtensionEnableFlow> enable_flow_;
@@ -84,6 +84,6 @@ class ExtensionCenter : public extensions::ExtensionRegistryObserver,
       observation_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_EXTENSION_CENTER_H_
+#endif  // NUA_BRIDGE_EXTENSION_CENTER_H_

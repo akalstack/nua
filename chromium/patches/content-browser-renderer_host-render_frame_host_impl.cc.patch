@@ -6,7 +6,7 @@ index 4c578ba1a6..8905bb9d17 100644
  #include "net/storage_access_api/status.h"
  #include "services/metrics/public/cpp/ukm_builders.h"
  #include "services/metrics/public/cpp/ukm_source_id.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "services/network/public/cpp/connection_allowlist.h"
  #include "services/network/public/cpp/constants.h"
  #include "services/network/public/cpp/cors/origin_access_list.h"
@@ -14,8 +14,8 @@ index 4c578ba1a6..8905bb9d17 100644
      return;
    }
  
-+  // Selancar: AI's choice is made without a list in front of the person.
-+  if (const auto choose = selancar::GetHooks().choose_in_list) {
++  // Nua: AI's choice is made without a list in front of the person.
++  if (const auto choose = nua::GetHooks().choose_in_list) {
 +    std::vector<std::u16string> entries;
 +    for (const auto& item : menu_items) {
 +      entries.push_back(base::UTF8ToUTF16(item->label.value_or("")));
@@ -38,9 +38,9 @@ index 4c578ba1a6..8905bb9d17 100644
      return;
    }
  
-+  // Selancar: it came on top of what the person clicked. The click still counts
++  // Nua: it came on top of what the person clicked. The click still counts
 +  // for that.
-+  if (const auto holds = selancar::GetHooks().holds_window;
++  if (const auto holds = nua::GetHooks().holds_window;
 +      holds && holds(this, params->target_url,
 +                     params->started_by_ad && !params->is_form_submission)) {
 +    std::move(callback).Run(mojom::CreateNewWindowStatus::kBlocked, nullptr);

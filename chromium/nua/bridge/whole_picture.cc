@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/whole_picture.h"
+#include "nua/bridge/whole_picture.h"
 
 #include <algorithm>
 #include <optional>
@@ -23,7 +23,7 @@
 #include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -34,7 +34,7 @@ constexpr double kMostPixels = 16000;
 // Asks Chromium's own tools once and goes away.
 class WholePicture : public content::DevToolsAgentHostClient {
  public:
-  WholePicture(content::WebContents* contents, bool is_paper, SelancarTextDone done, void* context)
+  WholePicture(content::WebContents* contents, bool is_paper, NuaTextDone done, void* context)
       : is_paper_(is_paper), host_(content::DevToolsAgentHost::GetOrCreateFor(contents)), done_(done), context_(context) {
     if (content::RenderWidgetHostView* view = contents->GetRenderWidgetHostView()) {
       scale_ = std::max(1.0f, view->GetDeviceScaleFactor());
@@ -128,7 +128,7 @@ class WholePicture : public content::DevToolsAgentHostClient {
 
   const bool is_paper_;
   const scoped_refptr<content::DevToolsAgentHost> host_;
-  SelancarTextDone done_;
+  NuaTextDone done_;
   raw_ptr<void> context_;
   double scale_ = 1;
   bool is_attached_ = false;
@@ -137,13 +137,13 @@ class WholePicture : public content::DevToolsAgentHostClient {
 
 }  // namespace
 
-void TakeWholePicture(content::WebContents* contents, SelancarTextDone done, void* context) {
+void TakeWholePicture(content::WebContents* contents, NuaTextDone done, void* context) {
   // It deletes itself.
   (new WholePicture(contents, false, done, context))->Start();
 }
 
-void MakePDF(content::WebContents* contents, SelancarTextDone done, void* context) {
+void MakePDF(content::WebContents* contents, NuaTextDone done, void* context) {
   (new WholePicture(contents, true, done, context))->Start();
 }
 
-}  // namespace selancar
+}  // namespace nua

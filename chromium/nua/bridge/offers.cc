@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/offers.h"
+#include "nua/bridge/offers.h"
 
 #include <optional>
 #include <string>
@@ -14,7 +14,7 @@
 #include "base/values.h"
 #include "content/public/browser/web_contents.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 // More than any honest page needs. What is above is never read.
@@ -35,7 +35,7 @@ Offers::~Offers() {
   Answer(use_, false, "Nobody works in the page any more.");
 }
 
-void Offers::List(SelancarTextDone done, void* context) {
+void Offers::List(NuaTextDone done, void* context) {
   if (!is_attached_ || list_ || use_) {
     done(context, false, is_attached_ ? "An action of the page is still running." : "The page is closed.");
     return;
@@ -47,7 +47,7 @@ void Offers::List(SelancarTextDone done, void* context) {
   list_id_ = Send("WebMCP.enable", {});
 }
 
-void Offers::Use(const std::string& id, const std::string& input, SelancarTextDone done, void* context) {
+void Offers::Use(const std::string& id, const std::string& input, NuaTextDone done, void* context) {
   std::optional<base::DictValue> given = base::JSONReader::ReadDict(input, base::JSON_PARSE_RFC);
   if (!is_attached_ || list_ || use_ || !given) {
     done(context, false, given ? "An action of the page is still running." : "The values are not JSON.");
@@ -158,4 +158,4 @@ void Offers::AgentHostClosed(content::DevToolsAgentHost*) {
   Answer(use_, false, "The page is closed.");
 }
 
-}  // namespace selancar
+}  // namespace nua

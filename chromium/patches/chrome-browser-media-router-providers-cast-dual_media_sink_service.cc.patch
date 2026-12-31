@@ -6,7 +6,7 @@ index fea57ab793..36d5202f06 100644
  
  void DualMediaSinkService::StartDiscovery() {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-+  // Selancar: without DIAL.
++  // Nua: without DIAL.
    StartMdnsDiscovery();
 -  StartDialDiscovery();
 +}

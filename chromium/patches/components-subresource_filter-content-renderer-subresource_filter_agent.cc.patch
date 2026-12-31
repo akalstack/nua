@@ -10,7 +10,7 @@ index fd8479fe6c..e9e8dba37d 100644
 +  if (!ShouldInheritActivation(url)) {
 +    return url::Origin::Create(url);
 +  }
-+  // Selancar: "about:blank" and "about:srcdoc" have no origin in their address,
++  // Nua: "about:blank" and "about:srcdoc" have no origin in their address,
 +  // and what the site around them sends itself would count as third-party.
 +  const url::Origin origin = render_frame()->GetWebFrame()->GetSecurityOrigin();
 +  return origin.opaque() ? url::Origin::Create(

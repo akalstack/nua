@@ -6,7 +6,7 @@ index 5418283ea7..0e7b8d7b3c 100644
  #include "content/public/browser/render_frame_host.h"
  #include "content/public/browser/web_contents.h"
  #include "content/public/browser/web_contents_observer.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "services/network/public/cpp/shared_url_loader_factory.h"
  #include "url/gurl.h"
  
@@ -14,8 +14,8 @@ index 5418283ea7..0e7b8d7b3c 100644
      bridge->RequestShowContent(ui_info, std::move(save_card_delegate));
    }
  #else   // !BUILDFLAG(IS_ANDROID)
-+  // Selancar: its own question, and never one about the code on the back.
-+  if (const auto ask = selancar::GetHooks().ask_to_save_card) {
++  // Nua: its own question, and never one about the code on the back.
++  if (const auto ask = nua::GetHooks().ask_to_save_card) {
 +    if (!options.show_prompt ||
 +        options.card_save_type == CardSaveType::kCvcSaveOnly) {
 +      std::move(callback).Run(SaveCardOfferUserDecision::kIgnored);

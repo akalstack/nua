@@ -7,7 +7,7 @@ index 686da41336..19846c2a25 100644
    if (allow_user_level_hosts) {
      result = FindManifestInDir(chrome::DIR_USER_NATIVE_MESSAGING, host_name);
 +#if BUILDFLAG(IS_MAC)
-+    // Selancar: apps write this file only for the browsers they know. Finding
++    // Nua: apps write this file only for the browsers they know. Finding
 +    // it starts nothing yet: its allowed_origins still has to name the
 +    // extension.
 +    base::FilePath support;

@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/extension_center.h"
+#include "nua/bridge/extension_center.h"
 
 #include <map>
 #include <utility>
@@ -34,18 +34,18 @@
 #include "extensions/common/manifest_handlers/options_page_info.h"
 #include "extensions/common/mojom/api_permission_id.mojom.h"
 #include "extensions/common/permissions/permissions_data.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/image.h"
-#include "selancar/bridge/page.h"
-#include "selancar/bridge/site_access.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/image.h"
+#include "nua/bridge/page.h"
+#include "nua/bridge/site_access.h"
 #include "ui/gfx/image/image.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
 struct Question {
-  SelancarPageID page = 0;
+  NuaPageID page = 0;
   base::OnceCallback<void(bool)> done;
 };
 
@@ -59,19 +59,19 @@ Waiting& GetWaiting() {
   return *waiting;
 }
 
-const SelancarClient& Client() {
+const NuaClient& Client() {
   return Engine::Get().client();
 }
 
-SelancarExtensionQuestion KindOf(extensions::InstallPromptData::PromptType type) {
+NuaExtensionQuestion KindOf(extensions::InstallPromptData::PromptType type) {
   using extensions::InstallPromptData;
   switch (type) {
     case InstallPromptData::RE_ENABLE_PROMPT:
-      return SELANCAR_EXTENSION_ENABLE;
+      return NUA_EXTENSION_ENABLE;
     case InstallPromptData::PERMISSIONS_PROMPT:
-      return SELANCAR_EXTENSION_ALLOW_MORE;
+      return NUA_EXTENSION_ALLOW_MORE;
     default:
-      return SELANCAR_EXTENSION_INSTALL;
+      return NUA_EXTENSION_INSTALL;
   }
 }
 
@@ -98,7 +98,7 @@ base::DictValue Shortcut(const ui::Command& command, const std::u16string& title
 
 }  // namespace
 
-ExtensionCenter::ExtensionCenter(SelancarProfileID id, Profile* profile)
+ExtensionCenter::ExtensionCenter(NuaProfileID id, Profile* profile)
     : id_(id), profile_(profile) {
   observation_.Observe(extensions::ExtensionRegistry::Get(profile_));
 }
@@ -111,7 +111,7 @@ void ExtensionCenter::Ask(content::WebContents* contents,
                           std::unique_ptr<extensions::InstallPromptData> prompt,
                           base::OnceCallback<void(bool)> done) {
   Page* page = contents ? Engine::Get().Find(contents) : nullptr;
-  const SelancarProfileID home = Engine::Get().ProfileIDOf(profile->GetOriginalProfile());
+  const NuaProfileID home = Engine::Get().ProfileIDOf(profile->GetOriginalProfile());
   // Only the person decides about an extension, never a page that AI works in.
   if (!home || (page && page->is_used_by_ai())) {
     std::move(done).Run(false);
@@ -147,7 +147,7 @@ void ExtensionCenter::Ask(content::WebContents* contents,
 
 // static
 void ExtensionCenter::Failed(Profile* profile, const std::u16string& message) {
-  if (const SelancarProfileID home = Engine::Get().ProfileIDOf(profile->GetOriginalProfile())) {
+  if (const NuaProfileID home = Engine::Get().ProfileIDOf(profile->GetOriginalProfile())) {
     Client().extension_failed(Client().context, home, base::UTF16ToUTF8(message).c_str());
   }
 }
@@ -161,7 +161,7 @@ void ExtensionCenter::Answer(uint64_t question, bool yes) {
 }
 
 // static
-void ExtensionCenter::Forget(SelancarPageID page) {
+void ExtensionCenter::Forget(NuaPageID page) {
   std::vector<uint64_t> gone;
   for (const auto& [id, question] : GetWaiting().questions) {
     if (question.page == page && page != 0) {
@@ -317,4 +317,4 @@ void ExtensionCenter::ExtensionEnableFlowAborted(bool) {
   Changed();
 }
 
-}  // namespace selancar
+}  // namespace nua

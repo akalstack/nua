@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/proxy.h"
+#include "nua/bridge/proxy.h"
 
 #include <map>
 #include <optional>
@@ -30,7 +30,7 @@
 #include "url/gurl.h"
 #include "url/scheme_host_port.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -140,4 +140,4 @@ bool SetSecureNames(const std::string& mode, const std::string& servers) {
   return true;
 }
 
-}  // namespace selancar
+}  // namespace nua

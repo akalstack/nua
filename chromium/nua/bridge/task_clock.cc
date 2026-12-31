@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/task_clock.h"
+#include "nua/bridge/task_clock.h"
 
 #include <string>
 #include <utility>
@@ -9,7 +9,7 @@
 #include "base/pending_task.h"
 #include "base/task/current_thread.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -34,11 +34,11 @@ void TaskClock::Record(bool on) {
   }
 }
 
-void TaskClock::Visit(SelancarTaskVisitor visitor, void* context) {
+void TaskClock::Visit(NuaTaskVisitor visitor, void* context) {
   for (const Entry& entry : std::exchange(entries_, {})) {
     const std::string origin = std::string(entry.function ? entry.function : "unknown") + " (" +
                                (entry.file ? entry.file : "unknown") + ")";
-    const SelancarTask task = {
+    const NuaTask task = {
         .start = (entry.start - base::TimeTicks()).InSecondsF(),
         .seconds = entry.length.InSecondsF(),
         .origin = origin.c_str(),
@@ -65,4 +65,4 @@ void TaskClock::DidProcessTask(const base::PendingTask& task) {
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

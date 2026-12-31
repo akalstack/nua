@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/paper.h"
+#include "nua/bridge/paper.h"
 
 #include <algorithm>
 #include <memory>
@@ -24,7 +24,7 @@
 #include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "url/gurl.h"
 
-namespace selancar::paper {
+namespace nua::paper {
 
 namespace {
 
@@ -124,4 +124,4 @@ void Show(content::WebContents* contents, int page) {
                                                         contents->GetLastCommittedURL().ReplaceComponents(place));
 }
 
-}  // namespace selancar::paper
+}  // namespace nua::paper

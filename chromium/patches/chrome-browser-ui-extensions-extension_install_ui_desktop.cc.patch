@@ -6,7 +6,7 @@ index 8214047a40..f011b7b6ac 100644
  #include "content/public/browser/web_contents.h"
  #include "extensions/browser/install/crx_install_error.h"
  #include "extensions/common/extension.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/base/l10n/l10n_util.h"
  
  #if BUILDFLAG(IS_CHROMEOS)
@@ -16,7 +16,7 @@ index 8214047a40..f011b7b6ac 100644
      const SkBitmap* icon) {
 -  if (IsUiDisabled() || skip_post_install_ui() || extension->is_theme()) {
 +  if (IsUiDisabled() || skip_post_install_ui() || extension->is_theme() ||
-+      selancar::GetHooks().ask_about_extension) {
++      nua::GetHooks().ask_about_extension) {
      return;
    }
  
@@ -24,7 +24,7 @@ index 8214047a40..f011b7b6ac 100644
      return;
    }
  
-+  if (const auto failed = selancar::GetHooks().extension_failed) {
++  if (const auto failed = nua::GetHooks().extension_failed) {
 +    failed(profile(), error.message());
 +    return;
 +  }

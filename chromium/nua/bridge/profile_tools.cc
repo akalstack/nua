@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/profile_tools.h"
+#include "nua/bridge/profile_tools.h"
 
 #include <algorithm>
 #include <set>
@@ -27,7 +27,7 @@
 #include "components/translate/core/browser/translate_pref_names.h"
 #include "components/universal_optout/prefs.h"
 
-namespace selancar {
+namespace nua {
 
 void KeepToItself(Profile* profile) {
   PrefService* settings = profile->GetPrefs();
@@ -54,31 +54,31 @@ void KeepToItself(Profile* profile) {
   settings->SetBoolean(autofill::prefs::kAutofillPaymentMethodsMandatoryReauth, true);
 }
 
-void Choose(Profile* profile, SelancarChoice choice, int value) {
+void Choose(Profile* profile, NuaChoice choice, int value) {
   PrefService* settings = profile->GetPrefs();
   switch (choice) {
-    case SELANCAR_CHOICE_SPELLING:
+    case NUA_CHOICE_SPELLING:
       settings->SetBoolean(spellcheck::prefs::kSpellCheckEnable, value != 0);
       break;
-    case SELANCAR_CHOICE_SMALLEST_TEXT:
+    case NUA_CHOICE_SMALLEST_TEXT:
       settings->SetInteger(prefs::kWebKitMinimumFontSize, std::clamp(value, 0, 24));
       break;
-    case SELANCAR_CHOICE_SECURE_FIRST:
+    case NUA_CHOICE_SECURE_FIRST:
       settings->SetBoolean(prefs::kHttpsOnlyModeEnabled, value > 1);
       settings->SetBoolean(prefs::kHttpsFirstBalancedMode, value > 0);
       break;
-    case SELANCAR_CHOICE_OTHER_SITES:
+    case NUA_CHOICE_OTHER_SITES:
       settings->SetInteger(prefs::kCookieControlsMode,
                            static_cast<int>(value ? content_settings::CookieControlsMode::kBlockThirdParty
                                                   : content_settings::CookieControlsMode::kIncognitoOnly));
       break;
-    case SELANCAR_CHOICE_DO_NOT_SELL:
+    case NUA_CHOICE_DO_NOT_SELL:
       settings->SetBoolean(universal_optout::prefs::kUniversalOptOutEnabled, value != 0);
       break;
   }
 }
 
-void SetEnergySaver(SelancarEnergySaver level) {
+void SetEnergySaver(NuaEnergySaver level) {
   // Chromium counts them the same way.
   g_browser_process->local_state()->SetInteger(
       performance_manager::user_tuning::prefs::kBatterySaverModeState, static_cast<int>(level));
@@ -107,4 +107,4 @@ void AllowOtherSites(Profile* profile, const char* sites) {
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

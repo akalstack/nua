@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_PAPER_H_
-#define SELANCAR_BRIDGE_PAPER_H_
+#ifndef NUA_BRIDGE_PAPER_H_
+#define NUA_BRIDGE_PAPER_H_
 
 #include <string>
 
@@ -12,7 +12,7 @@ namespace content {
 class WebContents;
 }
 
-namespace selancar::paper {
+namespace nua::paper {
 
 // What a tab with a PDF says, page by page, as the bridge's page_paper describes it. Empty for every other page: a PDF
 // inside a site is that site's.
@@ -21,6 +21,6 @@ void Read(content::WebContents* contents, bool with_text, base::OnceCallback<voi
 // Goes to a page, from 1.
 void Show(content::WebContents* contents, int page);
 
-}  // namespace selancar::paper
+}  // namespace nua::paper
 
-#endif  // SELANCAR_BRIDGE_PAPER_H_
+#endif  // NUA_BRIDGE_PAPER_H_

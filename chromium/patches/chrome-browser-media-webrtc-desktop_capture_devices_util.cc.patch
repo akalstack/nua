@@ -6,7 +6,7 @@ index e469600fc9..d57e753bcd 100644
  #include "media/audio/audio_device_description.h"
  #include "media/mojo/mojom/capture_handle.mojom.h"
  #include "media/mojo/mojom/display_media_information.mojom.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "third_party/blink/public/common/features_generated.h"
  #include "third_party/blink/public/common/page/page_zoom.h"
  #include "third_party/blink/public/mojom/media/capture_handle_config.mojom.h"
@@ -15,7 +15,7 @@ index e469600fc9..d57e753bcd 100644
  #else
    // If required, register to display the notification for stream capture.
 -  if (display_notification) {
-+  if (const auto create = selancar::GetHooks().create_share_mark;
++  if (const auto create = nua::GetHooks().create_share_mark;
 +      create && display_notification) {
 +    notification_ui = create(web_contents, media_id);
 +  } else if (display_notification) {

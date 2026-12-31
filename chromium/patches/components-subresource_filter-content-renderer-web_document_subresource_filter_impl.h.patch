@@ -25,7 +25,7 @@ index a362e277ce..67149f3de6 100644
 -  // Invokes |first_disallowed_load_callback|, if it is non-null, on the first
 -  // reportDisallowedLoad() call.
 +  // Invokes |first_disallowed_load_callback|, if it is non-null, on every
-+  // reportDisallowedLoad() call. Selancar counts them.
++  // reportDisallowedLoad() call. Nua counts them.
    WebDocumentSubresourceFilterImpl(
        url::Origin document_origin,
        mojom::ActivationState activation_state,

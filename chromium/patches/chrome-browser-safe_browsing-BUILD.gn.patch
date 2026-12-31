@@ -6,7 +6,7 @@ index 1105245bde..f77373897f 100644
        ]
      }
      deps += [
-+      "//selancar:hooks",
++      "//nua:hooks",
        ":advanced_protection",
        ":metrics_collector",
        ":verdict_cache_manager_factory",

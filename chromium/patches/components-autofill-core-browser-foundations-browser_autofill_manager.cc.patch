@@ -6,7 +6,7 @@ index e8838d1c15..a47a48fa84 100644
  #include "components/personal_context/core/personal_context_types.h"
  #include "components/prefs/pref_service.h"
  #include "components/strings/grit/components_strings.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "services/metrics/public/cpp/ukm_source_id.h"
  #include "third_party/abseil-cpp/absl/container/flat_hash_map.h"
  #include "third_party/abseil-cpp/absl/functional/overload.h"
@@ -14,7 +14,7 @@ index e8838d1c15..a47a48fa84 100644
  
    const FormFieldData& field = CHECK_DEREF(form.FindFieldByGlobalId(field_id));
  
-+  if (const auto show = selancar::GetHooks().show_one_time_codes;
++  if (const auto show = nua::GetHooks().show_one_time_codes;
 +      show && field.parsed_autocomplete() &&
 +      field.parsed_autocomplete()->field_type == HtmlFieldType::kOneTimeCode) {
 +    show(client(), field);

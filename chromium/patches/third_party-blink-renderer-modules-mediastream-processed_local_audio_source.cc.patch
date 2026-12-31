@@ -10,7 +10,7 @@ index 8c7e29f873..82c9868bee 100644
 -  CHECK_NE(new_device.type,
 -           mojom::blink::MediaStreamType::DEVICE_AUDIO_CAPTURE);
 -  CHECK_NE(device().type, mojom::blink::MediaStreamType::DEVICE_AUDIO_CAPTURE);
-+  // Selancar: a microphone can change too. Its format may differ, so the processing is made anew,
++  // Nua: a microphone can change too. Its format may differ, so the processing is made anew,
 +  // and a new microphone that cannot be used ends the track, as an unplugged one would.
  
    WebRtcLogMessage("ProcessedLocalAudioSource::ChangeSourceImpl(new_device = " +

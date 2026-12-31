@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_OFFERS_H_
-#define SELANCAR_BRIDGE_OFFERS_H_
+#ifndef NUA_BRIDGE_OFFERS_H_
+#define NUA_BRIDGE_OFFERS_H_
 
 #include <map>
 #include <optional>
@@ -14,13 +14,13 @@
 #include "base/values.h"
 #include "content/public/browser/devtools_agent_host.h"
 #include "content/public/browser/devtools_agent_host_client.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 
 namespace content {
 class WebContents;
 }
 
-namespace selancar {
+namespace nua {
 
 // The actions that a page offers to AI (WebMCP). It talks to Chromium inside this process, no port is opened. The
 // standard still moves: everything that knows its names is here and in SiteOffer.swift.
@@ -32,15 +32,15 @@ class Offers : public content::DevToolsAgentHostClient {
   ~Offers() override;
 
   // What is offered at this moment. An action that the page takes back and offers again has another id.
-  void List(SelancarTextDone done, void* context);
+  void List(NuaTextDone done, void* context);
   // One at a time. `input` is JSON.
-  void Use(const std::string& id, const std::string& input, SelancarTextDone done, void* context);
+  void Use(const std::string& id, const std::string& input, NuaTextDone done, void* context);
   // Answers the running one. The page is told only when `tells_page` is on: it clears a form that was filled in.
   void Stop(bool tells_page);
 
  private:
   struct Asked {
-    SelancarTextDone done = nullptr;
+    NuaTextDone done = nullptr;
     raw_ptr<void> context = nullptr;
   };
 
@@ -67,6 +67,6 @@ class Offers : public content::DevToolsAgentHostClient {
   std::map<std::string, base::DictValue> early_;
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_OFFERS_H_
+#endif  // NUA_BRIDGE_OFFERS_H_

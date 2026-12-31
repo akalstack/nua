@@ -16,7 +16,7 @@ person=1
 for name in AI_AGENT AGENT CI CLAUDECODE CLAUDE_CODE_ENTRYPOINT CODEX_SANDBOX CODEX_THREAD_ID CURSOR_AGENT GEMINI_CLI OPENCODE; do
   [ -z "${!name:-}" ] || person=
 done
-[ -z "${SELANCAR_BUILDS_ENGINE:-}" ] || person=1
+[ -z "${NUA_BUILDS_ENGINE:-}" ] || person=1
 
 . "$(dirname "$0")/env.sh"
 out="$src/out/$arch"
@@ -59,7 +59,7 @@ fi
 steps="$(cd "$src" && "${SISO:-third_party/siso/cipd/siso}" ninja -C "out/$arch" -n -offline chrome 2>&1 | tr '\r' '\n' |
   sed -n 's/.* Build Succeeded: \([0-9]*\) steps.*/\1/p' | tail -1)"
 if [ -z "$steps" ]; then stop "Nobody can say how much there is to build. By hand:" "  $again"; fi
-if [ "$steps" -gt "${SELANCAR_SMALL_BUILD:-300}" ]; then
+if [ "$steps" -gt "${NUA_SMALL_BUILD:-300}" ]; then
   stop "$steps parts of it have to be built, which can take hours:" "  $again"
 fi
 echo "Our Chromium changed. Building $steps parts of it and what depends on them, about $((steps / 25 + 2)) minutes."

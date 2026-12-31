@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_PROXY_H_
-#define SELANCAR_BRIDGE_PROXY_H_
+#ifndef NUA_BRIDGE_PROXY_H_
+#define NUA_BRIDGE_PROXY_H_
 
 #include <memory>
 #include <string>
@@ -19,7 +19,7 @@ namespace net {
 class AuthChallengeInfo;
 }
 
-namespace selancar {
+namespace nua {
 
 // Sends everything of the profile and its private windows through `server`, such as "socks5://proxy.example:1080", and
 // ends what is open on the old way. Empty for none. The address is kept by the profile, so it is there before the first
@@ -35,6 +35,6 @@ std::unique_ptr<content::LoginDelegate> AnswerProxy(content::BrowserContext* con
 // Who looks up the names of sites. `servers` as in "https://dns.example/dns-query". False when that is none.
 bool SetSecureNames(const std::string& mode, const std::string& servers);
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_PROXY_H_
+#endif  // NUA_BRIDGE_PROXY_H_

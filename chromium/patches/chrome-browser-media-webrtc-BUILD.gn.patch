@@ -6,7 +6,7 @@ index 9ce20f6ebf..e21619bbe0 100644
    ]
  
    deps = [
-+    "//selancar:hooks",
++    "//nua:hooks",
      "//base:i18n",
      "//chrome/app:branded_strings_grit",
      "//chrome/app:command_ids",

@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_ONE_CLICK_H_
-#define SELANCAR_BRIDGE_ONE_CLICK_H_
+#ifndef NUA_BRIDGE_ONE_CLICK_H_
+#define NUA_BRIDGE_ONE_CLICK_H_
 
 class GURL;
 
@@ -12,10 +12,10 @@ class RenderFrameHost;
 class WebContents;
 }  // namespace content
 
-namespace selancar {
+namespace nua {
 
 // A click does what the thing under the pointer says, and only that. Holds back a tab that opens on top of it, and the
-// page itself going to another site. selancar/click.h knows the signs, this one the sites. Belongs to blocking ads.
+// page itself going to another site. nua/click.h knows the signs, this one the sites. Belongs to blocking ads.
 class OneClick {
  public:
   // Hook. `on_top`: there is a strong sign that the person did not ask for it.
@@ -28,6 +28,6 @@ class OneClick {
   static int Count(content::WebContents* contents);
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_ONE_CLICK_H_
+#endif  // NUA_BRIDGE_ONE_CLICK_H_

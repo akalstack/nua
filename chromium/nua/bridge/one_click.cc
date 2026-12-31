@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/one_click.h"
+#include "nua/bridge/one_click.h"
 
 #include <algorithm>
 #include <optional>
@@ -23,12 +23,12 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -101,7 +101,7 @@ void Tell(content::WebContents* contents, Page& page, const GURL& url, bool is_w
     return;
   }
   const bool is_known = url.is_valid() && url.spec().size() <= kLongestAddress;
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.page_held(client.context, page.id(), is_known ? url.spec().c_str() : "", is_window);
 }
 
@@ -209,4 +209,4 @@ int OneClick::Count(content::WebContents* contents) {
   return found ? found->held : 0;
 }
 
-}  // namespace selancar
+}  // namespace nua

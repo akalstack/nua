@@ -5,7 +5,7 @@
 #                                        overwrites edits made in the source, so fit.sh looks for them first
 #   scripts/chromium/patch.sh --export   saves edits made in the source as patches and files here
 #   scripts/chromium/patch.sh --remove   gives the source its original state back
-# Our own code is a folder, src/selancar. Each patch holds the change to one Chromium file.
+# Our own code is a folder, src/nua. One that a checkout from before the new name left is taken away. Each patch holds the change to one Chromium file.
 set -euo pipefail
 # A function, so that bash has read the whole file before a long job starts.
 main() {
@@ -65,20 +65,20 @@ case "${1:-}" in
     trap 'rm -rf "$new"' EXIT
     renew . "$patches" "$new/source"
     for project in "${inside[@]}"; do renew "$project" "$patches/$(basename "$project")" "$new/$(basename "$project")"; done
-    rsync -a --delete --checksum --out-format='selancar/%n' "$repo/chromium/selancar/" selancar/
+    rsync -a --delete --checksum --out-format='nua/%n' "$repo/chromium/nua/" nua/; rm -rf selancar
     take_over . "$new/source"
     for project in "${inside[@]}"; do take_over "$project" "$new/$(basename "$project")"; done
     belong_together "$(wanted_code)" "$(held_code)" ;;
   "")
-    rsync -a --delete --checksum "$repo/chromium/selancar/" selancar/
-    grep -qx /selancar .git/info/exclude 2>/dev/null || { mkdir -p .git/info; echo /selancar >> .git/info/exclude; }
+    rsync -a --delete --checksum "$repo/chromium/nua/" nua/; rm -rf selancar
+    grep -qx /nua .git/info/exclude 2>/dev/null || { mkdir -p .git/info; echo /nua >> .git/info/exclude; }
     failed=0
     apply . "$patches"
     for project in "${inside[@]}"; do apply "$project" "$patches/$(basename "$project")"; done
     [ $failed -ne 0 ] || belong_together "$(wanted_code)" "$(held_code)"
     exit $failed ;;
   --export)
-    rsync -a --delete --checksum selancar/ "$repo/chromium/selancar/"
+    rsync -a --delete --checksum nua/ "$repo/chromium/nua/"
     export_from . "$patches"
     for project in "${inside[@]}"; do export_from "$project" "$patches/$(basename "$project")"; done
     belong_together "$(wanted_code)" "$(held_code)"
@@ -87,7 +87,7 @@ case "${1:-}" in
     for project in . "${inside[@]}"; do
       changed "$project" | while read -r file; do git -C "$project" checkout -- "$file"; done
     done
-    rm -rf selancar ;;
+    rm -rf selancar nua ;;
   *) echo "error: unknown option $1" >&2; exit 1 ;;
 esac
 }

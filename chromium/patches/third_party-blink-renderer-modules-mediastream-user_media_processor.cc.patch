@@ -22,7 +22,7 @@ index 8cfba1e5c6..fd8a284aff 100644
    }
  }
  
-+// Selancar: the page stopped its track while the browser was opening another camera or microphone.
++// Nua: the page stopped its track while the browser was opening another camera or microphone.
 +// Nobody would ever close that one.
 +void UserMediaProcessor::StopUnusedDevice(const MediaStreamDevice& device) {
 +  if (blink::IsDeviceMediaType(device.type) && !FindLocalSource(device)) {

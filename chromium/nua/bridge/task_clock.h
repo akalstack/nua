@@ -1,16 +1,16 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_TASK_CLOCK_H_
-#define SELANCAR_BRIDGE_TASK_CLOCK_H_
+#ifndef NUA_BRIDGE_TASK_CLOCK_H_
+#define NUA_BRIDGE_TASK_CLOCK_H_
 
 #include <vector>
 
 #include "base/task/task_observer.h"
 #include "base/time/time.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 
-namespace selancar {
+namespace nua {
 
 // Development tool: how long each of Chromium's tasks keeps the main thread, which it shares with the
 // interface, and where the task came from. Costs nothing while it is off.
@@ -21,7 +21,7 @@ class TaskClock : public base::TaskObserver {
 
   void Record(bool on);
   // Hands over what was recorded and forgets it.
-  void Visit(SelancarTaskVisitor visitor, void* context);
+  void Visit(NuaTaskVisitor visitor, void* context);
 
  private:
   struct Entry {
@@ -42,6 +42,6 @@ class TaskClock : public base::TaskObserver {
   std::vector<Entry> entries_;
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_TASK_CLOCK_H_
+#endif  // NUA_BRIDGE_TASK_CLOCK_H_

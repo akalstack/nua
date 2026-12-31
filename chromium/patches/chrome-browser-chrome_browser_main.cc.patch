@@ -6,7 +6,7 @@ index 4c1f15640f..b1f4d08196 100644
  #include "net/base/data_url.h"
  #include "net/base/module/net_module.h"
  #include "rlz/buildflags/buildflags.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "services/network/public/cpp/network_switches.h"
  #include "services/network/public/cpp/shared_url_loader_factory.h"
  #include "services/on_device_model/public/cpp/buildflags.h"
@@ -14,7 +14,7 @@ index 4c1f15640f..b1f4d08196 100644
    main_parts->AddParts(
        std::make_unique<ChromeBrowserMainExtraPartsSegmentationPlatform>());
  
-+  if (const auto create = selancar::GetHooks().create_main_parts) {
++  if (const auto create = nua::GetHooks().create_main_parts) {
 +    main_parts->AddParts(create());
 +  }
 +

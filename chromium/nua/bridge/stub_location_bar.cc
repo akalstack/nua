@@ -1,13 +1,13 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/stub_location_bar.h"
+#include "nua/bridge/stub_location_bar.h"
 
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/bubble_anchor_util_views.h"
 
-namespace selancar {
+namespace nua {
 
 StubLocationBar::StubLocationBar(BrowserWindowInterface* browser)
     : LocationBar(/*command_updater=*/nullptr), browser_(browser) {}
@@ -42,4 +42,4 @@ gfx::Size StubLocationBar::PreferredSize() const { return gfx::Size(); }
 bool StubLocationBar::HasSecurityStateChanged() { return false; }
 LocationBarTesting* StubLocationBar::GetLocationBarForTesting() { return nullptr; }
 
-}  // namespace selancar
+}  // namespace nua

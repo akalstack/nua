@@ -13,7 +13,7 @@ index b7d8e7ab47..df9f19db37 100644
  #include "chrome/browser/ui/scoped_tabbed_browser_displayer.h"
  #include "content/public/browser/browser_context.h"
 +#include "content/public/browser/web_contents.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/message_center/public/cpp/notifier_id.h"
  
  NotificationCommon::Metadata::~Metadata() = default;
@@ -21,7 +21,7 @@ index b7d8e7ab47..df9f19db37 100644
    // through the tray's setting panel.
    NOTREACHED();
  #else
-+  if (const auto open = selancar::GetHooks().open_page;
++  if (const auto open = nua::GetHooks().open_page;
 +      open && open(profile, GURL("selancar:settings/permissions"),
 +                   base::DoNothing())) {
 +    return;

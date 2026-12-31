@@ -6,7 +6,7 @@ index 9d29638d02..3d601fcce2 100644
  #include "extensions/buildflags/buildflags.h"
  #include "pdf/buildflags.h"
  #include "printing/buildflags/buildflags.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "rlz/buildflags/buildflags.h"
  #include "third_party/metrics_proto/omnibox_event.pb.h"
  #include "third_party/omnibox_proto/chrome_aim_entry_point.pb.h"
@@ -14,7 +14,7 @@ index 9d29638d02..3d601fcce2 100644
        ProfileBrowserCollection::GetForProfile(hosted_app_browser->GetProfile())
            ->FindTabbedBrowser();
  
-+  if (const auto open = selancar::GetHooks().open_page;
++  if (const auto open = nua::GetHooks().open_page;
 +      open && !target_browser) {
 +    open(hosted_app_browser->GetProfile(),
 +         hosted_app_browser->GetTabStripModel()

@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/page_menu.h"
+#include "nua/bridge/page_menu.h"
 
 #import <AppKit/AppKit.h>
 
@@ -14,15 +14,15 @@
 #include "content/public/browser/context_menu_params.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/image.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/image.h"
+#include "nua/bridge/page.h"
 #include "third_party/blink/public/mojom/context_menu/context_menu.mojom.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "ui/menus/simple_menu_model.h"
 #include "url/gurl.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 constexpr int kLargestPicture = 8000;
@@ -118,12 +118,12 @@ void MenuOpens(content::RenderFrameHost* frame,
     }
   }
   HideNeedlessLines(menu);
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.menu_opens(client.context, page->id(), pointer, params.link_url.spec().c_str(),
                     (__bridge void*)link, (__bridge void*)copy, has_picture);
 }
 
-void TakeMenuPicture(content::RenderFrameHost* frame, const GURL& address, SelancarImageDone done, void* context) {
+void TakeMenuPicture(content::RenderFrameHost* frame, const GURL& address, NuaImageDone done, void* context) {
   if (!frame) {
     return done(context, nullptr);
   }
@@ -131,7 +131,7 @@ void TakeMenuPicture(content::RenderFrameHost* frame, const GURL& address, Selan
   content::WebContents::FromRenderFrameHost(frame)->DownloadImageInFrame(
       frame->GetGlobalId(), address, /*is_favicon=*/false, gfx::Size(), kLargestPicture, /*bypass_cache=*/false,
       base::BindOnce(
-          [](SelancarImageDone done, void* context, int, int, const GURL&, const std::vector<SkBitmap>& pictures,
+          [](NuaImageDone done, void* context, int, int, const GURL&, const std::vector<SkBitmap>& pictures,
              const std::vector<gfx::Size>&) {
             const auto largest = std::ranges::max_element(pictures, {}, [](const SkBitmap& one) { return one.width(); });
             done(context, largest == pictures.end() ? nullptr : SharedImage(*largest).get());
@@ -139,4 +139,4 @@ void TakeMenuPicture(content::RenderFrameHost* frame, const GURL& address, Selan
           done, base::UnsafeDanglingUntriaged(context)));
 }
 
-}  // namespace selancar
+}  // namespace nua

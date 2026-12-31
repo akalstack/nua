@@ -6,7 +6,7 @@ index 87c7c1a441..c19cf70e2d 100644
    virtual void StartDiscovery();
    // Starts mDNS discovery on `cast_media_sink_service_` if it has not already
    // started.
-+  // Selancar: nothing looks for devices after that, and no device stays connected.
++  // Nua: nothing looks for devices after that, and no device stays connected.
 +  void StopDiscovery();
    virtual void StartMdnsDiscovery();
    // Starts DIAL discovery on `dial_media_sink_service_` if it has not already

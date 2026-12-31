@@ -13,7 +13,7 @@ index b446fbbba6..1b915e85a8 100644
 +#include "base/strings/string_util.h"
 +#include "base/strings/sys_string_conversions.h"
  #include "device/fido/mac/credential_metadata.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #endif
  
  namespace {
@@ -23,11 +23,11 @@ index b446fbbba6..1b915e85a8 100644
  #if BUILDFLAG(IS_MAC)
 +namespace {
 +
-+// Selancar: whoever signs the app names the group, not the build. Without one
++// Nua: whoever signs the app names the group, not the build. Without one
 +// there are no passkeys on this Mac, and Chromium does not offer them.
 +std::string KeychainGroupOfSignature() {
 +  // A copy with other parts inside keeps the entitlement of the program.
-+  if (!selancar::GetHooks().app_is_whole || !selancar::GetHooks().app_is_whole()) {
++  if (!nua::GetHooks().app_is_whole || !nua::GetHooks().app_is_whole()) {
 +    return std::string();
 +  }
 +  base::apple::ScopedCFTypeRef<SecTaskRef> task(SecTaskCreateFromSelf(nullptr));

@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/share.h"
+#include "nua/bridge/share.h"
 
 #include <algorithm>
 #include <map>
@@ -27,13 +27,13 @@
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_media_capture_id.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/image.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/image.h"
+#include "nua/bridge/page.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/image/image_skia.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 using blink::mojom::MediaStreamRequestResult;
@@ -64,10 +64,10 @@ uint64_t NextID() {
 // The windows, or the screens.
 class Sources : public DesktopMediaListObserver {
  public:
-  Sources(uint64_t question, SelancarShareKind kind, std::unique_ptr<DesktopMediaList> list)
+  Sources(uint64_t question, NuaShareKind kind, std::unique_ptr<DesktopMediaList> list)
       : question_(question), kind_(kind), list_(std::move(list)) {}
 
-  SelancarShareKind kind() const { return kind_; }
+  NuaShareKind kind() const { return kind_; }
 
   void Begin() {
     if (has_begun_) {
@@ -99,7 +99,7 @@ class Sources : public DesktopMediaListObserver {
     if (source.thumbnail.isNull()) {
       return;
     }
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.share_picture(client.context, question_, source.id.ToString().c_str(),
                          SharedImage(*source.thumbnail.bitmap()).get());
   }
@@ -129,12 +129,12 @@ class Sources : public DesktopMediaListObserver {
                        .Set("number", base::NumberToString(source.id.id)));
       }
     }
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.share_sources(client.context, question_, kind_, base::WriteJson(all).value_or("[]").c_str());
   }
 
   const uint64_t question_;
-  const SelancarShareKind kind_;
+  const NuaShareKind kind_;
   bool has_begun_ = false;
   bool is_planned_ = false;
   std::unique_ptr<DesktopMediaList> list_;
@@ -149,7 +149,7 @@ class SharePicker : public DesktopMediaPicker {
     Pickers().erase(id_);
     if (done_) {
       // The page is gone, or does not want it any more.
-      const SelancarClient& client = Engine::Get().client();
+      const NuaClient& client = Engine::Get().client();
       client.share_question_ended(client.context, id_);
     }
   }
@@ -171,16 +171,16 @@ class SharePicker : public DesktopMediaPicker {
     for (auto& list : source_lists) {
       switch (list->GetMediaListType()) {
         case DesktopMediaList::Type::kWebContents:
-          kinds.Append(static_cast<int>(SELANCAR_SHARE_TAB));
+          kinds.Append(static_cast<int>(NUA_SHARE_TAB));
           has_tabs_ = true;
           break;
         case DesktopMediaList::Type::kWindow:
-          kinds.Append(static_cast<int>(SELANCAR_SHARE_WINDOW));
-          lists_.push_back(std::make_unique<Sources>(id_, SELANCAR_SHARE_WINDOW, std::move(list)));
+          kinds.Append(static_cast<int>(NUA_SHARE_WINDOW));
+          lists_.push_back(std::make_unique<Sources>(id_, NUA_SHARE_WINDOW, std::move(list)));
           break;
         case DesktopMediaList::Type::kScreen:
-          kinds.Append(static_cast<int>(SELANCAR_SHARE_SCREEN));
-          lists_.push_back(std::make_unique<Sources>(id_, SELANCAR_SHARE_SCREEN, std::move(list)));
+          kinds.Append(static_cast<int>(NUA_SHARE_SCREEN));
+          lists_.push_back(std::make_unique<Sources>(id_, NUA_SHARE_SCREEN, std::move(list)));
           break;
         default: break;
       }
@@ -191,11 +191,11 @@ class SharePicker : public DesktopMediaPicker {
                                                   .Set("screenSound", params.request_audio && !params.exclude_system_audio)
                                                   .Set("kinds", std::move(kinds)))
                                   .value_or("{}");
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.share_asks(client.context, page->id(), id_, about.c_str());
   }
 
-  void List(SelancarShareKind kind) {
+  void List(NuaShareKind kind) {
     for (const auto& list : lists_) {
       if (list->kind() == kind) {
         list->Begin();
@@ -230,7 +230,7 @@ class SharePicker : public DesktopMediaPicker {
     if (!has_tabs_ || !contents_ || !base::StringToInt(source.substr(sizeof(kTab) - 1), &number)) {
       return std::nullopt;
     }
-    Page* page = Engine::Get().Find(static_cast<SelancarPageID>(number));
+    Page* page = Engine::Get().Find(static_cast<NuaPageID>(number));
     // Never a page of another profile, or of a private window.
     if (!page || page->contents()->GetBrowserContext() != contents_->GetBrowserContext()) {
       return std::nullopt;
@@ -250,13 +250,13 @@ class SharePicker : public DesktopMediaPicker {
 
 class ShareMark : public MediaStreamUI {
  public:
-  ShareMark(SelancarPageID page, const DesktopMediaID& shared) : id_(NextID()), page_(page), shared_(shared) {
+  ShareMark(NuaPageID page, const DesktopMediaID& shared) : id_(NextID()), page_(page), shared_(shared) {
     Marks()[id_] = this;
   }
 
   ~ShareMark() override {
     Marks().erase(id_);
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.share_ended(client.context, id_);
   }
 
@@ -264,18 +264,18 @@ class ShareMark : public MediaStreamUI {
                               content::MediaStreamUI::SourceCallback source,
                               const std::vector<DesktopMediaID>& ids) override {
     stop_ = std::move(stop);
-    SelancarPageID tab = 0;
-    SelancarShareKind kind = SELANCAR_SHARE_WINDOW;
+    NuaPageID tab = 0;
+    NuaShareKind kind = NUA_SHARE_WINDOW;
     if (shared_.type == DesktopMediaID::TYPE_WEB_CONTENTS) {
-      kind = SELANCAR_SHARE_TAB;
+      kind = NUA_SHARE_TAB;
       auto* contents = content::WebContents::FromRenderFrameHost(content::RenderFrameHost::FromID(
           shared_.web_contents_id.render_process_id, shared_.web_contents_id.main_render_frame_id));
       Page* page = contents ? Engine::Get().Find(contents) : nullptr;
       tab = page ? page->id() : 0;
     } else if (shared_.type == DesktopMediaID::TYPE_SCREEN) {
-      kind = SELANCAR_SHARE_SCREEN;
+      kind = NUA_SHARE_SCREEN;
     }
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.share_began(client.context, id_, page_, kind, tab);
     return 0;
   }
@@ -288,7 +288,7 @@ class ShareMark : public MediaStreamUI {
 
  private:
   const uint64_t id_;
-  const SelancarPageID page_;
+  const NuaPageID page_;
   const DesktopMediaID shared_;
   base::OnceClosure stop_;
 };
@@ -304,7 +304,7 @@ std::unique_ptr<MediaStreamUI> CreateShareMark(content::WebContents* contents, c
   return std::make_unique<ShareMark>(page ? page->id() : 0, shared);
 }
 
-void ListForShare(uint64_t question, SelancarShareKind kind) {
+void ListForShare(uint64_t question, NuaShareKind kind) {
   if (auto found = Pickers().find(question); found != Pickers().end()) {
     found->second->List(kind);
   }
@@ -322,4 +322,4 @@ void StopShare(uint64_t share) {
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

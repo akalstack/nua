@@ -1,14 +1,14 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_DOCKED_TOOLS_H_
-#define SELANCAR_BRIDGE_DOCKED_TOOLS_H_
+#ifndef NUA_BRIDGE_DOCKED_TOOLS_H_
+#define NUA_BRIDGE_DOCKED_TOOLS_H_
 
 #include <string>
 
 #include "chrome/browser/devtools/devtools_ui_controller.h"
 
-namespace selancar {
+namespace nua {
 
 // Chromium's developer tools beside their page. Chromium decides where they stand and how much the page gets, and draws the
 // edge between both. The interface only puts the two views where they belong.
@@ -27,6 +27,6 @@ class DockedTools : public DevtoolsUIController {
 void OpenTools(content::WebContents* contents, const std::string& at);
 void PlaceTools(content::WebContents* contents, const std::string& place, const std::string& remembered);
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_DOCKED_TOOLS_H_
+#endif  // NUA_BRIDGE_DOCKED_TOOLS_H_

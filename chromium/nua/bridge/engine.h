@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_ENGINE_H_
-#define SELANCAR_BRIDGE_ENGINE_H_
+#ifndef NUA_BRIDGE_ENGINE_H_
+#define NUA_BRIDGE_ENGINE_H_
 
 #include <map>
 #include <memory>
@@ -17,10 +17,10 @@
 #include "base/time/time.h"
 #include "components/tab_groups/tab_group_id.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
-#include "selancar/bridge/bookmarks.h"
-#include "selancar/bridge/blocking.h"
-#include "selancar/bridge/task_clock.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/bridge/bookmarks.h"
+#include "nua/bridge/blocking.h"
+#include "nua/bridge/task_clock.h"
+#include "nua/public/nua_bridge.h"
 
 class BrowserWindow;
 class BrowserWindowInterface;
@@ -34,7 +34,7 @@ class WebContents;
 struct OpenURLParams;
 }
 
-namespace selancar {
+namespace nua {
 
 class Devices;
 class Downloads;
@@ -42,54 +42,54 @@ class ExtensionButtons;
 class ExtensionCenter;
 class Page;
 class Passwords;
-class SelancarWindow;
+class NuaWindow;
 class SitePermissions;
 
-// Joins Selancar's interface to Chromium's own tabs, profiles and extensions. Chromium's tab strip
+// Joins Nua's interface to Chromium's own tabs, profiles and extensions. Chromium's tab strip
 // model stays the owner of the pages, so that everything built on it, such as the extension system,
 // works as in Chromium. Lives on the main thread.
 class Engine : public TabStripModelObserver {
  public:
   static Engine& Get();
-  static const SelancarEngine* Table();
+  static const NuaEngine* Table();
 
-  // For selancar::Hooks.
+  // For nua::Hooks.
   static BrowserWindow* CreateWindow(BrowserWindowInterface* browser);
   static std::unique_ptr<ChromeBrowserMainExtraParts> CreateMainParts();
   static bool PeeksLink(content::WebContents* source, const content::OpenURLParams& params);
 
-  void SetClient(const SelancarClient* client) { client_ = client; }
-  const SelancarClient& client() const { return *client_; }
+  void SetClient(const NuaClient* client) { client_ = client; }
+  const NuaClient& client() const { return *client_; }
 
   // Null for a private one: it has those of its profile, and never saves. Also null while the profile is loaded.
-  Passwords* PasswordsOf(SelancarProfileID id);
+  Passwords* PasswordsOf(NuaProfileID id);
   // Null for a private one, which shows those of its profile, and while the profile is loaded.
-  Bookmarks* BookmarksOf(SelancarProfileID id);
+  Bookmarks* BookmarksOf(NuaProfileID id);
   // Also for a private one, with those it fills in.
   Passwords* PasswordsOf(Profile* profile);
-  void SetPasswordPlace(SelancarProfileID id, SelancarPasswordPlace place);
-  void SetBlocking(SelancarProfileID id, Blocking::Choice choice);
+  void SetPasswordPlace(NuaProfileID id, NuaPasswordPlace place);
+  void SetBlocking(NuaProfileID id, Blocking::Choice choice);
   // Also for a private one, which has its own. Of a profile that is not of the interface, what everybody begins with.
   Blocking::Choice BlockingOf(Profile* profile);
 
   void Start();
   void Stop();
 
-  Page* Find(SelancarPageID id);
+  Page* Find(NuaPageID id);
   Page* Find(content::WebContents* contents);
   // 0 for a page that is not of the interface.
-  SelancarPageID PageOf(content::WebContents* contents);
+  NuaPageID PageOf(content::WebContents* contents);
   // Null when there is no page in it.
-  SelancarWindow* WindowFor(SelancarWindowID id);
-  ExtensionButtons* ExtensionsOf(SelancarWindowID id);
+  NuaWindow* WindowFor(NuaWindowID id);
+  ExtensionButtons* ExtensionsOf(NuaWindowID id);
   // Null while the profile is loaded.
-  SitePermissions* PermissionsOf(SelancarProfileID id);
+  SitePermissions* PermissionsOf(NuaProfileID id);
   // Null for a private one, and while the profile is loaded.
-  ExtensionCenter* CenterOf(SelancarProfileID id);
+  ExtensionCenter* CenterOf(NuaProfileID id);
   // 0 when the interface did not open it.
-  SelancarProfileID ProfileIDOf(Profile* profile) const;
+  NuaProfileID ProfileIDOf(Profile* profile) const;
   // Null while it is loaded, and after it closed.
-  Profile* ProfileOf(SelancarProfileID id);
+  Profile* ProfileOf(NuaProfileID id);
 
   // Null before the start and after the end.
   Downloads* downloads() { return downloads_.get(); }
@@ -99,11 +99,11 @@ class Engine : public TabStripModelObserver {
 
   // Something the interface shows has changed. All changes until the next frame are sent together.
   void PlanUpdate();
-  void ExtensionsChanged(SelancarWindowID window);
+  void ExtensionsChanged(NuaWindowID window);
 
   // Chromium's window is going away, because its last tab closed or the app quits. The interface may keep its own and
   // open a page in it later. Then it gets another one.
-  void WindowGone(SelancarWindowID id, const SelancarWindow* window);
+  void WindowGone(NuaWindowID id, const NuaWindow* window);
 
   void Quit();
   // The hook for a quit that did not come from the interface.
@@ -111,19 +111,19 @@ class Engine : public TabStripModelObserver {
   static void ComesForward(content::WebContents* contents);
   static bool WantsPage(Profile* profile, const GURL& url,
                         base::OnceCallback<void(content::WebContents*)> opened);
-  void GivePage(int request, SelancarPageID id);
-  SelancarProfileID OpenProfile(const std::string& folder);
-  SelancarProfileID OpenPrivate(SelancarProfileID parent);
-  void CloseProfile(SelancarProfileID id, bool deletes);
-  SelancarWindowID OpenWindow(SelancarProfileID profile, void* native_window);
-  void CloseWindow(SelancarWindowID id);
-  void SetActive(SelancarWindowID id, bool active);
+  void GivePage(int request, NuaPageID id);
+  NuaProfileID OpenProfile(const std::string& folder);
+  NuaProfileID OpenPrivate(NuaProfileID parent);
+  void CloseProfile(NuaProfileID id, bool deletes);
+  NuaWindowID OpenWindow(NuaProfileID profile, void* native_window);
+  void CloseWindow(NuaWindowID id);
+  void SetActive(NuaWindowID id, bool active);
   // Opens a tab with the history from Page's state. 0 when it cannot be read.
-  SelancarPageID Restore(SelancarWindowID window, const uint8_t* data, size_t length, bool active);
-  SelancarPageID Open(SelancarWindowID window, const char* url, bool active);
-  void Close(SelancarPageID id);
-  void Activate(SelancarPageID id);
-  void Move(SelancarPageID id, SelancarWindowID window, int index, bool pinned);
+  NuaPageID Restore(NuaWindowID window, const uint8_t* data, size_t length, bool active);
+  NuaPageID Open(NuaWindowID window, const char* url, bool active);
+  void Close(NuaPageID id);
+  void Activate(NuaPageID id);
+  void Move(NuaPageID id, NuaWindowID window, int index, bool pinned);
 
   // TabStripModelObserver:
   void OnTabStripModelChanged(TabStripModel* model,
@@ -138,8 +138,8 @@ class Engine : public TabStripModelObserver {
                               tabs::TabHandle tab) override;
   void OnTabGroupChanged(const TabGroupChange& change) override;
 
-  // See `window_group` in selancar_bridge.h.
-  void Group(SelancarWindowID window, const std::string& json);
+  // See `window_group` in nua_bridge.h.
+  void Group(NuaWindowID window, const std::string& json);
 
  private:
   void TellGroups(TabStripModel* model);
@@ -153,11 +153,11 @@ class Engine : public TabStripModelObserver {
     ~Home();
     base::FilePath folder;
     // For a private one, the profile it was opened from.
-    SelancarProfileID parent = 0;
+    NuaProfileID parent = 0;
     // Not of a private one: Chromium ends it by itself with its last window.
     raw_ptr<Profile> profile = nullptr;
     std::unique_ptr<ScopedProfileKeepAlive> keep_alive;
-    SelancarPasswordPlace password_place = SELANCAR_PASSWORDS_OFF;
+    NuaPasswordPlace password_place = NUA_PASSWORDS_OFF;
     Blocking::Choice blocking;
     std::unique_ptr<Passwords> passwords;
     std::unique_ptr<ExtensionCenter> extensions;
@@ -166,47 +166,47 @@ class Engine : public TabStripModelObserver {
   };
   // A window of the interface. Chromium has one for it as long as there are pages in it.
   struct Shell {
-    SelancarProfileID profile = 0;
+    NuaProfileID profile = 0;
     raw_ptr<void> native_window = nullptr;
     bool is_active = false;
-    raw_ptr<SelancarWindow> window = nullptr;
+    raw_ptr<NuaWindow> window = nullptr;
   };
 
-  void ProfileLoaded(SelancarProfileID id, Profile* profile);
-  SelancarWindow* MakeWindow(SelancarWindowID id);
+  void ProfileLoaded(NuaProfileID id, Profile* profile);
+  NuaWindow* MakeWindow(NuaWindowID id);
   void SendUpdate();
-  SelancarWindowID WindowOf(TabStripModel* model);
-  TabStripModel* TabsOf(SelancarWindowID id);
+  NuaWindowID WindowOf(TabStripModel* model);
+  TabStripModel* TabsOf(NuaWindowID id);
   // The row that a page is in, and its place there. Null when the page is gone.
-  TabStripModel* Find(SelancarPageID id, int* index);
+  TabStripModel* Find(NuaPageID id, int* index);
 
-  raw_ptr<const SelancarClient> client_ = nullptr;
-  std::map<SelancarProfileID, Home> homes_;
-  std::map<SelancarWindowID, Shell> shells_;
+  raw_ptr<const NuaClient> client_ = nullptr;
+  std::map<NuaProfileID, Home> homes_;
+  std::map<NuaWindowID, Shell> shells_;
   int32_t last_id_ = 0;
   // Chromium makes a window for this one right now.
-  SelancarWindowID making_ = 0;
+  NuaWindowID making_ = 0;
   bool is_running_ = false;
   bool is_quitting_ = false;
   // A page changes its window. It stays the same page.
   bool is_moving_ = false;
   // The next page this one opens is for a look over it. Only until Chromium has made it, which is at once.
-  SelancarPageID peeks_from_ = 0;
+  NuaPageID peeks_from_ = 0;
   // Set while the interface itself changes the tabs. It must not hear its own changes back.
   bool interface_acts_ = false;
-  std::map<SelancarPageID, std::unique_ptr<Page>> pages_;
+  std::map<NuaPageID, std::unique_ptr<Page>> pages_;
   // Who waits for a page that the interface opens.
   std::map<int, base::OnceCallback<void(content::WebContents*)>> wanted_;
 
   std::unique_ptr<Downloads> downloads_;
   std::unique_ptr<Devices> devices_;
   bool is_update_planned_ = false;
-  std::set<SelancarWindowID> changed_extensions_;
+  std::set<NuaWindowID> changed_extensions_;
   base::TimeTicks last_update_;
   TaskClock task_clock_;
   base::WeakPtrFactory<Engine> weak_factory_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_ENGINE_H_
+#endif  // NUA_BRIDGE_ENGINE_H_

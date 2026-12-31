@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/passwords.h"
+#include "nua/bridge/passwords.h"
 
 #include <optional>
 #include <utility>
@@ -37,14 +37,14 @@
 #include "extensions/browser/extension_pref_value_map_factory.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/common/extension.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
 #include "services/network/public/cpp/is_potentially_trustworthy.h"
 #include "ui/gfx/geometry/rect_f.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -53,13 +53,13 @@ using password_manager::PasswordForm;
 using password_manager::PasswordFormManagerForUI;
 
 struct Question {
-  SelancarPageID page;
+  NuaPageID page;
   std::unique_ptr<PasswordFormManagerForUI> form;
   bool is_update;
 };
 
 struct Request {
-  SelancarPageID page;
+  NuaPageID page;
   content::GlobalRenderFrameHostId frame;
   url::Origin origin;
   // Set when it wants a one-time code.
@@ -77,7 +77,7 @@ Waiting& GetWaiting() {
   return *waiting;
 }
 
-const SelancarClient& Client() {
+const NuaClient& Client() {
   return Engine::Get().client();
 }
 
@@ -85,7 +85,7 @@ Passwords* ForContents(content::WebContents* contents) {
   return Engine::Get().PasswordsOf(Profile::FromBrowserContext(contents->GetBrowserContext()));
 }
 
-void EndQuestions(SelancarPageID page) {
+void EndQuestions(NuaPageID page) {
   std::erase_if(GetWaiting().questions, [&](const auto& item) {
     if (item.second.page != page) {
       return false;
@@ -96,7 +96,7 @@ void EndQuestions(SelancarPageID page) {
 }
 
 // Tells the interface about a field it may fill in.
-void Offer(SelancarPageID page,
+void Offer(NuaPageID page,
            content::RenderFrameHost* frame,
            const gfx::RectF& field,
            std::optional<autofill::FieldGlobalId> code_field) {
@@ -143,7 +143,7 @@ std::optional<CredentialUIEntry> Make(const std::string& address,
 
 }  // namespace
 
-Passwords::Passwords(SelancarProfileID id, Profile* profile) : id_(id), profile_(profile) {
+Passwords::Passwords(NuaProfileID id, Profile* profile) : id_(id), profile_(profile) {
   PrefService* prefs = profile_->GetPrefs();
   // Chromium would sign in by itself on the next visit, and ask Google whether a password has leaked.
   prefs->SetBoolean(password_manager::prefs::kCredentialsEnableAutosignin, false);
@@ -156,19 +156,19 @@ Passwords::~Passwords() {
   }
 }
 
-void Passwords::SetPlace(SelancarPasswordPlace place) {
+void Passwords::SetPlace(NuaPasswordPlace place) {
   place_ = place;
   // Extensions see and change the same setting.
   profile_->GetPrefs()->SetBoolean(password_manager::prefs::kCredentialsEnableService,
-                                   place != SELANCAR_PASSWORDS_OFF);
+                                   place != NUA_PASSWORDS_OFF);
 }
 
 PasswordPlace Passwords::place() const {
-  if (place_ == SELANCAR_PASSWORDS_OFF ||
+  if (place_ == NUA_PASSWORDS_OFF ||
       !profile_->GetPrefs()->GetBoolean(password_manager::prefs::kCredentialsEnableService)) {
     return PasswordPlace::kNone;
   }
-  return place_ == SELANCAR_PASSWORDS_OWN ? PasswordPlace::kOwn : PasswordPlace::kOther;
+  return place_ == NUA_PASSWORDS_OWN ? PasswordPlace::kOwn : PasswordPlace::kOther;
 }
 
 // static
@@ -217,14 +217,14 @@ void Passwords::AskToSave(content::WebContents* contents,
 }
 
 // static
-void Passwords::Answer(uint64_t question, SelancarPasswordAnswer answer, const char* username) {
+void Passwords::Answer(uint64_t question, NuaPasswordAnswer answer, const char* username) {
   auto node = GetWaiting().questions.extract(question);
   if (node.empty()) {
     return;
   }
   Question& asked = node.mapped();
   switch (answer) {
-    case SELANCAR_PASSWORD_SAVE: {
+    case NUA_PASSWORD_SAVE: {
       const std::u16string name = base::UTF8ToUTF16(username);
       if (name != asked.form->GetPendingCredentials().username_value) {
         asked.form->OnUpdateUsernameFromPrompt(name);
@@ -232,17 +232,17 @@ void Passwords::Answer(uint64_t question, SelancarPasswordAnswer answer, const c
       asked.form->Save();
       break;
     }
-    case SELANCAR_PASSWORD_NEVER:
+    case NUA_PASSWORD_NEVER:
       asked.form->Blocklist();
       break;
-    case SELANCAR_PASSWORD_LATER:
+    case NUA_PASSWORD_LATER:
       asked.form->OnNoInteraction(asked.is_update);
       break;
   }
 }
 
 // static
-void Passwords::Forget(SelancarPageID page) {
+void Passwords::Forget(NuaPageID page) {
   EndQuestions(page);
   std::erase_if(GetWaiting().requests, [&](const auto& item) { return item.second.page == page; });
 }
@@ -358,9 +358,9 @@ std::optional<CredentialUIEntry> Passwords::Find(const std::string& id) {
   return std::nullopt;
 }
 
-void Passwords::List(SelancarTextDone done, void* context) {
+void Passwords::List(NuaTextDone done, void* context) {
   WhenReady(base::BindOnce(
-      [](Passwords* self, SelancarTextDone done, void* context) {
+      [](Passwords* self, NuaTextDone done, void* context) {
         base::ListValue saved;
         for (const CredentialUIEntry& entry : self->presenter_->GetSavedCredentials()) {
           if (!entry.IsPasskey() && !entry.blocked_by_user) {
@@ -376,7 +376,7 @@ void Passwords::List(SelancarTextDone done, void* context) {
         }
         auto answer = base::DictValue().Set("saved", std::move(saved)).Set("never", std::move(never));
         // An extension such as Bitwarden can switch them off itself.
-        if (self->place_ != SELANCAR_PASSWORDS_OFF && self->place() == PasswordPlace::kNone) {
+        if (self->place_ != NUA_PASSWORDS_OFF && self->place() == PasswordPlace::kNone) {
           const std::string by =
               ExtensionPrefValueMapFactory::GetForBrowserContext(self->profile_)
                   ->GetExtensionControllingPref(password_manager::prefs::kCredentialsEnableService);
@@ -389,9 +389,9 @@ void Passwords::List(SelancarTextDone done, void* context) {
       base::Unretained(this), done, context));
 }
 
-void Passwords::Reveal(const std::string& id, SelancarTextDone done, void* context) {
+void Passwords::Reveal(const std::string& id, NuaTextDone done, void* context) {
   WhenReady(base::BindOnce(
-      [](Passwords* self, std::string id, SelancarTextDone done, void* context) {
+      [](Passwords* self, std::string id, NuaTextDone done, void* context) {
         std::optional<CredentialUIEntry> entry = self->Find(id);
         done(context, entry.has_value(),
              entry ? base::UTF16ToUTF8(entry->password.value()).c_str() : "It is gone.");
@@ -403,14 +403,14 @@ void Passwords::Save(const std::string& id,
                      const std::string& url,
                      const std::string& username,
                      const std::string& password,
-                     SelancarTextDone done,
+                     NuaTextDone done,
                      void* context) {
   std::optional<CredentialUIEntry> made = Make(url, username, password, "");
   if (!made) {
     return done(context, false, "This needs the address of a website and a password.");
   }
   WhenReady(base::BindOnce(
-      [](Passwords* self, std::string id, CredentialUIEntry made, SelancarTextDone done,
+      [](Passwords* self, std::string id, CredentialUIEntry made, NuaTextDone done,
          void* context) {
         using Edited = password_manager::SavedPasswordsPresenter::EditResult;
         if (id.empty()) {
@@ -453,13 +453,13 @@ void Passwords::ForgetSite(const std::string& site) {
       base::Unretained(this), site));
 }
 
-void Passwords::Import(const std::string& json, bool replaces, SelancarTextDone done, void* context) {
+void Passwords::Import(const std::string& json, bool replaces, NuaTextDone done, void* context) {
   std::optional<base::ListValue> list = base::JSONReader::ReadList(json, base::JSON_PARSE_RFC);
   if (!list) {
     return done(context, false, "The passwords could not be read.");
   }
   WhenReady(base::BindOnce(
-      [](Passwords* self, base::ListValue list, bool replaces, SelancarTextDone done,
+      [](Passwords* self, base::ListValue list, bool replaces, NuaTextDone done,
          void* context) {
         std::map<std::string, CredentialUIEntry> known;
         for (const CredentialUIEntry& entry : self->presenter_->GetSavedCredentials()) {
@@ -526,11 +526,11 @@ void Passwords::Import(const std::string& json, bool replaces, SelancarTextDone 
                                        .value_or("{}");
         self->presenter_->AddCredentials(
             added, PasswordForm::Type::kImported,
-            base::BindOnce([](std::string answer, SelancarTextDone done,
+            base::BindOnce([](std::string answer, NuaTextDone done,
                               void* context) { done(context, true, answer.c_str()); },
                            answer, done, context));
       },
       base::Unretained(this), *std::move(list), replaces, done, context));
 }
 
-}  // namespace selancar
+}  // namespace nua

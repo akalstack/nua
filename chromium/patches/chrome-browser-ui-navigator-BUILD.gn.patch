@@ -6,7 +6,7 @@ index f94b043006..dbf97dd94b 100644
        "//chrome/browser/ui/web_applications",
        "//chrome/browser/ui/web_applications:launch_utils",
        "//chrome/browser/ui/window_feature_controller",
-+      "//selancar:hooks",
++      "//nua:hooks",
      ]
    }
  }

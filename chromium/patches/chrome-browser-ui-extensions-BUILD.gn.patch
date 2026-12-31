@@ -6,7 +6,7 @@ index 213e253a82..08d11d92c9 100644
    if (is_win || is_mac || is_linux || is_chromeos) {
      sources += [ "extension_install_ui_desktop.cc" ]
      deps += [
-+      "//selancar:hooks",
++      "//nua:hooks",
        "//chrome/browser/prefs",
        "//chrome/browser/themes",
        "//chrome/browser/ui:browser_commands",

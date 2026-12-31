@@ -7,7 +7,7 @@ index d986b41d93..7cf691b878 100644
    --iron-icon-height: 20px;
    --iron-icon-width: 20px;
 -  --viewer-border-color: rgb(94, 94, 94);
-+  /* Selancar: neutral, and as light or dark as every page. */
++  /* Nua: neutral, and as light or dark as every page. */
 +  color-scheme: light dark;
 +  --viewer-text-color: light-dark(rgb(28, 28, 30), rgb(238, 238, 240));
 +  --viewer-field-background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));

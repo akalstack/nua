@@ -14,7 +14,7 @@ index 5da3116620..9ed55514dc 100644
                               MediaDeviceType::kMediaVideoInput)]);
    }
  
-+  // Selancar: what the person chose for this site comes before everything.
++  // Nua: what the person chose for this site comes before everything.
 +  auto* frame = RenderFrameHost::FromID(render_frame_host_id);
 +  PutChosenFirst(frame, blink::mojom::MediaStreamType::DEVICE_AUDIO_CAPTURE,
 +                 ranked_enumeration[static_cast<size_t>(

@@ -6,7 +6,7 @@ index 441203549c..a6f7819e44 100644
  
  #include "components/version_info/version_info.h"
  #include "google_apis/google_api_keys.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  
  namespace safe_browsing {
  
@@ -16,9 +16,9 @@ index 441203549c..a6f7819e44 100644
                                       bool disable_auto_update) {
 -  return SBProtocolConfig(client_name, disable_auto_update,
 -                          google_apis::GetAPIKey(),
-+  // Selancar: a key for these lists alone. Without one no list would come, so none is asked for.
-+  const bool is_own = selancar::GetHooks().safe_browsing_key;
-+  const std::string key = is_own ? selancar::GetHooks().safe_browsing_key() : google_apis::GetAPIKey();
++  // Nua: a key for these lists alone. Without one no list would come, so none is asked for.
++  const bool is_own = nua::GetHooks().safe_browsing_key;
++  const std::string key = is_own ? nua::GetHooks().safe_browsing_key() : google_apis::GetAPIKey();
 +  return SBProtocolConfig(client_name, disable_auto_update || (is_own && key.empty()), key,
                            std::string(version_info::GetVersionNumber()));
  }

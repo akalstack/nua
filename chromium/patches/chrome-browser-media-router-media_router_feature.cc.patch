@@ -6,7 +6,7 @@ index e501001040..92cf5debfb 100644
  }
  
  bool MediaRouterEnabled(content::BrowserContext* context) {
-+  // Selancar: private windows do not cast. The device would know what was watched.
++  // Nua: private windows do not cast. The device would know what was watched.
 +  if (context->IsOffTheRecord()) {
 +    return false;
 +  }

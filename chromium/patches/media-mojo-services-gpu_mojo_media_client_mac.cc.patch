@@ -6,7 +6,7 @@ index 1d1ec8a5db..95e6495dfb 100644
    std::optional<SupportedAudioDecoderConfigs>
    GetPlatformSupportedAudioDecoderConfigs() final {
      SupportedAudioDecoderConfigs audio_configs;
-+    // Selancar: every AAC comes from the Mac, FFmpeg is built without it.
++    // Nua: every AAC comes from the Mac, FFmpeg is built without it.
 +    audio_configs.emplace_back(AudioCodec::kAAC, AudioCodecProfile::kUnknown);
      audio_configs.emplace_back(AudioCodec::kAAC, AudioCodecProfile::kXHE_AAC);
  #if BUILDFLAG(ENABLE_PLATFORM_AC3_EAC3_AUDIO)

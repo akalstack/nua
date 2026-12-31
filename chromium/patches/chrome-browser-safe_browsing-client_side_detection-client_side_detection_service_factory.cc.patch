@@ -6,7 +6,7 @@ index 21e32804c0..e442fa8f20 100644
  #include "components/keyed_service/content/browser_context_dependency_manager.h"
  #include "components/safe_browsing/content/browser/client_side_detection/client_side_detection_service.h"
  #include "components/safe_browsing/core/common/features.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "services/network/public/cpp/shared_url_loader_factory.h"
  
  namespace safe_browsing {
@@ -15,8 +15,8 @@ index 21e32804c0..e442fa8f20 100644
  ClientSideDetectionServiceFactory::BuildServiceInstanceForBrowserContext(
      content::BrowserContext* context) const {
 -  if (!g_browser_process || !g_browser_process->safe_browsing_service()) {
-+  // Selancar: it sends the addresses of pages that look like a trap.
-+  if (selancar::GetHooks().safe_browsing_key || !g_browser_process ||
++  // Nua: it sends the addresses of pages that look like a trap.
++  if (nua::GetHooks().safe_browsing_key || !g_browser_process ||
 +      !g_browser_process->safe_browsing_service()) {
      return nullptr;
    }

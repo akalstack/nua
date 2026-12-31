@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/site_access.h"
+#include "nua/bridge/site_access.h"
 
 #include <string>
 #include <utility>
@@ -20,15 +20,14 @@
 #include "extensions/common/url_pattern_set.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "url/gurl.h"
+#include "nua/old_name.h"
 #include "url/origin.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
 using Manager = extensions::PermissionsManager;
-
-constexpr char kOff[] = "selancar_off";
 
 // "example.com" for all of its parts, because sites share what they know between them. The host itself where there is
 // no such name.
@@ -42,7 +41,7 @@ std::string SiteOf(const GURL& url) {
 }
 
 base::ListValue OffSites(content::BrowserContext* context, const std::string& id) {
-  const base::ListValue* sites = extensions::ExtensionPrefs::Get(context)->ReadPrefAsList(id, kOff);
+  const base::ListValue* sites = extensions::ExtensionPrefs::Get(context)->ReadPrefAsList(id, old_name::kExtensionOff);
   return sites ? sites->Clone() : base::ListValue();
 }
 
@@ -80,25 +79,25 @@ SiteAccess::Now SiteAccess::Of(const extensions::Extension& extension, content::
     return {};
   }
   if (IsOff(contents->GetBrowserContext(), extension.id(), SiteOf(url))) {
-    return {SELANCAR_SITE_OFF, true};
+    return {NUA_SITE_OFF, true};
   }
   const Manager* manager = Manager::Get(contents->GetBrowserContext());
   if (manager->CanAffectExtension(extension)) {
     const Manager::ExtensionSiteAccess has = manager->GetSiteAccess(extension, url);
     if (has.has_site_access) {
-      return {has.has_all_sites_access ? SELANCAR_SITE_READS_ALL : SELANCAR_SITE_READS, true};
+      return {has.has_all_sites_access ? NUA_SITE_READS_ALL : NUA_SITE_READS, true};
     }
     if (has.withheld_site_access) {
-      return {SELANCAR_SITE_ON_CLICK, true};
+      return {NUA_SITE_ON_CLICK, true};
     }
   }
-  return manager->HasActiveTabAndCanAccess(extension, url) ? Now{SELANCAR_SITE_ON_CLICK, true} : Now();
+  return manager->HasActiveTabAndCanAccess(extension, url) ? Now{NUA_SITE_ON_CLICK, true} : Now();
 }
 
 // static
 void SiteAccess::Set(const extensions::Extension& extension,
                      content::WebContents* contents,
-                     SelancarSiteAccess access) {
+                     NuaSiteAccess access) {
   content::BrowserContext* context = contents->GetBrowserContext();
   const GURL url = contents->GetLastCommittedURL();
   const std::string site = SiteOf(url);
@@ -107,16 +106,16 @@ void SiteAccess::Set(const extensions::Extension& extension,
   }
   base::ListValue off = OffSites(context, extension.id());
   const bool was_off = off.contains(site);
-  if (access == SELANCAR_SITE_OFF ? !was_off : was_off) {
+  if (access == NUA_SITE_OFF ? !was_off : was_off) {
     if (was_off) {
       off.EraseValue(base::Value(site));
     } else {
       off.Append(site);
     }
     Apply(context, extension, off);
-    extensions::ExtensionPrefs::Get(context)->UpdateExtensionPref(extension.id(), kOff, base::Value(std::move(off)));
+    extensions::ExtensionPrefs::Get(context)->UpdateExtensionPref(extension.id(), old_name::kExtensionOff, base::Value(std::move(off)));
   }
-  if (access != SELANCAR_SITE_ON_CLICK && access != SELANCAR_SITE_READS) {
+  if (access != NUA_SITE_ON_CLICK && access != NUA_SITE_READS) {
     return;
   }
   const Manager* manager = Manager::Get(context);
@@ -125,9 +124,9 @@ void SiteAccess::Set(const extensions::Extension& extension,
   }
   const bool reads = manager->GetSiteAccess(extension, url).has_site_access;
   const auto next =
-      access == SELANCAR_SITE_READS ? Manager::UserSiteAccess::kOnSite : Manager::UserSiteAccess::kOnClick;
+      access == NUA_SITE_READS ? Manager::UserSiteAccess::kOnSite : Manager::UserSiteAccess::kOnClick;
   // Whoever may read all sites already loses nothing by a yes for this one.
-  if (reads != (access == SELANCAR_SITE_READS) && manager->CanUserSelectSiteAccess(extension, url, next)) {
+  if (reads != (access == NUA_SITE_READS) && manager->CanUserSelectSiteAccess(extension, url, next)) {
     extensions::SitePermissionsHelper(context).UpdateSiteAccess(extension, contents, next, url::Origin::Create(url));
   }
 }
@@ -139,4 +138,4 @@ void SiteAccess::Loaded(content::BrowserContext* context, const extensions::Exte
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

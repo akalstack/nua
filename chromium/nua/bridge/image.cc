@@ -1,11 +1,11 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/image.h"
+#include "nua/bridge/image.h"
 
 #include "third_party/skia/include/core/SkImageInfo.h"
 
-namespace selancar {
+namespace nua {
 
 SharedImage::SharedImage(const SkBitmap& bitmap) {
   if (bitmap.drawsNothing()) {
@@ -26,4 +26,4 @@ SharedImage::SharedImage(const SkBitmap& bitmap) {
 
 SharedImage::~SharedImage() = default;
 
-}  // namespace selancar
+}  // namespace nua

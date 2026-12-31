@@ -7,7 +7,7 @@ index dc95893096..83e1e7bab1 100644
  function createPageVisibility(): PageVisibility|undefined {
    if (!loadTimeData.getBoolean('isGuest')) {
 -    return undefined;
-+    // Selancar's own Settings has these, or it does not use them.
++    // Nua's own Settings has these, or it does not use them.
 +    return {
 +      ai: false,
 +      appearance: {

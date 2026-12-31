@@ -17,7 +17,7 @@ index c8825f6cb2..b3bdec9733 100644
    }
  
 -  InitializeWiredDisplayMediaRouteProvider();
-+  // Selancar: only Google Cast. A second screen would be a window of Chrome's own, and DIAL would look for devices again and
++  // Nua: only Google Cast. A second screen would be a window of Chrome's own, and DIAL would look for devices again and
 +  // again.
    InitializeCastMediaRouteProvider();
 -  InitializeDialMediaRouteProvider();

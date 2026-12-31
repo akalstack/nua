@@ -14,7 +14,7 @@ index 7968e52..c4fb1ee 100644
      if (ret < 0)
          return ret;
  
-+    // Selancar: without a decoder nobody else finds out how it sounds. The
++    // Nua: without a decoder nobody else finds out how it sounds. The
 +    // decoder of the Mac looks for itself whether there is more in it.
 +    {
 +        uint8_t header[AV_AAC_ADTS_HEADER_SIZE + AV_INPUT_BUFFER_PADDING_SIZE] = {0};

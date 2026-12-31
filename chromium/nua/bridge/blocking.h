@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_BLOCKING_H_
-#define SELANCAR_BRIDGE_BLOCKING_H_
+#ifndef NUA_BRIDGE_BLOCKING_H_
+#define NUA_BRIDGE_BLOCKING_H_
 
 #include <string>
 #include <string_view>
@@ -16,7 +16,7 @@ class Page;
 class WebContents;
 }  // namespace content
 
-namespace selancar {
+namespace nua {
 
 // Ads and trackers. Chromium has a filter for addresses, which its owner uses for sites with very bad ads. Here it gets
 // the public lists, and is on for every site but those where the person turned it off.
@@ -51,6 +51,6 @@ class Blocking {
   static int Count(content::WebContents* contents);
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_BLOCKING_H_
+#endif  // NUA_BRIDGE_BLOCKING_H_

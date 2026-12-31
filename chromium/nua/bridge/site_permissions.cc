@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/site_permissions.h"
+#include "nua/bridge/site_permissions.h"
 
 #include <algorithm>
 
@@ -11,11 +11,11 @@
 #include "chrome/browser/profiles/profile.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
-#include "selancar/bridge/engine.h"
+#include "nua/bridge/engine.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 using permissions::RequestType;
@@ -53,7 +53,7 @@ const char* NameOf(RequestType type) {
   return found == std::end(kKinds) ? nullptr : found->name;
 }
 
-SitePermissions::SitePermissions(SelancarProfileID id, Profile* profile)
+SitePermissions::SitePermissions(NuaProfileID id, Profile* profile)
     : id_(id), map_(HostContentSettingsMapFactory::GetForProfile(profile)) {
   observation_.Observe(map_.get());
 }
@@ -90,7 +90,7 @@ std::string SitePermissions::List() const {
   return base::WriteJson(list).value_or("{}");
 }
 
-void SitePermissions::Set(const std::string& site, const std::string& name, SelancarPermission answer) {
+void SitePermissions::Set(const std::string& site, const std::string& name, NuaPermission answer) {
   const GURL url(site);
   const auto* kind = std::ranges::find(kKinds, name, [](const Kind& one) { return std::string(one.name); });
   if (!url.SchemeIsHTTPOrHTTPS() || kind == std::end(kKinds) ||
@@ -98,8 +98,8 @@ void SitePermissions::Set(const std::string& site, const std::string& name, Sela
     return;
   }
   map_->SetContentSettingDefaultScope(url, GURL(), kind->type,
-                                      answer == SELANCAR_PERMISSION_ALLOW   ? CONTENT_SETTING_ALLOW
-                                      : answer == SELANCAR_PERMISSION_BLOCK ? CONTENT_SETTING_BLOCK
+                                      answer == NUA_PERMISSION_ALLOW   ? CONTENT_SETTING_ALLOW
+                                      : answer == NUA_PERMISSION_BLOCK ? CONTENT_SETTING_BLOCK
                                                                             : CONTENT_SETTING_DEFAULT);
 }
 
@@ -109,9 +109,9 @@ void SitePermissions::OnContentSettingChanged(const ContentSettingsPattern&,
   if (std::ranges::any_of(kKinds, [&](const Kind& kind) {
         return kind.type != ContentSettingsType::DEFAULT && types.Contains(kind.type);
       })) {
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.permissions_changed(client.context, id_);
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

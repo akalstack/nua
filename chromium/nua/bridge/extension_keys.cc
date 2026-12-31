@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/extension_keys.h"
+#include "nua/bridge/extension_keys.h"
 
 #include "chrome/browser/extensions/commands/command_service.h"
 #include "chrome/browser/profiles/profile.h"
@@ -12,10 +12,10 @@
 #include "extensions/common/api/extension_action/action_info.h"
 #include "extensions/common/command.h"
 #include "extensions/common/extension.h"
-#include "selancar/bridge/extension_buttons.h"
+#include "nua/bridge/extension_buttons.h"
 #include "ui/content_accelerators/accelerator_util.h"
 
-namespace selancar {
+namespace nua {
 
 using extensions::CommandService;
 
@@ -70,4 +70,4 @@ bool ExtensionKeys::RegisterAccelerator(const ui::Accelerator&,
   return true;
 }
 
-}  // namespace selancar
+}  // namespace nua

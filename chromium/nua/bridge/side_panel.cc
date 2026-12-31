@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/side_panel.h"
+#include "nua/bridge/side_panel.h"
 
 #include <utility>
 
@@ -18,12 +18,12 @@
 #include "extensions/browser/extension_host_queue.h"
 #include "extensions/browser/extension_host_registry.h"
 #include "extensions/common/extension.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/native.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/native.h"
 #include "ui/views/controls/webview/webview.h"
 #include "ui/views/view_utils.h"
 
-namespace selancar {
+namespace nua {
 
 // Stands between the page in the panel and Chromium's view of it, which is in none of Chromium's
 // windows and so cannot pass on the keys that the page did not use.
@@ -77,7 +77,7 @@ extensions::ExtensionViewHost* HostOf(views::View* content) {
 
 }  // namespace
 
-SidePanel::SidePanel(BrowserWindowInterface* browser, SelancarWindowID window)
+SidePanel::SidePanel(BrowserWindowInterface* browser, NuaWindowID window)
     : SidePanelUIBase(browser), window_(window) {}
 
 SidePanel::~SidePanel() = default;
@@ -143,7 +143,7 @@ void SidePanel::PopulateSidePanel(bool,
 }
 
 void SidePanel::Tell(bool by_tab) {
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   const extensions::Extension* extension = page_->extension();
   client.side_panel_opened(client.context, window_, extension->id().c_str(), extension->name().c_str(),
                            native::Hand(page_->GetNativeView()), by_tab);
@@ -178,7 +178,7 @@ void SidePanel::Leave(SidePanelEntryHideReason reason, bool keeps) {
 
 void SidePanel::Close(SidePanelEntryHideReason reason, bool at_once) {
   if (IsSidePanelShowing()) {
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.side_panel_closed(client.context, window_);
     const bool is_hidden = reason == SidePanelEntryHideReason::kBackgrounded;
     Leave(reason, is_hidden);
@@ -232,4 +232,4 @@ content::WebContents* SidePanel::GetWebContentsForTest(SidePanelEntryId) {
   return nullptr;
 }
 
-}  // namespace selancar
+}  // namespace nua

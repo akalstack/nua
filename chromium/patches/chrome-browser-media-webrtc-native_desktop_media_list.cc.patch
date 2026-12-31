@@ -22,7 +22,7 @@ index f0579d8393..72f6fcc0e7 100644
  }
  
  void NativeDesktopMediaList::Worker::OnSourceListUpdated() {
-+  // macOS tells about its windows as soon as the capturer runs. Selancar asks for
++  // macOS tells about its windows as soon as the capturer runs. Nua asks for
 +  // the list only when the person wants to see it, and before that nobody takes it.
 +  if (!was_asked_) {
 +    return;

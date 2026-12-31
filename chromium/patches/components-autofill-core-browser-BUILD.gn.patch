@@ -6,7 +6,7 @@ index 2031f6aa95..8bf86d3a81 100644
      "//google_apis/common:request_util",
      "//net",
      "//services/data_decoder/public/cpp",
-+    "//selancar:hooks",
++    "//nua:hooks",
      "//services/metrics/public/cpp:metrics_cpp",
      "//services/metrics/public/cpp:ukm_builders",
      "//services/network/public/cpp",

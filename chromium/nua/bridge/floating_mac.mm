@@ -19,8 +19,8 @@
 #include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/video_picture_in_picture_window_controller.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/floating.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/floating.h"
 #include "ui/accelerated_widget_mac/accelerated_widget_mac.h"
 #include "ui/accelerated_widget_mac/display_ca_layer_tree.h"
 #include "ui/base/cocoa/animation_utils.h"
@@ -33,11 +33,11 @@
 #include "ui/gfx/geometry/size_conversions.h"
 #import "ui/gfx/mac/coordinate_conversion.h"
 
-namespace selancar::floating {
+namespace nua::floating {
 class Picture;
 }
 
-@interface SelancarVideoView : NSView
+@interface NuaVideoView : NSView
 - (instancetype)initWithResized:(base::RepeatingClosure)resized drawn:(base::RepeatingClosure)drawn;
 - (void)showSurface:(const viz::SurfaceId&)surface;
 // While it moves, the picture it has is scaled. Afterwards the video is drawn in the size it is seen in.
@@ -47,7 +47,7 @@ class Picture;
 - (void)leave;
 @end
 
-namespace selancar::floating {
+namespace nua::floating {
 
 // Draws one surface, the video, into the layers of a view. That view counts from below: Chromium turns its layers around by
 // itself, and in a flipped view they would lie outside of it.
@@ -153,20 +153,20 @@ class Picture : public ui::AcceleratedWidgetMacNSView {
 
 namespace {
 
-std::set<SelancarVideoView * __unsafe_unretained>& Views() {
-  static base::NoDestructor<std::set<SelancarVideoView * __unsafe_unretained>> views;
+std::set<NuaVideoView * __unsafe_unretained>& Views() {
+  static base::NoDestructor<std::set<NuaVideoView * __unsafe_unretained>> views;
   return *views;
 }
 
 class Window;
-std::map<SelancarPageID, raw_ptr<Window>>& Windows() {
-  static base::NoDestructor<std::map<SelancarPageID, raw_ptr<Window>>> windows;
+std::map<NuaPageID, raw_ptr<Window>>& Windows() {
+  static base::NoDestructor<std::map<NuaPageID, raw_ptr<Window>>> windows;
   return *windows;
 }
 
 class Window : public content::VideoOverlayWindow {
  public:
-  Window(SelancarPageID page, content::VideoPictureInPictureWindowController* controller)
+  Window(NuaPageID page, content::VideoPictureInPictureWindowController* controller)
       : page_(page), controller_(controller) {
     Windows()[page] = this;
   }
@@ -176,15 +176,15 @@ class Window : public content::VideoOverlayWindow {
     Windows().erase(page_);
   }
 
-  void Do(SelancarFloatingAction action) {
+  void Do(NuaFloatingAction action) {
     switch (action) {
       // As in Chrome and Safari: what was closed does not go on being heard from nowhere.
-      case SELANCAR_FLOATING_CLOSE:
+      case NUA_FLOATING_CLOSE:
         return controller_->Close(/*should_pause_video=*/true);
-      case SELANCAR_FLOATING_SKIP_AD:
+      case NUA_FLOATING_SKIP_AD:
         return controller_->SkipAd();
       // For a page that says nothing about its video.
-      case SELANCAR_FLOATING_TOGGLE:
+      case NUA_FLOATING_TOGGLE:
         controller_->TogglePlayPause();
     }
   }
@@ -201,7 +201,7 @@ class Window : public content::VideoOverlayWindow {
   }
   void Hide() override {
     if (std::exchange(is_shown_, false)) {
-      const SelancarClient& client = Engine::Get().client();
+      const NuaClient& client = Engine::Get().client();
       client.floating_changed(client.context, page_, nullptr);
     }
     // The interface may hold it a moment longer, until it has glided back into the page.
@@ -224,7 +224,7 @@ class Window : public content::VideoOverlayWindow {
   }
   void SetSurfaceId(const viz::SurfaceId& surface_id) override {
     if (!view_) {
-      view_ = [[SelancarVideoView alloc]
+      view_ = [[NuaVideoView alloc]
           initWithResized:base::BindRepeating(&content::VideoPictureInPictureWindowController::UpdateLayerBounds,
                                               base::Unretained(controller_))
                     drawn:base::BindRepeating(&Window::Tell, weak_factory_.GetWeakPtr())];
@@ -260,21 +260,21 @@ class Window : public content::VideoOverlayWindow {
     content::RenderWidgetHostView* const page = controller_->GetWebContents()->GetRenderWidgetHostView();
     const gfx::RectF from =
         gfx::ConvertRectToDips(controller_->GetSourceBounds(), page ? page->GetDeviceScaleFactor() : 1.0f);
-    const SelancarFloating now = {.view = (__bridge void*)view_,
+    const NuaFloating now = {.view = (__bridge void*)view_,
                                   .width = static_cast<double>(natural_.width()),
                                   .height = static_cast<double>(natural_.height()),
                                   .from = {static_cast<double>(from.x()), static_cast<double>(from.y()),
                                            static_cast<double>(from.width()), static_cast<double>(from.height())},
                                   .can_skip_ad = can_skip_ad_,
                                   .is_drawn = static_cast<bool>([view_ isDrawn])};
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.floating_changed(client.context, page_, &now);
   }
 
-  const SelancarPageID page_;
+  const NuaPageID page_;
   // Owns this.
   const raw_ptr<content::VideoPictureInPictureWindowController> controller_;
-  SelancarVideoView* __strong view_;
+  NuaVideoView* __strong view_;
   gfx::Size natural_;
   bool is_shown_ = false;
   bool can_skip_ad_ = false;
@@ -284,32 +284,32 @@ class Window : public content::VideoOverlayWindow {
 }  // namespace
 
 std::unique_ptr<content::VideoOverlayWindow> Create(content::VideoPictureInPictureWindowController* controller) {
-  const SelancarPageID page = Engine::Get().PageOf(controller->GetWebContents());
+  const NuaPageID page = Engine::Get().PageOf(controller->GetWebContents());
   return page ? std::make_unique<Window>(page, controller) : nullptr;
 }
 
-void Do(SelancarPageID page, SelancarFloatingAction action) {
+void Do(NuaPageID page, NuaFloatingAction action) {
   if (const auto found = Windows().find(page); found != Windows().end()) {
     found->second->Do(action);
   }
 }
 
-void Moves(SelancarPageID page, bool moves) {
+void Moves(NuaPageID page, bool moves) {
   if (const auto found = Windows().find(page); found != Windows().end()) {
     found->second->Moves(moves);
   }
 }
 
 void Stop() {
-  for (SelancarVideoView* view : std::exchange(Views(), {})) {
+  for (NuaVideoView* view : std::exchange(Views(), {})) {
     [view stop];
   }
 }
 
-}  // namespace selancar::floating
+}  // namespace nua::floating
 
-@implementation SelancarVideoView {
-  std::unique_ptr<selancar::floating::Picture> _picture;
+@implementation NuaVideoView {
+  std::unique_ptr<nua::floating::Picture> _picture;
   base::RepeatingClosure _resized;
   BOOL _moves;
 }
@@ -321,14 +321,14 @@ void Stop() {
     self.layer.masksToBounds = YES;
     self.wantsLayer = YES;
     _resized = std::move(resized);
-    _picture = std::make_unique<selancar::floating::Picture>(self, std::move(drawn));
-    selancar::floating::Views().insert(self);
+    _picture = std::make_unique<nua::floating::Picture>(self, std::move(drawn));
+    nua::floating::Views().insert(self);
   }
   return self;
 }
 
 - (void)dealloc {
-  selancar::floating::Views().erase(self);
+  nua::floating::Views().erase(self);
 }
 
 - (void)showSurface:(const viz::SurfaceId&)surface {

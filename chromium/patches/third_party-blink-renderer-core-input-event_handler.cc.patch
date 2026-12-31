@@ -6,7 +6,7 @@ index 949f9d8dee..99a5ddafd8 100644
   * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   */
  
-+#include "selancar/click.h"
++#include "nua/click.h"
  #include "third_party/blink/renderer/core/input/event_handler.h"
  
  #include <memory>
@@ -14,7 +14,7 @@ index 949f9d8dee..99a5ddafd8 100644
  
    mouse_event_manager_->SetClickCount(mouse_event.click_count);
    mouse_event_manager_->SetMouseDownElement(mev.InnerPossiblyPseudoElement());
-+  selancar::NotePress(*frame_, mev.InnerElement());
++  nua::NotePress(*frame_, mev.InnerElement());
  
    if (!mouse_event.FromTouch())
      frame_->Selection().SetCaretBlinkingSuspended(true);

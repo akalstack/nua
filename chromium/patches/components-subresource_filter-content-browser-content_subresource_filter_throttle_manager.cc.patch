@@ -14,7 +14,7 @@ index bee91374de..73d76ea228 100644
  #include "content/public/common/url_utils.h"
  #include "net/base/net_errors.h"
  #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
  #include "third_party/blink/public/common/features.h"
  #include "third_party/blink/public/common/tokens/tokens.h"
@@ -26,14 +26,14 @@ index bee91374de..73d76ea228 100644
 +
 +// Says at the end of a navigation whether the filter works on this page, as
 +// SafeBrowsingPageActivationThrottle does. That one asks a list of Google.
-+class SelancarActivationThrottle : public content::NavigationThrottle {
++class NuaActivationThrottle : public content::NavigationThrottle {
 + public:
 +  using content::NavigationThrottle::NavigationThrottle;
 +
 +  ThrottleCheckResult WillProcessResponse() override {
 +    mojom::ActivationState state;
 +    state.activation_level =
-+        selancar::GetHooks().blocks_ads(*navigation_handle())
++        nua::GetHooks().blocks_ads(*navigation_handle())
 +            ? mojom::ActivationLevel::kEnabled
 +            : mojom::ActivationLevel::kDisabled;
 +    if (auto* manager = SubresourceFilterObserverManager::FromWebContents(
@@ -44,13 +44,13 @@ index bee91374de..73d76ea228 100644
 +  }
 +
 +  const char* GetNameForLogging() override {
-+    return "SelancarActivationThrottle";
++    return "NuaActivationThrottle";
 +  }
 +};
 +
 +void TellBlocked(content::Page* page) {
-+  if (page && selancar::GetHooks().ad_blocked) {
-+    selancar::GetHooks().ad_blocked(*page);
++  if (page && nua::GetHooks().ad_blocked) {
++    nua::GetHooks().ad_blocked(*page);
 +  }
 +}
 +
@@ -75,10 +75,10 @@ index bee91374de..73d76ea228 100644
    CHECK(!ShouldInheritActivation(navigation_handle.GetURL()));
  
 -  if (IsInSubresourceFilterRoot(&navigation_handle) && database_manager_) {
-+  if (selancar::GetHooks().blocks_ads) {
++  if (nua::GetHooks().blocks_ads) {
 +    if (IsInSubresourceFilterRoot(&navigation_handle)) {
 +      registry.AddThrottle(
-+          std::make_unique<SelancarActivationThrottle>(registry));
++          std::make_unique<NuaActivationThrottle>(registry));
 +    }
 +  } else if (IsInSubresourceFilterRoot(&navigation_handle) &&
 +             database_manager_) {
@@ -90,7 +90,7 @@ index bee91374de..73d76ea228 100644
    CHECK_EQ(&GetSubresourceFilterRootPage(frame_host), page_);
  
 +  // The interface says it where the person looks for it, and nowhere else.
-+  if (selancar::GetHooks().blocks_ads) {
++  if (nua::GetHooks().blocks_ads) {
 +    return;
 +  }
 +

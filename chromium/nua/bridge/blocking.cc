@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/blocking.h"
+#include "nua/bridge/blocking.h"
 
 #include <algorithm>
 
@@ -15,10 +15,10 @@
 #include "content/public/browser/page_user_data.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
+#include "nua/bridge/engine.h"
 #include "url/gurl.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -86,4 +86,4 @@ int Blocking::Count(content::WebContents* contents) {
   return found ? found->count : 0;
 }
 
-}  // namespace selancar
+}  // namespace nua

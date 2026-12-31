@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_SIDE_PANEL_H_
-#define SELANCAR_BRIDGE_SIDE_PANEL_H_
+#ifndef NUA_BRIDGE_SIDE_PANEL_H_
+#define NUA_BRIDGE_SIDE_PANEL_H_
 
 #include <memory>
 #include <optional>
@@ -10,9 +10,9 @@
 
 #include "base/memory/weak_ptr.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui_base.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 
-namespace selancar {
+namespace nua {
 
 class PanelPage;
 
@@ -21,7 +21,7 @@ class PanelPage;
 // the page a place.
 class SidePanel : public SidePanelUIBase {
  public:
-  SidePanel(BrowserWindowInterface* browser, SelancarWindowID window);
+  SidePanel(BrowserWindowInterface* browser, NuaWindowID window);
   ~SidePanel() override;
 
   // SidePanelUIBase:
@@ -31,7 +31,7 @@ class SidePanel : public SidePanelUIBase {
   void ShowFrom(SidePanelEntryKey key, gfx::Rect) override;
   using SidePanelUI::Close;
   void Close(SidePanelEntryHideReason reason, bool at_once) override;
-  // See `side_panel_open` and `side_panel_cover` in selancar_bridge.h.
+  // See `side_panel_open` and `side_panel_cover` in nua_bridge.h.
   void Open(const std::string& extension);
   void set_covered(bool covered) { is_covered_ = covered; }
   // Whether this extension has something for the tab in view.
@@ -59,7 +59,7 @@ class SidePanel : public SidePanelUIBase {
   void DropClosed();
   void Tell(bool by_tab);
 
-  const SelancarWindowID window_;
+  const NuaWindowID window_;
   SidePanelNativeView content_;
   std::unique_ptr<PanelPage> page_;
   bool is_covered_ = false;
@@ -68,6 +68,6 @@ class SidePanel : public SidePanelUIBase {
   base::WeakPtrFactory<SidePanel> weak_factory_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_SIDE_PANEL_H_
+#endif  // NUA_BRIDGE_SIDE_PANEL_H_

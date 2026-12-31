@@ -14,7 +14,7 @@ index 871caa19ec..cc1123d287 100644
  #include "chrome/browser/notifications/platform_notification_service_impl.h"
  #include "chrome/browser/ui/navigator/browser_navigator.h"
  #include "chrome/browser/ui/navigator/browser_navigator_params.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/base/page_transition_types.h"
  #endif  // !BUILDFLAG(IS_ANDROID)
  
@@ -23,7 +23,7 @@ index 871caa19ec..cc1123d287 100644
      params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
      params.window_action = NavigateParams::WindowAction::kShowWindow;
 -    Navigate(&params);
-+    const auto open = selancar::GetHooks().open_page;
++    const auto open = nua::GetHooks().open_page;
 +    if (!open || !open(profile, origin, base::DoNothing())) {
 +      Navigate(&params);
 +    }

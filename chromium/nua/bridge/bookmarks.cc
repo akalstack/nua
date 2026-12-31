@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/bookmarks.h"
+#include "nua/bridge/bookmarks.h"
 
 #include <map>
 #include <utility>
@@ -18,10 +18,10 @@
 #include "chrome/browser/profiles/profile.h"
 #include "components/bookmarks/browser/bookmark_node.h"
 #include "components/bookmarks/common/bookmark_metrics.h"
-#include "selancar/bridge/engine.h"
+#include "nua/bridge/engine.h"
 #include "url/gurl.h"
 
-namespace selancar {
+namespace nua {
 
 using bookmarks::BookmarkModel;
 using bookmarks::BookmarkNode;
@@ -67,14 +67,14 @@ int CountPages(const BookmarkNode& node) {
 
 }  // namespace
 
-Bookmarks::Bookmarks(SelancarProfileID id, Profile* profile)
+Bookmarks::Bookmarks(NuaProfileID id, Profile* profile)
     : id_(id), model_(BookmarkModelFactory::GetForBrowserContext(profile)) {
   observation_.Observe(model_.get());
 }
 
 Bookmarks::~Bookmarks() = default;
 
-void Bookmarks::Read(SelancarTextDone done, void* context) {
+void Bookmarks::Read(NuaTextDone done, void* context) {
   if (!model_) {
     done(context, false, "The profile is closing.");
     return;
@@ -272,8 +272,8 @@ void Bookmarks::SendNews() {
     return;
   }
   const std::string all = base::WriteJson(std::exchange(news_, {})).value_or("[]");
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.bookmarks_changed(client.context, id_, all.c_str());
 }
 
-}  // namespace selancar
+}  // namespace nua

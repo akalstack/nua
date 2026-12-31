@@ -6,7 +6,7 @@ index 8dde29abf7..ba4d6d729f 100644
  void ChromeProtocolHandlerRegistryDelegate::RegisterWithOSAsDefaultClient(
      const std::string& protocol,
      DefaultClientCallback callback) {
-+  // Selancar: a yes to a site is no wish to change what other apps open such
++  // Nua: a yes to a site is no wish to change what other apps open such
 +  // links with. No setting of Chromium says so.
 +  if constexpr (BUILDFLAG(IS_MAC)) {
 +    return;

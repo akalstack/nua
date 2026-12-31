@@ -1,28 +1,28 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_IMAGE_H_
-#define SELANCAR_BRIDGE_IMAGE_H_
+#ifndef NUA_BRIDGE_IMAGE_H_
+#define NUA_BRIDGE_IMAGE_H_
 
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 
-namespace selancar {
+namespace nua {
 
-// Owns pixels in the format of SelancarImage while a callback reads them.
+// Owns pixels in the format of NuaImage while a callback reads them.
 class SharedImage {
  public:
   explicit SharedImage(const SkBitmap& bitmap);
   ~SharedImage();
 
   // Null when there is nothing to show.
-  const SelancarImage* get() const { return image_.pixels ? &image_ : nullptr; }
+  const NuaImage* get() const { return image_.pixels ? &image_ : nullptr; }
 
  private:
   SkBitmap bitmap_;
-  SelancarImage image_{};
+  NuaImage image_{};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_IMAGE_H_
+#endif  // NUA_BRIDGE_IMAGE_H_

@@ -6,7 +6,7 @@ index b6230cf12d..7e085cfc93 100644
  #include "content/public/common/content_constants.h"
  #include "extensions/buildflags/buildflags.h"
  #include "extensions/common/extension_features.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/views/interaction/element_highlighter_views.h"
  
  #if BUILDFLAG(ENABLE_EXTENSIONS)
@@ -14,7 +14,7 @@ index b6230cf12d..7e085cfc93 100644
              *browser, browser->GetProfile(), browser,
              browser->GetTabStripModel(), webui_browser_window->widget(),
              webui_browser_window);
-+  } else if (const auto create = selancar::GetHooks().create_fullscreen) {
++  } else if (const auto create = nua::GetHooks().create_fullscreen) {
 +    exclusive_access_context_ = create(BrowserWindow::FromBrowser(browser));
    }
  
@@ -24,7 +24,7 @@ index b6230cf12d..7e085cfc93 100644
    }
  
 -  if (browser_view) {
-+  if (browser_view || selancar::GetHooks().create_window) {
++  if (browser_view || nua::GetHooks().create_window) {
      extension_side_panel_manager_ =
          std::make_unique<extensions::ExtensionSidePanelManager>(
 -            browser_view->browser(), side_panel_registry_.get());

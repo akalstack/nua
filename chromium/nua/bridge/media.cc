@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/media.h"
+#include "nua/bridge/media.h"
 
 #include <algorithm>
 #include <utility>
@@ -20,15 +20,15 @@
 #include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/visibility.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/image.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/image.h"
 #include "services/media_session/public/cpp/media_image.h"
 #include "services/media_session/public/cpp/media_image_manager.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "ui/gfx/geometry/rect_conversions.h"
 #include "ui/gfx/geometry/size.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -83,12 +83,12 @@ constexpr char16_t kReadCaptions[] = uR"js(((wish) => {
     // The button is there for a video without any too, and calls them unavailable while they are being shown. What the page
     // was sent with says it. After going to another video within the site nothing does, and then it is as YouTube has it.
     const id = new URLSearchParams(location.search).get('v') || location.pathname.split('/').pop();
-    if (globalThis.selancarCaptions?.id !== id) {
+    if (globalThis.nuaCaptions?.id !== id) {
       const sent = [...document.scripts].map(one => one.textContent).find(text => text.includes('ytInitialPlayerResponse = {'));
       const isSame = sent?.match(/"videoDetails":\{"videoId":"([\w-]+)"/)?.[1] === id;
-      globalThis.selancarCaptions = { id, has: !isSame || sent.includes('"captionTracks":[') };
+      globalThis.nuaCaptions = { id, has: !isSame || sent.includes('"captionTracks":[') };
     }
-    const has = !!button && button.style.display !== 'none' && globalThis.selancarCaptions.has;
+    const has = !!button && button.style.display !== 'none' && globalThis.nuaCaptions.has;
     if (has && wish >= 0 && isOn() !== !!wish) button.click();
     // Turned on, it first says for a moment which language and where to click. That is about its page.
     const lines = [...player.querySelectorAll('.caption-window:not([id*="_"]) .caption-visual-line')].map(one => one.textContent);
@@ -114,7 +114,7 @@ constexpr char16_t kReadCaptions[] = uR"js(((wish) => {
 
 }  // namespace
 
-PageMedia::PageMedia(SelancarPageID id, content::WebContents* contents, content::MediaSession* session)
+PageMedia::PageMedia(NuaPageID id, content::WebContents* contents, content::MediaSession* session)
     : id_(id), contents_(contents), session_(session) {
   session->AddObserver(receiver_.BindNewPipeAndPassRemote());
 }
@@ -130,29 +130,29 @@ bool PageMedia::IsCall() const {
          Has(MediaSessionAction::kToggleCamera);
 }
 
-void PageMedia::Do(SelancarMediaAction action, double value) {
+void PageMedia::Do(NuaMediaAction action, double value) {
   switch (action) {
-    case SELANCAR_MEDIA_PLAY:
+    case NUA_MEDIA_PLAY:
       return session_->Resume(SuspendType::kUI);
-    case SELANCAR_MEDIA_PAUSE:
+    case NUA_MEDIA_PAUSE:
       return session_->Suspend(SuspendType::kUI);
-    case SELANCAR_MEDIA_STOP:
+    case NUA_MEDIA_STOP:
       return session_->Stop(SuspendType::kUI);
-    case SELANCAR_MEDIA_PREVIOUS:
+    case NUA_MEDIA_PREVIOUS:
       return session_->PreviousTrack();
-    case SELANCAR_MEDIA_NEXT:
+    case NUA_MEDIA_NEXT:
       return session_->NextTrack();
-    case SELANCAR_MEDIA_SEEK_BY:
+    case NUA_MEDIA_SEEK_BY:
       return value == 0 ? void() : session_->Seek(base::Seconds(value));
-    case SELANCAR_MEDIA_SEEK_TO:
+    case NUA_MEDIA_SEEK_TO:
       return session_->SeekTo(base::Seconds(std::max(0.0, value)));
-    case SELANCAR_MEDIA_MICROPHONE:
+    case NUA_MEDIA_MICROPHONE:
       return session_->ToggleMicrophone();
-    case SELANCAR_MEDIA_CAMERA:
+    case NUA_MEDIA_CAMERA:
       return session_->ToggleCamera();
-    case SELANCAR_MEDIA_HANG_UP:
+    case NUA_MEDIA_HANG_UP:
       return session_->HangUp();
-    case SELANCAR_MEDIA_FLOAT:
+    case NUA_MEDIA_FLOAT:
       if (value == 2) {
         return FloatIfMain();
       }
@@ -209,7 +209,7 @@ void PageMedia::MediaSessionImagesChanged(
 }
 
 void PageMedia::SendPicture(const SkBitmap& picture) {
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   if (picture.drawsNothing()) {
     client.page_media_picture(client.context, id_, false, nullptr);
   } else {
@@ -235,7 +235,7 @@ void PageMedia::Send() {
     return;
   }
   was_there_ = is_there;
-  SelancarMediaState state = {.is_there = is_there, .position = -1, .duration = -1, .rate = 1};
+  NuaMediaState state = {.is_there = is_there, .position = -1, .duration = -1, .rate = 1};
   const std::string title = base::UTF16ToUTF8(metadata_.title);
   const std::string artist = base::UTF16ToUTF8(metadata_.artist);
   state.title = title.c_str();
@@ -282,7 +282,7 @@ void PageMedia::Send() {
       captions_clock_.Stop();
     }
   }
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.page_media_changed(client.context, id_, &state);
 }
 
@@ -369,7 +369,7 @@ void PageMedia::LookForCaptions() {
               media->can_have_captions_ = can_have;
               media->has_captions_ = is_on;
               media->caption_ = caption;
-              const SelancarClient& client = Engine::Get().client();
+              const NuaClient& client = Engine::Get().client();
               client.page_captions_changed(client.context, media->id_, can_have, is_on, caption.c_str());
             },
             weak_factory_.GetWeakPtr()),
@@ -424,11 +424,11 @@ void PageMedia::TakePicture() {
             }
             media->is_taking_ = false;
             if (result.has_value() && media->clock_.IsRunning()) {
-              const SelancarClient& client = Engine::Get().client();
+              const NuaClient& client = Engine::Get().client();
               client.page_media_picture(client.context, media->id_, true, SharedImage(result->bitmap).get());
             }
           },
           weak_factory_.GetWeakPtr())));
 }
 
-}  // namespace selancar
+}  // namespace nua

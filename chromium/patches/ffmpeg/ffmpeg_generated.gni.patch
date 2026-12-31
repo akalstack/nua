@@ -7,7 +7,7 @@ index 108f25e..9c24e48 100644
    ffmpeg_c_sources += [ "compat/strtod.c" ]
  }
 +
-+# Selancar: finds the packets in plain AAC files and radio streams. It decodes nothing, the Mac does.
++# Nua: finds the packets in plain AAC files and radio streams. It decodes nothing, the Mac does.
 +if (is_mac && ffmpeg_branding == "Chromium") {
 +  ffmpeg_c_sources += [
 +    "libavcodec/aac_ac3_parser.c",

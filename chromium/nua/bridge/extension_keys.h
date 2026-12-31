@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_EXTENSION_KEYS_H_
-#define SELANCAR_BRIDGE_EXTENSION_KEYS_H_
+#ifndef NUA_BRIDGE_EXTENSION_KEYS_H_
+#define NUA_BRIDGE_EXTENSION_KEYS_H_
 
 #include <string>
 
@@ -16,7 +16,7 @@ namespace input {
 struct NativeWebKeyboardEvent;
 }
 
-namespace selancar {
+namespace nua {
 
 class ExtensionButtons;
 
@@ -42,6 +42,6 @@ class ExtensionKeys : public extensions::ExtensionKeybindingRegistry {
   const raw_ptr<ExtensionButtons> buttons_;
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_EXTENSION_KEYS_H_
+#endif  // NUA_BRIDGE_EXTENSION_KEYS_H_

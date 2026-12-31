@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/site_data.h"
+#include "nua/bridge/site_data.h"
 
 #include <algorithm>
 #include <functional>
@@ -70,7 +70,7 @@
 #include "url/gurl.h"
 #include "url/url_constants.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 using content::BrowsingDataRemover;
@@ -78,7 +78,7 @@ using content::BrowsingDataRemover;
 // Waits for one deletion, then deletes itself.
 class Answer : public BrowsingDataRemover::Observer {
  public:
-  Answer(BrowsingDataRemover* remover, SelancarTextDone done, void* context)
+  Answer(BrowsingDataRemover* remover, NuaTextDone done, void* context)
       : remover_(remover), done_(done), context_(context) {
     remover_->AddObserver(this);
   }
@@ -91,7 +91,7 @@ class Answer : public BrowsingDataRemover::Observer {
 
  private:
   const raw_ptr<BrowsingDataRemover> remover_;
-  const SelancarTextDone done_;
+  const NuaTextDone done_;
   const raw_ptr<void> context_;
 };
 
@@ -105,7 +105,7 @@ std::string ReachOf(const char* site) {
   return domain.empty() ? site : domain;
 }
 
-void ClearData(Profile* profile, double since, const char* site, SelancarTextDone done, void* context) {
+void ClearData(Profile* profile, double since, const char* site, NuaTextDone done, void* context) {
   BrowsingDataRemover* remover = profile->GetBrowsingDataRemover();
   const base::Time start = since > 0 ? base::Time::FromSecondsSinceUnixEpoch(since) : base::Time();
   const uint64_t kinds =
@@ -122,11 +122,11 @@ void ClearData(Profile* profile, double since, const char* site, SelancarTextDon
   remover->RemoveWithFilterAndReply(start, base::Time::Max(), kinds, origins, std::move(filter), answer);
 }
 
-void ListCookies(Profile* profile, const char* host, SelancarTextDone done, void* context) {
+void ListCookies(Profile* profile, const char* host, NuaTextDone done, void* context) {
   profile->GetDefaultStoragePartition()->GetCookieManagerForBrowserProcess()->GetAllCookies(
       mojo::WrapCallbackWithDefaultInvokeIfNotRun(
           base::BindOnce(
-              [](std::string host, SelancarTextDone done, void* context,
+              [](std::string host, NuaTextDone done, void* context,
                  const net::CookieList& cookies) {
                 base::ListValue list;
                 for (const net::CanonicalCookie& cookie : cookies) {
@@ -230,7 +230,7 @@ constexpr size_t kMostOfOneSite = 150;
 // deletes itself then.
 class CookieImport : public ProfileObserver {
  public:
-  CookieImport(Profile* profile, SelancarTextDone done, void* context)
+  CookieImport(Profile* profile, NuaTextDone done, void* context)
       : profile_(profile), done_(done), context_(context) {
     observation_.Observe(profile);
   }
@@ -400,14 +400,14 @@ class CookieImport : public ProfileObserver {
                                                              .Set("kept", std::move(kept)))
                                              .value_or("{}")
                                        : "The cookies could not be kept.";
-    const SelancarTextDone done = done_;
+    const NuaTextDone done = done_;
     void* const context = context_;
     delete this;
     done(context, is_fine, answer.c_str());
   }
 
   raw_ptr<Profile> profile_;
-  const SelancarTextDone done_;
+  const NuaTextDone done_;
   const raw_ptr<void> context_;
   std::map<std::string, Site> sites_;
   // By name, the most important first.
@@ -436,7 +436,7 @@ void ImportCookies(Profile* profile,
                    const char* json,
                    const void* values,
                    size_t size,
-                   SelancarTextDone done,
+                   NuaTextDone done,
                    void* context) {
   if (profile->IsOffTheRecord()) {
     return done(context, false, "Private windows get none.");
@@ -558,14 +558,14 @@ void SetAwakeSites(Profile* profile, const char* sites) {
       performance_manager::user_tuning::prefs::kTabDiscardingExceptionsWithTime, std::move(list));
 }
 
-void LoadText(Profile* profile, const GURL& url, size_t limit, SelancarTextDone done, void* context) {
+void LoadText(Profile* profile, const GURL& url, size_t limit, NuaTextDone done, void* context) {
   if (!url.SchemeIs(url::kHttpsScheme) || profile->ShutdownStarted()) {
     done(context, false, "This address cannot be asked.");
     return;
   }
-  constexpr auto kWhy = net::DefineNetworkTrafficAnnotation("selancar_suggestions", R"(
+  constexpr auto kWhy = net::DefineNetworkTrafficAnnotation("nua_suggestions", R"(
       semantics {
-        sender: "Selancar"
+        sender: "Nua"
         description: "Asks the chosen search engine for suggestions."
         trigger: "The person types words into the address bar or a new tab."
         data: "The words typed so far."
@@ -574,7 +574,7 @@ void LoadText(Profile* profile, const GURL& url, size_t limit, SelancarTextDone 
       policy {
         cookies_allowed: NO
         setting: "Settings, General, Search, Suggestions while typing."
-        policy_exception_justification: "Selancar has no policies."
+        policy_exception_justification: "Nua has no policies."
       })");
   auto request = std::make_unique<network::ResourceRequest>();
   request->url = url;
@@ -591,7 +591,7 @@ void LoadText(Profile* profile, const GURL& url, size_t limit, SelancarTextDone 
   asks->DownloadToString(
       factory.get(),
       base::BindOnce(
-          [](std::unique_ptr<network::SimpleURLLoader> loader, SelancarTextDone done, void* context,
+          [](std::unique_ptr<network::SimpleURLLoader> loader, NuaTextDone done, void* context,
              std::optional<std::string> body) {
             const bool is_fine = body.has_value();
             done(context, is_fine, is_fine ? body->c_str() : "There was no answer.");
@@ -600,4 +600,4 @@ void LoadText(Profile* profile, const GURL& url, size_t limit, SelancarTextDone 
       limit);
 }
 
-}  // namespace selancar
+}  // namespace nua

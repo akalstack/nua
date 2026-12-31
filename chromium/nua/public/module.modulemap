@@ -1,4 +1,4 @@
-module CSelancarBridge {
-  header "selancar_bridge.h"
+module CNuaBridge {
+  header "nua_bridge.h"
   export *
 }

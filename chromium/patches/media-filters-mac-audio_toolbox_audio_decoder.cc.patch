@@ -9,7 +9,7 @@ index 03c8cf1b0e..8c5c0040b1 100644
 -  // We use AudioToolbox for decoding xHE-AAC content and that's available on
 -  // macOS 10.15 or higher.
 -  return config.profile() == AudioCodecProfile::kXHE_AAC;
-+  // Selancar: every AAC, not only xHE-AAC. FFmpeg is built without it.
++  // Nua: every AAC, not only xHE-AAC. FFmpeg is built without it.
 +  return config.codec() == AudioCodec::kAAC;
 +}
 +
@@ -110,7 +110,7 @@ index 03c8cf1b0e..8c5c0040b1 100644
  bool AudioToolboxAudioDecoder::NeedsBitstreamConversion() const {
 -  // AAC shouldn't have an ADTS header for xHE-AAC since the AOT for xHE-AAC
 -  // doesn't fit within the ADTS header limitations.
-+  // Selancar: packets may come with an ADTS header or without. Decode() takes
++  // Nua: packets may come with an ADTS header or without. Decode() takes
 +  // it off, because the Mac's decoder wants none.
    return false;
  }

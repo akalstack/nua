@@ -1,24 +1,24 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_PROFILE_TOOLS_H_
-#define SELANCAR_BRIDGE_PROFILE_TOOLS_H_
+#ifndef NUA_BRIDGE_PROFILE_TOOLS_H_
+#define NUA_BRIDGE_PROFILE_TOOLS_H_
 
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 
 class Profile;
 
-namespace selancar {
+namespace nua {
 
 // Turns off what sends something to Google and has no place in the interface. Safe Browsing and certificates stay.
 void KeepToItself(Profile* profile);
 
-void Choose(Profile* profile, SelancarChoice choice, int value);
+void Choose(Profile* profile, NuaChoice choice, int value);
 
-// See energy_saver_set and cookies_allow_sites in selancar_bridge.h.
-void SetEnergySaver(SelancarEnergySaver level);
+// See energy_saver_set and cookies_allow_sites in nua_bridge.h.
+void SetEnergySaver(NuaEnergySaver level);
 void AllowOtherSites(Profile* profile, const char* sites);
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_PROFILE_TOOLS_H_
+#endif  // NUA_BRIDGE_PROFILE_TOOLS_H_

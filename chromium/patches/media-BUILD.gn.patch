@@ -7,7 +7,7 @@ index 95771518c0..8a6d97309e 100644
  }
  
 -if (proprietary_codecs && media_use_ffmpeg) {
-+# Selancar: on the Mac, H.264 and AAC come from VideoToolbox and AudioToolbox.
++# Nua: on the Mac, H.264 and AAC come from VideoToolbox and AudioToolbox.
 +if (proprietary_codecs && media_use_ffmpeg && !is_mac) {
    assert(
        ffmpeg_branding != "Chromium",

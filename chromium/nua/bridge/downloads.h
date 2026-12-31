@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_DOWNLOADS_H_
-#define SELANCAR_BRIDGE_DOWNLOADS_H_
+#ifndef NUA_BRIDGE_DOWNLOADS_H_
+#define NUA_BRIDGE_DOWNLOADS_H_
 
 #include <map>
 #include <memory>
@@ -13,11 +13,11 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "components/download/content/public/all_download_item_notifier.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 
 class Profile;
 
-namespace selancar {
+namespace nua {
 
 // Tells the interface about files on their way, and does what the person wants with them. Chromium chooses the place by
 // its own settings, checks the file and keeps a dangerous one under another name until someone says yes.
@@ -27,7 +27,7 @@ class Downloads : public download::AllDownloadItemNotifier::Observer {
   ~Downloads() override;
 
   // Also of a private profile, which has its own. Cheap when it is known already.
-  void Watch(Profile* profile, SelancarProfileID id);
+  void Watch(Profile* profile, NuaProfileID id);
   // For all profiles.
   void SetPlace(const base::FilePath& folder, bool asks);
 
@@ -51,12 +51,12 @@ class Downloads : public download::AllDownloadItemNotifier::Observer {
  private:
   struct Known {
     raw_ptr<download::DownloadItem> item = nullptr;
-    SelancarProfileID profile = 0;
+    NuaProfileID profile = 0;
     bool is_told = false;
     bool is_over = false;
   };
   struct Watched {
-    SelancarProfileID profile = 0;
+    NuaProfileID profile = 0;
     std::unique_ptr<download::AllDownloadItemNotifier> notifier;
   };
 
@@ -64,7 +64,7 @@ class Downloads : public download::AllDownloadItemNotifier::Observer {
   void Do(uint64_t id, void (*body)(download::DownloadItem&));
   void RemoveLeftover(const std::string& guid);
   void Tell(uint64_t id, Known& known);
-  void Send(uint64_t id, Known& known, SelancarDownloadState state);
+  void Send(uint64_t id, Known& known, NuaDownloadState state);
   void ApplyPlace(content::DownloadManager* manager);
 
   std::vector<Watched> watched_;
@@ -75,6 +75,6 @@ class Downloads : public download::AllDownloadItemNotifier::Observer {
   base::WeakPtrFactory<Downloads> weak_factory_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_DOWNLOADS_H_
+#endif  // NUA_BRIDGE_DOWNLOADS_H_

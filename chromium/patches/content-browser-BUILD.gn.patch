@@ -6,7 +6,7 @@ index ff9bdd1d9a..409c8d7d5b 100644
    ldflags = []
  
    deps = [
-+    "//selancar:hooks",
++    "//nua:hooks",
      ":child_process_security_policy_impl",
      "//base",
      "//base:base_static",

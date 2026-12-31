@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/tab_sound.h"
+#include "nua/bridge/tab_sound.h"
 
 #include <utility>
 
@@ -23,10 +23,10 @@
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "mojo/public/cpp/bindings/self_owned_receiver.h"
-#include "selancar/bridge/engine.h"
+#include "nua/bridge/engine.h"
 #include "services/audio/public/mojom/audio_service.mojom.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -101,7 +101,7 @@ class LoopbackIPC : public media::AudioInputIPC, public media::mojom::AudioInput
 
 }  // namespace
 
-TabSound::TabSound(SelancarPageID id, content::WebContents* contents)
+TabSound::TabSound(NuaPageID id, content::WebContents* contents)
     : id_(id), main_(base::SequencedTaskRunner::GetCurrentDefault()) {
   weak_ = weak_factory_.GetWeakPtr();
   source_ = base::MakeRefCounted<media::AudioInputDevice>(
@@ -130,13 +130,13 @@ void TabSound::Capture(const media::AudioBus* bus,
 }
 
 void TabSound::OnCaptureError(media::AudioCapturerSource::ErrorCode, const std::string&) {
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.page_sound(client.context, id_, nullptr, 0, 0);
 }
 
 void TabSound::Send(std::vector<float> samples) {
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.page_sound(client.context, id_, samples.data(), samples.size(), kRate);
 }
 
-}  // namespace selancar
+}  // namespace nua

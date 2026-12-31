@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/warnings.h"
+#include "nua/bridge/warnings.h"
 
 #include <string>
 
@@ -18,7 +18,7 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 namespace warnings = security_interstitials;
@@ -50,26 +50,26 @@ Warning WarningOf(content::WebContents* contents) {
   const auto type = page->GetTypeForTesting();
   if (type == warnings::HttpsOnlyModeBlockingPage::kTypeForTesting ||
       type == warnings::InsecureFormBlockingPage::kTypeForTesting) {
-    return {SELANCAR_WARNING_NOT_ENCRYPTED, true};
+    return {NUA_WARNING_NOT_ENCRYPTED, true};
   }
   if (type == LookalikeUrlBlockingPage::kTypeForTesting) {
-    return {SELANCAR_WARNING_LOOKALIKE, true};
+    return {NUA_WARNING_LOOKALIKE, true};
   }
   if (type == CaptivePortalBlockingPage::kTypeForTesting) {
-    return {SELANCAR_WARNING_SIGN_IN_TO_NETWORK, true};
+    return {NUA_WARNING_SIGN_IN_TO_NETWORK, true};
   }
   if (type == BadClockBlockingPage::kTypeForTesting) {
-    return {SELANCAR_WARNING_CLOCK, false};
+    return {NUA_WARNING_CLOCK, false};
   }
   const std::string text = page->GetHTMLContents();
   const bool can_open = Says(text, "\"overridable\":true");
   if (type == safe_browsing::SafeBrowsingBlockingPage::kTypeForTesting) {
-    return {Says(text, "\"phishing\":true")  ? SELANCAR_WARNING_PHISHING
-            : Says(text, "\"billing\":true") ? SELANCAR_WARNING_BILLING
-                                             : SELANCAR_WARNING_HARMFUL,
+    return {Says(text, "\"phishing\":true")  ? NUA_WARNING_PHISHING
+            : Says(text, "\"billing\":true") ? NUA_WARNING_BILLING
+                                             : NUA_WARNING_HARMFUL,
             can_open};
   }
-  return {SELANCAR_WARNING_NOT_PRIVATE, can_open};
+  return {NUA_WARNING_NOT_PRIVATE, can_open};
 }
 
 void OpenAnyway(content::WebContents* contents) {
@@ -82,4 +82,4 @@ void OpenAnyway(content::WebContents* contents) {
       base::NumberToString(is_network ? warnings::CMD_OPEN_LOGIN : warnings::CMD_PROCEED));
 }
 
-}  // namespace selancar
+}  // namespace nua

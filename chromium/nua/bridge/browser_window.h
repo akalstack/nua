@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_BROWSER_WINDOW_H_
-#define SELANCAR_BRIDGE_BROWSER_WINDOW_H_
+#ifndef NUA_BRIDGE_BROWSER_WINDOW_H_
+#define NUA_BRIDGE_BROWSER_WINDOW_H_
 
 #include <memory>
 #include <string>
@@ -14,15 +14,15 @@
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/exclusive_access/exclusive_access_context.h"
 #include "components/web_modal/web_contents_modal_dialog_host.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 #include "ui/base/accelerators/accelerator.h"
 #include "ui/views/widget/widget.h"
 
-namespace selancar {
+namespace nua {
 
 class DockedTools;
 class ExtensionButtons;
-class SelancarWindow;
+class NuaWindow;
 class ExtensionKeys;
 class SidePanel;
 class StubLocationBar;
@@ -31,7 +31,7 @@ class StubLocationBar;
 // comes later. Chromium owns this and ends it before the window.
 class PageFullscreen : public ExclusiveAccessContext {
  public:
-  explicit PageFullscreen(SelancarWindow* window);
+  explicit PageFullscreen(NuaWindow* window);
   ~PageFullscreen() override;
 
   Profile* GetProfile() override;
@@ -49,20 +49,20 @@ class PageFullscreen : public ExclusiveAccessContext {
   bool CanUserExitFullscreen() const override;
 
  private:
-  const raw_ptr<SelancarWindow> window_;
+  const raw_ptr<NuaWindow> window_;
 };
 
 // Stands where Chromium expects its browser window. The real window belongs to the interface.
 //
 // Chromium's dialogs need one of its own windows to attach to, so there is also `anchor_`: a window
 // without content that lies over the real one and lets every click through.
-class SelancarWindow : public BrowserWindow,
+class NuaWindow : public BrowserWindow,
                        public ui::AcceleratorProvider,
                        public web_modal::WebContentsModalDialogHost {
  public:
   // - native_window: The interface's window. Borrowed until Leave.
-  SelancarWindow(BrowserWindowInterface* browser, SelancarWindowID id, void* native_window, bool is_active);
-  ~SelancarWindow() override;
+  NuaWindow(BrowserWindowInterface* browser, NuaWindowID id, void* native_window, bool is_active);
+  ~NuaWindow() override;
 
   BrowserWindowInterface* browser() { return browser_; }
   ExtensionButtons* extensions() { return extensions_.get(); }
@@ -211,7 +211,7 @@ class SelancarWindow : public BrowserWindow,
   void FinishClose(bool because_empty);
 
   const raw_ptr<BrowserWindowInterface> browser_;
-  const SelancarWindowID id_;
+  const NuaWindowID id_;
   raw_ptr<void> native_window_;
   bool is_active_;
   std::unique_ptr<views::Widget> anchor_;
@@ -222,9 +222,9 @@ class SelancarWindow : public BrowserWindow,
   std::unique_ptr<ExtensionKeys> keys_;
   base::ObserverList<web_modal::ModalDialogHostObserver> dialog_observers_;
   bool is_page_fullscreen_ = false;
-  base::WeakPtrFactory<SelancarWindow> weak_factory_{this};
+  base::WeakPtrFactory<NuaWindow> weak_factory_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_BROWSER_WINDOW_H_
+#endif  // NUA_BRIDGE_BROWSER_WINDOW_H_

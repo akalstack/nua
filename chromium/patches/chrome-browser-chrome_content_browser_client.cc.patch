@@ -6,7 +6,7 @@ index a9ea65b850..c1a1d1fcb5 100644
  #include "sandbox/policy/mojom/sandbox.mojom.h"
  #include "sandbox/policy/switches.h"
  #include "services/metrics/public/cpp/ukm_source_id.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "services/network/public/cpp/features.h"
  #include "services/network/public/cpp/is_potentially_trustworthy.h"
  #include "services/network/public/cpp/network_switches.h"
@@ -14,8 +14,8 @@ index a9ea65b850..c1a1d1fcb5 100644
                              params.url, params.transition);
    nav_params.FillNavigateParamsFromOpenURLParams(params);
  
-+  // Selancar: there may be no window, or only one without a page.
-+  if (const auto open = selancar::GetHooks().open_page) {
++  // Nua: there may be no window, or only one without a page.
++  if (const auto open = nua::GetHooks().open_page) {
 +    auto [first, second] = base::SplitOnceCallback(std::move(callback));
 +    if (open(Profile::FromBrowserContext(browser_context), params.url,
 +             std::move(first))) {
@@ -31,7 +31,7 @@ index a9ea65b850..c1a1d1fcb5 100644
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
-+  if (const auto add = selancar::GetHooks().add_throttles) {
++  if (const auto add = nua::GetHooks().add_throttles) {
 +    add(registry);
 +  }
  }
@@ -41,8 +41,8 @@ index a9ea65b850..c1a1d1fcb5 100644
    }
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
-+  // Selancar: the proxy of a profile has its password there.
-+  if (const auto answer = selancar::GetHooks().answer_proxy) {
++  // Nua: the proxy of a profile has its password there.
++  if (const auto answer = nua::GetHooks().answer_proxy) {
 +    if (auto delegate = answer(browser_context, auth_info, first_auth_attempt,
 +                               &auth_required_callback)) {
 +      return delegate;
@@ -56,7 +56,7 @@ index a9ea65b850..c1a1d1fcb5 100644
  std::unique_ptr<content::VideoOverlayWindow>
  ChromeContentBrowserClient::CreateWindowForVideoPictureInPicture(
      content::VideoPictureInPictureWindowController* controller) {
-+  if (const auto create = selancar::GetHooks().create_floating_window) {
++  if (const auto create = nua::GetHooks().create_floating_window) {
 +    if (auto window = create(controller)) {
 +      return window;
 +    }

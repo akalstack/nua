@@ -6,7 +6,7 @@ index 8dc7bc9531..e35775c059 100644
  #include "base/check.h"
  #include "base/check_op.h"
  #include "base/feature_list.h"
-+#include "selancar/click.h"
++#include "nua/click.h"
  #include "services/metrics/public/cpp/ukm_builders.h"
  #include "third_party/blink/public/common/dom_storage/session_storage_namespace_id.h"
  #include "third_party/blink/public/common/features.h"
@@ -14,7 +14,7 @@ index 8dc7bc9531..e35775c059 100644
                                                         new_namespace_id);
    }
  
-+  selancar::NoteNext(
++  nua::NoteNext(
 +      opener_frame, url,
 +      /*is_link=*/request.GetTriggeringEventInfo() ==
 +          mojom::blink::TriggeringEventInfo::kFromTrustedEvent);

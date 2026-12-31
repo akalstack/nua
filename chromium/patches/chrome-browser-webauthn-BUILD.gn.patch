@@ -6,7 +6,7 @@ index 3de63bc805..3ed9c60612 100644
      "//content/public/browser",
      "//services/metrics/public/cpp:ukm_builders",
      "//url",
-+    "//selancar:hooks",
++    "//nua:hooks",
    ]
  
    if (is_android) {

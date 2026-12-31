@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/browser_window.h"
+#include "nua/bridge/browser_window.h"
 
 #include <utility>
 
@@ -23,28 +23,28 @@
 #include "content/public/browser/keyboard_event_processing_result.h"
 #include "content/public/browser/visibility.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/docked_tools.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/extension_buttons.h"
-#include "selancar/bridge/extension_keys.h"
-#include "selancar/bridge/native.h"
-#include "selancar/bridge/stub_location_bar.h"
-#include "selancar/bridge/side_panel.h"
+#include "nua/bridge/docked_tools.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/extension_buttons.h"
+#include "nua/bridge/extension_keys.h"
+#include "nua/bridge/native.h"
+#include "nua/bridge/stub_location_bar.h"
+#include "nua/bridge/side_panel.h"
 #include "ui/base/mojom/window_show_state.mojom.h"
 #include "ui/native_theme/native_theme.h"
 #include "ui/views/widget/widget_delegate.h"
 
-namespace selancar {
+namespace nua {
 
-SelancarWindow::SelancarWindow(BrowserWindowInterface* browser,
-                               SelancarWindowID id,
+NuaWindow::NuaWindow(BrowserWindowInterface* browser,
+                               NuaWindowID id,
                                void* native_window,
                                bool is_active)
     : browser_(browser), id_(id), native_window_(native_window), is_active_(is_active) {
   anchor_ = std::make_unique<views::Widget>();
   views::Widget::InitParams params(views::Widget::InitParams::CLIENT_OWNS_WIDGET,
                                    views::Widget::InitParams::TYPE_WINDOW_FRAMELESS);
-  params.name = "SelancarAnchor";
+  params.name = "NuaAnchor";
   params.opacity = views::Widget::InitParams::WindowOpacity::kTranslucent;
   params.activatable = views::Widget::InitParams::Activatable::kNo;
   params.accept_events = false;
@@ -61,7 +61,7 @@ SelancarWindow::SelancarWindow(BrowserWindowInterface* browser,
   keys_ = std::make_unique<ExtensionKeys>(browser_, extensions_.get());
 }
 
-SelancarWindow::~SelancarWindow() {
+NuaWindow::~NuaWindow() {
   side_panel_->TearDownPreBrowserWindowDestruction();
   Engine::Get().WindowGone(id_, this);
   browser_->GetTabStripModel()->RemoveObserver(&Engine::Get());
@@ -73,22 +73,22 @@ SelancarWindow::~SelancarWindow() {
   anchor_.reset();
 }
 
-void SelancarWindow::DeleteBrowserWindow() {
+void NuaWindow::DeleteBrowserWindow() {
   delete this;
 }
 
-content::WebContents* SelancarWindow::ActiveContents() const {
+content::WebContents* NuaWindow::ActiveContents() const {
   return browser_->GetTabStripModel()->GetActiveWebContents();
 }
 
-void SelancarWindow::Leave() {
+void NuaWindow::Leave() {
   extensions_->HideActivePopup();
   native::DetachAnchor(anchor_->GetNativeWindow());
   anchor_->Hide();
   native_window_ = nullptr;
 }
 
-void SelancarWindow::SetActive(bool active) {
+void NuaWindow::SetActive(bool active) {
   is_active_ = active;
   auto* state = BrowserActiveStateManager::From(browser_);
   if (active) {
@@ -100,40 +100,40 @@ void SelancarWindow::SetActive(bool active) {
 
 // ui::BaseWindow
 
-bool SelancarWindow::IsActive() const { return is_active_; }
-bool SelancarWindow::IsMaximized() const { return false; }
-bool SelancarWindow::IsMinimized() const { return false; }
-bool SelancarWindow::IsFullscreen() const { return is_page_fullscreen_; }
+bool NuaWindow::IsActive() const { return is_active_; }
+bool NuaWindow::IsMaximized() const { return false; }
+bool NuaWindow::IsMinimized() const { return false; }
+bool NuaWindow::IsFullscreen() const { return is_page_fullscreen_; }
 
-void SelancarWindow::SetPageFullscreen(bool on) {
+void NuaWindow::SetPageFullscreen(bool on) {
   if (std::exchange(is_page_fullscreen_, on) != on) {
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.fullscreen_changed(client.context, id_, on);
   }
 }
-gfx::NativeWindow SelancarWindow::GetNativeWindow() const {
+gfx::NativeWindow NuaWindow::GetNativeWindow() const {
   return anchor_ ? anchor_->GetNativeWindow() : gfx::NativeWindow();
 }
-gfx::Rect SelancarWindow::GetRestoredBounds() const { return GetBounds(); }
-ui::mojom::WindowShowState SelancarWindow::GetRestoredState() const {
+gfx::Rect NuaWindow::GetRestoredBounds() const { return GetBounds(); }
+ui::mojom::WindowShowState NuaWindow::GetRestoredState() const {
   return ui::mojom::WindowShowState::kNormal;
 }
-gfx::Rect SelancarWindow::GetBounds() const {
+gfx::Rect NuaWindow::GetBounds() const {
   return native::BoundsInScreen(native_window_);
 }
-void SelancarWindow::Show() { Activate(); }
-void SelancarWindow::Hide() {}
-bool SelancarWindow::IsVisible() const { return true; }
-void SelancarWindow::ShowInactive() {}
+void NuaWindow::Show() { Activate(); }
+void NuaWindow::Hide() {}
+bool NuaWindow::IsVisible() const { return true; }
+void NuaWindow::ShowInactive() {}
 
-void SelancarWindow::Close() {
+void NuaWindow::Close() {
   // The caller may be in the middle of changing the tabs.
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, base::BindOnce(&SelancarWindow::FinishClose, weak_factory_.GetWeakPtr(),
+      FROM_HERE, base::BindOnce(&NuaWindow::FinishClose, weak_factory_.GetWeakPtr(),
                                 browser_->GetTabStripModel()->empty()));
 }
 
-void SelancarWindow::FinishClose(bool because_empty) {
+void NuaWindow::FinishClose(bool because_empty) {
   // The interface goes on after its last page, and may have opened the next one by now.
   if (because_empty && !browser_->GetTabStripModel()->empty()) {
     return;
@@ -148,39 +148,39 @@ void SelancarWindow::FinishClose(bool because_empty) {
   }
 }
 
-void SelancarWindow::Activate() { native::Activate(native_window_); }
-void SelancarWindow::Deactivate() {}
-void SelancarWindow::Maximize() {}
-void SelancarWindow::Minimize() {}
-void SelancarWindow::Restore() {}
-void SelancarWindow::SetBounds(const gfx::Rect& bounds) {}
-void SelancarWindow::FlashFrame(bool flash) {}
-ui::ZOrderLevel SelancarWindow::GetZOrderLevel() const { return ui::ZOrderLevel::kNormal; }
-void SelancarWindow::SetZOrderLevel(ui::ZOrderLevel order) {}
+void NuaWindow::Activate() { native::Activate(native_window_); }
+void NuaWindow::Deactivate() {}
+void NuaWindow::Maximize() {}
+void NuaWindow::Minimize() {}
+void NuaWindow::Restore() {}
+void NuaWindow::SetBounds(const gfx::Rect& bounds) {}
+void NuaWindow::FlashFrame(bool flash) {}
+ui::ZOrderLevel NuaWindow::GetZOrderLevel() const { return ui::ZOrderLevel::kNormal; }
+void NuaWindow::SetZOrderLevel(ui::ZOrderLevel order) {}
 
 // BrowserWindow. Most of it is about Chromium's own toolbar and bubbles, which are not here.
 
-bool SelancarWindow::IsOnCurrentWorkspace() const { return true; }
-bool SelancarWindow::IsVisibleOnScreen() const { return true; }
-void SelancarWindow::SetTopControlsShownRatio(content::WebContents*, float) {}
-bool SelancarWindow::DoBrowserControlsShrinkRendererSize(const content::WebContents*) const {
+bool NuaWindow::IsOnCurrentWorkspace() const { return true; }
+bool NuaWindow::IsVisibleOnScreen() const { return true; }
+void NuaWindow::SetTopControlsShownRatio(content::WebContents*, float) {}
+bool NuaWindow::DoBrowserControlsShrinkRendererSize(const content::WebContents*) const {
   return false;
 }
-ui::NativeTheme* SelancarWindow::GetNativeTheme() {
+ui::NativeTheme* NuaWindow::GetNativeTheme() {
   return ui::NativeTheme::GetInstanceForNativeUi();
 }
-const ui::ThemeProvider* SelancarWindow::GetThemeProvider() const {
+const ui::ThemeProvider* NuaWindow::GetThemeProvider() const {
   return &ThemeService::GetThemeProviderForProfile(browser_->GetProfile());
 }
-const ui::ColorProvider* SelancarWindow::GetColorProvider() const {
+const ui::ColorProvider* NuaWindow::GetColorProvider() const {
   return anchor_->GetColorProvider();
 }
-int SelancarWindow::GetTopControlsHeight() const { return 0; }
-void SelancarWindow::SetTopControlsGestureScrollInProgress(bool) {}
-std::vector<StatusBubble*> SelancarWindow::GetStatusBubbles() { return {}; }
-void SelancarWindow::UpdateTitleBar() {}
-void SelancarWindow::UpdateLoadingAnimations(bool) {}
-void SelancarWindow::OnActiveTabChanged(content::WebContents* old_contents,
+int NuaWindow::GetTopControlsHeight() const { return 0; }
+void NuaWindow::SetTopControlsGestureScrollInProgress(bool) {}
+std::vector<StatusBubble*> NuaWindow::GetStatusBubbles() { return {}; }
+void NuaWindow::UpdateTitleBar() {}
+void NuaWindow::UpdateLoadingAnimations(bool) {}
+void NuaWindow::OnActiveTabChanged(content::WebContents* old_contents,
                                         content::WebContents* new_contents,
                                         int,
                                         int) {
@@ -193,41 +193,41 @@ void SelancarWindow::OnActiveTabChanged(content::WebContents* old_contents,
   }
   side_panel_->OnActiveTabChanged(old_contents, new_contents, /*tab_removed_for_deletion=*/false);
 }
-void SelancarWindow::OnTabDetached(content::WebContents*, bool) {}
-gfx::Size SelancarWindow::GetContentsSize() const {
+void NuaWindow::OnTabDetached(content::WebContents*, bool) {}
+gfx::Size NuaWindow::GetContentsSize() const {
   content::WebContents* contents = ActiveContents();
   return contents ? contents->GetContainerBounds().size() : GetBounds().size();
 }
-void SelancarWindow::SetContentsSize(const gfx::Size&) {}
-autofill::AutofillBubbleHandler* SelancarWindow::GetAutofillBubbleHandler() { return nullptr; }
-LocationBar* SelancarWindow::GetLocationBar() const { return location_bar_.get(); }
-ui::AcceleratorProvider* SelancarWindow::GetAcceleratorProvider() { return this; }
-PinnedToolbarActions* SelancarWindow::GetPinnedToolbarActions() { return nullptr; }
-void SelancarWindow::SetFocusToLocationBar(bool) {}
-void SelancarWindow::UpdateReloadStopState(bool, bool) {}
-void SelancarWindow::UpdateToolbar(content::WebContents*) {}
-bool SelancarWindow::UpdateToolbarSecurityState() { return false; }
-void SelancarWindow::UpdateCustomTabBarVisibility(bool, bool) {}
-void SelancarWindow::ResetToolbarTabState(content::WebContents*) {}
-void SelancarWindow::FocusToolbar() {}
-void SelancarWindow::ToolbarSizeChanged(bool) {}
-void SelancarWindow::TabDraggingStatusChanged(bool) {}
-void SelancarWindow::LinkOpeningFromGesture(ui::mojom::WindowOpenDisposition) {}
-void SelancarWindow::FocusAppMenu() {}
-bool SelancarWindow::IsTabStripEditable() const { return true; }
-void SelancarWindow::DisableTabStripEditingForTesting() {}
-bool SelancarWindow::IsToolbarVisible() const { return false; }
-bool SelancarWindow::IsToolbarShowing() const { return false; }
-bool SelancarWindow::IsLocationBarVisible() const { return false; }
-void SelancarWindow::ShowUpdateChromeDialog() {}
-void SelancarWindow::ShowIntentPickerBubble(std::vector<apps::IntentPickerAppInfo>,
+void NuaWindow::SetContentsSize(const gfx::Size&) {}
+autofill::AutofillBubbleHandler* NuaWindow::GetAutofillBubbleHandler() { return nullptr; }
+LocationBar* NuaWindow::GetLocationBar() const { return location_bar_.get(); }
+ui::AcceleratorProvider* NuaWindow::GetAcceleratorProvider() { return this; }
+PinnedToolbarActions* NuaWindow::GetPinnedToolbarActions() { return nullptr; }
+void NuaWindow::SetFocusToLocationBar(bool) {}
+void NuaWindow::UpdateReloadStopState(bool, bool) {}
+void NuaWindow::UpdateToolbar(content::WebContents*) {}
+bool NuaWindow::UpdateToolbarSecurityState() { return false; }
+void NuaWindow::UpdateCustomTabBarVisibility(bool, bool) {}
+void NuaWindow::ResetToolbarTabState(content::WebContents*) {}
+void NuaWindow::FocusToolbar() {}
+void NuaWindow::ToolbarSizeChanged(bool) {}
+void NuaWindow::TabDraggingStatusChanged(bool) {}
+void NuaWindow::LinkOpeningFromGesture(ui::mojom::WindowOpenDisposition) {}
+void NuaWindow::FocusAppMenu() {}
+bool NuaWindow::IsTabStripEditable() const { return true; }
+void NuaWindow::DisableTabStripEditingForTesting() {}
+bool NuaWindow::IsToolbarVisible() const { return false; }
+bool NuaWindow::IsToolbarShowing() const { return false; }
+bool NuaWindow::IsLocationBarVisible() const { return false; }
+void NuaWindow::ShowUpdateChromeDialog() {}
+void NuaWindow::ShowIntentPickerBubble(std::vector<apps::IntentPickerAppInfo>,
                                             bool,
                                             bool,
                                             apps::IntentPickerBubbleType,
                                             const std::optional<url::Origin>&,
                                             IntentPickerResponse) {}
-void SelancarWindow::ShowBookmarkBubble(const GURL&, bool) {}
-ShowTranslateBubbleResult SelancarWindow::ShowTranslateBubble(content::WebContents*,
+void NuaWindow::ShowBookmarkBubble(const GURL&, bool) {}
+ShowTranslateBubbleResult NuaWindow::ShowTranslateBubble(content::WebContents*,
                                                               translate::TranslateStep,
                                                               const std::string&,
                                                               const std::string&,
@@ -235,19 +235,19 @@ ShowTranslateBubbleResult SelancarWindow::ShowTranslateBubble(content::WebConten
                                                               bool) {
   return ShowTranslateBubbleResult::kBrowserWindowNotValid;
 }
-DownloadBubbleUIController* SelancarWindow::GetDownloadBubbleUIController() { return nullptr; }
-void SelancarWindow::ConfirmBrowserCloseWithPendingDownloads(
+DownloadBubbleUIController* NuaWindow::GetDownloadBubbleUIController() { return nullptr; }
+void NuaWindow::ConfirmBrowserCloseWithPendingDownloads(
     int,
     DownloadCloseType,
     base::OnceCallback<void(bool)> callback) {
   std::move(callback).Run(true);
 }
-void SelancarWindow::ShowAppMenu() {}
-void SelancarWindow::PreHandleDragUpdate(const content::DropData&, const gfx::PointF&) {}
-void SelancarWindow::PreHandleDragExit() {}
-void SelancarWindow::HandleDragEnded() {}
+void NuaWindow::ShowAppMenu() {}
+void NuaWindow::PreHandleDragUpdate(const content::DropData&, const gfx::PointF&) {}
+void NuaWindow::PreHandleDragExit() {}
+void NuaWindow::HandleDragEnded() {}
 
-content::KeyboardEventProcessingResult SelancarWindow::PreHandleKeyboardEvent(
+content::KeyboardEventProcessingResult NuaWindow::PreHandleKeyboardEvent(
     const input::NativeWebKeyboardEvent& event) {
   // Escape always leads out of what fills the screen. The page is not asked, or it could keep somebody there.
   if (ExclusiveAccessManager::From(browser())->HandleUserKeyEvent(event)) {
@@ -260,20 +260,20 @@ content::KeyboardEventProcessingResult SelancarWindow::PreHandleKeyboardEvent(
   return content::KeyboardEventProcessingResult::NOT_HANDLED;
 }
 
-bool SelancarWindow::HandleKeyboardEvent(const input::NativeWebKeyboardEvent& event) {
+bool NuaWindow::HandleKeyboardEvent(const input::NativeWebKeyboardEvent& event) {
   return native::SendUnusedKey(event);
 }
 
-std::unique_ptr<FindBar> SelancarWindow::CreateFindBar() { return nullptr; }
-web_modal::WebContentsModalDialogHost* SelancarWindow::GetWebContentsModalDialogHost() {
+std::unique_ptr<FindBar> NuaWindow::CreateFindBar() { return nullptr; }
+web_modal::WebContentsModalDialogHost* NuaWindow::GetWebContentsModalDialogHost() {
   return this;
 }
-web_modal::WebContentsModalDialogHost* SelancarWindow::GetWebContentsModalDialogHostFor(
+web_modal::WebContentsModalDialogHost* NuaWindow::GetWebContentsModalDialogHostFor(
     content::WebContents*) {
   return this;
 }
-void SelancarWindow::ShowAvatarBubbleFromAvatarButton(bool) {}
-void SelancarWindow::ShowHatsDialog(const std::string&,
+void NuaWindow::ShowAvatarBubbleFromAvatarButton(bool) {}
+void NuaWindow::ShowHatsDialog(const std::string&,
                                     const std::optional<std::string>&,
                                     const std::optional<uint64_t>,
                                     base::OnceClosure,
@@ -282,29 +282,29 @@ void SelancarWindow::ShowHatsDialog(const std::string&,
                                     const SurveyStringData&) {
   std::move(failure_callback).Run();
 }
-std::string SelancarWindow::GetWorkspace() const { return std::string(); }
-bool SelancarWindow::IsVisibleOnAllWorkspaces() const { return false; }
-void SelancarWindow::ShowEmojiPanel() {}
-std::unique_ptr<content::EyeDropper> SelancarWindow::OpenEyeDropper(content::RenderFrameHost*,
+std::string NuaWindow::GetWorkspace() const { return std::string(); }
+bool NuaWindow::IsVisibleOnAllWorkspaces() const { return false; }
+void NuaWindow::ShowEmojiPanel() {}
+std::unique_ptr<content::EyeDropper> NuaWindow::OpenEyeDropper(content::RenderFrameHost*,
                                                                     content::EyeDropperListener*) {
   return nullptr;
 }
-void SelancarWindow::ShowCaretBrowsingDialog() {}
-void SelancarWindow::CreateTabSearchBubble() {}
-void SelancarWindow::CloseTabSearchBubble() {}
-void SelancarWindow::ShowIncognitoClearBrowsingDataDialog() {}
-void SelancarWindow::ShowIncognitoHistoryDisclaimerDialog() {}
-bool SelancarWindow::IsUnframedModeEnabled() const { return false; }
-bool SelancarWindow::GetCanResize() { return true; }
-ui::mojom::WindowShowState SelancarWindow::GetWindowShowState() const {
+void NuaWindow::ShowCaretBrowsingDialog() {}
+void NuaWindow::CreateTabSearchBubble() {}
+void NuaWindow::CloseTabSearchBubble() {}
+void NuaWindow::ShowIncognitoClearBrowsingDataDialog() {}
+void NuaWindow::ShowIncognitoHistoryDisclaimerDialog() {}
+bool NuaWindow::IsUnframedModeEnabled() const { return false; }
+bool NuaWindow::GetCanResize() { return true; }
+ui::mojom::WindowShowState NuaWindow::GetWindowShowState() const {
   return ui::mojom::WindowShowState::kNormal;
 }
-void SelancarWindow::ShowChromeLabs() {}
-BrowserView* SelancarWindow::AsBrowserView() { return nullptr; }
+void NuaWindow::ShowChromeLabs() {}
+BrowserView* NuaWindow::AsBrowserView() { return nullptr; }
 
 // PageFullscreen
 
-PageFullscreen::PageFullscreen(SelancarWindow* window) : window_(window) {}
+PageFullscreen::PageFullscreen(NuaWindow* window) : window_(window) {}
 PageFullscreen::~PageFullscreen() = default;
 
 Profile* PageFullscreen::GetProfile() { return window_->browser()->GetProfile(); }
@@ -329,26 +329,26 @@ content::WebContents* PageFullscreen::GetWebContentsForExclusiveAccess() {
 bool PageFullscreen::CanUserEnterFullscreen() const { return true; }
 bool PageFullscreen::CanUserExitFullscreen() const { return true; }
 
-bool SelancarWindow::GetAcceleratorForCommandId(int, ui::Accelerator*) const { return false; }
+bool NuaWindow::GetAcceleratorForCommandId(int, ui::Accelerator*) const { return false; }
 
 // web_modal::WebContentsModalDialogHost
 
-gfx::NativeView SelancarWindow::GetHostView() const { return anchor_->GetNativeView(); }
+gfx::NativeView NuaWindow::GetHostView() const { return anchor_->GetNativeView(); }
 
-gfx::Point SelancarWindow::GetDialogPosition(const gfx::Size& size) {
+gfx::Point NuaWindow::GetDialogPosition(const gfx::Size& size) {
   content::WebContents* contents = ActiveContents();
   gfx::Rect page = contents ? contents->GetContainerBounds() : GetBounds();
   page -= GetBounds().OffsetFromOrigin();
   return gfx::Point(page.x() + (page.width() - size.width()) / 2, page.y() + 12);
 }
 
-bool SelancarWindow::ShouldActivateDialog() const { return IsActive(); }
-gfx::Size SelancarWindow::GetMaximumDialogSize() { return GetContentsSize(); }
-void SelancarWindow::AddObserver(web_modal::ModalDialogHostObserver* observer) {
+bool NuaWindow::ShouldActivateDialog() const { return IsActive(); }
+gfx::Size NuaWindow::GetMaximumDialogSize() { return GetContentsSize(); }
+void NuaWindow::AddObserver(web_modal::ModalDialogHostObserver* observer) {
   dialog_observers_.AddObserver(observer);
 }
-void SelancarWindow::RemoveObserver(web_modal::ModalDialogHostObserver* observer) {
+void NuaWindow::RemoveObserver(web_modal::ModalDialogHostObserver* observer) {
   dialog_observers_.RemoveObserver(observer);
 }
 
-}  // namespace selancar
+}  // namespace nua

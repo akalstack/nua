@@ -6,7 +6,7 @@ index 97995fe36d..7dff960bcf 100644
      }
    }
  
-+  // Selancar's window has no toolbar to point at.
++  // Nua's window has no toolbar to point at.
 +  if (!browser_view) {
 +    return {};
 +  }

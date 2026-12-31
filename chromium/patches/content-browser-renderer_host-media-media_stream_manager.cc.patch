@@ -29,7 +29,7 @@ index bc2fa36ee2..dc8b3e17e8 100644
          continue;
        }
        const blink::MediaStreamDevice& new_device = new_device_ptr->value();
-+      // Selancar: only the camera was exchanged, or only the microphone.
++      // Nua: only the camera was exchanged, or only the microphone.
 +      if (blink::IsDeviceMediaType(new_device.type) &&
 +          old_devices_by_type[static_cast<size_t>(new_device.type)].empty()) {
 +        continue;
@@ -41,7 +41,7 @@ index bc2fa36ee2..dc8b3e17e8 100644
      MediaDeviceType type,
      const blink::WebMediaDeviceInfo& media_device_info) {
    CHECK_CURRENTLY_ON(BrowserThread::IO, base::NotFatalUntil::M158);
-+  // Selancar: a call goes on with another device. The list still has the old state here.
++  // Nua: a call goes on with another device. The list still has the old state here.
 +  GetIOThreadTaskRunner({})->PostTask(
 +      FROM_HERE, base::BindOnce(&MediaStreamManager::ReplaceRemovedDevice,
 +                                base::Unretained(this), type, media_device_info));
@@ -58,7 +58,7 @@ index bc2fa36ee2..dc8b3e17e8 100644
  
    request->FinalizeChangeDevice(label);
  
-+  // Selancar: a camera or microphone was exchanged. The request is an ordinary one again, and the
++  // Nua: a camera or microphone was exchanged. The request is an ordinary one again, and the
 +  // page has a moment to let go of the old device.
 +  if (blink::IsDeviceMediaType(request->audio_type()) ||
 +      blink::IsDeviceMediaType(request->video_type())) {
@@ -90,7 +90,7 @@ index bc2fa36ee2..dc8b3e17e8 100644
  
 -  if (base::FeatureList::IsEnabled(
 -          blink::features::kPreferredAudioOutputDevices)) {
-+  // Selancar: the person can choose a speaker for a page. Pages still cannot.
++  // Nua: the person can choose a speaker for a page. Pages still cannot.
 +  {
      preferred_audio_output_device_manager_ =
          std::make_unique<PreferredAudioOutputDeviceManagerImpl>();
@@ -100,7 +100,7 @@ index bc2fa36ee2..dc8b3e17e8 100644
      case blink::MEDIA_DEVICE_UPDATE:
        FinalizeChangeDevice(label, request);
 -      OnStreamStarted(label);
-+      // Selancar: after a new camera or microphone it is the same stream as before.
++      // Nua: after a new camera or microphone it is the same stream as before.
 +      if (request->request_type() == blink::MEDIA_DEVICE_UPDATE) {
 +        OnStreamStarted(label);
 +      }

@@ -6,7 +6,7 @@ index d71bfa3e39..55ad7499a3 100644
    void StopRemovedDevice(blink::mojom::MediaDeviceType type,
                           const blink::WebMediaDeviceInfo& media_device_info);
  
-+  // Selancar: moves requests that are running from one device to another. With no `frames` it means
++  // Nua: moves requests that are running from one device to another. With no `frames` it means
 +  // all requests that use the device `gone`. Returns how many were moved. On the IO thread.
 +  size_t ChangeUserDevice(const base::flat_set<GlobalRenderFrameHostId>& frames,
 +                          const std::optional<std::string>& gone,
@@ -23,7 +23,7 @@ index d71bfa3e39..55ad7499a3 100644
        const MediaDeviceEnumeration& enumeration,
        DeviceRequest* request);
  
-+  // Selancar: what is left to do when a device is gone, once the new list is known.
++  // Nua: what is left to do when a device is gone, once the new list is known.
 +  void ReplaceRemovedDevice(blink::mojom::MediaDeviceType type,
 +                            const blink::WebMediaDeviceInfo& gone);
 +  void StopDeviceThatIsGone(blink::mojom::MediaDeviceType type,

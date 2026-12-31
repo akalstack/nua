@@ -6,7 +6,7 @@ index 01f90c8ea4..d66228e912 100644
  #include "components/tabs/public/tab_interface.h"
  #include "content/public/browser/navigation_handle.h"
  #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/gfx/range/range.h"
  
  namespace tab_groups {
@@ -16,7 +16,7 @@ index 01f90c8ea4..d66228e912 100644
    std::vector<LocalTabGroupID> local_group_ids;
 +  // None of them is saved, see SavedTabGroupModelListener. Chromium takes such
 +  // a group for a mistake at the next start, and closes its tabs.
-+  if (selancar::GetHooks().create_window) {
++  if (nua::GetHooks().create_window) {
 +    return local_group_ids;
 +  }
    ForEachCurrentBrowserWindowInterfaceOrderedByActivation(

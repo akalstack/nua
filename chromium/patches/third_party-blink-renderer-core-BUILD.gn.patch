@@ -6,10 +6,10 @@ index 675d962c27..0e8976f083 100644
      "core_initializer.h",
    ]
  
-+  # Selancar: what the person clicked.
++  # Nua: what the person clicked.
 +  sources += [
-+    "//selancar/click.cc",
-+    "//selancar/click.h",
++    "//nua/click.cc",
++    "//nua/click.h",
 +  ]
    sources += blink_core_sources_bindings
  

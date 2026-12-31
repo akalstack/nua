@@ -1,13 +1,13 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_STUB_LOCATION_BAR_H_
-#define SELANCAR_BRIDGE_STUB_LOCATION_BAR_H_
+#ifndef NUA_BRIDGE_STUB_LOCATION_BAR_H_
+#define NUA_BRIDGE_STUB_LOCATION_BAR_H_
 
 #include "base/memory/raw_ptr.h"
 #include "chrome/browser/ui/location_bar/location_bar.h"
 
-namespace selancar {
+namespace nua {
 
 // Chromium asks its address bar many things, such as where to hang a permission question. The
 // interface has its own bar, so this one only gives the empty answers.
@@ -57,6 +57,6 @@ class StubLocationBar : public LocationBar {
   const raw_ptr<BrowserWindowInterface> browser_;
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_STUB_LOCATION_BAR_H_
+#endif  // NUA_BRIDGE_STUB_LOCATION_BAR_H_

@@ -24,7 +24,7 @@ fi
 mkdir -p "$CHROMIUM_ROOT/home" "$CHROMIUM_ROOT/tmp" "$logs"
 
 # Signing needs the home of the person: Apple's profile lies there, and macOS reads it only with their keychains.
-export SELANCAR_OWN_HOME="${SELANCAR_OWN_HOME:-$HOME}"
+export NUA_OWN_HOME="${NUA_OWN_HOME:-$HOME}"
 
 # The tools write caches into HOME (cipd, vpython, siso, gsutil). This one is on the work drive, and
 # it also keeps the person's own git name and email out of every request.
@@ -47,7 +47,7 @@ inside=(third_party/ffmpeg)
 # patch.sh writes down which two belong together, build.sh which "held" it built, and fit.sh compares them.
 pairs="$CHROMIUM_ROOT/put-in"
 wanted_code() {
-  (cd "$repo/chromium" && find VERSION args patches selancar -type f ! -name .DS_Store -print0 | LC_ALL=C sort -z |
+  (cd "$repo/chromium" && find VERSION args patches nua -type f ! -name .DS_Store -print0 | LC_ALL=C sort -z |
     xargs -0 shasum -a 256 | shasum -a 256 | cut -d' ' -f1)
 }
 held_code() {
@@ -57,7 +57,10 @@ held_code() {
     for project in . "${inside[@]}"; do
       [ ! -e "$project/.git" ] || git -C "$project" diff --ignore-submodules=all --no-ext-diff --no-color --full-index
     done
-    [ ! -d selancar ] || find selancar -type f ! -name .DS_Store -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256
+    # A checkout from before the new name puts our code into another folder. While that is there, it is what counts, so
+    # both see the same.
+    ours=nua; [ ! -d selancar ] || ours=selancar
+    [ ! -d "$ours" ] || find "$ours" -type f ! -name .DS_Store -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256
   } | shasum -a 256 | cut -d' ' -f1)
 }
 belong_together() { # <wanted> <held>

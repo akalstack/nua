@@ -6,7 +6,7 @@ index 10829d1e59..dc2864490c 100644
  #include "chrome/browser/headless/headless_mode_util.h"
  #import "components/remote_cocoa/app_shim/menu_controller_cocoa_delegate_impl.h"
  #include "content/public/browser/web_contents.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/base/cocoa/menu_utils.h"
  #include "ui/base/interaction/element_tracker_mac.h"
  #include "ui/color/color_provider.h"
@@ -14,7 +14,7 @@ index 10829d1e59..dc2864490c 100644
  NSMenuItem* GetMenuItemByID(ui::MenuModel* model,
                              NSMenu* menu,
                              int command_id) {
-+  // Selancar: items the interface has put in are not in the model.
++  // Nua: items the interface has put in are not in the model.
 +  NSArray<NSMenuItem*>* items = [menu.itemArray
 +      filteredArrayUsingPredicate:[NSPredicate
 +                                      predicateWithFormat:@"tag >= 0"]];
@@ -28,8 +28,8 @@ index 10829d1e59..dc2864490c 100644
    views::Widget* widget = views::Widget::GetTopLevelWidgetForNativeView(
        source_web_contents_->GetNativeView());
  
-+  // Selancar: its windows are not Chromium's, but one of Chromium's lies over
-+  // each of them, see selancar/bridge/browser_window.h.
++  // Nua: its windows are not Chromium's, but one of Chromium's lies over
++  // each of them, see nua/bridge/browser_window.h.
 +  for (NSWindow* window = parent_view_.window; !widget && window;
 +       window = window.parentWindow) {
 +    for (NSWindow* child in window.childWindows) {
@@ -48,7 +48,7 @@ index 10829d1e59..dc2864490c 100644
                                     isContextMenu:YES
                                          delegate:menu_controller_delegate_];
  
-+  if (const auto menu_opens = selancar::GetHooks().menu_opens) {
++  if (const auto menu_opens = nua::GetHooks().menu_opens) {
 +    menu_opens(GetRenderFrameHost(), params_, &menu_model_,
 +               (__bridge void*)menu_controller_.menu);
 +  }

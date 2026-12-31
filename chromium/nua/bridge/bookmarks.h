@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_BOOKMARKS_H_
-#define SELANCAR_BRIDGE_BOOKMARKS_H_
+#ifndef NUA_BRIDGE_BOOKMARKS_H_
+#define NUA_BRIDGE_BOOKMARKS_H_
 
 #include <optional>
 #include <set>
@@ -17,11 +17,11 @@
 #include "base/values.h"
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_model_observer.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/public/nua_bridge.h"
 
 class Profile;
 
-namespace selancar {
+namespace nua {
 
 // The bookmarks as extensions see them. The interface has the main list, and Chromium follows it. What an extension changes
 // is told to the interface, one change after the other, so that nothing else in its list moves.
@@ -30,11 +30,11 @@ namespace selancar {
 // into the bar, and what an extension put into another one stays there.
 class Bookmarks : public bookmarks::BookmarkModelObserver {
  public:
-  Bookmarks(SelancarProfileID id, Profile* profile);
+  Bookmarks(NuaProfileID id, Profile* profile);
   ~Bookmarks() override;
 
-  // Everything that is there, once it is loaded. See bookmarks_read in selancar_bridge.h.
-  void Read(SelancarTextDone done, void* context);
+  // Everything that is there, once it is loaded. See bookmarks_read in nua_bridge.h.
+  void Read(NuaTextDone done, void* context);
   void Set(const std::string& json);
 
   // bookmarks::BookmarkModelObserver:
@@ -59,7 +59,7 @@ class Bookmarks : public bookmarks::BookmarkModelObserver {
   void Tell(base::DictValue news);
   void SendNews();
 
-  const SelancarProfileID id_;
+  const NuaProfileID id_;
   raw_ptr<bookmarks::BookmarkModel> model_;
   // Set while the interface changes the list. It must not hear its own changes back.
   bool is_applying_ = false;
@@ -70,6 +70,6 @@ class Bookmarks : public bookmarks::BookmarkModelObserver {
   base::WeakPtrFactory<Bookmarks> weak_factory_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_BOOKMARKS_H_
+#endif  // NUA_BRIDGE_BOOKMARKS_H_

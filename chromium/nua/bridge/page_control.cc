@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/page_control.h"
+#include "nua/bridge/page_control.h"
 
 #include <optional>
 #include <string>
@@ -23,12 +23,12 @@
 #include "components/performance_manager/public/decorators/page_live_state_decorator.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
-#include "selancar/bridge/page_tools.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
+#include "nua/bridge/page_tools.h"
 #include "ui/gfx/geometry/size.h"
 
-namespace selancar::page_control {
+namespace nua::page_control {
 
 namespace {
 
@@ -73,7 +73,7 @@ constexpr char16_t kRead[] = uR"js((() => {
     return {label: heading.innerText.trim().replace(/\s+/g, ' ').slice(0, 200),
             x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height)};
   });
-  globalThis.selancarElements = elements;
+  globalThis.nuaElements = elements;
   return JSON.stringify({
     url: location.href, title: document.title,
     scroll: {x: scrollX, y: scrollY, width: innerWidth, height: innerHeight,
@@ -85,7 +85,7 @@ constexpr char16_t kRead[] = uR"js((() => {
 
 // Finds a point on the element that nothing covers.
 constexpr char16_t kLocate[] = uR"js((number => {
-  const element = globalThis.selancarElements?.[number - 1];
+  const element = globalThis.nuaElements?.[number - 1];
   if (!element?.isConnected) return JSON.stringify({error: 'The element is gone. Read the page again.'});
   element.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'});
   const box = element.getBoundingClientRect();
@@ -98,7 +98,7 @@ constexpr char16_t kLocate[] = uR"js((number => {
   return JSON.stringify({error: 'Something else covers the element.'});
 }))js";
 
-void Fail(SelancarTextDone done, void* context, const std::string& reason) {
+void Fail(NuaTextDone done, void* context, const std::string& reason) {
   const std::string text = *base::WriteJson(base::DictValue().Set("error", reason));
   done(context, false, text.c_str());
 }
@@ -168,10 +168,10 @@ void AddKeys(std::u16string_view text, std::vector<Command>& commands) {
 
 }  // namespace
 
-void Read(content::WebContents* contents, SelancarTextDone done, void* context) {
+void Read(content::WebContents* contents, NuaTextDone done, void* context) {
   Run(contents, kRead,
       base::BindOnce(
-          [](SelancarTextDone done, void* context, std::string text) {
+          [](NuaTextDone done, void* context, std::string text) {
             if (text.empty()) {
               Fail(done, context, "The page cannot be read.");
             } else {
@@ -208,7 +208,7 @@ Control::~Control() {
   FailAll("Nobody controls the page any more.");
 }
 
-void Control::Scroll(double dx, double dy, SelancarTextDone done, void* context) {
+void Control::Scroll(double dx, double dy, NuaTextDone done, void* context) {
   const gfx::Size size = contents_ ? contents_->GetSize() : gfx::Size();
   // Places are in the page's own measure.
   const double zoom = contents_ ? ZoomOf(contents_.get()) : 1;
@@ -221,7 +221,7 @@ void Control::Scroll(double dx, double dy, SelancarTextDone done, void* context)
   Add(std::move(job));
 }
 
-void Control::Type(const std::string& text, SelancarTextDone done, void* context) {
+void Control::Type(const std::string& text, NuaTextDone done, void* context) {
   Job job;
   job.done = done;
   job.context = context;
@@ -235,7 +235,7 @@ void Control::Type(const std::string& text, SelancarTextDone done, void* context
   Add(std::move(job));
 }
 
-void Control::Press(double x, double y, SelancarTextDone done, void* context) {
+void Control::Press(double x, double y, NuaTextDone done, void* context) {
   wish_.reset();
   last_press_ = base::TimeTicks::Now();
   Job job;
@@ -245,7 +245,7 @@ void Control::Press(double x, double y, SelancarTextDone done, void* context) {
   Add(std::move(job));
 }
 
-void Control::Key(const std::string& name, SelancarTextDone done, void* context) {
+void Control::Key(const std::string& name, NuaTextDone done, void* context) {
   const int code = name == "Enter" ? 13 : name == "Backspace" ? 8 : name == "Escape" ? 27 : 0;
   if (!code) {
     Fail(done, context, "There is no such key.");
@@ -278,7 +278,7 @@ void Control::Choose(double x,
                      double y,
                      const std::u16string& words,
                      int number,
-                     SelancarTextDone done,
+                     NuaTextDone done,
                      void* context) {
   Press(x, y, done, context);
   wish_ = Wish{words, number};
@@ -306,7 +306,7 @@ std::optional<int> Control::InList(content::RenderFrameHost* frame,
   return -1;
 }
 
-void Control::Click(int element, SelancarTextDone done, void* context) {
+void Control::Click(int element, NuaTextDone done, void* context) {
   if (!contents_) {
     Fail(done, context, "The page is closed.");
     return;
@@ -317,7 +317,7 @@ void Control::Click(int element, SelancarTextDone done, void* context) {
 
 // static
 void Control::ClickAt(base::WeakPtr<Control> self,
-                      SelancarTextDone done,
+                      NuaTextDone done,
                       void* context,
                       std::string place_text) {
   std::optional<base::DictValue> place =
@@ -402,4 +402,4 @@ void Control::FailAll(const std::string& reason) {
   }
 }
 
-}  // namespace selancar::page_control
+}  // namespace nua::page_control

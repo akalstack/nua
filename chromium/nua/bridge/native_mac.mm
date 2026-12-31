@@ -4,10 +4,10 @@
 #import <AppKit/AppKit.h>
 
 #include "components/input/native_web_keyboard_event.h"
-#include "selancar/bridge/native.h"
+#include "nua/bridge/native.h"
 #import "ui/gfx/mac/coordinate_conversion.h"
 
-namespace selancar::native {
+namespace nua::native {
 
 void* Hand(gfx::NativeView view) {
   NSView* page = view.GetNativeNSView();
@@ -91,4 +91,4 @@ bool SendUnusedKey(const input::NativeWebKeyboardEvent& event) {
   return false;
 }
 
-}  // namespace selancar::native
+}  // namespace nua::native

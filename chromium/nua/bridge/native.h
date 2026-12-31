@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_NATIVE_H_
-#define SELANCAR_BRIDGE_NATIVE_H_
+#ifndef NUA_BRIDGE_NATIVE_H_
+#define NUA_BRIDGE_NATIVE_H_
 
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/native_ui_types.h"
@@ -12,7 +12,7 @@ struct NativeWebKeyboardEvent;
 }
 
 // Everything that differs per operating system. The rest of the bridge knows only these.
-namespace selancar::native {
+namespace nua::native {
 
 // Native views and windows cross the C interface as plain pointers. From here on the interface hides
 // and shows the view.
@@ -34,6 +34,6 @@ input::NativeWebKeyboardEvent KeyOf(void* event);
 // Gives a key that the page did not use back to the interface's menu.
 bool SendUnusedKey(const input::NativeWebKeyboardEvent& event);
 
-}  // namespace selancar::native
+}  // namespace nua::native
 
-#endif  // SELANCAR_BRIDGE_NATIVE_H_
+#endif  // NUA_BRIDGE_NATIVE_H_

@@ -6,9 +6,9 @@ index 6dbc3aeff3..5791fc6908 100644
  # Entry point for the web app shortcut copier.
  _ChromeWebAppShortcutCopierMain
  
-+# Entry points of Selancar.
-+_SelancarGetEngine
-+_SelancarMain
++# Entry points of Nua.
++_NuaGetEngine
++_NuaMain
 +
  # _ChromeMain must be listed last.  That's the whole point of this file.
  _ChromeMain

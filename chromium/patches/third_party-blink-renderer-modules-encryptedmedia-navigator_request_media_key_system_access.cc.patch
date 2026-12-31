@@ -6,8 +6,8 @@ index 1e8d7ec851..da0eb40ae3 100644
    if (!IsExecutionContextValid())
      return;
  
-+  // Selancar offers another engine for this page, see
-+  // selancar/bridge/page.cc. The page itself gets the usual answer.
++  // Nua offers another engine for this page, see
++  // nua/bridge/page.cc. The page itself gets the usual answer.
 +  if (LocalDOMWindow* window = DomWindow()) {
 +    window->AddConsoleMessage(MakeGarbageCollected<ConsoleMessage>(
 +        mojom::ConsoleMessageSource::kOther,

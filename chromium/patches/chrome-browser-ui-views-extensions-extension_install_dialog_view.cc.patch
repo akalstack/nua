@@ -6,7 +6,7 @@ index fd9b154754..8b66d22a90 100644
  #include "ui/base/page_transition_types.h"
  #include "ui/base/resource/resource_bundle.h"
  #include "ui/display/screen.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/gfx/geometry/insets.h"
  #include "ui/gfx/geometry/rect.h"
  #include "ui/gfx/geometry/size.h"
@@ -14,7 +14,7 @@ index fd9b154754..8b66d22a90 100644
      BrowserWebContentsDelegate::From(browser)->ActivateContents(web_contents);
    }
  
-+  if (const auto ask = selancar::GetHooks().ask_about_extension) {
++  if (const auto ask = nua::GetHooks().ask_about_extension) {
 +    Profile* const profile = show_params->profile();
 +    prompt->OnDialogOpened();
 +    ask(web_contents, profile, std::move(prompt),

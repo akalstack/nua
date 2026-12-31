@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/docked_tools.h"
+#include "nua/bridge/docked_tools.h"
 
 #include "base/containers/fixed_flat_set.h"
 #include "base/functional/bind.h"
@@ -22,18 +22,18 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/native.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/native.h"
+#include "nua/bridge/page.h"
 #include "url/gurl.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
 constexpr char kPlace[] = "currentDockState";
 
-// Settings, chats and the like are Selancar's, and nobody takes them apart in here.
+// Settings, chats and the like are Nua's, and nobody takes them apart in here.
 bool CanInspect(content::WebContents* contents) {
   static constexpr auto kSchemes = base::MakeFixedFlatSet<std::string_view>(
       {"about", "blob", "chrome-extension", "data", "file", "http", "https", "view-source"});
@@ -78,7 +78,7 @@ bool DockedTools::UpdateDevtools(content::WebContents* contents, bool) {
   DevToolsContentsResizingStrategy strategy;
   content::WebContents* tools = DevToolsWindow::GetInTabWebContents(contents, &strategy);
   const gfx::Rect& place = strategy.bounds();
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.page_tools_changed(client.context, page->id(), tools ? native::Hand(tools->GetNativeView()) : nullptr,
                             {static_cast<double>(place.x()), static_cast<double>(place.y()),
                              static_cast<double>(place.width()), static_cast<double>(place.height())},
@@ -134,4 +134,4 @@ void PlaceTools(content::WebContents* contents, const std::string& place, const 
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

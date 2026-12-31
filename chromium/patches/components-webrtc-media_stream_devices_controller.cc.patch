@@ -14,7 +14,7 @@ index 83c09ae217..3c9db075bd 100644
    blink::mojom::StreamDevices& devices = *stream_devices_set->stream_devices[0];
    switch (request_.request_type) {
      case blink::MEDIA_GENERATE_STREAM: {
-+      // Selancar: the person may have chosen one for this site, also in the question just now.
++      // Nua: the person may have chosen one for this site, also in the question just now.
 +      const auto choose = [this](blink::mojom::MediaStreamType type,
 +                                 const std::vector<std::string>& ids) {
 +        const std::string id = content::ChosenDevice(

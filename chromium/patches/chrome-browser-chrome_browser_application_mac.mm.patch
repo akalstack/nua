@@ -6,7 +6,7 @@ index f21cdbd36b..6e0c5e394e 100644
  #include "content/public/browser/native_event_processor_observer_mac.h"
  #include "content/public/browser/scoped_accessibility_mode.h"
  #include "content/public/common/content_features.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/accessibility/ax_mode.h"
  #include "ui/base/cocoa/accessibility_focus_overrider.h"
  
@@ -14,7 +14,7 @@ index f21cdbd36b..6e0c5e394e 100644
  // NSApplication event loop, so final post- MessageLoop::Run() work is done
  // before exiting.
  - (void)terminate:(id)sender {
-+  if (const auto may_quit = selancar::GetHooks().may_quit;
++  if (const auto may_quit = nua::GetHooks().may_quit;
 +      may_quit && !may_quit()) {
 +    return;
 +  }

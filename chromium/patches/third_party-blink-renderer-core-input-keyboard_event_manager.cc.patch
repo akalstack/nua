@@ -6,7 +6,7 @@ index f81137f173..3dec38f94e 100644
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
-+#include "selancar/click.h"
++#include "nua/click.h"
  #include "third_party/blink/renderer/core/input/keyboard_event_manager.h"
  
  #include <memory>
@@ -14,7 +14,7 @@ index f81137f173..3dec38f94e 100644
    if (!is_modifier && initial_key_event.dom_key != ui::DomKey::ESCAPE &&
        (initial_key_event.GetType() == WebInputEvent::Type::kKeyDown ||
         initial_key_event.GetType() == WebInputEvent::Type::kRawKeyDown)) {
-+    selancar::NotePress(*frame_, nullptr);
++    nua::NotePress(*frame_, nullptr);
      LocalFrame::NotifyUserActivation(
          frame_, mojom::blink::UserActivationNotificationType::kInteraction,
          RuntimeEnabledFeatures::TrustedUserActivationTriggersEnabled());

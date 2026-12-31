@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/guard.h"
+#include "nua/bridge/guard.h"
 
 #include <memory>
 #include <optional>
@@ -16,13 +16,13 @@
 #include "content/public/browser/reload_type.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/one_click.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/one_click.h"
+#include "nua/bridge/page.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -60,7 +60,7 @@ class Throttle : public content::NavigationThrottle {
 
   ThrottleCheckResult WillStartRequest() override { return Begin(/*is_redirect=*/false); }
   ThrottleCheckResult WillRedirectRequest() override { return Begin(/*is_redirect=*/true); }
-  const char* GetNameForLogging() override { return "SelancarGuard"; }
+  const char* GetNameForLogging() override { return "NuaGuard"; }
 
  private:
   ThrottleCheckResult Begin(bool is_redirect) {
@@ -70,7 +70,7 @@ class Throttle : public content::NavigationThrottle {
       if (!navigation.IsInPrimaryMainFrame()) {
         return CANCEL_AND_IGNORE;
       }
-      return Ask(guard->page(), SELANCAR_QUESTION_OPEN, &Throttle::AskWhere);
+      return Ask(guard->page(), NUA_QUESTION_OPEN, &Throttle::AskWhere);
     }
     Page* page = navigation.IsInPrimaryMainFrame() && navigation.GetURL().SchemeIsHTTPOrHTTPS()
                      ? Engine::Get().Find(navigation.GetWebContents())
@@ -83,9 +83,9 @@ class Throttle : public content::NavigationThrottle {
     }
     if (!is_redirect && navigation.IsRendererInitiated() && navigation.WasInitiatedByLinkClick() &&
         navigation.HasUserGesture() && !navigation.IsFormSubmission()) {
-      return Ask(*page, SELANCAR_QUESTION_LINK, &Throttle::AskWhere);
+      return Ask(*page, NUA_QUESTION_LINK, &Throttle::AskWhere);
     }
-    return MayGoElsewhere() ? Ask(*page, SELANCAR_QUESTION_ENGINE, &Throttle::Answered) : PROCEED;
+    return MayGoElsewhere() ? Ask(*page, NUA_QUESTION_ENGINE, &Throttle::Answered) : PROCEED;
   }
 
   // What a form sends would be lost on the way, and the history shows what was there.
@@ -95,23 +95,23 @@ class Throttle : public content::NavigationThrottle {
            !navigation.IsHistory() && navigation.GetReloadType() == content::ReloadType::NONE;
   }
 
-  ThrottleCheckResult Ask(Page& page, SelancarQuestion question, void (Throttle::*next)(SelancarAnswer)) {
+  ThrottleCheckResult Ask(Page& page, NuaQuestion question, void (Throttle::*next)(NuaAnswer)) {
     page.Ask(question, navigation_handle()->GetURL(), std::string(),
              base::BindOnce(next, weak_factory_.GetWeakPtr()));
     return DEFER;
   }
 
-  void AskWhere(SelancarAnswer answer) {
+  void AskWhere(NuaAnswer answer) {
     Page* page = Engine::Get().Find(navigation_handle()->GetWebContents());
-    if (answer == SELANCAR_ANSWER_NO || !page || !MayGoElsewhere()) {
+    if (answer == NUA_ANSWER_NO || !page || !MayGoElsewhere()) {
       Answered(answer);
     } else {
-      Ask(*page, SELANCAR_QUESTION_ENGINE, &Throttle::Answered);
+      Ask(*page, NUA_QUESTION_ENGINE, &Throttle::Answered);
     }
   }
 
-  void Answered(SelancarAnswer answer) {
-    if (answer == SELANCAR_ANSWER_NO) {
+  void Answered(NuaAnswer answer) {
+    if (answer == NUA_ANSWER_NO) {
       CancelDeferredNavigation(CANCEL_AND_IGNORE);
     } else {
       Resume();
@@ -157,10 +157,10 @@ base::OnceCallback<void(bool)> Guard::CheckDownload(content::WebContents* conten
           std::move(next).Run(is_allowed);
           return;
         }
-        guard->page().Ask(SELANCAR_QUESTION_DOWNLOAD, url, url.ExtractFileName(),
+        guard->page().Ask(NUA_QUESTION_DOWNLOAD, url, url.ExtractFileName(),
                    base::BindOnce([](base::OnceCallback<void(bool)> next,
-                                     SelancarAnswer answer) {
-                     std::move(next).Run(answer != SELANCAR_ANSWER_NO);
+                                     NuaAnswer answer) {
+                     std::move(next).Run(answer != NUA_ANSWER_NO);
                    }, std::move(next)));
       },
       guard->weak_factory_.GetWeakPtr(), url, std::move(next));
@@ -186,8 +186,8 @@ void Guard::RunJavaScriptDialog(content::WebContents* contents,
   }
   CancelDialogs(contents, /*reset_state=*/false);
   dialog_ = std::move(callback);
-  page_->Ask(type == content::JAVASCRIPT_DIALOG_TYPE_ALERT ? SELANCAR_QUESTION_ALERT
-                                                    : SELANCAR_QUESTION_CONFIRM,
+  page_->Ask(type == content::JAVASCRIPT_DIALOG_TYPE_ALERT ? NUA_QUESTION_ALERT
+                                                    : NUA_QUESTION_CONFIRM,
       contents->GetLastCommittedURL(), base::UTF16ToUTF8(message),
       base::BindOnce(&Guard::DialogAnswered, weak_factory_.GetWeakPtr(), frame->GetGlobalId(), type,
                      message));
@@ -196,14 +196,14 @@ void Guard::RunJavaScriptDialog(content::WebContents* contents,
 void Guard::DialogAnswered(content::GlobalRenderFrameHostId frame_id,
                            content::JavaScriptDialogType type,
                            const std::u16string& message,
-                           SelancarAnswer answer) {
+                           NuaAnswer answer) {
   if (!dialog_) {
     return;
   }
   DialogClosedCallback callback = std::move(dialog_);
   auto* frame = content::RenderFrameHost::FromID(frame_id);
-  if (answer != SELANCAR_ANSWER_NONE || !frame) {
-    std::move(callback).Run(answer == SELANCAR_ANSWER_YES, std::u16string());
+  if (answer != NUA_ANSWER_NONE || !frame) {
+    std::move(callback).Run(answer == NUA_ANSWER_YES, std::u16string());
     return;
   }
   // The person sees it as in any other tab.
@@ -241,4 +241,4 @@ void Guard::CancelDialogs(content::WebContents* contents, bool reset_state) {
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

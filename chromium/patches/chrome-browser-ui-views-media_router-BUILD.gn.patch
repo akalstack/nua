@@ -6,7 +6,7 @@ index 7235ef28cf..dd5dac6eca 100644
  
    deps = [
      ":media_router",
-+    "//selancar:hooks",
++    "//nua:hooks",
      "//chrome/app:command_ids",
      "//chrome/app/vector_icons",
      "//chrome/browser/content_settings",

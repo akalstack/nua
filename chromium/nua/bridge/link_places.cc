@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/link_places.h"
+#include "nua/bridge/link_places.h"
 
 #include <algorithm>
 #include <optional>
@@ -15,12 +15,12 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "net/base/url_util.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -45,7 +45,7 @@ bool OffersLinks(content::RenderFrameHost* frame, const std::string& scheme, con
     return true;
   }
   if (!RegistryOf(contents->GetBrowserContext())->IsRegistered(ProtocolHandler::CreateProtocolHandler(scheme, url))) {
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.page_offers_links(client.context, page->id(), scheme.c_str(), url.spec().c_str());
   }
   return true;
@@ -74,4 +74,4 @@ void SetLinkPlaces(Profile* profile, const std::string& json) {
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

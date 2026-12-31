@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/suggestion_list.h"
+#include "nua/bridge/suggestion_list.h"
 
 #include <string>
 
@@ -14,13 +14,13 @@
 #include "components/autofill/core/browser/suggestions/suggestion_type.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/gfx/geometry/rect.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -31,20 +31,20 @@ using autofill::SuggestionType;
 SuggestionList* g_list = nullptr;
 
 // Everything else is Chromium's, such as the ways to its settings and to passwords of other sites.
-std::optional<SelancarSuggestionKind> KindOf(SuggestionType type) {
+std::optional<NuaSuggestionKind> KindOf(SuggestionType type) {
   switch (type) {
     case SuggestionType::kPasswordEntry:
-      return SELANCAR_SUGGESTION_PASSWORD;
+      return NUA_SUGGESTION_PASSWORD;
     case SuggestionType::kWebauthnCredential:
-      return SELANCAR_SUGGESTION_PASSKEY;
+      return NUA_SUGGESTION_PASSKEY;
     case SuggestionType::kAddressEntry:
     case SuggestionType::kAddressEntryOnTyping:
     case SuggestionType::kAddressFieldByFieldFilling:
-      return SELANCAR_SUGGESTION_ADDRESS;
+      return NUA_SUGGESTION_ADDRESS;
     case SuggestionType::kCreditCardEntry:
-      return SELANCAR_SUGGESTION_CARD;
+      return NUA_SUGGESTION_CARD;
     case SuggestionType::kDatalistEntry:
-      return SELANCAR_SUGGESTION_CHOICE;
+      return NUA_SUGGESTION_CHOICE;
     default:
       return std::nullopt;
   }
@@ -95,7 +95,7 @@ base::WeakPtr<autofill::AutofillPopupView> SuggestionList::Create(
 }
 
 SuggestionList::SuggestionList(base::WeakPtr<autofill::AutofillPopupController> controller,
-                               SelancarPageID page)
+                               NuaPageID page)
     : controller_(controller), page_(page) {
   g_list = this;
 }
@@ -107,19 +107,19 @@ SuggestionList::~SuggestionList() {
 }
 
 // static
-SuggestionList* SuggestionList::Find(SelancarPageID page) {
+SuggestionList* SuggestionList::Find(NuaPageID page) {
   return g_list && g_list->page_ == page && g_list->controller_ ? g_list : nullptr;
 }
 
 // static
-void SuggestionList::Select(SelancarPageID page, int index) {
+void SuggestionList::Select(NuaPageID page, int index) {
   if (SuggestionList* list = Find(page)) {
     list->SelectAt(index < 0 ? std::nullopt : std::optional(index));
   }
 }
 
 // static
-void SuggestionList::Accept(SelancarPageID page, int index) {
+void SuggestionList::Accept(NuaPageID page, int index) {
   SuggestionList* list = Find(page);
   // AI may have begun to work in the page while the list was open.
   Page* found = Engine::Get().Find(page);
@@ -132,7 +132,7 @@ void SuggestionList::Accept(SelancarPageID page, int index) {
 }
 
 // static
-void SuggestionList::Close(SelancarPageID page) {
+void SuggestionList::Close(NuaPageID page) {
   if (SuggestionList* list = Find(page)) {
     list->controller_->Hide(autofill::SuggestionHidingReason::kUserAborted);
   }
@@ -150,7 +150,7 @@ bool SuggestionList::Show(autofill::AutoselectFirstSuggestion autoselect_first_s
 void SuggestionList::Hide() {
   controller_ = nullptr;
   weak_factory_.InvalidateWeakPtrs();
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.suggestions_closed(client.context, page_);
   delete this;
 }
@@ -159,7 +159,7 @@ void SuggestionList::Send() {
   content::WebContents* contents = controller_->GetWebContents();
   // Never the password that a suggestion holds, and not how long it is either.
   std::vector<std::string> texts;
-  std::vector<SelancarSuggestion> items;
+  std::vector<NuaSuggestion> items;
   rows_.clear();
   const std::vector<Suggestion>& all = controller_->GetSuggestions();
   texts.reserve(all.size() * 2);
@@ -174,7 +174,7 @@ void SuggestionList::Send() {
   }
   const gfx::RectF field = controller_->element_bounds() -
                            contents->GetContainerBounds().OffsetFromOrigin();
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.suggestions_shown(client.context, page_,
                            {field.x(), field.y(), field.width(), field.height()}, items.data(),
                            static_cast<int>(items.size()));
@@ -191,7 +191,7 @@ void SuggestionList::SelectAt(std::optional<int> index) {
     return;
   }
   selected_ = index;
-  const SelancarPageID page = page_;
+  const NuaPageID page = page_;
   const auto still_here = weak_factory_.GetWeakPtr();
   // The page shows a preview that its own scripts cannot read. Chromium may close the list instead.
   if (index) {
@@ -200,7 +200,7 @@ void SuggestionList::SelectAt(std::optional<int> index) {
     controller_->UnselectSuggestion();
   }
   if (still_here) {
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.suggestion_selected(client.context, page, index.value_or(-1));
   }
 }
@@ -256,4 +256,4 @@ base::WeakPtr<autofill::AutofillPopupView> SuggestionList::GetWeakPtr() {
   return weak_factory_.GetWeakPtr();
 }
 
-}  // namespace selancar
+}  // namespace nua

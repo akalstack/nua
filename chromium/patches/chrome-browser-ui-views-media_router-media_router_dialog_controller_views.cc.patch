@@ -6,7 +6,7 @@ index 5a1b3014e9..d10677a7c7 100644
  #include "content/public/browser/navigation_controller.h"
  #include "content/public/browser/web_contents.h"
  #include "content/public/browser/web_contents_delegate.h"
-+#include "selancar/hooks.h"
++#include "nua/hooks.h"
  #include "ui/base/interaction/element_tracker.h"
  #include "ui/display/types/display_constants.h"
  #include "ui/views/bubble/bubble_anchor.h"
@@ -14,8 +14,8 @@ index 5a1b3014e9..d10677a7c7 100644
  
  bool MediaRouterDialogControllerViews::ShowMediaRouterDialogForPresentation(
      std::unique_ptr<StartPresentationContext> context) {
-+  // Selancar: the interface draws it.
-+  if (const auto cast = selancar::GetHooks().cast_from_page) {
++  // Nua: the interface draws it.
++  if (const auto cast = nua::GetHooks().cast_from_page) {
 +    cast(initiator(), std::move(context));
 +    return true;
 +  }

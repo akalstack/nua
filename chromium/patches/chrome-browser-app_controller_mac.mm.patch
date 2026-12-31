@@ -6,7 +6,7 @@ index 4772cd2202..37cabc4bd5 100644
    if (_lastProfile == nullptr)
      return;
  
-+  // Selancar has a menu bar of its own, where Chromium's bookmarks and history
++  // Nua has a menu bar of its own, where Chromium's bookmarks and history
 +  // have no place.
 +  if (!bookmarkItem)
 +    return;

@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/forms.h"
+#include "nua/bridge/forms.h"
 
 #include <map>
 #include <string>
@@ -31,10 +31,10 @@
 #include "components/autofill/core/browser/data_model/payments/credit_card.h"
 #include "components/autofill/core/browser/field_types.h"
 #include "content/public/browser/web_contents.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
 
-namespace selancar {
+namespace nua {
 namespace {
 
 using autofill::AutofillProfile;
@@ -42,7 +42,7 @@ using autofill::CreditCard;
 using autofill::PersonalDataManager;
 
 struct Question {
-  SelancarPageID page;
+  NuaPageID page;
   Forms::Decided decided;
 };
 
@@ -83,7 +83,7 @@ std::string Name(const CreditCard& card) {
 }
 
 void Ask(content::WebContents* contents,
-         SelancarFormKind kind,
+         NuaFormKind kind,
          bool is_update,
          const std::string& text,
          Forms::Decided decided) {
@@ -94,7 +94,7 @@ void Ask(content::WebContents* contents,
   Forms::Forget(page->id());
   const uint64_t id = ++GetWaiting().last_id;
   GetWaiting().questions[id] = {page->id(), std::move(decided)};
-  const SelancarClient& client = Engine::Get().client();
+  const NuaClient& client = Engine::Get().client();
   client.form_asks(client.context, page->id(), id, kind, is_update, text.c_str());
 }
 
@@ -124,12 +124,12 @@ void Forms::AskToSaveAddress(content::WebContents* contents,
       lines.push_back(std::move(part));
     }
   }
-  Ask(contents, SELANCAR_FORM_ADDRESS, is_update, base::JoinString(lines, "\n"), std::move(decided));
+  Ask(contents, NUA_FORM_ADDRESS, is_update, base::JoinString(lines, "\n"), std::move(decided));
 }
 
 // static
 void Forms::AskToSaveCard(content::WebContents* contents, const CreditCard& card, Decided decided) {
-  Ask(contents, SELANCAR_FORM_CARD, false, Name(card), std::move(decided));
+  Ask(contents, NUA_FORM_CARD, false, Name(card), std::move(decided));
 }
 
 // static
@@ -141,7 +141,7 @@ void Forms::Answer(uint64_t question, bool yes) {
 }
 
 // static
-void Forms::Forget(SelancarPageID page) {
+void Forms::Forget(NuaPageID page) {
   std::vector<uint64_t> gone;
   for (const auto& [id, question] : GetWaiting().questions) {
     if (question.page == page) {
@@ -150,19 +150,19 @@ void Forms::Forget(SelancarPageID page) {
   }
   for (const uint64_t id : gone) {
     auto node = GetWaiting().questions.extract(id);
-    const SelancarClient& client = Engine::Get().client();
+    const NuaClient& client = Engine::Get().client();
     client.form_question_ended(client.context, id);
     std::move(node.mapped().decided).Run(std::nullopt);
   }
 }
 
 // static
-void Forms::List(Profile* profile, SelancarTextDone done, void* context) {
+void Forms::List(Profile* profile, NuaTextDone done, void* context) {
   ListWhenSettled(profile->GetWeakPtr(), /*tries=*/40, done, context);
 }
 
 // static
-void Forms::ListWhenSettled(base::WeakPtr<Profile> profile, int tries, SelancarTextDone done, void* context) {
+void Forms::ListWhenSettled(base::WeakPtr<Profile> profile, int tries, NuaTextDone done, void* context) {
   PersonalDataManager* data = profile ? Data(profile.get()) : nullptr;
   if (!data) {
     return done(context, false, "The profile is not ready.");
@@ -200,7 +200,7 @@ void Forms::ListWhenSettled(base::WeakPtr<Profile> profile, int tries, SelancarT
 }
 
 // static
-void Forms::Save(Profile* profile, const char* json, SelancarTextDone done, void* context) {
+void Forms::Save(Profile* profile, const char* json, NuaTextDone done, void* context) {
   PersonalDataManager* data = Data(profile);
   const std::optional<base::DictValue> row = base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC);
   if (!data || !row) {
@@ -269,4 +269,4 @@ void Forms::Delete(Profile* profile, const char* id) {
   }
 }
 
-}  // namespace selancar
+}  // namespace nua

@@ -7,7 +7,7 @@ index b50c0ca201..f553e30ff4 100644
    // flush (EOS).
    base::TimeDelta last_input_timestamp_ = kNoTimestamp;
 +
-+  // Selancar: AAC packets may have an ADTS header that has to go.
++  // Nua: AAC packets may have an ADTS header that has to go.
 +  bool is_aac_ = false;
  };
  

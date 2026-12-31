@@ -7,7 +7,7 @@ index 2c5fd95379..70e1a49b50 100644
    @autoreleasepool {
      NSDictionary* info_dictionary = [apple::MainBundle() infoDictionary];
 -    return [info_dictionary[@"LSUIElement"] boolValue] != NO;
-+    // Selancar: the app itself has this property too, so that it can start as
++    // Nua: the app itself has this property too, so that it can start as
 +    // an icon in the menu bar. Only the app names a product folder.
 +    return [info_dictionary[@"LSUIElement"] boolValue] != NO &&
 +           !info_dictionary[@"CrProductDirName"];

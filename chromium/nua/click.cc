@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/click.h"
+#include "nua/click.h"
 
 #include <algorithm>
 #include <utility>
@@ -27,7 +27,7 @@
 #include "third_party/blink/renderer/platform/weborigin/kurl.h"
 #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -258,4 +258,4 @@ bool IsNextOnTop() {
   return std::exchange(g_next_is_on_top, false);
 }
 
-}  // namespace selancar
+}  // namespace nua

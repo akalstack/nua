@@ -6,7 +6,7 @@ index 8712d6cfda..9340d0f3b1 100644
    // Marked virtual for tests.
    virtual void StartMdnsDiscovery();
  
-+  // Selancar: ends it, and forgets the devices.
++  // Nua: ends it, and forgets the devices.
 +  void StopMdnsDiscovery();
 +
    bool MdnsDiscoveryStarted() const;

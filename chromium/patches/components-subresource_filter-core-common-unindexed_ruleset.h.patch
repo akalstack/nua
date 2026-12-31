@@ -8,7 +8,7 @@ index f52e94c070..de2228da2b 100644
  
 -  // Returns how many bytes of the |stream| have been consumed.
 -  int num_bytes_read() const { return coded_stream_.CurrentPosition(); }
-+  // Returns how many bytes of the |stream| have been consumed. Selancar: never
++  // Returns how many bytes of the |stream| have been consumed. Nua: never
 +  // as many as the file has when a chunk is broken or cut off, because parsing
 +  // may go on to the end of the file before it fails.
 +  int num_bytes_read() const {

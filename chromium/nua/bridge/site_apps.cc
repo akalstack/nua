@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/site_apps.h"
+#include "nua/bridge/site_apps.h"
 
 #include <memory>
 #include <optional>
@@ -32,7 +32,7 @@
 #include "content/public/browser/web_contents.h"
 #include "url/gurl.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -51,7 +51,7 @@ base::DictValue Described(const web_app::WebAppRegistrar& apps, const webapps::A
 }
 
 void Installed(base::WeakPtr<WebAppProvider> provider,
-               SelancarTextDone done,
+               NuaTextDone done,
                void* context,
                const webapps::AppId& id,
                webapps::InstallResultCode code) {
@@ -66,7 +66,7 @@ void Installed(base::WeakPtr<WebAppProvider> provider,
 
 }  // namespace
 
-void InstallApp(content::WebContents* contents, SelancarTextDone done, void* context) {
+void InstallApp(content::WebContents* contents, NuaTextDone done, void* context) {
   WebAppProvider* provider = ProviderOf(Profile::FromBrowserContext(contents->GetBrowserContext()));
   if (!provider) {
     done(context, false, "This window has no apps.");
@@ -86,7 +86,7 @@ void InstallApp(content::WebContents* contents, SelancarTextDone done, void* con
       web_app::FallbackBehavior::kUseFallbackInfoWhenNotInstallable);
 }
 
-void ListApps(Profile* profile, SelancarTextDone done, void* context) {
+void ListApps(Profile* profile, NuaTextDone done, void* context) {
   WebAppProvider* provider = ProviderOf(profile);
   if (!provider) {
     done(context, true, "[]");
@@ -94,7 +94,7 @@ void ListApps(Profile* profile, SelancarTextDone done, void* context) {
   }
   provider->on_registry_ready().Post(
       FROM_HERE, base::BindOnce(
-                     [](base::WeakPtr<WebAppProvider> provider, SelancarTextDone done, void* context) {
+                     [](base::WeakPtr<WebAppProvider> provider, NuaTextDone done, void* context) {
                        base::ListValue all;
                        if (provider) {
                          const web_app::WebAppRegistrar& apps = provider->registrar_unsafe();
@@ -113,7 +113,7 @@ void OpenApp(Profile* profile, const char* app) {
   }
 }
 
-void RemoveApp(Profile* profile, const char* app, SelancarTextDone done, void* context) {
+void RemoveApp(Profile* profile, const char* app, NuaTextDone done, void* context) {
   WebAppProvider* provider = ProviderOf(profile);
   if (!provider) {
     done(context, false, "The profile is not ready.");
@@ -122,10 +122,10 @@ void RemoveApp(Profile* profile, const char* app, SelancarTextDone done, void* c
   provider->scheduler().RemoveUserUninstallableManagements(
       app, webapps::WebappUninstallSource::kAppMenu,
       base::BindOnce(
-          [](SelancarTextDone done, void* context, webapps::UninstallResultCode code) {
+          [](NuaTextDone done, void* context, webapps::UninstallResultCode code) {
             done(context, webapps::UninstallSucceeded(code), base::NumberToString(static_cast<int>(code)).c_str());
           },
           done, context));
 }
 
-}  // namespace selancar
+}  // namespace nua

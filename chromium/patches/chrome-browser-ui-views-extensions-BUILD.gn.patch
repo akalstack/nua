@@ -6,7 +6,7 @@ index f306833bb3..38d6da770b 100644
    sources = [ "extension_install_dialog_view.cc" ]
    public_deps = [ ":extension_install_dialog_view" ]
    deps = [
-+    "//selancar:hooks",
++    "//nua:hooks",
      ":extensions_views_utils",
      "//base",
      "//chrome/app:generated_resources",

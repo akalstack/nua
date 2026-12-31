@@ -98,7 +98,8 @@ source_set("bridge") {
     "bridge/tab_sound.cc",
     "bridge/tab_sound.h",
     "bridge/task_clock.h",
-    "public/selancar_bridge.h",
+    "old_name.h",
+    "public/nua_bridge.h",
   ]
   if (is_mac) {
     sources += [

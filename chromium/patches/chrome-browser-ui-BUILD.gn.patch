@@ -6,7 +6,7 @@ index 3dacee3a72..54261ad3ec 100644
      sources = [ "browser_commands.cc" ]
      public_deps = [ ":browser_commands" ]
      deps = [
-+      "//selancar:hooks",
++      "//nua:hooks",
        ":accelerator_utils_headers",
        ":browser_command_controller",
        ":browser_element_identifiers",

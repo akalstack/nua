@@ -1,7 +1,7 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#include "selancar/bridge/passkeys.h"
+#include "nua/bridge/passkeys.h"
 
 #include <memory>
 #include <optional>
@@ -23,11 +23,11 @@
 #include "device/fido/discoverable_credential_metadata.h"
 #include "device/fido/mac/authenticator_config.h"
 #include "device/fido/mac/credential_store.h"
-#include "selancar/bridge/engine.h"
-#include "selancar/bridge/page.h"
+#include "nua/bridge/engine.h"
+#include "nua/bridge/page.h"
 #include "url/origin.h"
 
-namespace selancar {
+namespace nua {
 
 namespace {
 
@@ -43,7 +43,7 @@ std::unique_ptr<LocalCredentialManagement> ManagerOf(Profile* profile) {
   return profile && !ConfigOf(profile).keychain_access_group.empty() ? LocalCredentialManagement::Create(profile) : nullptr;
 }
 
-void Tell(SelancarTextDone done, void* context, bool ok) {
+void Tell(NuaTextDone done, void* context, bool ok) {
   done(context, ok, ok ? "" : kNotRead);
 }
 
@@ -67,7 +67,7 @@ bool Passkeys::MayUse(content::RenderFrameHost* frame,
 }
 
 // static
-void Passkeys::List(Profile* profile, SelancarTextDone done, void* context) {
+void Passkeys::List(Profile* profile, NuaTextDone done, void* context) {
   std::unique_ptr<LocalCredentialManagement> manager = ManagerOf(profile);
   if (!manager) {
     return done(context, true, R"({"hasPlace":false,"count":0,"passkeys":[]})");
@@ -76,7 +76,7 @@ void Passkeys::List(Profile* profile, SelancarTextDone done, void* context) {
   const int count = base::checked_cast<int>(store.CountCredentialsSync(base::Time(), base::Time::Max()));
   LocalCredentialManagement* asked = manager.get();
   asked->Enumerate(base::BindOnce(
-      [](std::unique_ptr<LocalCredentialManagement>, int count, SelancarTextDone done, void* context,
+      [](std::unique_ptr<LocalCredentialManagement>, int count, NuaTextDone done, void* context,
          std::optional<std::vector<device::DiscoverableCredentialMetadata>> found) {
         if (!found) {
           return done(context, false, kNotRead);
@@ -99,7 +99,7 @@ void Passkeys::List(Profile* profile, SelancarTextDone done, void* context) {
 void Passkeys::Rename(Profile* profile,
                       const std::string& id,
                       const std::string& name,
-                      SelancarTextDone done,
+                      NuaTextDone done,
                       void* context) {
   std::unique_ptr<LocalCredentialManagement> manager = ManagerOf(profile);
   std::optional<std::vector<uint8_t>> bytes = base::Base64Decode(id);
@@ -110,7 +110,7 @@ void Passkeys::Rename(Profile* profile,
 }
 
 // static
-void Passkeys::Delete(Profile* profile, const std::string& id, SelancarTextDone done, void* context) {
+void Passkeys::Delete(Profile* profile, const std::string& id, NuaTextDone done, void* context) {
   std::unique_ptr<LocalCredentialManagement> manager = ManagerOf(profile);
   const std::optional<std::vector<uint8_t>> bytes = base::Base64Decode(id);
   if (!manager || !bytes) {
@@ -120,7 +120,7 @@ void Passkeys::Delete(Profile* profile, const std::string& id, SelancarTextDone 
 }
 
 // static
-void Passkeys::DeleteAll(Profile* profile, SelancarTextDone done, void* context) {
+void Passkeys::DeleteAll(Profile* profile, NuaTextDone done, void* context) {
   if (!profile || ConfigOf(profile).keychain_access_group.empty()) {
     return done(context, true, "");
   }
@@ -128,4 +128,4 @@ void Passkeys::DeleteAll(Profile* profile, SelancarTextDone done, void* context)
   Tell(done, context, store.DeleteCredentialsSync(base::Time(), base::Time::Max()));
 }
 
-}  // namespace selancar
+}  // namespace nua

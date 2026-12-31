@@ -1,8 +1,8 @@
 // Copyright 2026 akalstack
 // SPDX-License-Identifier: GPL-3.0-only
 
-#ifndef SELANCAR_BRIDGE_PAGE_H_
-#define SELANCAR_BRIDGE_PAGE_H_
+#ifndef NUA_BRIDGE_PAGE_H_
+#define NUA_BRIDGE_PAGE_H_
 
 #include <stdint.h>
 
@@ -19,14 +19,14 @@
 #include "components/zoom/zoom_controller.h"
 #include "components/zoom/zoom_observer.h"
 #include "content/public/browser/web_contents_observer.h"
-#include "selancar/bridge/guard.h"
-#include "selancar/bridge/media.h"
-#include "selancar/bridge/offers.h"
-#include "selancar/bridge/page_control.h"
-#include "selancar/bridge/page_tools.h"
-#include "selancar/bridge/tab_sound.h"
-#include "selancar/bridge/warnings.h"
-#include "selancar/public/selancar_bridge.h"
+#include "nua/bridge/guard.h"
+#include "nua/bridge/media.h"
+#include "nua/bridge/offers.h"
+#include "nua/bridge/page_control.h"
+#include "nua/bridge/page_tools.h"
+#include "nua/bridge/tab_sound.h"
+#include "nua/bridge/warnings.h"
+#include "nua/public/nua_bridge.h"
 #include "third_party/blink/public/mojom/devtools/console_message.mojom-shared.h"
 
 class GURL;
@@ -37,16 +37,16 @@ class FaviconDriver;
 
 class SkBitmap;
 
-namespace selancar {
+namespace nua {
 
 // Tells the interface about one tab, and passes on what the interface asks of it.
 class Page : public content::WebContentsObserver, public favicon::FaviconDriverObserver,
              public zoom::ZoomObserver {
  public:
-  Page(SelancarPageID id, content::WebContents* contents);
+  Page(NuaPageID id, content::WebContents* contents);
   ~Page() override;
 
-  SelancarPageID id() const { return id_; }
+  NuaPageID id() const { return id_; }
   content::WebContents* contents() { return web_contents(); }
   void* NativeView();
 
@@ -60,19 +60,19 @@ class Page : public content::WebContentsObserver, public favicon::FaviconDriverO
   void Reload();
   void Stop();
   PageFinder& finder() { return finder_; }
-  void Sleep(SelancarTextDone done, void* context);
-  // Runs a script in the world of Selancar's own scripts, which the page cannot see. It may be a
+  void Sleep(NuaTextDone done, void* context);
+  // Runs a script in the world of Nua's own scripts, which the page cannot see. It may be a
   // promise. The result has to be text.
   // `frame` is 0 for the page itself.
-  void Run(const char* script, SelancarTextDone done, void* context, int frame = 0);
+  void Run(const char* script, NuaTextDone done, void* context, int frame = 0);
   std::string Frames();
   // Asks the interface something that the page waits for. The answer never comes inside of this call.
-  using Answered = base::OnceCallback<void(SelancarAnswer)>;
-  uint64_t Ask(SelancarQuestion question, const GURL& url, const std::string& text, Answered next);
+  using Answered = base::OnceCallback<void(NuaAnswer)>;
+  uint64_t Ask(NuaQuestion question, const GURL& url, const std::string& text, Answered next);
   // Nobody waits for the answer any more. Does nothing after one.
-  static void EndQuestion(SelancarPageID page, uint64_t id);
-  static void Answer(uint64_t id, SelancarAnswer answer);
-  static void AnswerSoon(Answered next, SelancarAnswer answer);
+  static void EndQuestion(NuaPageID page, uint64_t id);
+  static void Answer(uint64_t id, NuaAnswer answer);
+  static void AnswerSoon(Answered next, NuaAnswer answer);
   void SetGuarded(bool on);
   Guard* guard() { return guard_.get(); }
   void SetControlled(bool on);
@@ -97,8 +97,8 @@ class Page : public content::WebContentsObserver, public favicon::FaviconDriverO
   void Wait();
   void End();
   void Activity(bool* is_playing, bool* is_capturing, bool* is_edited);
-  void Snapshot(SelancarImageDone done, void* context);
-  void DidRender(SelancarDone done, void* context);
+  void Snapshot(NuaImageDone done, void* context);
+  void DidRender(NuaDone done, void* context);
 
   // The engine sends the changes of all pages together.
   void Changed();
@@ -147,8 +147,8 @@ class Page : public content::WebContentsObserver, public favicon::FaviconDriverO
                         bool icon_url_changed,
                         const gfx::Image& image) override;
 
-  const SelancarPageID id_;
-  SelancarFailure failure_ = SELANCAR_FAILURE_NONE;
+  const NuaPageID id_;
+  NuaFailure failure_ = NUA_FAILURE_NONE;
   int http_status_ = 0;
   int retry_after_ = 0;
   int refused_ = 0;
@@ -156,7 +156,7 @@ class Page : public content::WebContentsObserver, public favicon::FaviconDriverO
   Warning warning_;
   // What is shown while something else is on its way.
   struct Failure {
-    SelancarFailure failure;
+    NuaFailure failure;
     std::string reason;
     Warning warning;
   };
@@ -181,6 +181,6 @@ class Page : public content::WebContentsObserver, public favicon::FaviconDriverO
   base::WeakPtrFactory<Page> weak_factory_{this};
 };
 
-}  // namespace selancar
+}  // namespace nua
 
-#endif  // SELANCAR_BRIDGE_PAGE_H_
+#endif  // NUA_BRIDGE_PAGE_H_
