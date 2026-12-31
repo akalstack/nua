@@ -116,7 +116,7 @@ pub fn system(connectors: &[String], skills: &str, memory: &str, has_notes: bool
     let mut system = SYSTEM.to_owned();
     if let Some(language) = crate::language::name() {
         system += &format!(
-            "\n\nLanguage\nSelancar is set to {language}. Answer in the language the person writes in. When that is not clear, such as for a card, a web address or one word, use {language}."
+            "\n\nLanguage\nNua is set to {language}. Answer in the language the person writes in. When that is not clear, such as for a card, a web address or one word, use {language}."
         );
     }
     if !memory.is_empty() {

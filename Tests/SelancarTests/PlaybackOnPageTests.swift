@@ -373,7 +373,7 @@ extension AppTests {
             await lists.lookForNewer(now: now + 3_600)
             #expect(server.requests.count == 1)
             let request = try #require(server.requests.first).lowercased()
-            #expect(!request.contains("cookie") && !request.contains("referer") && request.contains("user-agent: selancar\r\n"))
+            #expect(!request.contains("cookie") && !request.contains("referer") && request.contains("user-agent: nua\r\n"))
             await lists.lookForNewer(now: now + 90_000)
             #expect(server.requests.count == 2)
             let next = PlaybackLists(address: nil, folder: folder, bundled: bundled)

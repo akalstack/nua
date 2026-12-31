@@ -713,7 +713,7 @@ mod tests {
             for line in request.lines().skip(1).filter(|line| !line.is_empty()) {
                 assert!(["host", "user-agent", "accept"].contains(&line.split(':').next().unwrap()), "{line}");
             }
-            assert!(request.contains("user-agent: selancar\r\n"));
+            assert!(request.contains("user-agent: nua\r\n"));
         }
     }
 
