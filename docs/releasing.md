@@ -29,7 +29,7 @@ These need the owner.
 ## Every release
 
 ```sh
-export NUA_VERSION=0.1.2
+export NUA_VERSION=0.2.0
 export NUA_CHROMIUM=arm64                      # with our Chromium
 export NUA_NOTARY_KEY=~/somewhere-safe/AuthKey.p8
 export NUA_NOTARY_KEY_ID=...
@@ -101,8 +101,8 @@ cd ..
    ```sh
    at=https://selancar-downloads.akalstack.com
    curl -s "$at/appcast.xml?check" | cmp - build/release/appcast.xml                                      # has to say nothing
-   curl -s "$at/Selancar-$v-arm64.dmg?check" | cmp - build/release/Nua-$v-arm64.dmg                   # has to say nothing
-   curl -s -r 1000-1999 -o /dev/null -w '%{http_code} %{size_download}\n' "$at/Selancar-$v-arm64.dmg?check"  # 206 1000
+   curl -s "$at/Nua-$v-arm64.dmg?check" | cmp - build/release/Nua-$v-arm64.dmg                        # has to say nothing
+   curl -s -r 1000-1999 -o /dev/null -w '%{http_code} %{size_download}\n' "$at/Nua-$v-arm64.dmg?check"  # 206 1000
    curl -s -o /dev/null -w '%{http_code}\n' "$at/Nua-0.0.0-arm64.dmg?check"                           # 404
    ```
 
