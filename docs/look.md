@@ -161,7 +161,9 @@ Before AI clicks or types for the first time on this Mac, five short lines stand
 
 What the person wrote is a bubble (18 round, 16 by 9 around the words). What AI writes has none: it is text on the sheet, 13 points with 5 between the lines. Headings are 20, 17, 15 and 14. Code, tables, charts and diagrams lie on `field`, 12 round, and have a quiet head at most.
 
-What needs an answer stands out from everything else: an approval card floats above the sheet, with a shield in the accent color, a hairline and a shadow, on solid ground. With Increase Contrast its edge has the accent color too. Three answers are equally wide where their words have room. Once answered it folds into one line that opens again with a click. A question of AI itself has no shield and lies on `field`, so nobody takes one for the other.
+What needs an answer stands out from everything else: an approval card floats above the sheet, with a shield in the accent color, a hairline and a shadow, on solid ground. With Increase Contrast its edge has the accent color too. Three answers are equally wide where their words have room.
+
+While AI works beside a page, one row at the top of the chat says what it does, with the live picture, its pages and the way back (`WorkRow`). Nothing else lies below its words. The arrow at its end opens the tabs of the task right below it, and the question begins below the row too. Once answered it folds into one line that opens again with a click. A question of AI itself has no shield and lies on `field`, so nobody takes one for the other.
 
 ## Symbols
 

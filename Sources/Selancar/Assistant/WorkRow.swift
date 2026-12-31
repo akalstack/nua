@@ -18,6 +18,8 @@ struct WorkRow: View {
                     HStack(spacing: 2) {
                         Text(chat.work.words).words(13, .medium).foregroundStyle(Theme.ink).lineLimit(1)
                             .contentTransition(.opacity)
+                        // At the end, so it stands still while the words change.
+                        Spacer(minLength: 0)
                         tabsArrow(chats, chat)
                     }
                     if let site = tab.map(shell.siteOfPage), !site.isEmpty {

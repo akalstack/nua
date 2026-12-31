@@ -510,7 +510,7 @@ final class StageView: NSView, ShellStage {
         let width = shell.pictured == nil ? 0 : layout.workPicture.width
         if shell.workPictureWidth != width { shell.workPictureWidth = width }
         if shell.rowChat != chat.id { shell.rowChat = chat.id }
-        let view = workRow ?? HostView.of(WorkRow(shell: shell), motion, shell.space.look)
+        let view = workRow ?? HostView.of(WorkRow(shell: shell), motion, shell.space.look, isCalm: true)
         if workRow == nil {
             workRow = view
             // Below the picture, which lies on its left end.

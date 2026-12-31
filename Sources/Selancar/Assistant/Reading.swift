@@ -330,6 +330,8 @@ final class Reading {
             let low = top + row.y + row.height + 12 + bottom - viewport
             if low > offset || top + row.y < offset + self.top { glide(to: min(low, top + row.y - TurnLayout.lead - self.top)) }
         case .question:
+            // The room above the first line comes with the next layout, and would push it back under the row.
+            guard top >= room else { return }
             wish = nil
             glide(to: top + state.leadOffset - self.top)
         case .newest where !follows:
