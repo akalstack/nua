@@ -13,7 +13,7 @@ Nua speaks English and Indonesian. English stands in the code, every other langu
    | `zero-one` | `one` (0 and 1), `other` | French |
    | `few-many` | `one`, `few`, `many` | Ukrainian, Russian |
 
-   Another way of counting gets a case in `Sources/SelancarLanguage/Language.swift` and in `core/src/language.rs`.
+   Another way of counting gets a case in `Sources/NuaLanguage/Language.swift` and in `core/src/language.rs`.
 2. Translate what stands on the right. Leave the blanks (`{0}`, `{site}`) as they are, in the order the language wants. What stands in `‹ ›` on the left only says which meaning a word has here. `Languages/notes.json` explains a few more.
 3. `scripts/languages.py --check` says what is missing, left over, or has other blanks. `make check` runs it too.
 4. `make build`, then start with `--scratch -AppleLanguages "(fr)"`. `CHECK_LANGUAGE=fr scripts/check-engine.sh language` opens every screen in a large and in the smallest window and names each text that is cut.

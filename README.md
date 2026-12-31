@@ -2,7 +2,7 @@
 
 The calm browser that works with your own AI. Free, open source. For Mac, by akalstack.
 
-Nua, said "NOO-ah", is Irish for "new". Nua was called Selancar. Version 0.1.2 still has the old name, and so has [the code inside](docs/name.md).
+Nua, said "NOO-ah", is Irish for "new". Nua was called Selancar. Version 0.1.2 still has the old name, and so have [a few places](docs/name.md) where somebody would lose something.
 
 **Version 0.1.2 is a beta.** [Download it for Macs with Apple silicon](https://selancar-downloads.akalstack.com/Selancar-0.1.2-arm64.dmg), or build it yourself. It browses with Nua's own build of Chromium, or, without that build, with the engine that comes with macOS. The [changelog](CHANGELOG.md) says what it does and what does not work yet, and the [complete plan](docs/PLAN.md) what comes when. What was measured and what was not tested is in the findings of each stage in [docs](docs).
 
@@ -13,8 +13,8 @@ It is young, and much will still change. AI answers with Claude Code, Codex or O
 You need a Mac with Apple silicon, macOS 14 or later, Xcode with Swift 6.2 or later, and Rust 1.98 or later for the AI part ([rustup.rs](https://rustup.rs)). Intel may follow.
 
 ```sh
-git clone git@github.com:akalstack/selancar.git
-cd selancar
+git clone git@github.com:akalstack/nua.git
+cd nua
 make dev
 ```
 
@@ -25,7 +25,7 @@ With a finished build of our Chromium in `CHROMIUM_ROOT`, the app runs on it. Th
 | Command | What it does |
 | --- | --- |
 | `make dev` | Build from source and run |
-| `make build` | Build `build/Selancar.app` for Apple silicon |
+| `make build` | Build `build/Nua.app` for Apple silicon |
 | `make test` | Test what your change touches ([more](docs/testing.md)) |
 | `make test-all` | Test everything, once when a part of the work is done |
 | `make check` | Compile, and check that the layers stay apart |
@@ -81,17 +81,17 @@ Every key can be changed in **Settings > Shortcuts**.
 
 | Folder | What is in it |
 | --- | --- |
-| `Sources/SelancarCore` | Tabs, addresses, the command bar's results and the window's geometry. No interface code, covered by unit tests |
-| `Sources/SelancarEngine` | The protocol every web engine must follow |
-| `Sources/SelancarWebKit` | The WebKit engine, for working without a Chromium build. The only place that may import WebKit |
-| `Sources/SelancarChromium` | The Chromium engine. The only place that may use the bridge |
+| `Sources/NuaCore` | Tabs, addresses, the command bar's results and the window's geometry. No interface code, covered by unit tests |
+| `Sources/NuaEngine` | The protocol every web engine must follow |
+| `Sources/NuaWebKit` | The WebKit engine, for working without a Chromium build. The only place that may import WebKit |
+| `Sources/NuaChromium` | The Chromium engine. The only place that may use the bridge |
 | `chromium` | The bridge's C++ side, our patches to Chromium and its build settings |
-| `Sources/SelancarAssistant` | The protocol an AI must follow, and the demo that pretends to be one |
-| `Sources/Selancar` | The app, in SwiftUI. AppKit is used for the window, for the large surfaces that move, and for text that is typed or streamed |
+| `Sources/NuaAssistant` | The protocol an AI must follow, and the demo that pretends to be one |
+| `Sources/Nua` | The app, in SwiftUI. AppKit is used for the window, for the large surfaces that move, and for text that is typed or streamed |
 | `website` | The website, online at [nua.akalstack.com](https://nua.akalstack.com) |
 | `Tools` | The frame meter and the local test pages |
 
-Every spring is in one file, `Sources/Selancar/Motion/Motion.swift`.
+Every spring is in one file, `Sources/Nua/Motion/Motion.swift`.
 
 **Why a Swift package and not an Xcode project?** A package is a short text file that people can read and review, and it builds with one command, without opening Xcode. It has no project file to generate or to cause merge conflicts. The cost is a small script, `scripts/build.sh`, that puts the app bundle together and joins the two architectures. You can still open the folder in Xcode.
 
@@ -99,7 +99,7 @@ Every spring is in one file, `Sources/Selancar/Motion/Motion.swift`.
 
 ## Contributing
 
-Sites that open with Protected playback are in [lists/protected-playback.json](lists/protected-playback.json). A site gets in with [this form](https://github.com/akalstack/selancar/issues/new?template=protected_site.yml): under `sites` once somebody saw it play, under `offers` with a source that says its videos are protected.
+Sites that open with Protected playback are in [lists/protected-playback.json](lists/protected-playback.json). A site gets in with [this form](https://github.com/akalstack/nua/issues/new?template=protected_site.yml): under `sites` once somebody saw it play, under `offers` with a source that says its videos are protected.
 
 Bug reports and feedback on how the motion feels are welcome. Outside code cannot be accepted yet: [CONTRIBUTING.md](CONTRIBUTING.md) explains why. Please report security problems [privately](SECURITY.md).
 

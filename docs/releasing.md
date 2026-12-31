@@ -6,7 +6,7 @@
 
 ```sh
 make release                                        # the same as scripts/release.sh --dry-run
-SELANCAR_APP=build/Selancar.app make release        # quicker: uses the app that is built already
+NUA_APP=build/Nua.app make release        # quicker: uses the app that is built already
 scripts/try-update.sh                               # version A becomes B on this Mac, and refuses wrong files
 ```
 
@@ -17,10 +17,10 @@ Both work with a signing key that exists only while they run. The result of a dr
 These need the owner.
 
 1. **Apple Developer account.** Create a "Developer ID Application" certificate in it. `security find-identity -v -p codesigning` then shows its name.
-2. **Notarization.** Either a key of App Store Connect in a file, as below, or `xcrun notarytool store-credentials selancar`, which asks for the account and keeps it in the Keychain under that name. Then `SELANCAR_NOTARY_PROFILE=selancar` takes the place of the three lines with `NOTARY`.
+2. **Notarization.** Either a key of App Store Connect in a file, as below, or `xcrun notarytool store-credentials nua`, which asks for the account and keeps it in the Keychain under that name. Then `NUA_NOTARY_PROFILE=nua` takes the place of the three lines with `NOTARY`.
 3. **The key for updates.** Every Nua only accepts updates signed with it.
    ```sh
-   swift scripts/update-key.swift ~/somewhere-safe/selancar-update-key   # prints the public key
+   swift scripts/update-key.swift ~/somewhere-safe/nua-update-key   # prints the public key
    ```
    Keep the file outside the repository, with a copy in a second safe place. **If it is lost,** older versions can only be updated by hand. **If it is stolen,** somebody could sign an update, though they would also need a place in our feed.
    The real one was made on 2026-12-24. Its public half is `sWduOOWNJco5g/R8r7LZHvsDkICnP9Rdotwhc7ez8J4=`. Never make another one after the first release.
@@ -29,17 +29,17 @@ These need the owner.
 ## Every release
 
 ```sh
-export SELANCAR_VERSION=0.1.2
-export SELANCAR_CHROMIUM=arm64                      # with our Chromium
-export SELANCAR_NOTARY_KEY=~/somewhere-safe/AuthKey.p8
-export SELANCAR_NOTARY_KEY_ID=...
-export SELANCAR_NOTARY_ISSUER=...
-export SELANCAR_KEY_FILE=~/somewhere-safe/selancar-update-key
-export SELANCAR_UPDATE_KEY="sWduOOWNJco5g/R8r7LZHvsDkICnP9Rdotwhc7ez8J4="
-export SELANCAR_FEED_URL=https://selancar-downloads.akalstack.com/appcast.xml
-export SELANCAR_DOWNLOADS_URL=https://selancar-downloads.akalstack.com/
-export SELANCAR_SAFE_BROWSING_KEY="$(cat ~/.ramu-signing/selancar/safe-browsing-key)"    # never in the repository
-export SELANCAR_OLD_RELEASES=~/selancar-releases    # the dmg files of the last three versions, not for the first one
+export NUA_VERSION=0.1.2
+export NUA_CHROMIUM=arm64                      # with our Chromium
+export NUA_NOTARY_KEY=~/somewhere-safe/AuthKey.p8
+export NUA_NOTARY_KEY_ID=...
+export NUA_NOTARY_ISSUER=...
+export NUA_KEY_FILE=~/somewhere-safe/nua-update-key
+export NUA_UPDATE_KEY="sWduOOWNJco5g/R8r7LZHvsDkICnP9Rdotwhc7ez8J4="
+export NUA_FEED_URL=https://selancar-downloads.akalstack.com/appcast.xml
+export NUA_DOWNLOADS_URL=https://selancar-downloads.akalstack.com/
+export NUA_SAFE_BROWSING_KEY="$(cat ~/.ramu-signing/selancar/safe-browsing-key)"    # never in the repository
+export NUA_OLD_RELEASES=~/nua-releases    # the dmg files of the last three versions, not for the first one
 scripts/with-signature.sh scripts/release.sh        # with the certificate, which is in a keychain only meanwhile
 ```
 
@@ -57,7 +57,7 @@ The commit has to be clean. The app and the dmg go to Apple's notary service and
 - [ ] `scripts/release.sh` ends without an error
 - [ ] The Gallery's list is signed again when `gallery/` changed, and is ready in `build/gallery/`
 - [ ] The dmg opens on **another Mac**, downloaded with a browser, without a warning from macOS
-- [ ] The version before updates to it, with its tabs back. Take both apps out of their dmg: `SELANCAR_OLD_APP=<the old one> SELANCAR_APP=<the new one> scripts/try-update.sh`
+- [ ] The version before updates to it, with its tabs back. Take both apps out of their dmg: `NUA_OLD_APP=<the old one> NUA_APP=<the new one> scripts/try-update.sh`
 - [ ] A Mac with Apple silicon starts it. Intel may follow, and needs a real Intel Mac to try it on first
 - [ ] Publish it, see below, and keep the dmg for the next release
 
@@ -147,7 +147,7 @@ This starts with 0.1.0. Chromium's fixes are public the day they come out, so a 
 Once, by the owner: in Cloudflare's dashboard make an API token with **Account Analytics: Read** and nothing more. Save it in `~/.ramu-signing/selancar/counts-token` with the rights 0600. The number of the account is on the dashboard's first page.
 
 ```sh
-export SELANCAR_CLOUDFLARE_ACCOUNT=...
+export NUA_CLOUDFLARE_ACCOUNT=...
 scripts/counts.py                             # downloads for each version, checks for each day and version, 30 days
 scripts/counts.py --days 90 --json > counts-$(date +%F).jsonl     # to keep: Cloudflare forgets after three months
 ```
@@ -164,7 +164,7 @@ Why it is done this way: Cloudflare's own numbers go back about a month, can be 
 
 ## What changes with Chromium
 
-The release and update parts were built with it in mind. `SELANCAR_CHROMIUM=arm64 scripts/release.sh` packs our build into the app.
+The release and update parts were built with it in mind. `NUA_CHROMIUM=arm64 scripts/release.sh` packs our build into the app.
 
 | | With WebKit | With Chromium |
 | --- | --- | --- |
@@ -177,13 +177,13 @@ Both sizes are of 0.1.0, measured on 28 December 2026. The rest was measured on 
 
 - **Only for Apple silicon.** Intel may follow. It would then be an app of its own with its own feed address, such as `appcast-x64.xml`, because one app for both would be a download of about 300 MB.
 - **Updating works.** An app with Chromium inside was updated by `scripts/try-update.sh` on this Mac, and came back with its tabs.
-- **Signing.** `scripts/sign.sh` signs everything nested by itself, helper apps too. The helpers that draw pages and graphics need the right to make machine code while they run. It is in `Resources/Entitlements/`, under the names of the helpers. If they are renamed, for example to "Nua Helper", rename those files too, or pages will probably stay blank. Tried with the real certificate on 23 December 2026, without sending it to Apple. `scripts/with-signature.sh <command>` runs a command with the certificate in a keychain that exists only while it runs. `SELANCAR_SIGN_TIME=none` leaves out Apple's time stamp, which is only for builds that stay on this Mac.
-- **Its own part of the Keychain.** **Always Here** of Sign in for AI lies where only Nua can read and write. macOS starts an app with that right only when it carries a profile from Apple that fits its certificate. `scripts/sign.sh` takes it from `~/.ramu-signing/selancar/Selancar.provisionprofile` (`SELANCAR_PROFILE` names another place), and `scripts/rights.py` looks whether it fits: the certificate, the app, the date and the part of the Keychain. When something is missing or does not fit, the app is made without the right and starts as before, only without **Always Here**. A real release stops instead. The profile never goes into the repository.
+- **Signing.** `scripts/sign.sh` signs everything nested by itself, helper apps too. The helpers that draw pages and graphics need the right to make machine code while they run. It is in `Resources/Entitlements/`, under the names of the helpers. If they are renamed, for example to "Nua Helper", rename those files too, or pages will probably stay blank. Tried with the real certificate on 23 December 2026, without sending it to Apple. `scripts/with-signature.sh <command>` runs a command with the certificate in a keychain that exists only while it runs. `NUA_SIGN_TIME=none` leaves out Apple's time stamp, which is only for builds that stay on this Mac.
+- **Its own part of the Keychain.** **Always Here** of Sign in for AI lies where only Nua can read and write. macOS starts an app with that right only when it carries a profile from Apple that fits its certificate. `scripts/sign.sh` takes it from `~/.ramu-signing/selancar/Selancar.provisionprofile` (`NUA_PROFILE` names another place), and `scripts/rights.py` looks whether it fits: the certificate, the app, the date and the part of the Keychain. When something is missing or does not fit, the app is made without the right and starts as before, only without **Always Here**. A real release stops instead. The profile never goes into the repository.
 - **Renewing the profile.** It belongs to one certificate. Before that one ends in December 2027, or when there is a new one: sign in to Apple's developer page, open **Certificates, Identifiers & Profiles**, choose **Profiles**, make a new one of the kind **Developer ID** for `com.akalstack.selancar` with the new certificate, and save it in that place with the rights 0600. The team has to stay the same, because the part of the Keychain has its name in it.
 - **The Keychain.** Cookies and passwords are locked with a key named "Selancar Safe Storage". macOS gives it only to apps with our signature, so an app that is signed for this Mac only makes macOS ask. Tests use a pretend keychain. `scripts/check-keychain.sh` looks at the real one, and lets a second program try to get into the part that is only for Nua.
 - **Room while updating.** Sparkle unpacks the new app beside the old one. For a moment that takes about 1.4 GB.
 - **Memory of older versions.** `generate_appcast` unpacks every older dmg to make small updates. Three older versions, still for both kinds of Mac, needed about 5 GB in the temporary folder.
-- **The list of dangerous sites and files.** The key of `SELANCAR_SAFE_BROWSING_KEY` goes into the app's `Info.plist` and only to Google's service for this list. It can be read out of the app, so it is limited at Google to `safebrowsing.googleapis.com`. Looked at on 2026-12-28: Chromium asks only that host, for its lists and for single entries (version 5, and version 4 for some), and both answer with this limit. Google's [terms](https://developers.google.com/safe-browsing/terms) allow **only what is not commercial**, so a paid plan needs Web Risk or an agreement first. They also ask that a warning only suspects, names Google and links to its advisory, and that Settings says that the list has gaps. The app does so. Without a key nothing is asked, nothing is warned of, and Settings says so. With one, Chromium keeps the list on this Mac and sends the first bytes of a scrambled address only when one looks like an entry. Chromium's other reports, which contain whole addresses, are off in our build: those about downloads, about passwords and of its own model for traps.
+- **The list of dangerous sites and files.** The key of `NUA_SAFE_BROWSING_KEY` goes into the app's `Info.plist` and only to Google's service for this list. It can be read out of the app, so it is limited at Google to `safebrowsing.googleapis.com`. Looked at on 2026-12-28: Chromium asks only that host, for its lists and for single entries (version 5, and version 4 for some), and both answer with this limit. Google's [terms](https://developers.google.com/safe-browsing/terms) allow **only what is not commercial**, so a paid plan needs Web Risk or an agreement first. They also ask that a warning only suspects, names Google and links to its advisory, and that Settings says that the list has gaps. The app does so. Without a key nothing is asked, nothing is warned of, and Settings says so. With one, Chromium keeps the list on this Mac and sends the first bytes of a scrambled address only when one looks like an entry. Chromium's other reports, which contain whole addresses, are off in our build: those about downloads, about passwords and of its own model for traps.
 - **Rights for hardware.** Bluetooth and USB are for signing in with a phone or a security key. macOS asks before the first use of Bluetooth.
 
 ### Widevine, once there is a contract
@@ -202,4 +202,4 @@ Nothing of this is on today, and nobody has been asked. It waits for the owner, 
 - One small button shows in the toolbar. The new version takes its place when the person restarts or quits, and all tabs come back even when Nua normally starts with a new tab.
 - An app that was not opened from the Applications folder may not be able to replace itself. Nua then says to move it there.
 - An app built from source has no feed address. It never looks for updates and says so in Settings.
-- The code is in `Sources/Selancar/Updates`. [Sparkle](https://sparkle-project.org) does the loading, checking and replacing. The interface is ours.
+- The code is in `Sources/Nua/Updates`. [Sparkle](https://sparkle-project.org) does the loading, checking and replacing. The interface is ours.

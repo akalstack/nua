@@ -8,7 +8,7 @@ Updated 2026-12-22. **Stage 0A is done, approved by the owner on 2026-12-22. Sta
 
 **The name is Nua from 0.2.0 on** (the owner, 2026-12-31), Irish for "new", said "NOO-ah". It was Selancar before, and older parts of this plan say so. [name.md](name.md) says what keeps the old name and why.
 
-Selancar is an open source Mac browser from akalstack. It is simple like Dia, moves beautifully, and can use the AI already on your Mac.
+Nua is an open source Mac browser from akalstack. It is simple like Dia, moves beautifully, and can use the AI already on your Mac.
 
 | Topic | Decision | Status |
 |---|---|---|
@@ -34,7 +34,7 @@ Selancar is an open source Mac browser from akalstack. It is simple like Dia, mo
 - Session restore after a quit or crash
 - Site permissions for camera, microphone, location and notifications
 - Calls with a choice of camera, microphone and speaker, sharing the screen, PDF, protected video where the service allows it, a reader view, warnings for dangerous sites, and developer tools (details below)
-- Passwords from Selancar itself, Apple Passwords or an extension such as Bitwarden (details below)
+- Passwords from Nua itself, Apple Passwords or an extension such as Bitwarden (details below)
 - Peek, small windows for links from other apps, page translation and floating video (details below)
 - Media controls for music, video and calls in other tabs (details below)
 - Import from other browsers during setup, and optional updates from Chrome afterwards
@@ -60,7 +60,7 @@ Selancar is an open source Mac browser from akalstack. It is simple like Dia, mo
 
 - The bar always shows **Open**, **Search** or **Ask AI** before Enter is pressed, and **Tab** switches between them.
 - **The button says where it goes** (the owner, 2026-12-25, after Dia's): for a search it has the name of the engine and the Return sign, such as "Google ↩", and for an address "Open ↩". For AI it stays the round arrow. Its right edge and its height stay where they are, only its left edge moves, in one step and without a fade. With empty text it is the quiet circle.
-- The first rows say it too: "selancar, Google" and "selancar, Ask AI", each with its shortcut at the end. The one that Return takes is chosen.
+- The first rows say it too: "surfing, Google" and "surfing, Ask AI", each with its shortcut at the end. The one that Return takes is chosen.
 - The choice is made on the Mac with simple rules. Nothing is sent to AI while typing.
 - With AI chat turned off, Ask AI is gone and only Open and Search remain.
 
@@ -92,14 +92,14 @@ Decided on 2026-12-23. The person chooses it during setup, and nothing is chosen
 - **For each profile.** A new profile starts with the choice of the first one. A private window uses the one of its profile.
 - **Changing it** works at once, in Settings, from the command bar, or by asking AI, with Undo.
 - **Suggestions while typing** (the owner, 2026-12-25, after Dia's), from the chosen search engine. This changes "Nothing is sent while typing" from 2026-12-23, so it is said openly and can be turned off:
-  - **On from the start** (the owner, 2026-12-25: "default on"). The engine gets the words while they are typed, and Selancar says so: the switch stands right below the engines in setup, with that sentence and the engine's name, and in Settings beside the engine. Nothing is sent before an engine was chosen. Each profile has its own.
+  - **On from the start** (the owner, 2026-12-25: "default on"). The engine gets the words while they are typed, and Nua says so: the switch stands right below the engines in setup, with that sentence and the engine's name, and in Settings beside the engine. Nothing is sent before an engine was chosen. Each profile has its own.
   - **What is sent:** only words that would go to a search, after a short pause. Never an address, a question that would go to AI, pasted text, text with an @ or a long number, or anything typed in a private window, a page, a chat or Settings. Without cookies, without a sign-in and without anything that tells who asks.
   - **How they look:** up to five rows below the first ones, with the typed words normal and what was added in bold. What the Mac finds by itself comes first and at once. Suggestions only join below: no row changes its place or its height, Return keeps its meaning, and a slow or missing answer shows nothing.
   - **Google has no switch,** and its row says why: Google does not open its suggestions to other browsers. The owner chose "DuckDuckGo suggests, Google searches" on 2026-12-25, but DuckDuckGo's rules do not allow it: nobody may "frame, inline link, or similarly display any portion of the services within another service" (https://duckduckgo.com/acceptable-use, read that day). It can come when DuckDuckGo says yes, see `docs/DEFERRED.md`. What the Mac finds by itself still shows while typing.
   - An engine without such a service, or one that does not allow it, has no switch, and the row says why. For an engine of one's own a second address can be given.
   - With it off, the search engine gets the words only after Enter, as before. AI, macros and extensions cannot turn it on again.
 - A website or extension cannot change it without a clear yes.
-- People who used Selancar before keep DuckDuckGo, which was built in until now.
+- People who used Nua before keep DuckDuckGo, which was built in until now.
 
 ### Quick Links
 Asked for by the owner on 2026-12-24. After opening `example.atlassian.net/browse/PROJ-120` once, typing `PROJ-300` goes straight to that ticket, without the whole address.
@@ -115,7 +115,7 @@ Asked for by the owner on 2026-12-24. After opening `example.atlassian.net/brows
 | A random row of signs | a document or a note in many web apps | Nothing to type. It is found by its title in tabs, history and bookmarks |
 
 - **Where Enter goes is always shown first,** such as "Open PROJ-300 · Jira", and **Tab** changes to search. A known code opens. A plain number is only offered in the list, and Enter still searches. A code of two sites lists both, the last used first.
-- **How a pattern is found:** Selancar compares addresses of the same site that the person opened. When all is equal but one or two parts, that part is the blank. Its kind follows from what stood there. Simple rules on the Mac, without AI.
+- **How a pattern is found:** Nua compares addresses of the same site that the person opened. When all is equal but one or two parts, that part is the blank. Its kind follows from what stood there. Simple rules on the Mac, without AI.
 - **A suggestion to add one** comes when the same part was changed three times in a week by hand. It is one row in the list of the address bar, "Open orders by number? Type `order 5734` next time", with **Add** and **Not now**. At most one a day, never a pop-up, and never a change of what Enter does. **Not now** counts for that site for good. One switch turns suggestions off.
 - **Make a Quick Link…** in the menu of the address and in Settings. The part that changes is marked already and can be moved. Name and short word are filled in, and an example shows where it leads.
 - **Settings** has one list, also with the learned ones: edit, turn off, remove.
@@ -138,17 +138,17 @@ Asked for by the owner on 2026-12-24. After opening `example.atlassian.net/brows
   - **Hidden means gone:** the page keeps no gap for them. A line with **Undo** says that Customize brings them back, and the choice is kept. Removing the last one hides the row the same way.
   - **Only what works now is there.** Without AI the places of AI stay reserved and come back with it. When an own skill, routine or macro was deleted, the first usual one that is free takes its place.
   - They belong to the profile. A theme never changes them, and a private window has none of the person's own.
-  - **Drawn icons, not small buttons** (the owner, 2026-12-25, after seeing Dia's): each is a small picture of its own with its word below it, in one row with room between them. Drawn for Selancar, all in one hand, with a little depth and in the colors of the theme, light and dark. They are the same in every theme (the owner, 2026-12-27: "Yes, one style"), only Arcade has them in pixels. None carries a badge.
+  - **Drawn icons, not small buttons** (the owner, 2026-12-25, after seeing Dia's): each is a small picture of its own with its word below it, in one row with room between them. Drawn for Nua, all in one hand, with a little depth and in the colors of the theme, light and dark. They are the same in every theme (the owner, 2026-12-27: "Yes, one style"), only Arcade has them in pixels. None carries a badge.
     - **They stay in the calmer look** (the owner, 2026-12-31, after plain symbols had stood there for a day: "okay do it"). They are finer: paler shapes behind, thinner lines, one accent color, all equally large on one line, and no tile around them. Skills is a card with a spark, because "/-I" said little, and Routines has one arrow instead of two.
   - **A click on Tasks does not move its picture** (the owner, 2026-12-25: "clicking it should not need an animation", only for Tasks and only the icon). Its small movement ends with the click and does not play again when the row glides aside below the pointer, only after the pointer has left and come back. The list opens and closes as before.
   - **Each has one small movement of its own under the pointer** (the owner, 2026-12-25: "when hovering it will animated just like Dia do but still calm"). It tells what the button does: the spark in the card of Skills draws in and lights up again, the arrow of Routines goes around once, a tick draws itself in Tasks, and the pictures of the Gallery spread a little.
     - It plays once, in about half a second, without a bounce, and rests in its first look again. It does not repeat while the pointer stays. Leaving early lets it go back from where it is.
     - Only the picture moves, inside its own place. The word, the neighbours and the input stand still, and a click never waits. It plays for the keyboard's focus too.
     - Nothing moves by itself, so the page is as calm as before. With Reduce Motion, on battery saving and when the window is not in front, only the ground changes. A narrow window shows them smaller, still with their words as long as those fit.
-- **At the very bottom, one line about the default browser** (the owner, 2026-12-25), only while Selancar is not the default: "Selancar works best as your default browser", **Try It for a Week**, **Make Default** and a cross.
+- **At the very bottom, one line about the default browser** (the owner, 2026-12-25), only while Nua is not the default: "Nua works best as your default browser", **Try It for a Week**, **Make Default** and a cross.
   - It belongs to the page and covers nothing. The cross removes it for good, in every profile, and Settings > General keeps the choice. A private window does not have it.
-  - macOS asks its own question before the default changes. Selancar never clicks or gets around that. When the answer there is no, the week has not begun, and the line stays.
-  - **Try It for a Week** remembers which browser was the default. After seven days the same line asks once: "Keep Selancar as your default browser?" with **Keep** and **Back to Chrome**, with the name of that browser. Nothing changes back by itself, and the cross means keep. When that browser is gone or the default was changed elsewhere, nothing is asked.
+  - macOS asks its own question before the default changes. Nua never clicks or gets around that. When the answer there is no, the week has not begun, and the line stays.
+  - **Try It for a Week** remembers which browser was the default. After seven days the same line asks once: "Keep Nua as your default browser?" with **Keep** and **Back to Chrome**, with the name of that browser. Nothing changes back by itself, and the cross means keep. When that browser is gone or the default was changed elsewhere, nothing is asked.
 - **Font:** titles in setup use the logo's font (Plus Jakarta Sans, medium). Buttons, tabs, menus and chat text stay in the Mac's system font. The font ships inside the app with its license.
 - **The logo stands still** (the owner, 2026-12-25: "remove the slow movement of the selancar icon on new tab i dont like it"). It is there with the page and does not tilt, float or arrive. It moves only in setup, once.
 - **A new tab comes with a light movement** (the owner, 2026-12-27: "add light motion / animation when opening the new tab"): the input and the shortcuts below it rise a few points and fade in, once. The logo is there at once and stands still. The input takes letters from the first moment, and with Reduce Motion nothing rises.
@@ -160,8 +160,8 @@ Asked for by the owner on 2026-12-24. After opening `example.atlassian.net/brows
 
 **Make it your own**, decided on 2026-12-23
 - A quiet **Customize** button in the corner opens the editor for themes as a sheet of its own on the right, see "Themes that change the whole browser". The new tab makes room for it, so every change shows at once on the real one. Only a narrow window has it over the page. It has **Undo**, **Discard** and **Back to the Original**.
-- **Background:** the quiet glow (default), plain, one of a small set of calm backgrounds made for Selancar, or the person's own picture.
-- **An own picture** is copied into the profile and stays on this Mac. It can be moved and made larger to fit. Selancar darkens or lightens it just enough, so text always keeps its contrast, and offers a theme in its colors.
+- **Background:** the quiet glow (default), plain, one of a small set of calm backgrounds made for Nua, or the person's own picture.
+- **An own picture** is copied into the profile and stays on this Mac. It can be moved and made larger to fit. Nua darkens or lightens it just enough, so text always keeps its contrast, and offers a theme in its colors.
 - **Parts:** the logo and the shortcuts below the input can each be shown or hidden. The input always stays. The choice of sites went with their row on 2026-12-25.
 - Each profile has its own. A private window always has its own plain look, and says **Private** in a word at the left of its toolbar.
 - Still no news and no ads, and nothing is loaded from the internet for it. Ready within 100 ms with every background.
@@ -193,7 +193,7 @@ Several tabs side by side in one window, such as a document beside a video, or s
   - Dropping a tab on the middle of a page changes nothing, so a split is never made by accident.
   - **Tab onto tab**, decided on 2026-12-23: hold a tab still for a moment over the middle of another tab in the list. That row lights up and shows both icons, and letting go opens the two side by side. On a split it joins as the next page, up to four. Moving on, or being near the edge of a row, changes the order as always.
   - Every drag also has a menu item and a shortcut, for people who do not use a mouse.
-- **Two to four pages:** two or three in a row, or four in a grid. If the window is too narrow, Selancar says so instead of making pages unusably small.
+- **Two to four pages:** two or three in a row, or four in a grid. If the window is too narrow, Nua says so instead of making pages unusably small.
 - **Resize:** drag the line between pages. Double-click it to make them equal.
 - **Each page has its own bar** (the owner, 2026-12-25: "when my mouse on that thing i need to wait the animation before i can drag n drop"). Side by side, the toolbar divides: above every page stand its own back, forward, reload and address, and in a grid the lower pages have the same bar. So nothing hides on top of a page, and every page always shows where it is and whether it is secure.
   - **A bar and its page are one sheet** (the owner, 2026-12-26: "it split the control and the page when use different background"). They have one color, one thin edge and one set of round corners, with nothing between them. The sheets lie 3 points inside the large one and 6 apart. At both ends of the toolbar the sheet reaches below what belongs to the window, such as the AI button, whose ink follows it. This replaces the colored field around the address.
@@ -230,7 +230,7 @@ Decided on 2026-12-23. Everyday help that works without AI and stays out of the 
 - Shift-click in the tab list still selects several tabs.
 
 **Small window**
-- When Selancar is the default browser, a link from another app opens in a compact window with the page, its address and **Open as Tab**. That moves the page into the last used window without loading it again.
+- When Nua is the default browser, a link from another app opens in a compact window with the page, its address and **Open as Tab**. That moves the page into the last used window without loading it again.
 - It uses the profile chosen for that site, or else the last used one, which can be changed in the window. One setting opens such links as normal tabs instead.
 - Small windows are not brought back after a restart.
 
@@ -241,12 +241,12 @@ Decided on 2026-12-23. Everyday help that works without AI and stays out of the 
 - **Always translate this language** and **Never for this site** can be chosen.
 
 **Floating video**
-- A video that plays with sound moves into a small floating window when its tab is left, and back into the page when the tab is opened again. Selancar decides when it opens, because Chromium's automatic way asks the page first and most pages never answer.
-- **The window is Selancar's own** (the owner, 2026-12-27). Chromium draws the video into it. It stands in the lower right corner of the page, 384 by 216 points for most videos, in the proportions of the video and without bars, and never over the input of AI, a question or what needs you.
+- A video that plays with sound moves into a small floating window when its tab is left, and back into the page when the tab is opened again. Nua decides when it opens, because Chromium's automatic way asks the page first and most pages never answer.
+- **The window is Nua's own** (the owner, 2026-12-27). Chromium draws the video into it. It stands in the lower right corner of the page, 384 by 216 points for most videos, in the proportions of the video and without bars, and never over the input of AI, a question or what needs you.
 - **At rest there is only the video.** The pointer or the keyboard brings **Back to Tab**, the name of the site, **Close**, play or pause, 10 seconds back and forward, the sound and a line to drag. A live video has no line. A call has its microphone, its camera and **Leave the Call**.
 - **Subtitles** (the owner: "add also CC work on PIP, other browser not doing it we should do"): when the video has them, a button turns them on and off, and they are drawn in the small window too.
 - **It floats without leaving the tab as well:** the button **Float** in the address bar, or Option-Command-P.
-- **Drag it anywhere.** Near a corner it finds that corner by itself. It can be made larger and smaller at its edges, and its place and size are remembered. In its first place it goes along with the window of Selancar.
+- **Drag it anywhere.** Near a corner it finds that corner by itself. It can be made larger and smaller at its edges, and its place and size are remembered. In its first place it goes along with the window of Nua.
 - A click plays or pauses, a double click or Back to Tab goes back to the page. It glides there and back, and with Reduce Motion it is simply there.
 - Never for silent videos, ads next to a text or tabs AI opened. One switch turns it off, and closing the floating video keeps it closed for that tab.
 
@@ -263,20 +263,20 @@ Decided on 2026-12-23. Music, a video or a call in another tab can be controlled
   - A click mutes or turns the sound on, and does not open the tab. A right-click has the same as words, **Pause** or **Play**, **Float** for a video, and **Mute Other Tabs** for this window. Only what works for that tab is there.
   - A pinned tab has it as a small round sign at the lower right of the icon, on the color of the tile, and the number of what waits keeps the upper right. When AI, the camera or protected playback has a mark there, the speaker is at the left. A narrow tab on top has it at the left of its icon, away from the cross.
 - **The first click counts,** on the player and on the speaker, also when another app was in front.
-- **Floating video** can do the same, and its picture is then not shown a second time in the player. Its window is Selancar's own since 2026-12-27, see "Floating video".
+- **Floating video** can do the same, and its picture is then not shown a second time in the player. Its window is Nua's own since 2026-12-27, see "Floating video".
 - **The Mac's own controls:** the media keys, headphones and Control Center control the same thing.
 - **Private windows** show it only in their own window, and keep the name out of the Mac's own controls. Tabs AI opened are muted and never appear in it.
 - **Look:** the position is one slim plain bar in the text color, without a knob or a wave. It grows a little when the pointer is on it. A soft glow takes its color from the cover, kept weak enough that text stays easy to read. Everything else follows the sidebar.
 
 ### Ready for everyday sites
-Decided on 2026-12-23. A call, a film, a form or a PDF has to work on the first try, as in Chrome. Chromium has most of this already, so the work is to turn it on, connect it and give it Selancar's look.
+Decided on 2026-12-23. A call, a film, a form or a PDF has to work on the first try, as in Chrome. Chromium has most of this already, so the work is to turn it on, connect it and give it Nua's look.
 
 **Camera, microphone and speaker**
 - **The question stands below the icon of the site** (the owner, 2026-12-27: "the position should on bottom of the domain icon right? just like chrome"), in the same place as the panel of that icon. So do the question what to share and the offer for a protected video. Side by side it is below the icon of the page that asks. One page shows one of them at a time: first the question, then sharing, then the offer. While the panel of the site or the list of addresses is open it steps aside, and it is there again after that. A new question closes the panel.
 - The question of a site shows the camera's picture and the microphone's level before **Allow**, with a choice of device. Nothing goes to the site until then.
 - While a site uses one, its tab and the address bar show a small mark. A click shows which camera, microphone and speaker it uses, changes them during the call, and turns them off for this site.
 - The choice is kept for each site. When headphones are unplugged, it goes back to the Mac's own choice and says so. Settings has the usual choice for all sites.
-- When macOS itself blocks one, Selancar says so and opens the right page of System Settings.
+- When macOS itself blocks one, Nua says so and opens the right page of System Settings.
 
 **Sharing the screen**
 - A site can only ask. The person chooses a tab, a window or a whole screen from small live pictures, with or without the sound. Nothing is chosen beforehand.
@@ -286,18 +286,18 @@ Decided on 2026-12-23. A call, a film, a form or a PDF has to work on the first 
 **Video and sound**
 - H.264 and AAC, which most sites and calls need, and HEVC where the Mac can play it. **All three are played and recorded only by the Mac's own parts** (the owner, 2026-12-24), because those formats are patented and a program that brings its own player may owe a fee for each copy. The public version contains no decoder or encoder of its own for them. It also saves battery. Free formats such as VP9, AV1 and Opus stay built in.
 - **Protected video**, such as Netflix, looked at again on 2026-12-23:
-  - **The real solution is Widevine with a signature.** Google sends browser makers to its partner labs. One of them, castLabs, checks a browser built on Chromium and then lets it sign its own builds. The open source browser Helium did this and has had Netflix, Spotify and others on the Mac since 2026-12-10. Selancar goes the same way once the owner agrees to the contract and its price, which is not public.
-  - **Off until it is wanted.** Widevine is not part of the download, because it is not open source. When a site needs it, Selancar asks once to install it, and then asks for each site. Settings can remove it completely.
+  - **The real solution is Widevine with a signature.** Google sends browser makers to its partner labs. One of them, castLabs, checks a browser built on Chromium and then lets it sign its own builds. The open source browser Helium did this and has had Netflix, Spotify and others on the Mac since 2026-12-10. Nua goes the same way once the owner agrees to the contract and its price, which is not public.
+  - **Off until it is wanted.** Widevine is not part of the download, because it is not open source. When a site needs it, Nua asks once to install it, and then asks for each site. Settings can remove it completely.
   - **Until then, protected playback with the engine of the system.** macOS and Windows each have a web engine of their own that may play protected video and needs no contract from us: WebKit on the Mac, WebView2 on Windows. Linux has none, so there it waits for Widevine. People see one name for it everywhere, **Protected playback**, and never have to know an engine. It will not work for every service: users of Orion, which is built on WebKit, report that Disney+ plays and Netflix often does not.
-  - A service is only named as working after it has really played. Selancar never copies Widevine out of Chrome and never works around protection.
+  - A service is only named as working after it has really played. Nua never copies Widevine out of Chrome and never works around protection.
 
 **Protected playback in a tab** (the owner, 2026-12-23: one window, only the tab is different, and the site is remembered)
 - **Known sites open like this from the first visit** (the owner, 2026-12-24), so nobody signs in twice. No question and no second load. The first time, a small note says "Opened with Protected playback so it can play here", with **Open normally**, which is remembered. Setup says nothing about it.
   - Only where nothing is lost: when the profile already has sign-ins for that site in the normal engine, the offer below comes instead.
 - **The offer** on every other site: when a page asks for protection that our engine does not have, a small card below the icon of the site says "This video is protected" with **Play here** and **Not now**. It says beforehand that the site may ask to sign in again and that extensions stay off in this tab. Nothing on the page moves.
 - **The switch:** the same tab goes on in the same place and window. The old picture stays until the new page has drawn, so nothing flashes.
-- **Remembered:** Play here keeps the choice for this site in this profile. Next time the site opens like that right away, without a question and without loading twice. Settings lists only these sites, never the ones Selancar knows by itself (the owner, 2026-12-29), and can remove them. A private window forgets them when it closes.
-- **The list of known sites** is one file in Selancar's repository on GitHub, so it can change without a new version of the app. Its first entries are the players of Spotify and Apple TV, both played by the owner in WebKit.
+- **Remembered:** Play here keeps the choice for this site in this profile. Next time the site opens like that right away, without a question and without loading twice. Settings lists only these sites, never the ones Nua knows by itself (the owner, 2026-12-29), and can remove them. A private window forgets them when it closes.
+- **The list of known sites** is one file in Nua's repository on GitHub, so it can change without a new version of the app. Its first entries are the players of Spotify and Apple TV, both played by the owner in WebKit.
   - An entry is one exact address of a player, such as `open.spotify.com`, the systems it was really played on, and the day. Never a whole company's sites, and nothing that was not seen playing. Netflix is not on it.
   - A copy is part of the app. A newer one is fetched at most once a day from one fixed https address, the whole file for everybody, so nobody learns which sites a person opens. Settings can turn that off.
   - The list can only choose the engine. It holds no scripts, permissions or sign-ins. A file that is broken, too big or older than the one in use is ignored.
@@ -306,19 +306,19 @@ Decided on 2026-12-23. A call, a film, a form or a PDF has to work on the first 
   - On the first visit the offer comes at once, before anybody signs in: "Videos here are usually protected" with **Play here** and **Not now**. Not now is remembered. Once somebody has seen the site play, it moves up to the known sites.
   - The start is the list of yt-dlp (`KnownDRMIE`, public domain), about 45 services that protect all their videos, such as Disney+, Prime Video, Hulu, Crunchyroll and Deezer. It is copied by hand with its source and checked, never fetched from there. Ours are added, each with a source.
   - An entry can be limited to a part of a site, such as `www.bilibili.com/bangumi/`, because most videos there play normally. A site that is seen not to play in the system's engine says so instead of offering it.
-  - **Suggest for everybody**, beside a site of one's own in Settings, opens a form on GitHub with only the name of the site and the system. The person sees and sends it. Selancar sends nothing by itself.
-- **A person's own sites:** **Open with Protected playback** in the site's panel of a normal tab, at any time and without waiting for a video, which is remembered like Play here, and **Add Site…** in Settings. Settings shows one list, with what the person added and what came with Selancar, and each can be turned off.
-  - The person's choice always wins over Selancar's list, also after an update. It stays on the Mac, for each profile.
+  - **Suggest for everybody**, beside a site of one's own in Settings, opens a form on GitHub with only the name of the site and the system. The person sees and sends it. Nua sends nothing by itself.
+- **A person's own sites:** **Open with Protected playback** in the site's panel of a normal tab, at any time and without waiting for a video, which is remembered like Play here, and **Add Site…** in Settings. Settings shows one list, with what the person added and what came with Nua, and each can be turned off.
+  - The person's choice always wins over Nua's list, also after an update. It stays on the Mac, for each profile.
 - **The mark:** a quiet **Protected playback** in the address bar and a small sign on the tab, with the same words for VoiceOver. In a narrow window only the sign is left. No logo of Apple or Microsoft.
-- **What works here:** a click on the mark lists what works in this tab and what does not, with **Always for this site** and **Open normally**. The list comes from the engine itself and is never fixed text, because WebKit and WebView2 can do different things. On the Mac today, extensions, passkeys and Selancar's saved passwords are missing. Ask AI works, except for real clicks.
+- **What works here:** a click on the mark lists what works in this tab and what does not, with **Always for this site** and **Open normally**. The list comes from the engine itself and is never fixed text, because WebKit and WebView2 can do different things. On the Mac today, extensions, passkeys and Nua's saved passwords are missing. Ask AI works, except for real clicks.
 - What does not work is shown faded with the reason, instead of vanishing.
 - **Links:** the site and its sign-in stay in this tab. A link to another site opens in the normal engine.
-- **Data:** the two engines share no cookies, and Selancar copies none. Clearing the data of a site or profile clears both.
+- **Data:** the two engines share no cookies, and Nua copies none. Clearing the data of a site or profile clears both.
 - AI can neither switch a tab, answer the offer nor change either list.
 - Once Widevine is installed, a remembered site is offered to go back to the normal engine.
 
 **PDF**
-- Opens in the tab with Chromium's own viewer, in Selancar's look: pages, contents, search, zoom, turn, fill in forms, print, save, and present over the whole screen.
+- Opens in the tab with Chromium's own viewer, in Nua's look: pages, contents, search, zoom, turn, fill in forms, print, save, and present over the whole screen.
 - **Ask AI** works on it as on a page. An answer names the page of the PDF, and a click goes there. Marked text can be asked about. A scan without text says so, and is read as a picture if the chosen AI can do that.
 - It stays a page for reading. Changing the text of a PDF is not part of it.
 
@@ -361,7 +361,7 @@ Decided on 2026-12-23. A call, a film, a form or a PDF has to work on the first 
 - **The page really gets narrower,** so its layout can be tried by dragging, and the size shows while dragging. The device toolbar works as in Chrome.
 - **Beside the AI panel** both fit when there is room. In a narrow window the tools go to the bottom, and back when there is room again, without changing what was chosen.
 - **Shortcuts:** Option-Command-I opens and closes them, Option-Command-J goes to the console, Option-Command-C chooses an element, and **Inspect** is in the menu of a right click.
-- They open at once, without a movement. AI cannot open, read or use them, and they never open on Selancar's own pages.
+- They open at once, without a movement. AI cannot open, read or use them, and they never open on Nua's own pages.
 
 **When something goes wrong**
 - **A regular icon above the words** (the owner, 2026-12-25), on "Could not open" and the other full pages of this kind, as everywhere else where nothing is yet. A family of drawings from the drops of the logo was made and looked at, and the owner did not like it.
@@ -369,7 +369,7 @@ Decided on 2026-12-23. A call, a film, a form or a PDF has to work on the first 
   - After **Try Again** the page stays as it is until there is something to show, so nothing flashes.
   - **Warnings are different:** a dangerous site or a connection that is not private has a clear warning sign in the warning color, and no theme changes it.
 - A page that crashed or hangs offers **Reload** or **Close** and never takes the window with it. A list shows which tabs use the most memory and power, inside Settings and the command bar.
-- **Share** in the Mac's own share menu, a picture of a page or a part of it, and **Make Selancar the default browser**.
+- **Share** in the Mac's own share menu, a picture of a page or a part of it, and **Make Nua the default browser**.
 
 **Later:** sites as their own apps in the Dock, and playing on a TV.
 
@@ -394,15 +394,15 @@ Asked for by the owner on 2026-12-29. Something small goes at once and comes bac
 | Passwords, passkeys, what forms fill in | A question |
 | Extensions with their data, all chats, all of Replay, browsing data, profiles | A question |
 
-- **Deleted history is nowhere.** It leaves the list, the suggestions, what was learned from it, Chromium's own list and the files at once. For the Undo it is only in memory, until the line is gone, something else is deleted or Selancar ends. After a crash it stays deleted.
-- **Skills and routines** leave every list at once, and their files go when nobody can undo it any more. When Selancar ends before that, they go at the next start.
+- **Deleted history is nowhere.** It leaves the list, the suggestions, what was learned from it, Chromium's own list and the files at once. For the Undo it is only in memory, until the line is gone, something else is deleted or Nua ends. After a crash it stays deleted.
+- **Skills and routines** leave every list at once, and their files go when nobody can undo it any more. When Nua ends before that, they go at the next start.
 - The library, routines and memories are windows of their own, so the line with Undo is in them too.
 
 ### The disk image and moving in
 
-- `scripts/dmg/make.sh` makes the disk image with its window: Selancar on the left, Applications on the right, and a calm sea between them. There are no words in the picture, so it fits every language. One picture serves light and dark: `picture.swift` stops when black or white names would be hard to read on it.
+- `scripts/dmg/make.sh` makes the disk image with its window: Nua on the left, Applications on the right, and a calm sea between them. There are no words in the picture, so it fits every language. One picture serves light and dark: `picture.swift` stops when black or white names would be hard to read on it.
 - The tools that write it have fixed versions and checksums, and need no screen and no Finder. `make release` checks at the end that the app in the image is still as it was signed.
-- Opened from the disk image or from Downloads, Selancar offers once to move to Applications. It copies itself completely, puts an older one into the Trash and opens again from there. "Not Now" is kept, and it never asks at a start in the background.
+- Opened from the disk image or from Downloads, Nua offers once to move to Applications. It copies itself completely, puts an older one into the Trash and opens again from there. "Not Now" is kept, and it never asks at a start in the background.
 
 ### Switching profiles
 Decided on 2026-12-23. Work and personal use stay apart, and going from one to the other takes one move. This replaces the earlier choice of one window for each profile.
@@ -516,37 +516,37 @@ Decided on 2026-12-23. Work and personal use stay apart, and going from one to t
   - **A click moves nothing.** The domain stays where it is, and the rest of the address stands in the place of the title at once, ready to edit. Escape or a click beside it brings the title back. The glide from the middle to the left is gone.
   - **The domain is what counts.** It is never cut and always comes first, and "Not secure" stands before it. The title fades out at its end, and in a narrow bar it goes first. A page writes its title itself, so it is always quieter than the domain, on one line, without signs that turn the direction of text, and never stands alone.
   - While a page loads there is only its domain, and the title comes in its place when it is known, without a fade. A page without a title, or with only its domain as title, shows the domain alone.
-  - Chats, Settings and other pages of Selancar do the same: "Chat / Plan the trip". A new tab has only its quiet words for typing.
+  - Chats, Settings and other pages of Nua do the same: "Chat / Plan the trip". A new tab has only its quiet words for typing.
   - The same with one page and with several side by side, and in both tab layouts. VoiceOver reads the domain, whether it is secure, then the title. Copying gives the address, never the title.
 - **The icon of the site** in the address bar is a button of its own, asked for by the owner on 2026-12-23. The name beside it still opens the address.
   - A click opens a small panel below it: the site and in plain words whether the connection is secure, then what the site asked for (Allow, Ask or Block, changed right there), then its cookies and data with their size and **Clear**, which asks once. Clearing reaches all parts of a site, because they share a sign-in, so the question names what is really cleared: "You will be signed out of example.com" also on mail.example.com. What is counted is only the part in view, and it says so.
   - Only what this site asked for is listed, never everything a site could ask for. Later parts add their lines here, such as devices, zoom and the reader view, once they exist.
   - It uses the same list of permissions as Settings. AI cannot open or change it. It also works by keyboard ("About This Site" in the menu and the commands) and with VoiceOver, and closes as soon as another site comes into view.
 - **Language**, decided on 2026-12-23: English and Indonesian first, as in Ramu.
-  - Everything Selancar says is in both: windows, menus, setup, notifications, the names VoiceOver reads, approval cards, ready skills and macros, and errors of the AI core. The website follows when it goes online.
+  - Everything Nua says is in both: windows, menus, setup, notifications, the names VoiceOver reads, approval cards, ready skills and macros, and errors of the AI core. The website follows when it goes online.
   - Dates, numbers and sorting follow the region set in macOS.
-  - Changing it works at once where possible. Otherwise Selancar offers to restart, and all tabs come back.
+  - Changing it works at once where possible. Otherwise Nua offers to restart, and all tabs come back.
   - **AI answers in the language of the question.** A question without a clear language gets the one of the app.
   - **The gate knows important buttons in both languages,** whichever one the app uses: "Bayar" asks just like "Pay".
   - **Another language is one file,** without a change to the code. A check fails when a text is missing or its blanks do not match.
 - Settings stay few and clear. A new option is added only when a good default is not enough.
 - **Settings open in a tab,** the owner's wish of 2026-12-24, instead of a window of their own as decided the day before. So there is as much room as the browser has.
   - Command-comma, the menu and the command bar open it. When it is open already, that tab comes into view, also in another window. A link to one setting opens the right page.
-  - Still native and in Selancar's look, not a web page. The pages stand on the left with small icons, instead of one bar with all names, and the settings on the right.
+  - Still native and in Nua's look, not a web page. The pages stand on the left with small icons, instead of one bar with all names, and the settings on the right.
   - General, Appearance and Tabs; Privacy, Passwords and Extensions; AI and Gallery; Profiles and Shortcuts. **Appearance** has light or dark, themes, toolbar buttons and motion.
   - A large window gives more air, not longer lines: the settings stay in a column of at most about 760 points. Models, passwords, shortcuts and the Gallery may use more. In a narrow pane the list of pages becomes a menu.
-  - **Choices show themselves.** Light or dark, themes, and where the tabs are, are small pictures of the Selancar window. The buttons of the toolbar are chosen from the buttons themselves. A choice changes the browser around the settings at once, so nobody has to imagine it.
+  - **Choices show themselves.** Light or dark, themes, and where the tabs are, are small pictures of the Nua window. The buttons of the toolbar are chosen from the buttons themselves. A choice changes the browser around the settings at once, so nobody has to imagine it.
   - **Calm rows.** A large title, small headings, and rows on the page with a fine line between them. No boxes around groups. Words for a choice, a switch for on and off, and one short line below only where the name is not enough.
   - **Search** finds every setting, and it can be changed right in the results. It uses the same list as the command bar.
   - It opens on the page used last, and changing the page is instant. Back and forward go through the pages that were open.
   - It is a tab like the others: it can stand beside a page, so a change of the look is seen at once. It is not in the history, asks no AI by itself, and a private window shows the settings of its profile.
   - AI does not read this tab and cannot click in it. It can still offer changes through the cards it has today.
-- **Chromium's own settings, for the rare things** (looked at on 2026-12-24, Dia does it in a similar way): Selancar's Settings has everything people need often. The last row of Privacy, **More engine settings**, opens Chromium's own page in a new tab, for things such as certificates, languages, fonts, text size and permissions that are seldom changed.
+- **Chromium's own settings, for the rare things** (looked at on 2026-12-24, Dia does it in a similar way): Nua's Settings has everything people need often. The last row of Privacy, **More engine settings**, opens Chromium's own page in a new tab, for things such as certificates, languages, fonts, text size and permissions that are seldom changed.
   - **In a tab of its own** (the owner, 2026-12-25), right beside the tab of Settings and in front at once. Settings stays open behind it as it was: same page, scroll position and search. Closing the new tab leads back to it.
   - There is only one such tab in a window. Opening another rare setting shows it there instead of adding a tab. The rows and the results of the search have a small arrow that says that they open a tab.
-  - A link on that page to something Selancar does itself brings the tab of Settings to the front, on the right page.
+  - A link on that page to something Nua does itself brings the tab of Settings to the front, on the right page.
   - Every value exists once. Where both show the same setting, both change Chromium's own, so they never disagree.
-  - What Selancar does itself or does not use is hidden there, or leads to Selancar's Settings: Google sign-in and sync, passwords, search engine, new tab, look, start, extensions, and Google's AI.
+  - What Nua does itself or does not use is hidden there, or leads to Nua's Settings: Google sign-in and sync, passwords, search engine, new tab, look, start, extensions, and Google's AI.
   - The search in Settings also finds these rare settings by name and opens the right place.
   - AI cannot open or change that page, just as it cannot change settings of safety. A tab with the system's engine does not have it.
 
@@ -592,7 +592,7 @@ The input stays simple: **+**, the AI button, the permission button, and Send. W
 - Each AI shows its own icon, or a plain symbol for an API the person added, in the button, the list and the chat, so it is always clear who answers.
 - **Effort** (how long AI thinks) and **Fast mode** sit in the same menu, and only for models that have them. Each choice gets a soft background under the pointer, weaker than the chosen one.
 - **The check mark** of the chosen model is at the right edge of the row, in one line with the text at the right of the headings. The star for favorites is to its left and only takes room when it shows.
-- The list comes from what is installed and signed in, so new models appear without a Selancar update. An AI that is not ready shows one line on how to fix it.
+- The list comes from what is installed and signed in, so new models appear without a Nua update. An AI that is not ready shows one line on how to fix it.
 - Each model shows what matters here: reads pictures, can browse, runs on this Mac.
 - **Which models are listed is the person's choice** (the owner, 2026-12-29: "add also option to modify listed models on AI"). **Models…** at each AI, login and connection in Settings > AI, **Edit Models…** at the end of the list, and **Hide** in a row's menu change the same thing.
   - A switch for each, Show All and Hide All, search in a long list, and an order by dragging, by Option with an arrow, or from the menu. One order is used everywhere.
@@ -600,9 +600,9 @@ The input stays simple: **+**, the AI button, the permission button, and Send. W
   - **By its exact ID** one can be added that the AI takes but does not name. It is asked to say hello first, and when the AI refuses, its own reason stands there. Only such a model can be removed. One the AI names can only be hidden.
   - New models still appear, behind the one they follow in the list of their AI, unless the person hid them all. A hidden one is in no list, search finds it, marked "Hidden", and it goes on wherever it is used.
   - The one new chats begin with cannot be hidden. Hiding a favorite takes its star, with Undo.
-  - Kept in Selancar's own settings under the ID of the AI, so nothing is lost while it is signed out or its list cannot be loaded. The rule is `ModelChoices`.
+  - Kept in Nua's own settings under the ID of the AI, so nothing is lost while it is signed out or its list cannot be loaded. The rule is `ModelChoices`.
 - **No entry called "Default",** decided on 2026-12-23. The real model is always shown by name, such as "Claude · Opus 5.6", in the button, the list, the chat and Settings.
-  - Until the person picks one, Selancar takes the model that the AI itself names as the default for this login. So it can be Sonnet on one Claude plan and Opus on another. The same goes for Codex and OpenCode. Selancar has no list of plans of its own.
+  - Until the person picks one, Nua takes the model that the AI itself names as the default for this login. So it can be Sonnet on one Claude plan and Opus on another. The same goes for Codex and OpenCode. Nua has no list of plans of its own.
   - It is chosen already and stands first. When the plan or the AI changes its default, a person who never picked a model follows it. A picked model stays.
   - The model that is shown is the one that is sent. A chat keeps the name of the model that answered.
   - A picked model that is no longer offered is said once, and the default answers again.
@@ -776,11 +776,11 @@ Changed by the owner on 2026-12-23: it was fixed above the input for a short tim
 
 **How "working" looks**, decided on 2026-12-23. The logo circled in the chat, on its tab, in the list and on the AI button at the same time, which was too much.
 
-- **The logo is Selancar's name, not a loading sign.** It never turns to say that something is loading, and a window shows it once at most. These are all its places:
+- **The logo is Nua's name, not a loading sign.** It never turns to say that something is loading, and a window shows it once at most. These are all its places:
   - the new tab page and setup, large, where its short movement stays
   - below the newest finished answer, small and still
   - the menu bar, in one color and only while no window is open, as before
-  - what macOS shows itself: the Dock, About, notifications and Selancar's own questions
+  - what macOS shows itself: the Dock, About, notifications and Nua's own questions
 - **The sign for working** is a thin blue arc that turns slowly around the symbol that is already there. The symbol itself stays, so a chat still looks like a chat.
 - **One thing moves for each task.** When its chat is in view, only the light on its words moves, and its other signs stand still. Otherwise the nearest one moves: the AI button, or the row while the list is open.
 
@@ -794,13 +794,13 @@ Changed by the owner on 2026-12-23: it was fixed above the input for a short tim
 | Tabs of a task, and a folded group with such a tab | The same small blue pointer | Nothing |
 | Empty tab | – | A plain symbol for a new tab, not the logo |
 | The Demo AI | – | A plain symbol of its own, not the logo |
-| A question that a website asks | – | The site's icon and name, so it does not look like Selancar is asking |
+| A question that a website asks | – | The site's icon and name, so it does not look like Nua is asking |
 
 - A page that loads keeps its own sign at the site's icon. The two never show at the same symbol.
 - Work shorter than half a second shows no sign. With Reduce Motion the arc and the light stand still, and the words say it.
 
 ### Code, charts and diagrams in answers
-Decided on 2026-12-23. All of it is drawn by Selancar itself, without a web page inside the chat and without loading anything.
+Decided on 2026-12-23. All of it is drawn by Nua itself, without a web page inside the chat and without loading anything.
 
 **Code**
 - Colors for the usual languages, made from the theme and calm rather than a rainbow. Each keeps a contrast of at least 4.5:1, light and dark.
@@ -809,8 +809,8 @@ Decided on 2026-12-23. All of it is drawn by Selancar itself, without a web page
 - Colors come with each finished line while AI writes. A line never changes its height or place because of them. An unknown language stays plain.
 
 **Diagrams**
-- AI draws one when it explains better than text, or when asked: steps, who talks to whom, a timeline, a structure, states, or how data hangs together. It writes the common Mermaid text, which every AI knows, also small local ones, and Selancar draws it.
-- **In Selancar's look:** the font and colors of the theme, round soft boxes, thin lines, one accent for what matters, and enough room. Never the usual look of Mermaid.
+- AI draws one when it explains better than text, or when asked: steps, who talks to whom, a timeline, a structure, states, or how data hangs together. It writes the common Mermaid text, which every AI knows, also small local ones, and Nua draws it.
+- **In Nua's look:** the font and colors of the theme, round soft boxes, thin lines, one accent for what matters, and enough room. Never the usual look of Mermaid.
 - While AI writes, its place shows one quiet line, **Drawing a diagram**. The finished one fades in at its full size. Nothing is drawn half.
 - **Click to open it large:** move and zoom, copy or save as a picture, SVG or PDF, and see its text. "Make the second step red" or "add the payment" changes the same diagram, and Undo goes back.
 - Too wide for the side panel means it is made to fit as long as its text is readable, and otherwise moves sideways inside its place.
@@ -829,8 +829,8 @@ Decided on 2026-12-23. Some things are easier to see than to read. There are two
 
 | | Who decides what it says | Who draws it | For |
 |---|---|---|---|
-| **Approval cards** | Selancar, from the page itself | Selancar | Buying, sending, posting, deleting, signing in |
-| **Result cards** | AI, with a link to where each fact came from | Selancar, or AI from Selancar's own parts (A2UI) | Products, comparisons, places, choices, small forms |
+| **Approval cards** | Nua, from the page itself | Nua | Buying, sending, posting, deleting, signing in |
+| **Result cards** | AI, with a link to where each fact came from | Nua, or AI from Nua's own parts (A2UI) | Products, comparisons, places, choices, small forms |
 
 **Buy card**
 - Shows the shop and its address, the items with amounts, delivery, the total with its currency, and how it is paid, such as "Visa ending in 1234".
@@ -838,33 +838,33 @@ Decided on 2026-12-23. Some things are easier to see than to read. There are two
 - A subscription or a payment that repeats says so clearly.
 - The person fills in card details and codes from the bank. AI never does.
 
-**Ready result cards:** product, comparison side by side, list to choose from, place, and trip or time. Selancar draws them, so they always look the same and work with every AI, also small local models. Prices show when they were read.
+**Ready result cards:** product, comparison side by side, list to choose from, place, and trip or time. Nua draws them, so they always look the same and work with every AI, also small local models. Prices show when they were read.
 
 **A2UI,** the open standard for cards that AI puts together, is for results the ready cards do not cover, and for connectors and other AI apps that send such cards.
-- **Only Selancar's own parts:** text, picture, row, list, table, small chart, choice, field, date and button, in Selancar's style. The set belongs to Selancar and has a version. Unknown parts are left out, and the plain text shows instead.
+- **Only Nua's own parts:** text, picture, row, list, table, small chart, choice, field, date and button, in Nua's style. The set belongs to Nua and has a version. Unknown parts are left out, and the plain text shows instead.
 - **A ready card first.** AI puts one together only when none fits.
 - **A button in such a card is only an answer to AI,** as if the person had typed it. It allows nothing, and the gate still asks. Links open as a normal tab or a Peek and show their address first.
 - **It cannot look like an approval card.** Approval cards have a place, a frame and a mark that no other card can use. Words such as "Pay" on a result card do nothing by themselves.
-- **No code, no web page inside, and no private fields.** Passwords, cards and codes are only asked for with Private entry. Pictures load through Selancar, without cookies, and not from addresses AI made up.
+- **No code, no web page inside, and no private fields.** Passwords, cards and codes are only asked for with Private entry. Pictures load through Nua, without cookies, and not from addresses AI made up.
 - **Limits** for size, depth and number of parts, so a card cannot slow the app down. It shows who made it when that was a connector or another AI app.
 
-**Approval cards stand out,** changed on 2026-12-24: they float above the chat with an edge and a shield in the accent color, on solid ground and in Selancar's own letters. After the answer a card folds into one line with what was decided, and a click opens all of it again. A question of AI has neither the shield nor the edge.
+**Approval cards stand out,** changed on 2026-12-24: they float above the chat with an edge and a shield in the accent color, on solid ground and in Nua's own letters. After the answer a card folds into one line with what was decided, and a click opens all of it again. A question of AI has neither the shield nor the edge.
 
 **Space and buttons of these cards,** asked for by the owner on 2026-12-25, because three buttons stood below each other in the middle of a narrow card:
 
 - **The shield and the two heading lines** are one row. Everything below begins at the left edge of the card's content, not behind the shield, and has its whole width.
-- **The same few distances everywhere:** 16 points inside the edge, 4 between a heading and its line, 12 between two parts, 16 above the buttons, 8 between them. What the AI says and what Selancar says are two parts and look like it.
+- **The same few distances everywhere:** 16 points inside the edge, 4 between a heading and its line, 12 between two parts, 16 above the buttons, 8 between them. What the AI says and what Nua says are two parts and look like it.
 - **The buttons are the foot of the card.** They stand in one row when they fit. When they do not, the main one has the whole width, and the two others share the row below it in equal halves. Never a stair of buttons with different widths. A label too long for its half gets a row of its own.
 - **All buttons are 32 points high,** and those that are not the main one have a ground that can be seen, in light and dark.
 - **The main button is the next thing to do.** In **Your turn** that is **Show the Page** as long as the page is not in view, and then **Done**. With the page in view **Show the Page** is gone, so two buttons are left. A button that says yes to something is only the main one where it is today, and buttons never change places under the pointer.
 - The same for every card that asks: approvals, questions of AI, plans, macros and the cards of other apps, from the narrowest panel to the full chat, in both languages.
 
-**Look and motion:** a card has its full size before it appears, so the text around it does not jump. It fades in softly, and values change in place. **An answer becomes a message,** decided on 2026-12-23: choosing an answer or typing one moves it out of the card or the input into the chat as the person's own bubble, one thing that moves instead of one that vanishes and another that appears. The question stays above it as text. Approval cards are different: they fold into what was done, such as "Sent", because a yes goes to Selancar and is not a message to AI. Every card works by keyboard and with VoiceOver, and can be copied as text.
+**Look and motion:** a card has its full size before it appears, so the text around it does not jump. It fades in softly, and values change in place. **An answer becomes a message,** decided on 2026-12-23: choosing an answer or typing one moves it out of the card or the input into the chat as the person's own bubble, one thing that moves instead of one that vanishes and another that appears. The question stays above it as text. Approval cards are different: they fold into what was done, such as "Sent", because a yes goes to Nua and is not a message to AI. Every card works by keyboard and with VoiceOver, and can be copied as text.
 
 ### Watch the AI, or keep browsing
 AI works in its own tabs without getting in the way. The person can watch at any time.
 
-**One rule for the default:** Selancar never moves the person away from what they are looking at.
+**One rule for the default:** Nua never moves the person away from what they are looking at.
 
 | Task started from | Default |
 |---|---|
@@ -878,7 +878,7 @@ AI works in its own tabs without getting in the way. The person can watch at any
 | AI's tabs | Open behind, listed in the task | Come to the front as AI uses them |
 | Progress | The moving mark on the AI button, and steps in the chat | The page itself, with each target highlighted before a click |
 
-**When a page of AI comes into view by itself,** in a task from a new tab (the owner, 2026-12-28). Selancar decides it from the steps, the same for every AI, and not from what the AI says:
+**When a page of AI comes into view by itself,** in a task from a new tab (the owner, 2026-12-28). Nua decides it from the steps, the same for every AI, and not from what the AI says:
 
 | What happens | The view |
 |---|---|
@@ -895,7 +895,7 @@ After the person goes back to the full chat or to another tab, nothing comes in 
 - **Watch again:** a click on the live picture of the task. Only where there is no room for the picture, a quiet **Watch** stands at the top right of the chat, where the picture would be, and never above the input (the owner, 2026-12-24). The view goes straight to where AI is now.
 - **Take over:** clicking or typing in the AI's page pauses AI, and **Let AI continue** gives it back.
 - **Never interrupts:** AI does not take the keyboard, the pointer or the front window, and opens no window over the person's work.
-- **When AI needs an answer** or is done, the AI button says **Needs you** or shows the quiet dot, with a Mac notification if Selancar is not in front. The view does not jump.
+- **When AI needs an answer** or is done, the AI button says **Needs you** or shows the quiet dot, with a Mac notification if Nua is not in front. The view does not jump.
 - **Several tasks** can run at once, each with its own tabs. One is watched at a time.
 - **Several pages in one task,** approved by the owner on 2026-12-24. AI may work on up to four pages of a task at once, fewer when the Mac is low on memory. The pace for each site stays. With one page everything looks as described above.
   - **One live picture, the others as small icons with it,** each the icon of its site with a mark for working, done or needs you. Beyond six, a number.
@@ -935,7 +935,7 @@ Chosen by the owner on 2026-12-23. One place for all of AI's work, on the right,
 - **The list is the start, with the input below it** (the owner, 2026-12-24). There is no empty chat of its own beside a page any more, with "Continue" and a few recent chats.
   - The input stays at the bottom and has the keyboard at once. Sending starts a new chat about the page in view, and the list slides aside for it.
   - Right above the input stands one quiet row with up to three skills that fit this site, or "Summarize this page". The others are behind "/". The switch **Suggestions** hides the row.
-  - **Commands behind "/"** (the owner, 2026-12-29). The same list has a few commands of Selancar above the skills: /clear or /new, /stop, /continue, /model, /mode, /tabs, /copy, /replay, /rename, /close, /full, /delete, /skills, /settings and /help.
+  - **Commands behind "/"** (the owner, 2026-12-29). The same list has a few commands of Nua above the skills: /clear or /new, /stop, /continue, /model, /mode, /tabs, /copy, /replay, /rename, /close, /full, /delete, /skills, /settings and /help.
     - Each one only leads to what a button or a menu does. One that makes no sense now is not in the list. Return or a click runs it at once, also while AI works, and nothing of it goes to AI or stands in the chat. What else is typed stays.
     - Only what the person types or chooses counts. Every character of the word has to come from the keyboard, so pasted or dropped words never are a command. AI, pages, skills, routines and other apps have no way to them.
     - A word with a typo runs nothing. Indonesian words find the commands too. A skill of the person with the same name stays in the list and says "Skill", and a new one cannot get such a name.
@@ -979,7 +979,7 @@ Chosen by the owner on 2026-12-23. One place for all of AI's work, on the right,
 - **Tabs of a task:** a line such as "3 tabs" in its chat lists them, so nothing AI opened is hidden. **Keep as tab,** or dragging one to the tab list, makes it the person's own. Taking over a page keeps it too.
 - **A tab of a task never gets into the list or Earlier by itself.** It becomes the person's by **Keep as tab**, by dragging it into the list, by pinning it, or by taking the page over.
 - **Several tasks at once** (2026-12-29) are chosen in the list as tabs are: Shift-click for a range, Command-click for one, Shift with the arrow keys, Command-A for all, Escape or a plain click to end it. The order is what is seen, across the groups, and with a search only what was found. What the search hides is no longer chosen, so nothing is deleted unseen. Choosing opens no chat, and the open one does not join by itself. The menu then stops the ones that work, closes the tabs AI opened, or deletes them all with one Undo. When one of them works it asks once for all. History, bookmarks and downloads are lists of macOS and choose the same way.
-- **Deleting a chat** happens at once, with the tabs AI opened for it, and one Undo brings back both (2026-12-29). A tab the person sees, hears or wrote something in goes into the list instead. Selancar only asks before when AI is still working.
+- **Deleting a chat** happens at once, with the tabs AI opened for it, and one Undo brings back both (2026-12-29). A tab the person sees, hears or wrote something in goes into the list instead. Nua only asks before when AI is still working.
 - **Pages whose chat is gone** are together in one entry of the list of tasks, **From AI**.
 - **A chat that cannot be read** says why, with **Try Again**. Its file is never removed or written over because of that.
 - **Give AI a tab:** drag it onto the panel or a task, the same as with `@`. It shows first that AI will be able to read it.
@@ -1000,14 +1000,14 @@ The website's icon always stays, so tabs are easy to recognise. It is 16 points 
 - **In the tab list:** only the person's own tabs carry these marks, when AI uses them. Tabs opened by AI are listed in their task.
 - **Live picture:** the top of the task's chat shows the page AI is using, with its pointer and the current step. Resting the pointer on the task in the list shows the same picture. It takes no keyboard focus, never wakes a sleeping tab, and does no work while hidden. Keyboard and VoiceOver users get the current step as text.
 - **Muted:** tabs opened by AI start without sound, with the usual muted mark. The sound comes on when the person turns it on, or takes over the tab. Tabs the person opened keep their sound when AI uses them.
-- **In the page:** while AI controls the page in view, a thin blue line surrounds it, next to the "Watching AI" text. Both are drawn by Selancar outside the page, so a website cannot fake or hide them.
+- **In the page:** while AI controls the page in view, a thin blue line surrounds it, next to the "Watching AI" text. Both are drawn by Nua outside the page, so a website cannot fake or hide them.
 - **The person's own tab** gets the same mark while AI uses it, so it is always clear which tabs AI is touching.
 - **Reading only:** tabs shared with a chat are listed in the chat, not marked in the sidebar.
 - **After a task:** the chat offers **Close 6 tabs AI opened**, with Undo. Tabs the person opened, used or pinned are not included.
 - **They close by themselves a day after the task was last used** (the owner, 2026-12-29; before, nothing closed by itself). A message, a step of AI and a look at one of its pages all count as use. Settings > Tabs has **Close tabs AI opened**: after 12 hours, 1, 3 or 7 days, or never. A few minutes after the task their pages sleep.
   - **Never closed:** what the person kept, pinned or has in view, also as one of several side by side. A task that works, waits for an answer or is paused. Pages with unsent words, sound, camera, microphone or a file on its way, and those a macro, an extension or a question uses. **Clear** uses the same check. They stay with their task, and are looked at again an hour later.
   - **The chat stays complete:** its line says **Closed 6 tabs AI opened**, with **Reopen**. The list still has their names, and a click opens one again in the same task. There is no notice. What was closed is in `closedpages.json` of the profile, at most 50 for each chat, and goes with the chat.
-  - After some days with Selancar closed it happens at the start, without loading the pages. The run of a routine still closes its tabs when it is over, and its chat lists them too. A private window keeps its own rules, and a tab that was put back into its task counts from then.
+  - After some days with Nua closed it happens at the start, without loading the pages. The run of a routine still closes its tabs when it is over, and its chat lists them too. A private window keeps its own rules, and a tab that was put back into its task counts from then.
 - **Accessible:** each mark differs in shape as well as color, has a tooltip and a VoiceOver label, and stands still with Reduce Motion.
 
 ### Turning AI off
@@ -1023,7 +1023,7 @@ AI can be off completely, or only in part. Every switch is on by default. The ch
 
 - **On means ready to use, not running:** AI starts only when the person asks, or by a routine they made. Tidying memory is the one exception, and it can be turned off. Asking before acting on a site and before important steps stays the same (section 5).
 - AI browsing, connectors and routines with AI need AI chat, so they turn off with it. Routines that only run a macro stay.
-- **All off means off:** no AI process starts, Selancar does not look for AI apps or local models, and nothing asks to turn AI on again.
+- **All off means off:** no AI process starts, Nua does not look for AI apps or local models, and nothing asks to turn AI on again.
 - Turning a part off removes its buttons at once, with the space closing smoothly. No greyed-out icons stay behind.
 - Running AI tasks stop first. Old chats stay until the person deletes them.
 - **The tabs AI opened wait with their tasks** (the owner, 2026-12-29: "is it intended the tabs from AI go here?"), out of sight and asleep, and are there again when AI is on. One line says how many, with **Show** to put them into the list. Only what the person sees, hears or wrote something in becomes theirs. Before, all of them went into the list and from there into Earlier; those still untouched go back into their tasks once.
@@ -1062,7 +1062,7 @@ Like Chrome's Memory Saver, so many tabs can stay open. A tab that has not been 
 - **Automatic Tidy** is an option, off by default. It sorts only new loose tabs, never while the person is using the tab list.
 
 ### Apps, extensions and connectors
-Selancar does not have its own plugin format. It uses what already exists.
+Nua does not have its own plugin format. It uses what already exists.
 
 | | What it does | Example |
 |---|---|---|
@@ -1074,7 +1074,7 @@ Selancar does not have its own plugin format. It uses what already exists.
 - **At a glance** (the owner, 2026-12-25, after Dia's "Sign in to see events"). The pointer on a pinned site shows a small card with what is new there, without opening it. No AI takes part, and it costs nothing of a plan.
   - **The count on the tile** stays as it is: only what the site shows itself, such as unread mail. From ten minutes before an event the tile of the calendar shows "10 min" there, and nothing else ever.
   - **Calendar:** the next event is large, with its time, "in 12 min" and **Join** when it has a link for a call. Below it are up to four more of today, then **Open Calendar**. A free day says "Nothing more today".
-  - **The events come from the Mac's own calendar,** with the one question macOS has for it. So Google, Outlook and iCloud work alike when the person has them on the Mac, Selancar needs no account and no server, and nothing leaves the Mac. Google's own service would need Selancar to be registered and reviewed first.
+  - **The events come from the Mac's own calendar,** with the one question macOS has for it. So Google, Outlook and iCloud work alike when the person has them on the Mac, Nua needs no account and no server, and nothing leaves the Mac. Google's own service would need Nua to be registered and reviewed first.
   - **The first time** the card says "See your next events here" with **Show Events**, and one line below: "macOS asks for your calendar. Events stay on this Mac, and AI does not see them." **Not Now** removes the offer for good; Settings has it again. Only a pinned calendar site ever offers this. When the Mac has no calendar yet, the card says how to add the account in System Settings and opens that page.
   - **For each profile** the person chooses which calendars count, so work and private stay apart. The first time all are offered with their names, and none is shown before.
   - **GitHub,** when it is connected under Apps: how many reviews and mentions wait, and the first four with their state. Read directly, never through AI. Without the connection there is only the usual label. More services follow only when they are connected and one look at them is useful.
@@ -1082,7 +1082,7 @@ Selancar does not have its own plugin format. It uses what already exists.
   - **Look and movement:** a card in our own surface beside the tile, there after half a second and from one tile to the next at once, with a short fade and no sliding. It has its full size from the start. The pointer can go into it, and Escape closes it. It opens with the keyboard too, and VoiceOver reads the next event with the tile.
   - **Never in the way:** no notification, no sound and no reminder, as the calendar app of the Mac does that. Nothing in private windows. While the screen is shared, the card shows times without names.
   - **Careful with what others wrote:** the name of an event is only text, on one line. **Join** stands there only for an https link of a known service for calls, names that service, and opens it in a tab without joining by itself.
-  - **Light:** it is read when the card opens and when Selancar comes to the front, not all the time.
+  - **Light:** it is read when the card opens and when Nua comes to the front, not all the time.
 - **App actions:** popular sites come with ready AI actions, such as "summarize unread" or "draft a reply" in Gmail. They are saved prompts with a list of allowed sites, not code, so people can share them safely and read them first.
 - **Gmail:** the person signs in on the website as usual, and AI uses the open page. No direct Gmail connection at first, because Google requires a security review for apps that read email.
 - **Connectors:** the person adds existing MCP servers and chooses which ones each chat may use.
@@ -1095,7 +1095,7 @@ Asked for by the owner on 2026-12-25, after Dia's page "Apps". The same day the 
 - **Choosing Apps in the Gallery** shows this list, for the profile in use: icon, name, one line on what AI can do there, and one quiet button, so that a column of them does not shout.
 - **Order:** first what needs the person, such as signing in again, then **Connected**, then **You use these**, then **All apps** by name. A part with nothing in it is not there. **You use these** are apps whose site is pinned or open in this profile. That is looked up on this Mac, never sent, and connects nothing.
 - **What the button says is true:**
-  - **Connect** only where Selancar can really sign in. It opens the sign-in in a tab and comes back with "Connected".
+  - **Connect** only where Nua can really sign in. It opens the sign-in in a tab and comes back with "Connected".
   - **Open** where the service lets in no new apps yet. The line says "Works on its website while you are signed in", because AI uses the open page there.
   - **Connected** shows the account when the service tells it. A click opens the app's page with what AI may do, **Use in new chats** and **Sign Out**.
   - **Beta** stands behind a name until a real sign-in and one real task have worked with it.
@@ -1105,11 +1105,11 @@ Asked for by the owner on 2026-12-25, after Dia's page "Apps". The same day the 
 - **Which apps:** all of Dia's list, each with the state that is true. Seen on 2026-12-25 from the public answers of the services, without signing in:
   - Already there: Notion, Linear, Atlassian, and GitHub with a key.
   - They let a new app register by itself, so they come next once their rules were read: Amplitude, Granola, Miro, monday.com and GitLab.
-  - They only let in apps they approved, so Selancar has to ask: Figma, Canva, ClickUp and Dropbox. Selancar never uses the name of another app to get in.
+  - They only let in apps they approved, so Nua has to ask: Figma, Canva, ClickUp and Dropbox. Nua never uses the name of another app to get in.
   - **Where a key is pasted** (the owner, 2026-12-29: "what need to fill there is is token? if token then it should give the right link with the scopes"): the field says what goes in, in the word of the service, and a button opens the page that makes it, filled in as far as the service allows. Below it stands what AI can do with it, when it ends and what to press there. One view does this in the Gallery, in packages and in chats, and the models in Settings show the same help.
     - GitHub's page asks for reading code, for writing issues and pull requests, and for 90 days. **Read only** is offered beside it, and the older kind of token only for repositories of others, because GitHub lets no other kind write there. The connector offers no notifications, so none asks for them.
     - A new GitHub token is tried right away with questions that only read, to the same server. What it does not allow is said in plain words. One that ended is replaced in the same place, and the connector and its chats stay.
-  - They need Selancar to be registered by hand first: Asana, HubSpot, Slack, Zoom, GitHub without a key, and Google's Gmail, Calendar, Drive and Chat, where reading mail also needs Google's review.
+  - They need Nua to be registered by hand first: Asana, HubSpot, Slack, Zoom, GitHub without a key, and Google's Gmail, Calendar, Drive and Chat, where reading mail also needs Google's review.
   - Not clear yet: Ashby, Loom, Trello, LinkedIn, Salesforce, Outlook, Teams and SharePoint.
   - Only official addresses, and none that was not looked up in the service's own documentation.
 
@@ -1118,9 +1118,9 @@ Asked for by the owner on 2026-12-25: the extensions of ChatGPT, Claude and othe
 
 **One place on the right.** The AI panel and the panels of extensions share it, with the same width, handle and movement. There are never two panels beside a page.
 
-- **The switcher:** the head of the panel shows a small row of icons: Selancar's AI first, then each extension that is on and has a side panel. A click changes what is below, at once. The name shows on hover. When they do not fit, the last ones are in a menu.
+- **The switcher:** the head of the panel shows a small row of icons: Nua's AI first, then each extension that is on and has a side panel. A click changes what is below, at once. The name shows on hover. When they do not fit, the last ones are in a menu.
 - **Nothing to see without one:** with no such extension the head looks as it does today. With AI off, there is no AI icon and the place belongs to the extensions.
-- **The AI button always opens Selancar's AI.** An extension opens with its own icon, its keys, or when it asks to after a click of the person. Pressing the icon of what is open closes the panel.
+- **The AI button always opens Nua's AI.** An extension opens with its own icon, its keys, or when it asks to after a click of the person. Pressing the icon of what is open closes the panel.
 - **Changing loses nothing.** A chat keeps working, and its icon shows that. An extension keeps its page and what was typed until its panel is closed. A panel for one tab only shows with that tab, as the extension expects from Chrome.
 - **With a chat over the whole tab,** opening an extension brings the page back first, with the extension beside it. Pages side by side share the one panel. In a small window it lies over the page, as the AI panel does.
 
@@ -1135,22 +1135,22 @@ Asked for by the owner on 2026-12-25: the extensions of ChatGPT, Claude and othe
 
 **Extensions that control pages,** such as those of ChatGPT and Claude:
 
-- They need Chromium's debugger, tab groups and helper programs for extensions. Groups they make are Selancar's own groups in the tab list.
+- They need Chromium's debugger, tab groups and helper programs for extensions. Groups they make are Nua's own groups in the tab list.
 - **It is always visible:** the tab has a mark with the icon of the extension, and a line above the page says "ChatGPT is controlling this tab", with **Stop**. Stop ends the connection at once, and closing the panel does not hide the line.
-- **One driver for each tab.** Selancar's AI does not act in a tab that an extension controls, and an extension cannot connect to a tab in which Selancar's AI is working. The person decides who goes on.
+- **One driver for each tab.** Nua's AI does not act in a tab that an extension controls, and an extension cannot connect to a tab in which Nua's AI is working. The person decides who goes on.
 - **Never within reach:** Settings, the Gallery, chats, cards for approval, saved passwords, other extensions and other profiles. Private windows only when allowed for that extension.
-- **What it cannot promise:** Selancar's approval cards protect what Selancar's AI does. An extension has its own rules, and the card before installing says so when it asks for the debugger.
-- Selancar's AI still cannot read or press anything in a panel of an extension.
+- **What it cannot promise:** Nua's approval cards protect what Nua's AI does. An extension has its own rules, and the card before installing says so when it asks for the debugger.
+- Nua's AI still cannot read or press anything in a panel of an extension.
 
 **Which ones work** (looked up on 2026-12-25; to be tried):
 
 | | |
 |---|---|
-| ChatGPT | An extension. OpenAI lists side chat for Chrome, Edge, Brave and Vivaldi ([source](https://learn.chatgpt.com/docs/chrome-extension)). Selancar is not on the list |
+| ChatGPT | An extension. OpenAI lists side chat for Chrome, Edge, Brave and Vivaldi ([source](https://learn.chatgpt.com/docs/chrome-extension)). Nua is not on the list |
 | Claude | An extension. Anthropic says that it supports Chrome and no other browser with Chromium ([source](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome)) |
 | Gemini | Google describes a feature of Chrome that needs a profile signed in to Chrome ([source](https://support.google.com/chrome/answer/16283624)), so there is nothing to install here |
 
-Selancar never says that it is Chrome to get around such a limit. When an extension refuses, its own message is shown.
+Nua never says that it is Chrome to get around such a limit. When an extension refuses, its own message is shown.
 
 ### Blocking ads and trackers
 Asked for by the owner on 2026-12-25. Built in, so nobody needs an extension for it.
@@ -1159,9 +1159,9 @@ Asked for by the owner on 2026-12-25. Built in, so nobody needs an extension for
 - **It blocks** requests of other companies that are on public lists of ads and trackers, and closes the empty places they leave. The site's own content stays.
 - **Off for one site:** the menu of the site in the address bar has the same switch for this site alone and loads the page again. This is what helps when a site does not work.
 - **Quiet:** no counter, no badge and no notifications. The menu of the site says how many were blocked on this page.
-- **On this Mac:** the addresses a person visits are compared here and sent nowhere. The lists come with Selancar and are renewed without anything about the person.
-- **With extensions:** an ad blocker from the store works beside it. Selancar does not turn it off.
-- **Honest limits:** some ads come from the site itself, such as in many videos, and stay. Selancar does not promise a web without ads, and does not get around a site that refuses visitors who block them.
+- **On this Mac:** the addresses a person visits are compared here and sent nowhere. The lists come with Nua and are renewed without anything about the person.
+- **With extensions:** an ad blocker from the store works beside it. Nua does not turn it off.
+- **Honest limits:** some ads come from the site itself, such as in many videos, and stay. Nua does not promise a web without ads, and does not get around a site that refuses visitors who block them.
 - **Pages of AI** are treated the same. AI, macros and sites cannot turn it off.
 - Lists and code of others are used only under a license that fits GPL-3.0, with their names under About.
 
@@ -1169,53 +1169,53 @@ Asked for by the owner on 2026-12-25. Built in, so nobody needs an extension for
 Asked for by the owner on 2026-12-25: a site with many ads opens a new tab, or changes the page itself, when a person clicks an ad to close it. Belongs to **Block ads and trackers** and is on with it, also off for one site with the same switch.
 
 - **What others do** (looked up on 2026-12-25). Usual pop-up blockers stop windows that open without a click. One that uses the click of a person passes, because it looks wanted. Chromium also stops a page that goes elsewhere by itself, but only in the background after it opened a window. Extensions such as Popup Blocker (strict) and TabLock go further. So the idea is not new. New here is that it is built in, needs no list of sites, and brings the person back.
-- **The rule:** a click does what the thing under the pointer says, and only that. Selancar holds back what comes on top:
+- **The rule:** a click does what the thing under the pointer says, and only that. Nua holds back what comes on top:
   1. **A new tab or window** of another site that the person did not click a link to, such as from an invisible layer over the page, from a script of an ad, or as the second one of the same click.
   2. **The page itself going to another site** after a click that was not on a link there, such as on the X of an ad, or right after that click opened a tab.
 - **Signs, not guesses.** It is held back only when at least one strong sign is there: the script or frame belongs to an ad (Chromium marks these), the address is on the lists, an invisible layer took the click, or one click wanted two things. Another site alone is never enough.
 - **Never held back:** a link whose address the person could see, Command-click and the menu, sending a form, sign-in and payment windows, a site the person allowed, and what AI or a macro opens under its own rules.
-- **What the person sees:** the page stays where it is and nothing comes to the front. A short line at the bottom of the window, where Selancar says everything of this kind, reads "Stopped a page from opening: example.com" with **Open** and **Always Allow on This Site**, and leaves by itself. Several in a row are one line with a number. The menu of the site keeps them until the page is left.
+- **What the person sees:** the page stays where it is and nothing comes to the front. A short line at the bottom of the window, where Nua says everything of this kind, reads "Stopped a page from opening: example.com" with **Open** and **Always Allow on This Site**, and leaves by itself. Several in a row are one line with a number. The menu of the site keeps them until the page is left.
 - **How long such a line stays** (the owner, 2026-12-29: "fix it"): 3 to 5 seconds when it only says something, 6 with a button, 10 when it is a problem or a question that counts, and until it is over for something that still runs. The same thing again does not start the time anew. The time stands still under the pointer and the keyboard, with at least 2 seconds left after. With VoiceOver, one with a button stays. All but the short ones have a cross; closing one never stops what it is about.
 - **When one got through:** if a page was swapped all the same, Back leads to the page the person was on in one step, past every page in between that sent them on. A tab that an ad opened and that the person closes leads back to the page it came from.
 - **It closes nothing for the person** and clicks on no ad. Ads inside the page are the work of the lists.
 - **On this Mac.** Nothing about it is sent, and no list of what was stopped is kept after the page is left.
-- **Honest limits:** sites find new ways, and one that breaks its own real buttons this way needs **Open**. Without Selancar's own engine nothing is held back.
+- **Honest limits:** sites find new ways, and one that breaks its own real buttons this way needs **Open**. Without Nua's own engine nothing is held back.
 
 ### Passwords
 Decided on 2026-12-23. One setting with three choices, so that two lists or two save questions never appear for the same form.
 
 | Choice | How it works |
 |---|---|
-| Selancar | Chromium's own saved passwords, protected by the Mac's Keychain |
-| Apple Passwords | Built in, without an extension. Suggestions appear under the field, like Selancar's own |
-| Off | Selancar never offers to fill in or save. For people who use an extension such as Bitwarden, or none at all |
+| Nua | Chromium's own saved passwords, protected by the Mac's Keychain |
+| Apple Passwords | Built in, without an extension. Suggestions appear under the field, like Nua's own |
+| Off | Nua never offers to fill in or save. For people who use an extension such as Bitwarden, or none at all |
 
-- **Where to choose:** in setup and in Settings, for each profile. When a password extension is installed, Selancar offers once to turn its own passwords off.
-- **Off deletes nothing.** Passwords saved in Selancar stay, can still be looked up in Settings, and work again when it is turned back on.
-- **Google Password Manager cannot be built in.** Google keeps it for Chrome, and no way to ask for access was found. Signing in to Google in Selancar does not bring the passwords.
-  - **Import from Chrome** copies them into Selancar's own passwords when Chrome is on this Mac, and from a file exported from Chrome or Google otherwise.
+- **Where to choose:** in setup and in Settings, for each profile. When a password extension is installed, Nua offers once to turn its own passwords off.
+- **Off deletes nothing.** Passwords saved in Nua stay, can still be looked up in Settings, and work again when it is turned back on.
+- **Google Password Manager cannot be built in.** Google keeps it for Chrome, and no way to ask for access was found. Signing in to Google in Nua does not bring the passwords.
+  - **Import from Chrome** copies them into Nua's own passwords when Chrome is on this Mac, and from a file exported from Chrome or Google otherwise.
   - **Import Again** brings only new and changed ones, and asks which to keep when both sides changed. It runs only on a click, and nothing goes back to Google.
 - **Apple Passwords:**
   - It fills in names, passwords and one-time codes, and saves new ones through Apple's own window.
-  - **Connecting:** the Mac shows a six-digit code and the person types it into Selancar, about once each time Selancar starts. After that Touch ID is enough when the Mac asks.
-  - **Nothing is copied.** The passwords stay in Apple Passwords, and Selancar only asks for the site that is open.
+  - **Connecting:** the Mac shows a six-digit code and the person types it into Nua, about once each time Nua starts. After that Touch ID is enough when the Mac asks.
+  - **Nothing is copied.** The passwords stay in Apple Passwords, and Nua only asks for the site that is open.
   - **It needs Apple's yes.** macOS has a list of browsers that may use it, and a new one is added with a macOS update. Until then the choice says that it is not available yet.
   - **The way to talk to it is not documented by Apple,** so an update of macOS can break it. Then Apple's own extension is the backup.
 - **Bitwarden:** all of it has to work: filling in, saving, its shortcuts, passkeys, and unlocking with Touch ID through the Bitwarden app.
 - **Passkeys from Apple** need a separate permission that Apple gives only to an organization's developer account. This waits for the owner.
-- **Chromium's parts, our own look** (the owner asked on 2026-12-25 whether to use Chrome's password manager): keeping, encrypting, filling in, importing and exporting is Chromium's code, which many people have tested. The pages and questions are Selancar's. Chrome's own page is not shown: it speaks of a Google account that Selancar does not have, and there would be two places for the same thing. Selancar writes no encryption of its own.
-- **AI never gets any of it.** It cannot read the suggestions, open the extension or press its buttons. **Sign in for AI** starts with Selancar's own passwords. With Apple Passwords or Off, the person signs in through **Your turn**.
+- **Chromium's parts, our own look** (the owner asked on 2026-12-25 whether to use Chrome's password manager): keeping, encrypting, filling in, importing and exporting is Chromium's code, which many people have tested. The pages and questions are Nua's. Chrome's own page is not shown: it speaks of a Google account that Nua does not have, and there would be two places for the same thing. Nua writes no encryption of its own.
+- **AI never gets any of it.** It cannot read the suggestions, open the extension or press its buttons. **Sign in for AI** starts with Nua's own passwords. With Apple Passwords or Off, the person signs in through **Your turn**.
 - **Private windows** can fill in when the person asks, and never save.
 
 **Passkeys of this Mac, and passwords that can move**, asked for by the owner on 2026-12-25. Nobody has to install a password app first, and nobody's passwords are locked in who does it later.
 
 - **Where a new passkey goes** is asked in one small sheet: **This Mac**, **a phone or a security key**, or the person's password extension, which asks by itself. For this Mac it says: "Kept on this Mac only. It cannot be moved. If you lose this Mac, you need another way to sign in."
-- **How it is kept:** by Chromium's own passkey feature, locked into the chip of the Mac, in a part of the Keychain that only Selancar can open. Google's passkey service stays off. A tab AI works in gets none until the person takes over, a private window makes none, and no extension uses one of another site.
+- **How it is kept:** by Chromium's own passkey feature, locked into the chip of the Mac, in a part of the Keychain that only Nua can open. Google's passkey service stays off. A tab AI works in gets none until the person takes over, a private window makes none, and no extension uses one of another site.
 - **One list in Settings,** passwords and passkeys together, by site, with rename and delete. Deleting says that the site still knows the passkey and that another way to sign in is needed.
 - **Move to Another App**, for all or some passwords. Moving passkeys directly to another app was decided against on 2026-12-25.
   - **A file for Bitwarden**, in its own format and locked with a password that the person chooses.
-  - **A CSV file**, which most password apps read. It can be read by anyone who opens it. Selancar says so before, and offers to delete it afterwards.
-  - What was moved stays in Selancar until the person deletes it, after trying the other app once.
+  - **A CSV file**, which most password apps read. It can be read by anyone who opens it. Nua says so before, and offers to delete it afterwards.
+  - What was moved stays in Nua until the person deletes it, after trying the other app once.
 - **No new way in** (the owner, 2026-12-25: "dont add password import since chrome passwords and other has it built in to save time"). What was there stays: other browsers on this Mac, and a CSV file.
 - **Every export asks for Touch ID or the Mac's password,** also right after another one. AI, macros, routines, skills, extensions and other apps cannot start it, see it or answer its question. Nothing of it is in Replay, logs or crash reports.
 
@@ -1227,8 +1227,8 @@ A routine is work that runs by itself: AI, a macro, or both. Same name and idea 
 - **Create one** by describing it in the command bar, or by saving a finished AI task as a routine
 - **Runs quietly** as a task with its own tabs, never taking over the current tab. Results appear as a notification and in a Routines page with past runs.
 - **Permissions:** each routine has its own list of sites and connectors. It may read and navigate those, and act only where the person allowed it. Buying, sending, posting and deleting always wait for approval, on the computer or later on the phone.
-- **The computer must be on and awake.** A missed run starts once when the computer is back. Selancar never wakes a sleeping Mac.
-- **Limits:** every routine has a time limit and a maximum number of runs per day, and stops after repeated failures. Claude Code and Codex runs count toward the person's own plan, and Selancar shows how often each routine runs.
+- **The computer must be on and awake.** A missed run starts once when the computer is back. Nua never wakes a sleeping Mac.
+- **Limits:** every routine has a time limit and a maximum number of runs per day, and stops after repeated failures. Claude Code and Codex runs count toward the person's own plan, and Nua shows how often each routine runs.
 - **Page checks without AI:** simple change checks run without AI, and AI starts only when something changed.
 - **A macro without AI** (the owner, 2026-12-25: "scheduled macros should run without AI right?"). A routine that only runs a macro starts no AI, sends nothing to one, uses nothing of a plan, and also runs with AI off.
   - The editor asks what runs: **Macro**, **AI** or **Both**. **Make a Routine…** on a macro begins with Macro, and then there is no AI to choose. Blanks of the macro are filled in there.
@@ -1242,14 +1242,14 @@ A routine is work that runs by itself: AI, a macro, or both. Same name and idea 
 
 | Switch | Default | What it does |
 |---|---|---|
-| Keep routines running after I quit | Off | Command-Q closes the windows, and Selancar stays as a small icon in the menu bar |
+| Keep routines running after I quit | Off | Command-Q closes the windows, and Nua stays as a small icon in the menu bar |
 | Open at login | Off | Starts only that icon after the Mac starts, without a window |
 
 - **Offered at the right moment:** the first routine that runs by itself asks once, in its own editor, whether to turn both on. Nothing is asked during setup.
-- **The icon** shows when a routine works or needs an answer. Its menu has the next run, **Open Selancar**, **Pause Routines** and **Quit Completely**.
+- **The icon** shows when a routine works or needs an answer. Its menu has the next run, **Open Nua**, **Pause Routines** and **Quit Completely**.
 - **Always honest about quitting:** the first Command-Q with this on says once that routines keep running, with **Quit Completely** beside it.
 - **Light:** no window, no Dock icon, tabs unloaded, and close to no processor time between runs.
-- **Only when needed:** without a routine that can run by itself, Command-Q ends Selancar as usual. With AI off, only routines that just run a macro count.
+- **Only when needed:** without a routine that can run by itself, Command-Q ends Nua as usual. With AI off, only routines that just run a macro count.
 - **An answer is needed:** the notification or the icon opens the card.
 
 ### Skills
@@ -1258,7 +1258,7 @@ Decided on 2026-12-23. A skill teaches AI how to do one thing well, such as "wri
 | Word | What it is | Needs AI |
 |---|---|---|
 | **Skill** | Instructions for AI, with the sites it is for | Yes |
-| **Macro** | Exact clicks and steps that Selancar repeats | No |
+| **Macro** | Exact clicks and steps that Nua repeats | No |
 | **Routine** | When something runs by itself: a time, a page change or a click | Only when it uses AI |
 
 A skill can use a macro, and a routine can run either.
@@ -1267,25 +1267,25 @@ A skill can use a macro, and a routine can run either.
 - **Create:** write it, save a finished chat as a skill, or ask AI for one. AI only suggests. The person sees the whole text and adds it.
 - **Change:** the person edits it, or tells AI what to improve. A changed skill shows old and new side by side, and earlier versions can come back.
 - **Update:** a skill from the Gallery waits under "Needs you" only when its newer version would really be different here. A higher number alone is none. **Update All** shows every change in one sheet. One that wants more sites or apps, or whose words are not the Gallery's, comes first and needs its own tick. One that fails stays with its reason, and the others are updated.
-- **Format:** the open Agent Skills format (a folder with `SKILL.md`), so skills made for other AI apps can be added. Selancar's own details, such as sites, go into its `metadata` field.
-- **No programs:** Selancar never runs scripts that come with a skill, and says so when one has them.
+- **Format:** the open Agent Skills format (a folder with `SKILL.md`), so skills made for other AI apps can be added. Nua's own details, such as sites, go into its `metadata` field.
+- **No programs:** Nua never runs scripts that come with a skill, and says so when one has them.
 - **A skill gives no permission.** The gate, the sites and the approval cards stay the same. What the format calls `allowed-tools` is ignored.
 - **Every AI can use them,** including local models. Only names and descriptions are sent until a skill is needed.
 
 **Finding and starting one** (the owner, 2026-12-24)
-- **`/` shows every skill that is turned on in this profile,** not only those for the page in view. Whoever types `/` is looking for something, and a skill that is missing without a word looks broken. Only what Selancar offers by itself, such as suggestions, still keeps to the page.
+- **`/` shows every skill that is turned on in this profile,** not only those for the page in view. Whoever types `/` is looking for something, and a skill that is missing without a word looks broken. Only what Nua offers by itself, such as suggestions, still keeps to the page.
 - **Groups without a word typed:** **For this page**, **Used recently** (up to three), **All skills** by name. A skill stands in one group only, and an empty group has no heading. The last row, **Gallery**, always stays in view below the list.
 - **Each row:** the icon, the name, one line on what it does, and at the right the site when it is made for one. Nothing is grey, because everything can be chosen.
 - **Typing** searches the name, what it does and the site, in one list with the best match first. For equal matches the one for this page comes first. Without a match the list says so in one line and offers to look in the Gallery. Return then still sends what was typed, so a text that begins with `/` is never caught.
 - **A skill for another site** can be chosen from anywhere. Its label in the input says where it will work: the page in view when it fits, otherwise the tab of that site used last, by its name, otherwise "opens github.com". A click on that part chooses another fitting tab. AI goes there when the message is sent, not before. The gate and the approval cards stay as they are.
-- **A skill opens its site** (the owner, 2026-12-24). Selancar opens the page and gives it to the task, not the AI, so it is the same with every AI. It opens where work of AI always opens: in view from a new tab, in the background with its live picture from beside a page.
+- **A skill opens its site** (the owner, 2026-12-24). Nua opens the page and gives it to the task, not the AI, so it is the same with every AI. It opens where work of AI always opens: in view from a new tab, in the background with its live picture from beside a page.
   - **At once:** a skill that needs no more words, such as "What needs me on GitHub", starts when it is chosen and opens its site. Tab puts it in the input instead, to add something. One that needs words, such as a reply, waits in the input.
   - **The right page:** a skill can name the page it begins on, such as github.com/notifications instead of the front page. It must be on one of its sites.
-  - **Several sites, one of them** is the usual case, such as Gmail or Outlook. Selancar takes the page in view, then a tab that was added, then the tab used last, then the site chosen last time, then the one visited last in this profile. When nothing is known, it asks once with the icons, "Where is your mail?", and remembers it for all skills with these sites. Addresses of one service count as one. The label in the input always says which one, and a click changes it.
+  - **Several sites, one of them** is the usual case, such as Gmail or Outlook. Nua takes the page in view, then a tab that was added, then the tab used last, then the site chosen last time, then the one visited last in this profile. When nothing is known, it asks once with the icons, "Where is your mail?", and remembers it for all skills with these sites. Addresses of one service count as one. The label in the input always says which one, and a click changes it.
   - **Several sites, all of them,** when the skill says so, such as a morning overview from GitHub, Jira and Slack. The label says "3 sites". The first opens at once and the AI opens the others when it needs them, at most four at a time. One that asks for a sign-in or does not load is named in the answer, and the others go on.
   - **When AI picks a skill by itself** and its site is not open, it may open it by the same rules as any other page: the permission mode, the questions and the guard after private pages. A skill that AI picked adds no site to the task without them. In Read only it offers a button to open the site.
   - **Not signed in:** the task waits, says so with the page in view of a click, and goes on after signing in.
-  - **Added from elsewhere:** when a skill names no sites but its text has web addresses, Selancar suggests them before adding, and the person decides.
+  - **Added from elsewhere:** when a skill names no sites but its text has web addresses, Nua suggests them before adding, and the person decides.
 - **Without knowing `/`:** the **+** of the input has **Skills** too, with the same list.
 - The command bar finds all of them in the same way.
 
@@ -1338,7 +1338,7 @@ Decided on 2026-12-24 by the owner, after Claude's package "Engineering". It rep
 - **The end** is not "Done", but three things to try with the person's own tools, such as "What needs me today?". One click starts it.
 - **Later on the same page:** the state of each tool, a switch for each skill, **Update** with what changed, and **Remove**, which keeps what was there before or belongs to another package.
 - **No extra permission,** the same as for the package of an app.
-- **From elsewhere:** a package made for Claude, as a folder, a file or a GitHub address, can be added too. Selancar takes its skills, its commands as skills, and its connectors on the web. Programs, hooks and connectors that run on the Mac are left out, and it says which. It is marked **Not reviewed**, and the person sees all of it before adding.
+- **From elsewhere:** a package made for Claude, as a folder, a file or a GitHub address, can be added too. Nua takes its skills, its commands as skills, and its connectors on the web. Programs, hooks and connectors that run on the Mac are left out, and it says which. It is marked **Not reviewed**, and the person sees all of it before adding.
 - **Later:** own packages to share.
 
 **Icons**
@@ -1351,17 +1351,17 @@ Decided on 2026-12-24 by the owner, after Claude's package "Engineering". It rep
 - Each has **Use in new chats**, off by default. Tools stand in two groups, **By itself** and **Asks you first**. Test, address, Sign out and Remove are in the menu.
 
 **Honest and safe**
-- **No marketplace server.** The Gallery is a reviewed list in a public repository of akalstack, signed like our updates. No accounts and no payments. No ratings or download numbers either: Selancar does not count its users, so it cannot know them.
-- **Checked by Selancar** stands only on what we read ourselves. A file, a folder or a GitHub address can be added too, marked **Not reviewed**. Open stores for skills had hundreds of harmful ones in 2026, so nothing gets in by itself.
+- **No marketplace server.** The Gallery is a reviewed list in a public repository of akalstack, signed like our updates. No accounts and no payments. No ratings or download numbers either: Nua does not count its users, so it cannot know them.
+- **Checked by Nua** stands only on what we read ourselves. A file, a folder or a GitHub address can be added too, marked **Not reviewed**. Open stores for skills had hundreds of harmful ones in 2026, so nothing gets in by itself.
 - **Before adding:** the full text, the maker, the sites and what it may do. Updates to an added item show what changed and wait for a yes.
 - **Works offline:** a starter set comes with the app.
-- **The list online** (the owner, 2026-12-29). akalstack and the community can bring new things without a new Selancar. The list lies under `https://selancar-downloads.akalstack.com/gallery/`, signed with a key of its own that never leaves the owner's Mac. It is asked for when somebody opens the Gallery, and at no other time.
+- **The list online** (the owner, 2026-12-29). akalstack and the community can bring new things without a new Nua. The list lies under `https://selancar-downloads.akalstack.com/gallery/`, signed with a key of its own that never leaves the owner's Mac. It is asked for when somebody opens the Gallery, and at no other time.
   - One that is missing, damaged, older or signed by somebody else is not used, and nobody sees an error: the list that came with the app stays.
-  - **Made to last.** The first version has to read the lists of later years. A kind, a field or a part that it does not know is left out and the rest stays, and an entry can name the lowest version of Selancar it needs.
+  - **Made to last.** The first version has to read the lists of later years. A kind, a field or a part that it does not know is left out and the rest stays, and an entry can name the lowest version of Nua it needs.
   - **Themes are entries too,** with name, maker, line, version, license and credits. The theme and a small picture of it are files beside the list, which says their size and SHA-256. The picture is loaded when it is seen, the theme when it is used. A theme that is used becomes one of the person's own, so it stays offline and when it is gone from the list. The ready ones stay in the app.
   - A newer version of a theme waits in **Update All**, keeps the name the person gave it, and is put on when the old one was worn.
   - **Who made it** stands beside every entry that is offered, with "from the community" when it is not ours.
-- **Its own repository, right after 0.1.0 and only after the owner's yes:** `akalstack/selancar-gallery` gets the folder `gallery/`, the checks on every pull request, and a guide for skills, apps, macros and themes with the rights of pictures: own work or a license that allows it, with credit, and no brands or known characters. A person reads every entry, and signing stays on the owner's Mac.
+- **Its own repository, right after 0.1.0 and only after the owner's yes:** `akalstack/nua-gallery` gets the folder `gallery/`, the checks on every pull request, and a guide for skills, apps, macros and themes with the rights of pictures: own work or a license that allows it, with credit, and no brands or known characters. A person reads every entry, and signing stays on the owner's Mac.
 - **Share:** save as a file. Sending something to the Gallery is a pull request.
 - **Name:** Gallery. The sidebar menu, the new tab, the command bar and the `/` list open it, always in the tab of Settings, on the Gallery. When that tab is open already, it comes into view, and Back leads to the page of Settings that was there.
 
@@ -1370,7 +1370,7 @@ A macro repeats clicks without AI, so it is instant, free and works with AI turn
 
 **Making one**
 - **Point at it:** "Click this whenever it appears", from the menu of a button on the page
-- **Record:** do the steps once. Selancar writes them down as a readable list
+- **Record:** do the steps once. Nua writes them down as a readable list
 - **Ask AI:** AI looks at the page and suggests one. It is tried once on the page before it is saved
 
 **When it runs**
@@ -1390,7 +1390,7 @@ A macro repeats clicks without AI, so it is instant, free and works with AI turn
 - **Safe by itself:** one that runs without a click can never buy, send, post, delete, sign in or fill in passwords and cards. By hand, those steps ask first.
 - **Never wild:** at most a few runs a minute on a page, and it stops after repeated failures. Off in private windows unless the person turns it on.
 - **Light:** a page without a macro has nothing added to it, and a waiting macro costs almost no processor time.
-- **Presses what the site offers.** Selancar's own macros use buttons a person could press. They do not speed up, hide or block ads. That is the work of "Blocking ads and trackers" or of an extension.
+- **Presses what the site offers.** Nua's own macros use buttons a person could press. They do not speed up, hide or block ads. That is the work of "Blocking ads and trackers" or of an extension.
 - **Real clicks need our Chromium.** Some sites, probably YouTube too, ignore clicks made by a script.
 
 ### Tools for AI and people
@@ -1414,7 +1414,7 @@ Taken from what works well in Ramu. Each is a card or a page the person can also
 - **Remember has its own switch** beside the other AI switches.
 - **Memory tidies itself**, decided on 2026-12-23. **Keep memory tidy** is on by default when Remember is on.
   - AI joins memories that say the same, shortens long ones and removes what is over, such as a past flight. At most once a day, only when there is enough to do and the person is not busy.
-  - It never adds a fact or changes a name, number, address, date or a "not". Selancar checks this itself and drops such a change. When two memories do not fit together, both stay and the person is asked.
+  - It never adds a fact or changes a name, number, address, date or a "not". Nua checks this itself and drops such a change. When two memories do not fit together, both stay and the person is asked.
   - Every change can be undone for 30 days, one by one or all. A memory can be left out with **Keep as it is**.
   - It uses the model for quick jobs, without tools. The folder with the person's own notes is never tidied.
 - **The notes are plain Markdown files** in the profile's own folder. **Show in Finder** opens them, and changes made in another app count too.
@@ -1424,7 +1424,7 @@ Taken from what works well in Ramu. Each is a card or a page the person can also
 Decided on 2026-12-23. The person can choose a folder with Markdown notes, and AI looks things up in it. This one option covers Obsidian, a Git repository, plain notes and the memory files of other AI apps on this Mac.
 
 - **Off until a folder is chosen,** in Settings or from the chat. Each profile has its own, so work notes stay out of the personal profile.
-- **It says where the notes go.** When a folder is connected, Selancar explains that the parts AI reads are sent to the AI chosen for the chat. With a local model they stay on this Mac.
+- **It says where the notes go.** When a folder is connected, Nua explains that the parts AI reads are sent to the AI chosen for the chat. With a local model they stay on this Mac.
 - **AI reads only what fits.** It searches on this Mac and opens the few notes that match, never the whole folder. The chat shows which notes were used, and clicking one opens it.
 - **Read-only at first.** The person can allow saving. Each new or changed note is then shown as a card with the difference before it is written, in every permission mode, and can be undone. AI never deletes or moves a note.
 - **Only that folder.** Only Markdown and text files, no hidden files or folders, and no links that lead out of it.
@@ -1448,22 +1448,22 @@ Decided on 2026-12-23. Fixed steps go to a macro, because it is fast, free and t
 - **Same limits:** a macro that AI or a routine runs goes through the same gate, with its own sites, and each important step asks. A page can never start one through AI.
 - **With AI off,** macros without an Ask AI step keep working, also in a routine. The others say that they need AI.
 
-### Other AI apps can use Selancar
+### Other AI apps can use Nua
 Decided on 2026-12-23. Claude Code in a terminal, Codex, OpenCode, Ramu and other apps on this Mac can work in the person's real browser, through the open MCP standard.
 
-- **Off until the person connects an app.** One click in Settings adds Selancar to a known app, after showing what will be changed. For others there is a text to copy.
+- **Off until the person connects an app.** One click in Settings adds Nua to a known app, after showing what will be changed. For others there is a text to copy.
 - **Each app is asked about once:** its name, the profile it may use, and its permission mode, with **Ask before acting** chosen first. It can be paused or removed at any time.
-- **Its own task** in the list, with the app's name and its own tabs, in the background, with the same marks, **Watch**, **Stop** and take over as Selancar's own AI. It sees other tabs only when the person shares them.
+- **Its own task** in the list, with the app's name and its own tabs, in the background, with the same marks, **Watch**, **Stop** and take over as Nua's own AI. It sees other tabs only when the person shares them.
 - **The same gate and cards.** An outside app has no way around them, cannot change its own permission, and never gets passwords, cookies, private fields or private windows.
 - **Only from this Mac.** Nothing listens on the network, and another program cannot pretend to be a connected app.
-- **Selancar's tools for it:** reading, moving and acting on pages, and running the person's skills and macros. Settings, chats and notes are not included.
+- **Nua's tools for it:** reading, moving and acting on pages, and running the person's skills and macros. Settings, chats and notes are not included.
 
 ### Replay
 Decided on 2026-12-23, and made new on 2026-12-25 after the owner tried it: like Jam (jam.dev), as a film with the pointer and smooth movement, and with a better design. After a task, the person can watch what AI did.
 
 **A film that is built, not recorded**
-- It plays like a video: pictures of the page, and over them the pointer of AI, its clicks, its typing and its scrolling, drawn by Selancar from what was noted while AI worked.
-- **Why no recorded video:** Selancar covers private parts in every single picture before it is saved, and keeps none when the page does not hold still. A running video cannot promise that. It would also need far more room and power, and make tasks in the background slower. The built film is sharp, small, and nobody waits while AI loads or thinks.
+- It plays like a video: pictures of the page, and over them the pointer of AI, its clicks, its typing and its scrolling, drawn by Nua from what was noted while AI worked.
+- **Why no recorded video:** Nua covers private parts in every single picture before it is saved, and keeps none when the page does not hold still. A running video cannot promise that. It would also need far more room and power, and make tasks in the background slower. The built film is sharp, small, and nobody waits while AI loads or thinks.
 - **It never invents anything.** Only what was noted moves. A small line in the menu says "Built from pictures of each step". A step without a picture says why, such as "The page kept moving, so there is no picture", and is not shown as if there were one.
 
 **What moves**
@@ -1523,7 +1523,7 @@ Decided on 2026-12-23 for version 1. Work and personal use stay apart for AI as 
 1. **Welcome:** the stem of the logo comes up, then the arch comes to it.
 2. **Import:** choose a browser and what to bring (below).
 3. **AI:** **All AI features**, **Choose what I want** or **No AI**. A small picture of the window changes with the choice, so the AI button and the suggestions visibly come and go.
-4. **Your AIs:** every AI that works with Selancar, each with a switch (below). Not shown after **No AI**.
+4. **Your AIs:** every AI that works with Nua, each with a switch (below). Not shown after **No AI**.
 5. **Search:** choose the search engine. None is selected at first, and this is the one step that needs an answer.
 6. **Look:** vertical or horizontal tabs, light, dark or automatic, and a theme.
 7. **Pins:** a few well-known sites to keep at hand, only when the import brought no pins. None is chosen at first, and each one chosen goes into the picture of the window at once.
@@ -1540,7 +1540,7 @@ Looked at again on 2026-12-25 against Dia's setup, and agreed with the owner:
 - In the AI step, **All AI features** is already selected.
 - With Reduce Motion, screens fade instead of moving.
 
-**Your AIs** (the owner, 2026-12-24: people should see which ones work with Selancar and turn them on or off, not only have them found)
+**Your AIs** (the owner, 2026-12-24: people should see which ones work with Nua and turn them on or off, not only have them found)
 - **Names:** a list says the name of the AI, and the name of the program stands only where the program is meant, such as installing it or signing in: Claude and Claude Code, Muse and Muse Code (the owner, 2026-12-27: "i think we keep Muse since we not naming the Claude as Claude Code?").
 - **All of them are listed,** also those not on this Mac: Claude, Codex, OpenCode, Grok Build, Antigravity and Muse. Icon or name, one line, and one thing to press. Those ready to use come first.
 - **Ready:** "Your Claude plan" with a switch that is on. Off means what it means in Settings: not started, not looked for, not in the list of models.
@@ -1548,12 +1548,12 @@ Looked at again on 2026-12-25 against Dia's setup, and agreed with the owner:
 - **Not possible yet:** "Not available yet" with the reason in one line, without a switch.
 - **The last row:** "Local models and API keys", which says what was found, such as Ollama, and that more can be added in Settings.
 - Nothing has to be chosen. **Continue** takes what is on. The same rows are in Settings > AI, so nothing is only in setup.
-- People who already use Selancar do not see setup again. A new AI is mentioned once, quietly, in Settings.
+- People who already use Nua do not see setup again. A new AI is mentioned once, quietly, in Settings.
 
 **Import**
-1. Selancar finds the browsers installed on the Mac and suggests the default one.
+1. Nua finds the browsers installed on the Mac and suggests the default one.
 2. The person picks a browser, a profile and what to bring.
-3. **Allow Access:** after the click on **Import**, one sentence says why, and the Mac's own window for files opens at the right folder with the button **Allow Access**. macOS 27 refuses the folders of Chrome and Safari to other apps without asking anyone (checked on 2026-12-25 with a small app), so without this step the import finds nothing. Selancar never takes a refused folder for an empty one. Whoever cancels stays on the step and can choose an exported file. The permission is used for that folder only, and Full Disk Access is not needed.
+3. **Allow Access:** after the click on **Import**, one sentence says why, and the Mac's own window for files opens at the right folder with the button **Allow Access**. macOS 27 refuses the folders of Chrome and Safari to other apps without asking anyone (checked on 2026-12-25 with a small app), so without this step the import finds nothing. Nua never takes a refused folder for an empty one. Whoever cancels stays on the step and can choose an exported file. The permission is used for that folder only, and Full Disk Access is not needed.
 4. Each kind (bookmarks, history, tabs, passwords, sign-ins) moves into the picture and gets its check when it is done. What failed is named, with **Try Again** for that kind alone. The real work never waits for the animation, and setup ends on a working sidebar. Every step can be skipped, and import is always available later in Settings.
 
 | From | What we import | How |
@@ -1565,13 +1565,13 @@ Looked at again on 2026-12-25 against Dia's setup, and agreed with the owner:
 
 - **Extensions:** installed again from the Chrome Web Store, after the person confirms. Safari and Firefox extensions cannot be moved.
 - **Everything in one import** (the owner, 2026-12-25: "i want import work also importing session now its not, also the passwords"). The same list in setup and in **Import from Another Browser**: Bookmarks, History, Open tabs, **Passwords** and **Stay signed in**. Passwords no longer have a step or a place of their own to be found first; Settings > Passwords keeps its button and opens the same.
-  - Both are chosen at first, and one sentence below them says what comes next: macOS asks for the password of the Mac once, because one key of the other browser locks both. Selancar does not see what is typed. Whoever says no still gets the rest, and hears what is missing.
+  - Both are chosen at first, and one sentence below them says what comes next: macOS asks for the password of the Mac once, because one key of the other browser locks both. Nua does not see what is typed. Whoever says no still gets the rest, and hears what is missing.
   - With Apple Passwords or Off as the place for passwords, only the passwords are left out, and the row says why.
-  - From every browser in the table, not only Chrome. Each has a key of its own name in the Keychain. An export file holds readable passwords, so Selancar offers to delete it afterwards.
-- **Stay signed in** copies the cookies of the chosen profile into the chosen profile of Selancar, through Chromium's own cookie store and with everything that belongs to them: site, path, end, and who may read them.
+  - From every browser in the table, not only Chrome. Each has a key of its own name in the Keychain. An export file holds readable passwords, so Nua offers to delete it afterwards.
+- **Stay signed in** copies the cookies of the chosen profile into the chosen profile of Nua, through Chromium's own cookie store and with everything that belongs to them: site, path, end, and who may read them.
   - **Before the tabs:** they are there before an imported tab loads for the first time, so it opens signed in.
-  - **What is in Selancar wins.** A site that has cookies here already is left alone. Expired ones do not come.
-  - **What cannot come along:** sign-ins that a site has tied to the other browser with a key in the Mac's chip, which Google and others do more and more. Selancar does not try to get around that and does not copy such a key. Sites that keep the sign-in outside of cookies, and Safari, need a new sign-in too.
+  - **What is in Nua wins.** A site that has cookies here already is left alone. Expired ones do not come.
+  - **What cannot come along:** sign-ins that a site has tied to the other browser with a key in the Mac's chip, which Google and others do more and more. Nua does not try to get around that and does not copy such a key. Sites that keep the sign-in outside of cookies, and Safari, need a new sign-in too.
   - **It says so:** "Signed in to 38 sites. Sign in again: Google, Discord", as far as it can be known, and the saved password is offered there as always.
   - **Once, and only on a click.** It is not part of **Keep up to date**. The two browsers then share a sign-in, so signing out in one can end it in the other. This is said beside the choice.
   - Protected playback has cookies of its own and gets none.
@@ -1584,18 +1584,18 @@ Looked at again on 2026-12-25 against Dia's setup, and agreed with the owner:
 - Chrome Sync through a Google login is not planned: Google reserves it for its own browser.
 
 **Keep up to date from Chrome (optional, Stage 1)**
-- When Chrome is on the same Mac, it keeps syncing with Google, and Selancar regularly copies in new bookmarks and history.
-- It goes one way: changes in Selancar do not go back to Chrome.
+- When Chrome is on the same Mac, it keeps syncing with Google, and Nua regularly copies in new bookmarks and history.
+- It goes one way: changes in Nua do not go back to Chrome.
 - Passwords and sign-ins are not included. Passwords have their own **Import Again**, see "Passwords".
 - It is off until the person turns it on, and Settings shows when it last updated.
-- Something deleted in Selancar does not come back at the next update.
+- Something deleted in Nua does not come back at the next update.
 
 **Google's data transfer service (not planned for now)**
 - Google's Data Portability API covers Chrome bookmarks, history and the extensions list, but lists no access to passwords.
 - Bookmarks and history need a security assessment, and approval must be renewed every year.
 - Look at it again only if many people want to import without Chrome on the same Mac.
 
-**Selancar Sync (later, after the phone app and before the Windows beta)**
+**Nua Sync (later, after the phone app and before the Windows beta)**
 - Uses a free akalstack account and is optional. The browser works fully without one.
 - **The account is never part of setup,** and nothing asks for it (the owner, 2026-12-25). It is in Settings under **Sync**, for whoever goes there.
 - Syncs bookmarks, history, pinned tabs, tab groups, settings and the extensions list.
@@ -1607,9 +1607,9 @@ Looked at again on 2026-12-25 against Dia's setup, and agreed with the owner:
 
 Asked for by the owner on 2026-12-29. Our own translation, reading view, floating video and page reader for AI stay. Google's AI, Lens, Chrome sign-in and ads stay off.
 
-- [x] **Bookmarks for extensions.** They see and change the person's own. Before the first time a copy is kept in `bookmarks-before-extensions.json`. When an extension changes five or more at once, Selancar says so, with Undo.
+- [x] **Bookmarks for extensions.** They see and change the person's own. Before the first time a copy is kept in `bookmarks-before-extensions.json`. When an extension changes five or more at once, Nua says so, with Undo.
 - [x] **Clearing history** clears one page, a site, a time range or everything on both sides.
-- [x] **Email links.** A webmail may ask once to open them, and calendars likewise. Undone in Settings > Privacy. Selancar never becomes the Mac's own mail app by this.
+- [x] **Email links.** A webmail may ask once to open them, and calendars likewise. Undone in Settings > Privacy. Nua never becomes the Mac's own mail app by this.
 - [x] **Block cookies from other sites,** off at first, with sites where they stay allowed. A site inside a page can still ask, as before.
 - [x] **Ask sites not to sell my data** (Global Privacy Control), off at first, in requests and for scripts.
 - [x] **Energy Saver:** off, when the battery is low (as it begins), or always on battery. Pages are drawn 30 times a second then.
@@ -1628,8 +1628,8 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 **Google Cast**
 - The devices are Chromium's part (`media_router`), and the list is our own card, `bridge/cast.cc` and `SheetCard`. "Google Cast" is a brand of Google, so the menu only says **Cast**.
 - **Nothing looks for devices before the list is open.** Then the Mac asks its network for `_googlecast._tcp` (mDNS). It ends when the list is closed and nothing is cast, and all connections to devices end with it. Chromium itself would go on until it quits, so this is a patch of ours. DIAL, the older way with a question every two minutes, and showing pages on a second screen are left out.
-- macOS asks once whether Selancar may look in the local network. Until it may, the card says so and leads to System Settings.
-- **The site by itself:** where a site has Cast, such as YouTube, the device loads the video from the site, and its player from Google. So Google knows that the device is used, as with every Chromecast. The site's own button opens the same list. It only shows up while Selancar looks, because before nobody knows whether there is a device.
+- macOS asks once whether Nua may look in the local network. Until it may, the card says so and leads to System Settings.
+- **The site by itself:** where a site has Cast, such as YouTube, the device loads the video from the site, and its player from Google. So Google knows that the device is used, as with every Chromecast. The site's own button opens the same list. It only shows up while Nua looks, because before nobody knows whether there is a device.
 - **The whole tab:** picture and sound go encrypted over UDP from this Mac to the device, and nothing of it leaves the local network.
 - A card at the lower edge of every page of the profile says where something is cast, and ends it. AI cannot open the list or answer it.
 - Not in private windows, where sites see no Cast at all, and not in a profile with a proxy, because the device would go past it.
@@ -1638,9 +1638,9 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 
 **Sites as apps**
 - They are Chromium's own app shims: a small app in `~/Applications/Selancar Apps` with the icon of the site, its own process, window, Dock icon and menu bar. It uses the sign-ins of the profile it was made in. A private window has none.
-- Each is signed on the Mac itself, without our certificate. macOS 27.0.1 opens one without a warning, also beside a Selancar that came as a notarized download, because the app is made on the Mac and was never downloaded. Other versions of macOS were not tried.
-- One that is opened while Selancar does not run starts it without a window. Quitting Selancar closes them too, and closing them leaves Selancar as it is.
-- A link to another site opens in Selancar. A link in Selancar to a site that is an app stays in Selancar.
+- Each is signed on the Mac itself, without our certificate. macOS 27.0.1 opens one without a warning, also beside a Nua that came as a notarized download, because the app is made on the Mac and was never downloaded. Other versions of macOS were not tried.
+- One that is opened while Nua does not run starts it without a window. Quitting Nua closes them too, and closing them leaves Nua as it is.
+- A link to another site opens in Nua. A link in Nua to a site that is an app stays in Nua.
 - They are listed in Settings > Tabs, and Undo or **Remove** takes out the app with everything it put on the Mac. What the site keeps stays in the profile.
 - The window is Chromium's, with a small menu at the right. It has none of our bars, no AI and no reading aloud.
 
@@ -1650,12 +1650,12 @@ Asked for by the owner on 2026-12-29. Our own translation, reading view, floatin
 - Never left out: the title, dates, warnings, dialogs, cookie questions, fields to sign in, and what lies over the page.
 - Measured on 28 public pages on 2026-12-29 with `make test ONLY=engine/readsizes`. It saves less than hoped. News, health and government pages: BBC 26%, WHO 20%, GOV.UK 28%, Mozilla 19%, the Rust blog 10%, Python's documentation 9%. MDN, Wikipedia, GitHub and long essays: 0 to 5%, because the text itself is long. Eleven pages stayed whole as they should: front pages, search results, a shop, a map, a form, a recipe, a standard and a book. Five sites showed a test, a consent page or an error instead of the page.
 
-**The command `selancar`** ([docs/command.md](command.md))
-- The same program as the app, started with `--command`. It has no window, no Dock icon, and an empty profile in a temporary folder of its own. It works beside an open Selancar.
+**The command `nua`** ([docs/command.md](command.md))
+- The same program as the app, started with `--command`. It has no window, no Dock icon, and an empty profile in a temporary folder of its own. It works beside an open Nua.
 - Reading and Markdown use the script of `read_page`, so what is hidden, what is private and what the main text is gets decided once.
-- `--my-profile` goes through a socket in Selancar's own folder. It is there only while the command is installed, and only for this user. Selancar answers only its own program, and finds out from macOS which program stands behind the shells. That one gets the question, once.
-- Programs that Selancar's own AI starts do not get in this way: AI has tools with their own questions.
-- `selancar serve` listens on 127.0.0.1 and starts one more unseen process for each connection, with `--remote-debugging-pipe` and `--headless`. So Chromium never opens a port, no two programs see each other, and nothing of one is left for the next. The app people use drops every such option it is started with.
+- `--my-profile` goes through a socket in Nua's own folder. It is there only while the command is installed, and only for this user. Nua answers only its own program, and finds out from macOS which program stands behind the shells. That one gets the question, once.
+- Programs that Nua's own AI starts do not get in this way: AI has tools with their own questions.
+- `nua serve` listens on 127.0.0.1 and starts one more unseen process for each connection, with `--remote-debugging-pipe` and `--headless`. So Chromium never opens a port, no two programs see each other, and nothing of one is left for the next. The app people use drops every such option it is started with.
 - `take_rows` is the same for AI. Its first use says which lists a page has, because AI never sees HTML. **Left out: a step for macros.** Macros name things by their words and never by CSS, and **Copy** already takes one value. A list would need a form of its own.
 - Everything that was left out was read by eye. A headline and two dates were missing at first and stay now, except one date at the WHO that stands loose among links to other languages. The line about what was left out covers that.
 
@@ -1675,7 +1675,7 @@ Asked for by the owner on 2026-12-30, after a first day with 0.1.0: "add all to 
 - [x] Without a chosen search engine, closing the card leaves the search with DuckDuckGo, and the card says that. It asks again with the next window.
 
 **Import says where it goes**
-- [x] **From** (browser and its profile) and **To** (profile of Selancar, with its icon and color). To begins with the one of the same name, or else the current one, and follows From until the person chose it.
+- [x] **From** (browser and its profile) and **To** (profile of Nua, with its icon and color). To begins with the one of the same name, or else the current one, and follows From until the person chose it.
 - [x] The menu of To ends with **New Profile**, named like the one in From. It is made when the import begins, so Cancel leaves nothing behind.
 - [x] The button names the goal: **Import to Personal**. Two different names get one quiet line, which stops nobody.
 - [x] At the end: **Import Another Profile**, and **Open** for the profile it went into.
@@ -1688,12 +1688,12 @@ Asked for by the owner on 2026-12-30, after a first day with 0.1.0: "add all to 
 - [x] **One outline around toolbar and page,** seen by the owner on 2026-12-30: the thin line stopped where the page began, so the toolbar looked like a box of its own. Now one line lies above the page, in a solid color, the same on every site, side by side, around a full chat and in a peek.
 - [x] **A passkey is asked for in the middle of its page,** after a question of the owner on 2026-12-30. The page dims lightly and waits, the tabs, the address bar and the chat do not. Side by side it is the middle of that page. A click beside the card ends nothing, Escape and Cancel do. The code for a phone says what to do with it. Its navy color is the one all cards have in the standard look. What a site may use stays below its icon, and no two cards lie on each other.
 - [x] **Pins keep their full color,** open, asleep or closed, after a picture of the owner on 2026-12-30. Icons of sleeping tabs were faded twice, to a third. In the list they are faded once now. A pin without an icon has the letter of its site all the time.
-- [x] A start with `--scratch` and the command `selancar` leave `Crashpad` in the person's folder alone. Chromium has its own setting for the place, so no patch was needed.
+- [x] A start with `--scratch` and the command `nua` leave `Crashpad` in the person's folder alone. Chromium has its own setting for the place, so no patch was needed.
 
 ### Later, not in version 1
 - Intel Macs
 - Routines that run while the computer is off
-- Selancar Sync, our own encrypted sync between devices
+- Nua Sync, our own encrypted sync between devices
 - Widevine, Google's protection for video, unless the check by castLabs is done in time. Until then Apple's own is used, see **Ready for everyday sites**
 - A relay that hides the person's address, as a paid service. See **License and paid plan**
 - Phone app that connects to the desktop browser (Stage 5)
@@ -1703,13 +1703,13 @@ Asked for by the owner on 2026-12-30, after a first day with 0.1.0: "add all to 
 ```text
 Mac interface (Swift)      tabs, sidebar, bar, AI panel, all motion
         |
-Selancar bridge (C++)      connects Swift to Chromium, like Dia's ADK
+Nua bridge (C++)      connects Swift to Chromium, like Dia's ADK
         |
 Our Chromium build         tabs, profiles, extensions, downloads,
                            passwords, network, sandbox and media
 ```
 
-A shared Rust core sits beside the bridge for AI connections and Selancar's own settings.
+A shared Rust core sits beside the bridge for AI connections and Nua's own settings.
 
 - **What we keep:** Chromium's own browser features, such as profiles, extensions, downloads and passwords. We do not rebuild them.
 - **What we replace:** Chrome's window, tab strip, toolbar and menus.
@@ -1721,25 +1721,25 @@ A shared Rust core sits beside the bridge for AI connections and Selancar's own 
 - **Keep parts separate:** the tab list and other parts can each be replaced without changing the rest.
 - **Chromium first,** the owner's rule since 2026-12-23: before building something for pages, look in Chromium's source for it. In this order: a setting or flag, then its own service called through the bridge, then a hook, and a patch with logic of its own last. Such a patch says at its top why the others were not enough.
   - Checked that day: none of the 29 patches rebuilds something Chromium has. Most are hooks for our window and cards. Sleeping tabs, passwords, extensions, profiles and permissions use Chromium's own.
-  - Selancar keeps its own version only of what the person sees and what Chromium cannot give, such as the tab list, history and bookmarks as shown, and the command bar.
+  - Nua keeps its own version only of what the person sees and what Chromium cannot give, such as the tab list, history and bookmarks as shown, and the command bar.
   - **WebKit is only for working on the app without Chromium.** New features for pages are built for Chromium. In WebKit they may be missing, and nobody spends time on them there.
 - **Who keeps which data,** the owner's rule since 2026-12-29. It lets another engine take over one day, and nothing of an engine has to be rebuilt.
-  - **Selancar keeps the main copy** of bookmarks, history, tabs, groups and settings. The engine gets only what it needs. When the two differ, ours wins, except for what the person or an allowed extension just did through the engine: that goes into ours.
-  - **A new setting is saved by Selancar first,** per profile where it fits, then told to the engine, and told again at each start.
+  - **Nua keeps the main copy** of bookmarks, history, tabs, groups and settings. The engine gets only what it needs. When the two differ, ours wins, except for what the person or an allowed extension just did through the engine: that goes into ours.
+  - **A new setting is saved by Nua first,** per profile where it fits, then told to the engine, and told again at each start.
   - **The engine alone keeps** what sites may use, passwords, cards, addresses, passkeys and cookies. There is no second copy of ours.
-  - **Extensions stay with Chromium.** Selancar only writes down their id, name, whether they are on and where they came from, for each profile. Never what they keep, and nothing from private windows.
+  - **Extensions stay with Chromium.** Nua only writes down their id, name, whether they are on and where they came from, for each profile. Never what they keep, and nothing from private windows.
   - No switch between engines and no move from one to another is built now.
   - **What still lives only in Chromium's settings** (looked at on 2026-12-29): the languages sites are asked for, fonts, the usual zoom, certificates, security keys, the general rules for JavaScript, images, pop-ups and sound, graphics, and moving with the keyboard. They are rare, open from **More engine settings**, and stay there.
 - **Main rule:** put new code in our own folders and change as few Chromium files as possible, so updates stay manageable.
 - **Why Rust comes in Stage 2:** until then, Chromium and Swift cover what is needed. Rust does not make pages or animations faster.
 - **Windows and Linux:** they reuse the core, most of the bridge and our Chromium patches, but need a new interface. That is the price of the best motion on Mac.
-- **Reusing code:** Do not copy code from other GPL projects, including Orbit (see section 10). Ramu is MIT, so its code can be used here too. Other contributors' Selancar code cannot move into MIT-licensed Ramu without their permission.
+- **Reusing code:** Do not copy code from other GPL projects, including Orbit (see section 10). Ramu is MIT, so its code can be used here too. Other contributors' Nua code cannot move into MIT-licensed Ramu without their permission.
 
 ## 4. Motion
 
 Every movement there is, how it was checked and which faults it had, is in [motion-check.md](motion-check.md).
 
-This is the main thing that should make Selancar feel special.
+This is the main thing that should make Nua feel special.
 
 | Action | What moves |
 |---|---|
@@ -1876,26 +1876,26 @@ Decided on 2026-12-29, after a menu opened that belonged to a part nobody saw.
 - **What is drawn on top gets the pointer.** A card owns its whole area, also where it is empty. What fades out is gone for the hand at once.
 - **What is not there is really not there:** no click, no hover, no menu and no keyboard. The letter of a profile before the tabs is only in the window with tabs on top.
 - **What is only still to be seen gets nothing.** After a change of tabs the old page stays on top until the new one is drawn, for at most 150 ms, but the hand already has the new one. macOS keeps a whole gesture of two fingers with the view it began on, so before this the new page seemed to stand still until the fingers were lifted.
-- **A freeze can be looked up.** `standstills.log` beside the profiles notes when Selancar stood still for over 250 ms, when a scroll over a page went to something else, and when a page took over a second to answer. It stays on this Mac, never says what was open, says nothing about private windows and never grows beyond 64 KB. `make test ONLY=engine/scrolling` scrolls after everything that can lie over a page, `ONLY=engine/realscroll` on public pages, and `ONLY=engine/reallocks` compares locked pages with blocking on and off.
+- **A freeze can be looked up.** `standstills.log` beside the profiles notes when Nua stood still for over 250 ms, when a scroll over a page went to something else, and when a page took over a second to answer. It stays on this Mac, never says what was open, says nothing about private windows and never grows beyond 64 KB. `make test ONLY=engine/scrolling` scrolls after everything that can lie over a page, `ONLY=engine/realscroll` on public pages, and `ONLY=engine/reallocks` compares locked pages with blocking on and off.
 - Real menus are menus of macOS. `make check` refuses code that goes around this, and `LayerTests` compares a picture of every part with what the pointer reaches there, in 29 states of the window.
 
 ### Themes
 Decided on 2026-12-23. A theme always has a light and a dark side that belong together, so changing between them never needs another choice.
 
 - **Light, dark or automatic** is one choice, the theme is another.
-- **Ready themes:** Selancar (navy, the default), Graphite, Teal, Forest, Sand, Copper, Rose and Violet. Few, and each one made and looked at by hand in both sides.
-- **Your colors:** pick one to five, and Selancar makes a whole theme from it, light and dark. A color that would be hard to read is moved to the nearest one that works, and the panel says so.
-- **A theme colors everything, as in Discord** (the owner, 2026-12-24: "i want it like how Discord works"). This replaces "no large colored areas" for every theme except the standard one. The standard look, Selancar, stays near black and almost white.
+- **Ready themes:** Nua (navy, the default), Graphite, Teal, Forest, Sand, Copper, Rose and Violet. Few, and each one made and looked at by hand in both sides.
+- **Your colors:** pick one to five, and Nua makes a whole theme from it, light and dark. A color that would be hard to read is moved to the nearest one that works, and the panel says so.
+- **A theme colors everything, as in Discord** (the owner, 2026-12-24: "i want it like how Discord works"). This replaces "no large colored areas" for every theme except the standard one. The standard look, Nua, stays near black and almost white.
   - **Everywhere:** the window, sidebar, tabs, toolbar and address bar, new tab, chat, cards, inputs, menus of our own, small windows, Settings, the Gallery and setup. Nobody has to look for what changed.
   - **One to five colors.** With two or more they run into each other over the whole window as one gradient behind everything, with a direction to choose. Panels lie over it as one lighter or darker layer, so they still stand apart.
   - **The slider Color** goes from a breath of color to all of it. Ready themes and new ones begin clearly colored.
   - **Icons and the logo take the color too:** the symbols in the interface, the mark on the new tab and the n in the chat. Their shapes stay. Only Arcade, and themes made from it, have them in pixels.
-- **What never changes:** the meaning of warnings, the look of approval cards that says they come from Selancar, group colors, the icons of websites, services and AIs, and websites themselves. Websites only learn whether it is light or dark.
+- **What never changes:** the meaning of warnings, the look of approval cards that says they come from Nua, group colors, the icons of websites, services and AIs, and websites themselves. Websites only learn whether it is light or dark.
 - **For each profile.** A profile with a theme of its own needs no extra glow. The others keep the soft glow in their color.
 - **Where:** the look step in setup, **Customize** on the new tab, Settings, the command bar, or by asking AI, which can be undone.
 - **Changing it** is a short fade of the whole window at once. Nothing is laid out again.
 - Text keeps 4.5:1 in every theme, and Increase Contrast, Reduce Transparency and Differentiate Without Color work in all of them. A private window has one dark look of its own.
-- **When a plan has no pictures left,** the theme is made without them and Selancar says until when, if the AI said it. That AI waits in the list with the time beside it, another one can be chosen, and **Add Pictures** makes them later. Selancar never tries again by itself.
+- **When a plan has no pictures left,** the theme is made without them and Nua says until when, if the AI said it. That AI waits in the list with the time beside it, another one can be chosen, and **Add Pictures** makes them later. Nua never tries again by itself.
 
 **Later:** themes from the Chrome Web Store, and different themes for light and dark.
 
@@ -1907,17 +1907,17 @@ Decided on 2026-12-24, asked for by the owner: "customize whole browser, for exa
 | Colors | As above, light and dark together |
 | Pictures | The sidebar, the new tab, behind an empty chat, and the bar with tabs on top. Each with its place, size and opacity |
 | A figure | One picture with a clear ground, small at the bottom of the sidebar or the new tab. It takes no clicks |
-| Font | Any font on this Mac, or one of a few open ones that come with Selancar. For the browser itself, never for websites |
+| Font | Any font on this Mac, or one of a few open ones that come with Nua. For the browser itself, never for websites |
 | Icons | One style everywhere (the owner, 2026-12-27: "Yes, one style"). Only Arcade, and themes made from it, have pixels. An older theme with thin, bold or filled icons opens with the usual ones and keeps everything else |
 | Shape | Corners from square to round |
 
 - **Pictures lie back, and their slider is called Opacity** (the owner, 2026-12-25: "picture on theme should have opacity right? now its not"). It was called Strength and began at 100%, so a picture stood at full power behind the tabs.
   - A picture begins at 50% in the sidebar, the bar and behind an empty chat, and at 80% on a new tab, in ready themes and with an own picture. The person can take each place from 15% to 100%, and the slider shows the number.
   - A saved theme that holds no value of its own takes the new beginning. A value that somebody chose stays, also when the picture is changed for another.
-- **Ready ones** come with Selancar and are in the Gallery under **Themes**. **Use** changes the browser at once, with Undo.
+- **Ready ones** come with Nua and are in the Gallery under **Themes**. **Use** changes the browser at once, with Undo.
   - **Their pictures are painted, not drawn from shapes** (the owner, 2026-12-25: "our theme is not good that use vector as image, use antigravity for it"). They are made once with Antigravity's picture tool, chosen by eye, and shipped as finished pictures, so nobody needs an AI to use them.
   - **What it could not paint any more came from a model on the owner's Mac** (the owner, 2026-12-26: "i have some local model that can generate some of it, use the best one"). FLUX.2 Klein, Z-Image Turbo and Chroma1 HD painted the same test picture. Klein was chosen: it kept the scene of the finished picture, and was the quickest. All six themes are painted since then, and `Resources/Themes/README.md` names the tool of each picture.
-  - **Four strong ones beside the soft ones** (the owner, 2026-12-29): Carbon, Night Drive, Orbit and Summit, and Arcade's light side is a real orange sunset. The Gallery takes strong and soft ones in turns and begins with none that is pink. No theme says whom it is for. Carbon is a calculated picture of real weave and metal, since a painter could not hold one clean line. The website shows them since 2026-12-30: Selancar, Deep Sea, Carbon, Night Drive, Orbit, Summit, Night City and Cherry Blossom, and says that there are more in the app.
+  - **Four strong ones beside the soft ones** (the owner, 2026-12-29): Carbon, Night Drive, Orbit and Summit, and Arcade's light side is a real orange sunset. The Gallery takes strong and soft ones in turns and begins with none that is pink. No theme says whom it is for. Carbon is a calculated picture of real weave and metal, since a painter could not hold one clean line. The website shows them since 2026-12-30: Nua, Deep Sea, Carbon, Night Drive, Orbit, Summit, Night City and Cherry Blossom, and says that there are more in the app.
   - **One loud color among quiet ones is only for the marks.** The frame then takes the quiet ones, because a red that is made pale for a large area is pink.
   - The light and the dark side show the same scene at another time of day. Each place has a picture made for its shape: the sidebar tall, with a calm part behind the tabs, and the new tab wide, with a calm middle behind the input.
   - No known characters, brands, words or signatures in them, and no living artist's name in what was asked. The tool is named with the theme.
@@ -1926,25 +1926,25 @@ Decided on 2026-12-24, asked for by the owner: "customize whole browser, for exa
 - **Without AI** everything works too, with own pictures and by hand.
 
 **How AI makes one**
-1. The AI of the chat writes the theme: colors, font, icons, corners, and a short description of each picture. Every AI can do that, also a local one. Selancar makes the colors readable and builds the light and the dark side.
+1. The AI of the chat writes the theme: colors, font, icons, corners, and a short description of each picture. Every AI can do that, also a local one. Nua makes the colors readable and builds the light and the dark side.
 2. The pictures come from the first of these that is there:
    - **An AI that can make pictures** and that the person already uses. When the one in the chat cannot, such as Claude, another one does this part: Codex or Antigravity with its own picture tool, or an added model that makes pictures.
    - **The AI of the chat draws them** as simple shapes (SVG). Good for icons, patterns and calm scenes, not for a painting.
    - **Free pictures from the internet,** only with a license that allows it. The maker and the license stay with the theme.
    - **An own picture,** always.
-3. **Asked once.** Before a second AI is used for the first time, Selancar says so: "Claude can't make pictures. Codex can, with your ChatGPT plan." The choice is kept and stands in Settings. The other AI gets only the description of the picture: no chat, no page, no name.
-4. **A run for pictures has its own check.** The app may offer its picture tool and nothing else, apart from the three small ones of Antigravity. It runs in an empty folder, and only finished pictures of a sensible size are taken out of it. Pictures cost more of a plan than text, so Selancar makes two at first and more only when asked.
+3. **Asked once.** Before a second AI is used for the first time, Nua says so: "Claude can't make pictures. Codex can, with your ChatGPT plan." The choice is kept and stands in Settings. The other AI gets only the description of the picture: no chat, no page, no name.
+4. **A run for pictures has its own check.** The app may offer its picture tool and nothing else, apart from the three small ones of Antigravity. It runs in an empty folder, and only finished pictures of a sensible size are taken out of it. Pictures cost more of a plan than text, so Nua makes two at first and more only when asked.
 
 **What no theme can do**
 - **Hide or move anything.** Buttons keep their place, name and size. **View > Standard Look** in the menu bar always brings the normal look back.
-- **Touch what keeps people safe.** Approval cards, warnings, "Not secure", the site's panel, questions of sites, passwords, the sign of a private window and the name of the site keep Selancar's own font, symbols and solid ground.
-- **Run or load something.** A theme is a list of values and pictures. No code, no styles, no web addresses. Drawings may only hold shapes and colors, and pictures are made anew by Selancar before they are used.
-- **Make text hard to read.** Selancar measures the picture behind text and lays just enough of a veil over it. 4.5:1 holds everywhere, also with Increase Contrast. Reduce Transparency leaves the pictures out behind text.
-- **Make Selancar slow.** Pictures are prepared once, in the size of the screen. Nothing moves at rest.
+- **Touch what keeps people safe.** Approval cards, warnings, "Not secure", the site's panel, questions of sites, passwords, the sign of a private window and the name of the site keep Nua's own font, symbols and solid ground.
+- **Run or load something.** A theme is a list of values and pictures. No code, no styles, no web addresses. Drawings may only hold shapes and colors, and pictures are made anew by Nua before they are used.
+- **Make text hard to read.** Nua measures the picture behind text and lays just enough of a veil over it. 4.5:1 holds everywhere, also with Increase Contrast. Reduce Transparency leaves the pictures out behind text.
+- **Make Nua slow.** Pictures are prepared once, in the size of the screen. Nothing moves at rest.
 
 **Sharing:** a theme is saved as one file. A font that is not open is only named in it, never copied. The Gallery takes only pictures whose maker or tool is named and that may be shared, so no known characters from films, games or series. What somebody makes for themselves stays on their Mac.
 
-**The app icon** (2026-12-24) is a choice of its own, in Settings > Appearance and in Customize: **Selancar** (default), **Match the theme**, or one of a few ready ones. The shape and the glass stay, only the colors change: light and shadow are those of the icon the app comes with (the owner, 2026-12-26: "the icon on other themes is flat"). It counts in the Dock and when switching apps while Selancar runs. Closed, the Dock shows the normal one, because changing the app itself would break its signature. With several profiles, the profile of the front window counts.
+**The app icon** (2026-12-24) is a choice of its own, in Settings > Appearance and in Customize: **Nua** (default), **Match the theme**, or one of a few ready ones. The shape and the glass stay, only the colors change: light and shadow are those of the icon the app comes with (the owner, 2026-12-26: "the icon on other themes is flat"). It counts in the Dock and when switching apps while Nua runs. Closed, the Dock shows the normal one, because changing the app itself would break its signature. With several profiles, the profile of the front window counts.
 
 **Later:** moving backgrounds, sounds, and styles for websites.
 
@@ -1962,48 +1962,48 @@ The rules for space, corners, letters, colors and states are in [look.md](look.m
 
 ## 5. AI design
 
-There are two ways to connect an AI. The chat looks and works the same with both. In both, the steps are planned by an agent that exists already and is used by many people. Selancar makes none of its own (the owner, 2026-12-24: "making the harness is hard, that's why we use what is already settled").
+There are two ways to connect an AI. The chat looks and works the same with both. In both, the steps are planned by an agent that exists already and is used by many people. Nua makes none of its own (the owner, 2026-12-24: "making the harness is hard, that's why we use what is already settled").
 
 | | AI apps | Models through an API |
 |---|---|---|
 | Which | Claude Code, Codex, OpenCode, Grok Build, Antigravity, Muse | Local: Ollama, LM Studio, llama.cpp, vLLM and others. Online: any provider with a common API |
 | Who pays | The person's existing plan or login in that app | Free for local models. Online, the provider bills the person's key by use |
-| Who plans the steps | The app. Selancar only gives it the browser actions | OpenCode, a free open source agent. An API alone only answers one message at a time |
+| Who plans the steps | The app. Nua only gives it the browser actions | OpenCode, a free open source agent. An API alone only answers one message at a time |
 | Setup | Found automatically, shown in setup with a switch for each, or signed in to from there | Local ones found automatically, others by address, key and model |
 
-- **AI apps:** Selancar uses the app's own login and never reads or stores it. The app's own file and shell tools are turned off. An app where that cannot be done reliably is not offered.
+- **AI apps:** Nua uses the app's own login and never reads or stores it. The app's own file and shell tools are turned off. An app where that cannot be done reliably is not offered.
 - **An app stays connected:** it starts once for a chat and stays open for the next messages, until five minutes after the last answer. It is never started again for each message. The next ones work the same way: Grok Build through its SDK, Antigravity over the Agent Client Protocol (ACP), and Muse over its own server.
 - **Plan, API key or off, for each AI** (the owner, 2026-12-24). Settings > AI has one calm row for each: its name, one line such as "Your Claude plan" or "API key", and a switch.
   - A click opens the row in place, with **Use my sign-in on this Mac** and **Use an API key**. Only what that AI supports is offered. The key is pasted once, tested right there, and kept in the Keychain. Afterwards only its last four characters are shown.
   - With a key, the AI's own app still does the work when it is installed and takes one. Otherwise OpenCode does it. The key is given to that app for that chat only, and never written into its settings. The person's own sign-in there stays as it is.
-  - **Who pays is always clear:** the row and the list of models say "Plan" or "API key" when both exist. Selancar never goes from one to the other by itself. When a plan is used up, the chat offers the key as a choice and says that it costs money.
-  - **Off:** the AI leaves the list of models, and Selancar neither starts it nor looks for it. Its key and old chats stay. A chat or routine that used it says "Claude is off", with **Turn On** and **Choose Another**. It never moves to another AI by itself.
+  - **Who pays is always clear:** the row and the list of models say "Plan" or "API key" when both exist. Nua never goes from one to the other by itself. When a plan is used up, the chat offers the key as a choice and says that it costs money.
+  - **Off:** the AI leaves the list of models, and Nua neither starts it nor looks for it. Its key and old chats stay. A chat or routine that used it says "Claude is off", with **Turn On** and **Choose Another**. It never moves to another AI by itself.
   - What works already is on, so nobody has to open this page. Setup shows the same rows in its step **Your AIs**, also for those not on this Mac yet.
 - **OpenCode:** used in the same way, with the models and logins the person set up there.
-- **Grok Build, Antigravity and Muse,** asked for by the owner on 2026-12-24. Each comes on its own, once Selancar's check has seen that its AI gets our browser actions and nothing else. What their makers say, read on 2026-12-24 and not tried yet:
-  - **Grok Build** is what Cursor is called now. Selancar only says "Grok Build". It runs through the maker's own SDK, as in Ramu, and no longer through the program `grok` (the owner, 2026-12-24). So nobody has to install a command: **Sign In** opens the maker's page in a tab.
-    - The SDK is closed software, so it is not part of Selancar and not in its repository. It is a separate program that Selancar gets from its maker after a click, in one fixed version with a checked checksum, and that runs on its own. Selancar talks to it from outside.
+- **Grok Build, Antigravity and Muse,** asked for by the owner on 2026-12-24. Each comes on its own, once Nua's check has seen that its AI gets our browser actions and nothing else. What their makers say, read on 2026-12-24 and not tried yet:
+  - **Grok Build** is what Cursor is called now. Nua only says "Grok Build". It runs through the maker's own SDK, as in Ramu, and no longer through the program `grok` (the owner, 2026-12-24). So nobody has to install a command: **Sign In** opens the maker's page in a tab.
+    - The SDK is closed software, so it is not part of Nua and not in its repository. It is a separate program that Nua gets from its maker after a click, in one fixed version with a checked checksum, and that runs on its own. Nua talks to it from outside.
     - The sign-in makes a key for the person's plan, which lasts 90 days by default. It is kept in the Keychain, never shown, and removed with **Sign Out**. When it ends, the row says **Sign In** again.
     - Its own tools are left out with an empty list. The check has to show that only ours remain.
-  - **Antigravity** runs through Google's own unmodified program over ACP, also as in Ramu. Selancar can get it and start its sign-in, so nobody needs a terminal. Google's terms allow this way and forbid taking its login out of it.
+  - **Antigravity** runs through Google's own unmodified program over ACP, also as in Ramu. Nua can get it and start its sign-in, so nobody needs a terminal. Google's terms allow this way and forbid taking its login out of it.
     - Google's Antigravity SDK is not used: its documents name a Gemini key, Google Cloud or a local model as sign-ins, but no Google plan. It would cost extra money for each message. With a Gemini key, OpenCode does the work already.
     - **One exception to "ours and nothing else"** (the owner, 2026-12-24): three small tools of its own that cannot be turned off, `manage_task`, `list_resources` and `read_resource`, and only these. In version 1.6.2, with a pretend model, they reached nothing. For every new version the check looks again at both: that there is no other tool, and that these three still reach nothing. Otherwise it is "Not available yet" again. The exception is for Antigravity alone.
   - **Muse** from Meta uses its program, Muse Code, with the person's plan or an API key (the owner, 2026-12-24). Meta describes a way to start it with no tools of its own, only those it is given. The check has to show that this holds. With a key and without Muse Code, OpenCode does the work.
   - One that fails the check is listed as "Not available yet", with the reason in one line. A safe choice is offered beside it where there is one, such as an API key through OpenCode.
-- **How an API or a local model works:** OpenCode talks to it and plans the steps. It gets Selancar's browser actions and nothing else, as in a chat with OpenCode itself, and Selancar checks each action the same way.
-- **When OpenCode is missing:** Selancar says in one line that it needs this free program and offers **Download**, with its size (about 114 MB on 2026-12-24). Nothing is downloaded without that click. It is one fixed version with a checked checksum, lies in Selancar's own folder, gets updates only with Selancar, and can be removed in Settings. An OpenCode that the person installed is used first and never changed.
+- **How an API or a local model works:** OpenCode talks to it and plans the steps. It gets Nua's browser actions and nothing else, as in a chat with OpenCode itself, and Nua checks each action the same way.
+- **When OpenCode is missing:** Nua says in one line that it needs this free program and offers **Download**, with its size (about 114 MB on 2026-12-24). Nothing is downloaded without that click. It is one fixed version with a checked checksum, lies in Nua's own folder, gets updates only with Nua, and can be removed in Settings. An OpenCode that the person installed is used first and never changed.
 - **Our own agent loop goes away.** One was built in Stage 2A for APIs and local models. It is removed once OpenCode does its work and the same tests pass: small models with little memory, broken answers, going in circles, hostile pages, and models that can only read.
-- **One general connection, not one for each app:** most local apps and many online ones offer the same OpenAI-style API. The Anthropic-style API is supported too. New apps then work without a Selancar update.
+- **One general connection, not one for each app:** most local apps and many online ones offer the same OpenAI-style API. The Anthropic-style API is supported too. New apps then work without a Nua update.
 - **Adding one:** Settings, **Add a model**. Known local apps are listed by name when they are running. For others: name, address and, if needed, a key. **Test** checks the connection, finds the models, and tries a small action and a picture.
 - **What works is shown:** a model that cannot use actions gets chat and summaries only, and says so. Long pages are shortened to fit small models.
 - **Keys** stay in the Mac's Keychain. They never go to the AI, web pages, logs or sync. Addresses outside this Mac and the home network must use a secure connection (https).
 - **Where data goes** is shown beside each model: "On this Mac", "On your network", or the name of the online service.
-- **Local models** use a lot of memory and are slower on Intel Macs. Selancar does not download or run models itself.
+- **Local models** use a lot of memory and are slower on Intel Macs. Nua does not download or run models itself.
 - **No AI installed, or AI turned off:** the browser still works fully, and AI stays out of the way.
 
 **Safety**
 - Page text can contain hidden instructions, so it is always treated as untrusted.
-- The AI tools get no file or shell access. They can use only the browser actions Selancar gives them.
+- The AI tools get no file or shell access. They can use only the browser actions Nua gives them.
 - An attachment gives AI a copy of that one file, not its folder. Its text is untrusted, like page text. Deleting the chat deletes the copy.
 - Before a chat starts, you see which tabs will be shared.
 - With Claude Code or Codex, shared page text goes to Anthropic or OpenAI. With OpenCode or an online API, it goes to the chosen provider. With a model on this Mac, it stays here.
@@ -2011,7 +2011,7 @@ There are two ways to connect an AI. The chat looks and works the same with both
 
 ### AI browsing
 
-Selancar gives the AI a small set of browser actions through a private local connection (MCP). The AI never controls the browser directly, so Selancar can check every action.
+Nua gives the AI a small set of browser actions through a private local connection (MCP). The AI never controls the browser directly, so Nua can check every action.
 
 | Level | What the AI can do | Permission |
 |---|---|---|
@@ -2031,26 +2031,26 @@ Selancar gives the AI a small set of browser actions through a private local con
   - "**AI makes mistakes.** Check what matters to you."
 - **After Stop** the chat says how far it came: "Stopped after 3 steps. What was done stays.", with **Show steps**, which opens its Replay.
 - **Logins:** the AI never sees saved passwords, and password and card fields are blocked for it.
-- **Sign in for AI,** decided on 2026-12-23. When a task meets a sign-in page, Selancar itself can fill in a saved login. AI only learns whether it worked. Until this is ready, the person signs in and AI waits.
+- **Sign in for AI,** decided on 2026-12-23. When a task meets a sign-in page, Nua itself can fill in a saved login. AI only learns whether it worked. Until this is ready, the person signs in and AI waits.
   - **Only on the exact site it was saved for,** over a secure connection and in the page's own sign-in form. A lookalike address gets nothing and a clear warning.
   - **It asks with Touch ID or the Mac's password:** once, for this task, or always on this site. No permission mode skips this, not even Full access. A routine can use it only on sites set to always.
   - **Once is the first choice** and stands ready. **For This Task** and **Always Here** are beside it (the owner, 2026-12-25).
-  - **No Always Here where most is at stake:** banks and payment, email, and places that manage other accounts or a company. There it is **Once** only, with a line that says it is better to sign in yourself. Selancar knows the well-known ones from a list on this Mac. It cannot know all of them, and Settings says so beside the list of permissions.
-  - **What it does not solve:** after the sign-in, AI works inside the account, and a hostile page may mislead it. So Selancar never calls this "safe". It says: "AI can sign in for you without ever seeing your password."
+  - **No Always Here where most is at stake:** banks and payment, email, and places that manage other accounts or a company. There it is **Once** only, with a line that says it is better to sign in yourself. Nua knows the well-known ones from a list on this Mac. It cannot know all of them, and Settings says so beside the list of permissions.
+  - **What it does not solve:** after the sign-in, AI works inside the account, and a hostile page may mislead it. So Nua never calls this "safe". It says: "AI can sign in for you without ever seeing your password."
   - **AI cannot get it back out:** the field stays covered in page text, pictures and Replay, also when a page tries to show the password. While it is filled in, AI cannot read or type in that form.
   - One-time codes and passkeys stay with the person at first, through **Your turn**. Cards are never filled in for AI.
   - Not in private windows, and not for other AI apps in the first version. A list shows every use, and each permission can be removed.
 - **Signed-in sites:** the AI asks before using a site where you are signed in, unless the chat is in Auto (the default) or has Full access there.
-- **Limits of this protection:** a hostile page may still mislead the AI, and Selancar may not recognise every important button. When it is unsure, it asks.
+- **Limits of this protection:** a hostile page may still mislead the AI, and Nua may not recognise every important button. When it is unsure, it asks.
 - **Model quality:** Claude Code and Codex should handle browsing best. Small local models may only be reliable for reading and simple navigation, so we test and label them.
 
 ### Actions that sites offer to AI
-Approved by the owner on 2026-12-24. Some sites offer ready actions, such as "search flights", through a proposed web standard called [WebMCP](https://developer.chrome.com/docs/ai/webmcp). It is part of the Chromium that Selancar builds (160), still marked as experimental there, and not a finished standard. Sites with a tab in the system's engine do not have it.
+Approved by the owner on 2026-12-24. Some sites offer ready actions, such as "search flights", through a proposed web standard called [WebMCP](https://developer.chrome.com/docs/ai/webmcp). It is part of the Chromium that Nua builds (160), still marked as experimental there, and not a finished standard. Sites with a tab in the system's engine do not have it.
 
 - **First choice where it exists:** AI uses a site's own action when it fits, and clicks and types as usual when there is none, or when it fails. Nobody has to set anything up.
-- **The same gate as for a click:** using an action counts as pressing a button with its name. Buying, sending, posting, deleting and giving access ask as always, in every mode, with what would be sent on the card. An action that Selancar does not understand asks too.
-- **What a site says about its action can only make Selancar more careful.** "Only reads" or "harmless" never skips a question.
-- **Untrusted, like page text:** names, descriptions and answers of these actions. They are short, cut when too long, and marked for AI as coming from the site. They cannot change a permission, reach another site or call Selancar's own tools.
+- **The same gate as for a click:** using an action counts as pressing a button with its name. Buying, sending, posting, deleting and giving access ask as always, in every mode, with what would be sent on the card. An action that Nua does not understand asks too.
+- **What a site says about its action can only make Nua more careful.** "Only reads" or "harmless" never skips a question.
+- **Untrusted, like page text:** names, descriptions and answers of these actions. They are short, cut when too long, and marked for AI as coming from the site. They cannot change a permission, reach another site or call Nua's own tools.
 - **What goes in:** only what the task needs. Passwords, cards and codes never do. After AI read something private, giving it to an action of another site asks first.
 - **Only from the page itself,** not from frames inside it, and only in tabs that AI may use.
 - **On for every page.** A site can therefore see that this browser knows the standard. That is fine, and it belongs to "no disguise" below.
@@ -2059,7 +2059,7 @@ Approved by the owner on 2026-12-24. Some sites offer ready actions, such as "se
 - **No disguise:** a site can tell that AI used its action. That is meant so. It does not protect from CAPTCHAs, and the rules below stay the same.
 
 ### Sites that check for bots
-Approved by the owner on 2026-12-23. AI uses the person's own browser, and Selancar neither hides that nor fights a site's checks. No promise is made that sites never notice.
+Approved by the owner on 2026-12-23. AI uses the person's own browser, and Nua neither hides that nor fights a site's checks. No promise is made that sites never notice.
 
 - **Real clicks and typing:** with Chromium, AI's clicks, keys and scrolling go through the browser's normal input. Sites that ignore a script's clicks then work. The checks before a step stay the same: the gate, the blocked password and card fields, and nothing lying over the target.
 - **AI reads pages with our own reader.** Chromium's was compared on 2026-12-25 and loses names of fields, lists and hidden traps, see [the findings](stage-4r-findings.md#should-ai-read-pages-with-chromiums-own-reader).
@@ -2070,9 +2070,9 @@ Approved by the owner on 2026-12-23. AI uses the person's own browser, and Selan
   - **Several at once** come one after the other in the same window, with "1 of 3". It never opens by itself.
   - **An old one** is loaded again when the window opens, so nobody solves a CAPTCHA that has run out. When a site asks again, the window stays and says so. After three times it suggests trying later.
   - Clicks and keys go to the real page and are not kept or shown to AI. **Open page** shows it in full. Escape puts it away, and the task keeps waiting.
-  - If Selancar is not in front, one Mac notification leads straight to it. It works with the keyboard and VoiceOver, and the CAPTCHA's own sound version works too.
+  - If Nua is not in front, one Mac notification leads straight to it. It works with the keyboard and VoiceOver, and the CAPTCHA's own sound version works too.
   - AI goes on by itself once it is solved. **Skip this site** and **Stop** are there too.
-  - Selancar's own code recognises the usual CAPTCHAs and blocks AI from clicking or typing in them, also a single checkbox, in every mode, in macros, in routines and for other AI apps. No solving service is built in.
+  - Nua's own code recognises the usual CAPTCHAs and blocks AI from clicking or typing in them, also a single checkbox, in every mode, in macros, in routines and for other AI apps. No solving service is built in.
   - Checks that pass by themselves, without a question, need nothing.
   - In the background the view does not jump: the AI button says **Needs you**. A routine waits, and says in its result what it could not do.
   - Only this page waits. AI may go on with other parts of the task.
@@ -2082,9 +2082,9 @@ Approved by the owner on 2026-12-23. AI uses the person's own browser, and Selan
 
 **Others, checked on 2026-12-23:** Claude in Chrome stops and asks the person, in its own documentation. Browser Use solves CAPTCHAs by itself, on by default. BrowserOS neo has a solver in its code. For Dia, Opera Neon, Comet, Gemini in Chrome and Aside no clear statement by their makers was found.
 
-**The owner's rule:** solve them automatically only if the popular AI browsers do. None was found that clearly offers it, so Selancar does not, and makes solving one by hand as easy as possible instead.
+**The owner's rule:** solve them automatically only if the popular AI browsers do. None was found that clearly offers it, so Nua does not, and makes solving one by hand as easy as possible instead.
 
-### Chat can operate Selancar
+### Chat can operate Nua
 
 As in Ramu, the chat has tools for the browser itself, not only for web pages. The person can say "close the tabs I haven't used this week" or "move my tabs to the top".
 
@@ -2105,7 +2105,7 @@ As in Ramu, the chat has tools for the browser itself, not only for web pages. T
 - Files or shell commands on the computer, apart from the notes folder the person chose and the downloads they share
 
 **How it stays safe**
-- **One gate:** every tool goes through the same check in Selancar's own code. The AI cannot skip it, whichever provider is used.
+- **One gate:** every tool goes through the same check in Nua's own code. The AI cannot skip it, whichever provider is used.
 - **Web pages cannot give orders:** page text is marked as untrusted. After reading a page in a task, anything beyond finding, showing and tab changes asks first.
 - **Undo:** organizing and settings changes can be undone from the chat, one by one or for the whole task.
 - **Activity list:** every action shows what changed, when, and which chat or routine did it.
@@ -2132,7 +2132,7 @@ Each stage ends with a check. Since 2026-12-23 work goes on to the next stage wh
 - Build unmodified Chromium on this Mac for Apple silicon. Intel is deferred since 2026-12-23
 - Show a real Chromium tab inside the Swift window through the bridge
 - Test extensions with uBlock Origin Lite and one extension that uses tabs
-- Test that Selancar can read, scroll and click a page, with no AI yet
+- Test that Nua can read, scroll and click a page, with no AI yet
 - Scroll, click and type in a tab that is not in view, without taking the keyboard or focus, while another tab is being used
 - Put a tab to sleep and wake it through the bridge, and measure the memory it frees
 - Move our patches to a newer Chromium version once, and record how long it takes
@@ -2174,14 +2174,14 @@ Runs beside 0B in the current app, with a pretend AI that plays prepared answers
 - **2D, App actions:** ready AI actions for a few popular Apps, starting with Gmail
 - **Tidy tabs** with AI
 
-**Pass when:** Claude Code and Codex complete a fixed set of browsing tasks, OpenCode and two different local apps work for chat, a local model that supports actions completes the simple tasks, and hostile test pages cannot trigger an important action or change Selancar without your approval, in Auto as well. With Full access, they cannot reach beyond the chosen sites, or pay. Every tool has a test for its permission and, where it applies, its Undo.
+**Pass when:** Claude Code and Codex complete a fixed set of browsing tasks, OpenCode and two different local apps work for chat, a local model that supports actions completes the simple tasks, and hostile test pages cannot trigger an important action or change Nua without your approval, in Auto as well. With Full access, they cannot reach beyond the chosen sites, or pay. Every tool has a test for its permission and, where it applies, its Undo.
 
 ### Stage 3: Public Mac beta
 - Motion measured again on a calm Mac, and every movement brought to its target. Stage 0C measured 8 to 20 ms of main-thread work at the peak, and 41 ms in setup, while Chromium was building. The command bar, Settings and Library come first, and everything is measured again with Chromium as the engine
 - Signed and notarized downloads, automatic updates, website and contributor guide
 - Name and trademark check, and the contributor agreement ready
 - Import from Safari, Firefox, Arc and Dia
-- **Sign in for AI, before the beta** (the owner, 2026-12-25): the permissions of **Always Here** lie in a part of the Keychain that only Selancar can write into. The profile from Apple for it is there since that day, and builds without it do not offer **Always Here**. And it was tried with real Touch ID, on a few real sites and with a real AI
+- **Sign in for AI, before the beta** (the owner, 2026-12-25): the permissions of **Always Here** lie in a part of the Keychain that only Nua can write into. The profile from Apple for it is there since that day, and builds without it do not offer **Always Here**. And it was tried with real Touch ID, on a few real sites and with a real AI
 
 **Pass when:** the list of permissions for **Sign in for AI** cannot be changed by another program of the same person; a new user can install, import from their old browser and update without help.
 
@@ -2222,7 +2222,7 @@ Runs beside 0B in the current app, with a pretend AI that plays prepared answers
 - The way in for other AI apps on this Mac, with connecting, pausing and removing them
 - Replay for chats, routines and other AI apps
 
-**Pass when:** Claude Code in a terminal finishes a task in Selancar with the same cards, a program that was not connected gets nothing, hostile pages cannot use this way in, and no covered field can be read in a replay.
+**Pass when:** Claude Code in a terminal finishes a task in Nua with the same cards, a program that was not connected gets nothing, hostile pages cannot use this way in, and no covered field can be read in a replay.
 
 ### Stage 4H: Tasks on the right, and a softer light theme
 - The AI button that shows running tasks, and the panel with the list and the chats
@@ -2308,14 +2308,14 @@ Starts after Stage 4L and comes before other work on the bridge. The owner moved
 
 **`make dev` keeps the engine up to date** (approved by the owner on 2026-12-26). It knows whether the built Chromium is from this code, builds a small change by itself, and for one that takes hours it says the command and stops. It never uses an old engine without a word, never overwrites edits in Chromium's source, and lets only a person at a terminal start such a build. See [docs/chromium.md](chromium.md).
 
-**Chromium becomes the usual engine only when nothing is lost by it:** sites that play today still play, which needs H.264, AAC and [protected playback](#stage-4x-ready-for-everyday-sites) from Stage 4X. Tabs, history, bookmarks, spaces and settings stay. Sign-ins cannot come along, because the engines share no cookies: Selancar says so once, before the change. `make dev` then starts the app with Chromium inside, using a finished build of it, and stays as quick as today. Without such a build it uses WebKit and says so.
+**Chromium becomes the usual engine only when nothing is lost by it:** sites that play today still play, which needs H.264, AAC and [protected playback](#stage-4x-ready-for-everyday-sites) from Stage 4X. Tabs, history, bookmarks, spaces and settings stay. Sign-ins cannot come along, because the engines share no cookies: Nua says so once, before the change. `make dev` then starts the app with Chromium inside, using a finished build of it, and stays as quick as today. Without such a build it uses WebKit and says so.
 
 - Find in page, zoom, printing, the history of a tab after a restart, and downloads with pause and the warning for dangerous files
 - Sleeping: the sites that stay awake, and Settings showing Chromium's real times (6, 4 and 2 hours) instead of ours
 - The remaining permissions, notifications, full screen video, and deleting single pages from Chromium's own history too
 - One place for each thing: with Chromium, our own lists for zoom, permissions and sleeping no longer decide
 - The password patch smaller, where Chromium's own setting for filling only after a choice does the same
-- Google's features that Selancar does not use turned off with settings and flags
+- Google's features that Nua does not use turned off with settings and flags
 
 **Pass when:** each point works in the app with Chromium, with a check for each, the same value is never kept in two places, no patch does what a setting can do, the password checks of Stage 4L still pass, and the list of known gaps is empty or says why something stays.
 
@@ -2335,9 +2335,9 @@ Built. What was tried is in [the findings](stage-4r-findings.md).
 Comes in two halves. What needs a new build of Chromium goes into the same build as Stage 4S. The rest follows after Stage 4V.
 
 - **With Stage 4S:** H.264 and AAC, HEVC through the Mac, the choice of devices, sharing the screen, the PDF viewer, developer tools, spelling, security keys and passkeys, and protected playback with the system's engine
-- **After Stage 4V:** Selancar's own look for all of them, reader view, a proxy for each profile, dangerous sites and connections, addresses and cards in forms, devices, crashed pages, and what uses the most memory
+- **After Stage 4V:** Nua's own look for all of them, reader view, a proxy for each profile, dangerous sites and connections, addresses and cards in forms, devices, crashed pages, and what uses the most memory
 
-**Pass when:** on local test pages a call changes its camera, microphone and speaker while it runs and survives unplugging them; a site gets no picture, sound or screen before the yes; H.264, AAC and HEVC play with the Mac's decoder; protected test video plays in a tab with the system's engine, between normal tabs in the same window, without a flash; the site opens there again after a restart without loading twice, Open normally goes back, and clearing its data clears both engines; a site on Selancar's list opens there on the first visit with one load, a person's own choice wins over the list also after an update, and a broken, older or missing list changes nothing; a PDF of 500 pages scrolls smoothly and AI's answer goes to the right page; the reader view keeps all text and pictures of 20 saved articles of different kinds, stays away from shops, lists and mail, runs nothing of the page, and going back leaves the page as it was; Google's test pages for dangerous sites are stopped; a crashed page leaves the rest alone; AI cannot answer any of these questions in any mode; and a list says for each everyday service whether it was really tried.
+**Pass when:** on local test pages a call changes its camera, microphone and speaker while it runs and survives unplugging them; a site gets no picture, sound or screen before the yes; H.264, AAC and HEVC play with the Mac's decoder; protected test video plays in a tab with the system's engine, between normal tabs in the same window, without a flash; the site opens there again after a restart without loading twice, Open normally goes back, and clearing its data clears both engines; a site on Nua's list opens there on the first visit with one load, a person's own choice wins over the list also after an update, and a broken, older or missing list changes nothing; a PDF of 500 pages scrolls smoothly and AI's answer goes to the right page; the reader view keeps all text and pictures of 20 saved articles of different kinds, stays away from shops, lists and mail, runs nothing of the page, and going back leaves the page as it was; Google's test pages for dangerous sites are stopped; a crashed page leaves the rest alone; AI cannot answer any of these questions in any mode; and a list says for each everyday service whether it was really tried.
 
 ### Stage 4R: Real clicks, and sites that check for bots
 Built. What was tried is in [the findings](stage-4r-findings.md).
@@ -2408,9 +2408,9 @@ After Stage 4AH and before 4AI. See **Gallery** and **Apps in the Gallery**.
 - The word **Apps** everywhere, and the order and the true buttons of their list
 - The rules of each service on the list, read and noted with their address, and the entries that follow from them
 - **Add by Address** and **Request an App**
-- A list for the owner: where Selancar has to be registered or approved, what each asks for, and what it costs
+- A list for the owner: where Nua has to be registered or approved, what each asks for, and what it costs
 
-**Pass when:** with made-up services an app can be connected, signed in again and signed out; everything the Gallery could do before still works; a second tab for it never opens, and one kept from before opens the new place; the search in Settings finds apps, skills and themes too; a service that refuses, is slow or is closed halfway says so in plain words and leaves nothing behind; no row says **Connect** where Selancar is not let in; nothing is connected and nothing is sent when the page opens; two profiles never share a sign-in; every address is in the service's own documentation; and it works in a narrow window, in both languages, light and dark, by keyboard and VoiceOver.
+**Pass when:** with made-up services an app can be connected, signed in again and signed out; everything the Gallery could do before still works; a second tab for it never opens, and one kept from before opens the new place; the search in Settings finds apps, skills and themes too; a service that refuses, is slow or is closed halfway says so in plain words and leaves nothing behind; no row says **Connect** where Nua is not let in; nothing is connected and nothing is sent when the page opens; two profiles never share a sign-in; every address is in the service's own documentation; and it works in a narrow window, in both languages, light and dark, by keyboard and VoiceOver.
 
 ### Stage 4AI: Passkeys of this Mac, and passwords that can move
 Needs the Chromium version and the profile from Apple. See **Passkeys of this Mac, and passwords that can move**.
@@ -2428,7 +2428,7 @@ Needs the Chromium version and follows Stage 4AE. See **Extensions in the window
 - The one button in the toolbar with its list, access for each site, and the kept ones
 - Debugger, tab groups and helper programs for extensions that control pages, with the mark, the line and Stop
 
-**Pass when:** with no extension nothing looks different; three made-up extensions with panels, one for a single tab only, can be changed twenty times in a row without a jump, an empty moment or lost text, also while a chat answers; there are never two panels; it holds at the smallest window, with tabs on top, pages side by side, AI off, in both languages, light and dark, by keyboard and VoiceOver; thirty extensions do not push the address bar; a made-up extension with the debugger is seen in its tab, stops within a second, and gets nothing from Settings, chats, cards, passwords, another profile or a tab where Selancar's AI works; and the real extensions of ChatGPT and Claude were installed from the store without an account, with a note of how far each came.
+**Pass when:** with no extension nothing looks different; three made-up extensions with panels, one for a single tab only, can be changed twenty times in a row without a jump, an empty moment or lost text, also while a chat answers; there are never two panels; it holds at the smallest window, with tabs on top, pages side by side, AI off, in both languages, light and dark, by keyboard and VoiceOver; thirty extensions do not push the address bar; a made-up extension with the debugger is seen in its tab, stops within a second, and gets nothing from Settings, chats, cards, passwords, another profile or a tab where Nua's AI works; and the real extensions of ChatGPT and Claude were installed from the store without an account, with a note of how far each came.
 
 ### Stage 4AF: Blocking ads and trackers
 Needs the Chromium version and follows Stage 4AD. See **Blocking ads and trackers**.
@@ -2463,7 +2463,7 @@ After Stage 4AK and before the one build at the end. See **At a glance** under P
 
 - The card beside a pinned site, the calendar of the Mac with its question and the choice for each profile, GitHub through its connection, and the controls of a player
 
-**Pass when:** with made-up calendars the card is right with no event, one now, one all day, twenty in a day, one that repeats, one at midnight and one in another time zone; after a no to macOS, or when the permission is taken away later, it says so once and nothing asks again by itself; a hostile name or link cannot run, look like a button or hide where **Join** leads; no event is found in AI chats, Replay, logs or files of Selancar; two profiles show only their own calendars; no request leaves the Mac for the calendar; and it works with tabs in the sidebar and on top, in both languages, light and dark, by keyboard and VoiceOver.
+**Pass when:** with made-up calendars the card is right with no event, one now, one all day, twenty in a day, one that repeats, one at midnight and one in another time zone; after a no to macOS, or when the permission is taken away later, it says so once and nothing asks again by itself; a hostile name or link cannot run, look like a button or hide where **Join** leads; no event is found in AI chats, Replay, logs or files of Nua; two profiles show only their own calendars; no request leaves the Mac for the calendar; and it works with tabs in the sidebar and on top, in both languages, light and dark, by keyboard and VoiceOver.
 
 ### Stage 4AL: Tabs on top, with Chrome as the reference
 Belongs to the redesign, after its small fixes of 2026-12-25. See **Tabs on top**.
@@ -2485,7 +2485,7 @@ All parts are built, see [the findings](stage-4i-findings.md).
 ### Stage 4K: Cards in the chat
 Comes before Stage 4J, which waits for Chromium.
 
-- The buy card, then the ready result cards, then A2UI with Selancar's own parts
+- The buy card, then the ready result cards, then A2UI with Nua's own parts
 
 **Pass when:** hostile shops cannot get a yes for another total, shop, address or item than the card showed, no result card can approve anything or be mistaken for an approval card in tests, broken or huge A2UI messages fall back to text without slowing the chat, and every AI, also a small local model, can show at least the ready cards.
 
@@ -2500,12 +2500,12 @@ Needs nothing from Chromium. Comes right after the command window (Stage 4T).
 Needs the Chromium version. Comes before Stage 4J.
 
 - A real signature for the app with Chromium, and the Mac's real Keychain instead of the pretend one
-- Selancar's own passwords: saving, filling in, looking them up and importing
+- Nua's own passwords: saving, filling in, looking them up and importing
 - Extensions from the Chrome Web Store with their own screen, shortcuts and side panels, tested with Bitwarden
-- Apple Passwords, built in, and the setting with Selancar, Apple Passwords or Off
+- Apple Passwords, built in, and the setting with Nua, Apple Passwords or Off
 - Import Again from Chrome for people who use Google Password Manager
 
-**Pass when:** Bitwarden saves, fills in and unlocks with Touch ID as in Chrome, only the chosen place ever asks to save and none does when it is off, lookalike addresses and hidden frames get nothing, no password is found in logs, crash reports or anything AI can read, and Apple Passwords passes against a pretend helper, then against the real one once Apple has added Selancar.
+**Pass when:** Bitwarden saves, fills in and unlocks with Touch ID as in Chrome, only the chosen place ever asks to save and none does when it is off, lookalike addresses and hidden frames get nothing, no password is found in logs, crash reports or anything AI can read, and Apple Passwords passes against a pretend helper, then against the real one once Apple has added Nua.
 
 ### Stage 4M: Search engine
 Small, and starts after Stage 4C.
@@ -2516,7 +2516,7 @@ Small, and starts after Stage 4C.
 **Pass when:** a new person cannot end setup without choosing, also with the keyboard only and VoiceOver, every search goes to the chosen engine also after a restart and in each profile, words with spaces, signs and other scripts arrive whole, and nothing is sent before Enter. For Quick Links: made-up addresses of every kind in the table find the right blank, and 200 mixed ones without a pattern suggest nothing; Enter never goes elsewhere than shown; a link never leads to another site or away from https; and nothing reaches AI or the search engine without a click or Enter.
 
 ### Stage 4J: Sign in for AI
-Starts when Selancar uses its own Chromium with saved passwords and a real signature, see Stage 0B and Stage 3.
+Starts when Nua uses its own Chromium with saved passwords and a real signature, see Stage 0B and Stage 3.
 
 - A security review of the design first, then building it, then a second review of the result
 
@@ -2540,23 +2540,23 @@ Starts after version 1.0 for Mac.
 - **See each other's tabs:** the phone lists the computer's open tabs, and the computer lists the phone's most recent ones.
 - **Open or send:** open a tab from the other device, or send the current one. The person chooses whether to keep or close the original.
 - **Pick up where you left off:** the page opens near the same scroll position when the site allows it.
-- **Continue on computer:** moves the page and the AI task together, including the chat and the steps already done. If a site blocks AI on the phone, Selancar offers this.
-- **Same handoff in every version:** Selancar has its own handoff interface on Mac, Windows, Linux, iPhone and Android, using the phone connection above. It does not depend on Apple.
+- **Continue on computer:** moves the page and the AI task together, including the chat and the steps already done. If a site blocks AI on the phone, Nua offers this.
+- **Same handoff in every version:** Nua has its own handoff interface on Mac, Windows, Linux, iPhone and Android, using the phone connection above. It does not depend on Apple.
   - **Continue card:** when a page is open on the other device, a small card at the bottom of the sidebar offers to continue it. It can be dismissed or turned off.
   - **Devices list:** a section in the sidebar shows each connected device and its tabs.
   - **Send to device:** in the tab menu, the command bar and the phone's share button.
-  - **Notification:** a sent tab shows a system notification when Selancar is in the background.
-- **Apple Handoff is an extra:** between an iPhone and a Mac, the current page also appears in the Mac's Dock and the iPhone's app switcher. When both could appear, Selancar shows only one.
+  - **Notification:** a sent tab shows a system notification when Nua is in the background.
+- **Apple Handoff is an extra:** between an iPhone and a Mac, the current page also appears in the Mac's Dock and the iPhone's app switcher. When both could appear, Nua shows only one.
 - **When the other device is offline:** a sent tab waits and opens when it reconnects.
 - **What does not move:** sign-ins, and text typed into forms. The person may need to sign in on the other device.
 - **Private tabs** are never listed or sent automatically.
 - **Motion:** a sent tab flies out of one device's list and settles into the other's.
 
 **Limits**
-- The computer must be on, awake and running Selancar.
-- AI can control only pages inside the Selancar app, never Safari, Chrome or other phone apps.
+- The computer must be on, awake and running Nua.
+- AI can control only pages inside the Nua app, never Safari, Chrome or other phone apps.
 - On iPhone, some sites ignore clicks made by a script, mostly for payments, sign-ins and uploads.
-- iOS soon pauses the app in the background, so a phone task pauses too. Selancar offers to continue it on the computer.
+- iOS soon pauses the app in the background, so a phone task pauses too. Nua offers to continue it on the computer.
 - iPhone uses Apple's WebKit engine, because other engines are allowed only in the EU and Japan, with strict conditions.
 
 **Safety**
@@ -2576,10 +2576,10 @@ Starts after version 1.0 for Mac.
 
 **What we reuse from Ramu (MIT)**
 - The link service in `apps/link`, and its rules for addresses, waiting lists and idle links
-- The pairing and encryption design. Ramu's code is TypeScript, so Selancar needs a matching version in its own core, tested against Ramu's. Take Ramu's post-quantum version, not the one before it
+- The pairing and encryption design. Ramu's code is TypeScript, so Nua needs a matching version in its own core, tested against Ramu's. Take Ramu's post-quantum version, not the one before it
 
-**What is different for Selancar**
-- **Its own service and limits:** Cloudflare allows 1,000 tunnels per account, so Selancar should not use up Ramu's.
+**What is different for Nua**
+- **Its own service and limits:** Cloudflare allows 1,000 tunnels per account, so Nua should not use up Ramu's.
 - **Sign-in:** away-from-home links need a free akalstack account, as in Ramu. Home use and Tailscale do not.
 - **Encryption is always required** from outside the home network. In Ramu it is an option.
 - **Small data only:** send page text, steps and compressed screenshots, not constant video. Ramu's limit is 10 GB per link each month.
@@ -2595,7 +2595,7 @@ Starts only after version 1.0 for Mac is stable. The choices here are proposed, 
 
 **Interface (proposed):** one shared interface for Windows and Linux, built with web technology that runs inside our own Chromium, with Chromium's own toolkit for the window frame. SwiftUI does not run on either system.
 
-- **6A, Prepare:** build Selancar Sync, set up Windows and Linux build machines, and keep Mac-only code out of the bridge and core from Stage 0B onward
+- **6A, Prepare:** build Nua Sync, set up Windows and Linux build machines, and keep Mac-only code out of the bridge and core from Stage 0B onward
 - **6B, Interface test:** build the tabs, address bar, AI panel and motion, then measure them on an ordinary Windows laptop
 - **Handoff:** the Windows and Linux versions include the same Continue card, Devices list and Send to device from Stage 5
 - **6C, Windows beta:** Windows 11 on Intel/AMD first, then ARM; signed installer, automatic updates and Chrome import
@@ -2636,13 +2636,13 @@ Every Mac app draws its windows and handles clicks on one main thread. That is n
 **Chromium**
 - Pages keep running in their own processes, so a slow page cannot freeze the interface.
 - Released versions use Chromium's full optimization (official build, link-time optimization and speed profiles). 0.1.0 has all of it but link-time optimization, which needs a Mac with at least 32 GB of memory. Quick builds for work skip more, so they are not used to compare speed with Chrome.
-- Chromium background services that Selancar does not use are turned off, except security ones.
+- Chromium background services that Nua does not use are turned off, except security ones.
 
 **The disk,** decided on 2026-12-29 after a chat had written 2 GB in five minutes
 - What changes often is collected and written together, about once a second and at the end: chats, the steps of Replay, tabs, settings. The number of writes follows the time, never the number of steps. A crash loses no more than that second.
 - What is on the disk already is not written again. A log is added to, not written anew.
 - A picture of Replay whose step was lost in a crash is removed at the next start.
-- Chromium loads no parts and keeps no numbers for things Selancar does not have.
+- Chromium loads no parts and keeps no numbers for things Nua does not have.
 - Measured on 2026-12-29, five minutes each, in MB that reached the disk for all processes together: 20 tabs nobody touches 0.2, a video 0.7, a pretend AI with 146 steps and Replay 25, another public page every ten seconds 340, of which 277 are Chromium's cache. The first start on empty data wrote files of 116 before and 36 since Chromium's suggestions, voices, lists for Google's AI and numbers for Google are left out.
 - A test does a task of 36 steps and fails when its files are written more often than about once a second. `make writes` names every process and file, see [testing.md](testing.md).
 
@@ -2660,14 +2660,14 @@ A change that makes a target worse is fixed or removed before release.
 
 ### Encryption
 
-Decided on 2026-12-24. Somebody can record encrypted traffic today and open it once quantum computers are good enough. So everything Selancar sends uses a **hybrid key exchange**: today's X25519 together with ML-KEM-768, the post-quantum standard. It holds as long as one of the two holds.
+Decided on 2026-12-24. Somebody can record encrypted traffic today and open it once quantum computers are good enough. So everything Nua sends uses a **hybrid key exchange**: today's X25519 together with ML-KEM-768, the post-quantum standard. It holds as long as one of the two holds.
 
 | Part | State on 2026-12-24 | Rule |
 |---|---|---|
 | Pages in Chromium | On by default in the version we build (read in its source, not measured yet) | Never turned off. The check of the engine looks at it after every Chromium update |
 | Apple's engine and the app's own requests | macOS does it. Measured on macOS 27 | Older versions of macOS may not. Nothing for us to build |
 | The AI core: connectors, online models | Uses it since 2026-12-24, with `rustls` and `aws-lc-rs`. Before that it was TLS 1.2 with P-256 | A test looks at the first message of a connection. Which certificates count is still up to the Mac |
-| Phone connection and Selancar Sync | Not built yet | End-to-end encrypted and hybrid from the first version, so no weaker version ever has to be supported |
+| Phone connection and Nua Sync | Not built yet | End-to-end encrypted and hybrid from the first version, so no weaker version ever has to be supported |
 | Saved passwords and cookies on this Mac | Chromium's own way: AES-128 with a key from the Keychain | Stays. Quantum computers are no practical danger to it |
 | API keys and tokens | In the Mac's Keychain, only on this Mac | Stays |
 | Signatures of updates and the Gallery | Ed25519 | Stays for now: recorded traffic does not help to forge a signature later. A post-quantum signature is added when Sparkle supports one. Before that, a release must be able to replace the key |
@@ -2685,7 +2685,7 @@ Decided on 2026-12-24. Somebody can record encrypted traffic today and open it o
 - **Counting,** decided on 2026-12-30: how often the download and the update list are asked for, on our side of Cloudflare only (`counter/`). An entry is the kind, the version and the time, and nothing about who asked. The app sends nothing for it: Sparkle's request named the version all along. A counter inside the app is for later and was not approved. It is online since 2026-12-30, with the owner's yes. How to read the numbers: [releasing.md](releasing.md#how-many-people-use-it).
 - **Distribution:** direct download and Homebrew, not the Mac App Store. Looked at again on 2026-12-23:
   - Its rules ask browsers to use Apple's WebKit (guideline 2.5.6). The exceptions are for iPhone and iPad only, so our Chromium does not fit
-  - Apps there run in a sandbox (2.4.5), which would very likely stop Selancar from using the person's installed Claude Code, Codex or OpenCode
+  - Apps there run in a sandbox (2.4.5), which would very likely stop Nua from using the person's installed Claude Code, Codex or OpenCode
   - Updates only go through the store and its review, which makes a security fix within 72 hours uncertain
 - **App Store for the phone:** the iPhone app uses WebKit anyway and goes through the App Store, once its license is settled.
 
@@ -2701,11 +2701,11 @@ Decided on 2026-12-24. Somebody can record encrypted traffic today and open it o
 | Limited disk space here | Two Chromium builds do not fit at once | The external drive had 22 GB free on 2026-12-28, with one build on it. Only one is kept |
 | This Mac has 16 GB of memory | Full builds take hours and slow the Mac down | Four steps at a time, and no link-time optimization. A build machine is needed to follow urgent fixes within 72 hours without stopping other work |
 | Intel Macs are being phased out | Fewer users and harder testing | Deferred. Shared code stays free of parts that only work on Apple silicon |
-| Protected video needs Google's approval | Some streaming services will not work | Get Selancar checked by castLabs, a partner of Google, as Helium did. Until then use the protection of the system in a tab with the system's engine, and say clearly which services were really tried |
+| Protected video needs Google's approval | Some streaming services will not work | Get Nua checked by castLabs, a partner of Google, as Helium did. Until then use the protection of the system in a tab with the system's engine, and say clearly which services were really tried |
 
 ## 9. What we need
 
-- **Before the beta:** a Mac with Apple silicon that never had Selancar, for a first install. The Apple Developer account is there
+- **Before the beta:** a Mac with Apple silicon that never had Nua, for a first install. The Apple Developer account is there
 - **From you:** a short recording of the Duet animations you like
 
 ## 10. License and paid plan
@@ -2714,7 +2714,7 @@ Decided on 2026-12-24. Somebody can record encrypted traffic today and open it o
 
 | Possible paid service | Free part |
 |---|---|
-| Selancar Sync with more storage or devices | The browser, and possibly a small free amount of Sync |
+| Nua Sync with more storage or devices | The browser, and possibly a small free amount of Sync |
 | AI included, without a Claude or Codex plan | Using your own Claude Code, Codex, OpenCode, local model or API key |
 | More phone connection capacity | Home network, Tailscale or your own link service |
 | Team features and business support | Everything for one person |
@@ -2723,7 +2723,7 @@ Decided on 2026-12-24. Somebody can record encrypted traffic today and open it o
 **About a relay,** looked at on 2026-12-24. Nothing is decided or bought.
 - It is never free for everybody: all traffic of its users costs us money, and complaints about abuse come to us.
 - It must be built so that nobody knows both who somebody is and what they visit. That needs two separate companies. Cloudflare's Privacy Proxy offers this: we run the first step, Cloudflare the second. It is only for enterprise customers, and its price is not public.
-- With only our own server we could see both. Selancar does not offer that as privacy.
+- With only our own server we could see both. Nua does not offer that as privacy.
 - Streaming services, banks and others often block such addresses. Say so before anybody pays.
 
 **Rules from day one**

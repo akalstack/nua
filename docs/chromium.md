@@ -11,22 +11,22 @@ Nothing is installed on the system. Apple's Metal compiler is the one thing Xcod
 
 ## Build it
 ```sh
-export CHROMIUM_ROOT=/path/with/space/selancar-chromium
+export CHROMIUM_ROOT=/path/with/space/nua-chromium
 scripts/chromium/fetch.sh          # the source of the version in chromium/VERSION, without history
 scripts/chromium/patch.sh          # puts our files and patches into it
 scripts/chromium/build.sh arm64    # or x64; JOBS=6 for more compilers at once, when the Mac does nothing else
 make build                         # the app itself, for both architectures
-scripts/chromium/bundle.sh arm64   # joins them: build/chromium-arm64/Selancar.app
+scripts/chromium/bundle.sh arm64   # joins them: build/chromium-arm64/Nua.app
 # or, with our signature, so that the Keychain and saved passwords work:
-SELANCAR_SIGN_TIME=none scripts/with-signature.sh scripts/chromium/bundle.sh arm64
-open -R build/chromium-arm64/Selancar.app   # shows it in the Finder. A double click there opens it with your data
+NUA_SIGN_TIME=none scripts/with-signature.sh scripts/chromium/bundle.sh arm64
+open -R build/chromium-arm64/Nua.app   # shows it in the Finder. A double click there opens it with your data
 ```
 
 For plain Chromium, leave out `patch.sh` and start `src/out/arm64/Chromium.app`.
 
 An app with Chromium inside uses it. `--webkit` makes it use WebKit instead. An app made with `make build` has no Chromium and always uses WebKit.
 
-**`make dev` uses a finished build, and knows whether it is from this code.** It looks in `CHROMIUM_ROOT`, joins the build with the new app in `build/chromium-dev`, and starts that. Before that it compares `chromium/VERSION`, `args`, `patches` and `selancar` with what the build was made from (`scripts/chromium/fit.sh`, a tenth of a second when it fits):
+**`make dev` uses a finished build, and knows whether it is from this code.** It looks in `CHROMIUM_ROOT`, joins the build with the new app in `build/chromium-dev`, and starts that. Before that it compares `chromium/VERSION`, `args`, `patches` and `nua` with what the build was made from (`scripts/chromium/fit.sh`, a tenth of a second when it fits):
 
 | What it finds | What it does |
 | --- | --- |
@@ -43,7 +43,7 @@ When nothing changed, a start took 6.0 to 6.5 seconds on an M4, and 4.3 with `--
 
 **Going from one to the other keeps tabs, history, bookmarks, spaces, settings, chats and saved passwords,** in both directions. Cookies are not copied, so sites ask to sign in again, and Nua says that once.
 
-Check the result with `APP=build/chromium-arm64/Selancar.app scripts/check-engine.sh chromium`, and its movements with `APP=build/chromium-arm64/Selancar.app scripts/bench.sh chromium`.
+Check the result with `APP=build/chromium-arm64/Nua.app scripts/check-engine.sh chromium`, and its movements with `APP=build/chromium-arm64/Nua.app scripts/bench.sh chromium`.
 
 **While you work, run only the parts your change touches:** add `--parts input,crash`. The parts are `loading` (always runs), `history`, `everyday`, `files`, `calls`, `video`, `pages`, `passkeys`, `data`, `failures`, `input`, `resizing`, `windows`, `control`, `actions`, `crash`, `hidden`, `sleeping`, `tabs`, `extensions`, `panel`, `passwords`, `apple`, `bitwarden`, `blocker`, `profiles`, `forms`, `warnings`, `proxy`, `media`, `codecs`, `solve`, `blocking`, `clicks`, and with `--ai` also `hands` and `offers`. The Swift tests have the same with `make test ONLY=RoutineTests`. Run everything once at the end, and after a move to a newer Chromium.
 
@@ -55,25 +55,25 @@ The scripts run at low priority and watch both disks and the memory. They look a
 
 ## How it is put together
 ```
-Sources/SelancarEngine      what the shell needs from any engine, in Swift
-Sources/SelancarChromium    the same for Chromium. Loads the framework from the app and calls the bridge
-chromium/selancar/public    the bridge itself: one C header, the only thing both sides share
-chromium/selancar/bridge    its Chromium side. Mac code only in native_mac.mm
-chromium/selancar/hooks.h   the only thing Chromium's own files know about us
+Sources/NuaEngine      what the shell needs from any engine, in Swift
+Sources/NuaChromium    the same for Chromium. Loads the framework from the app and calls the bridge
+chromium/nua/public    the bridge itself: one C header, the only thing both sides share
+chromium/nua/bridge    its Chromium side. Mac code only in native_mac.mm
+chromium/nua/hooks.h   the only thing Chromium's own files know about us
 chromium/patches            one small patch for each changed Chromium file
 chromium/args/common.gn     build settings
 ```
 
 - We build on Chromium's browser layer (`chrome/`), not only on its page layer. Its tabs, profiles, extensions, permissions, downloads and Memory Saver keep working underneath, and the shell shows them.
-- Chromium asks for a browser window. The hook gives it ours, `SelancarWindow`, which has no interface and forwards everything to Swift. Pop-ups and DevTools still get Chromium's own window.
+- Chromium asks for a browser window. The hook gives it ours, `NuaWindow`, which has no interface and forwards everything to Swift. Pop-ups and DevTools still get Chromium's own window.
 - Swift starts first, loads the framework and gives it the main thread. Chromium then calls `ready`, and Swift opens the window. Nothing in Swift may touch `NSApplication.shared` before that.
 - Everything runs on the main thread. No call waits: what takes time answers through a callback, and changes of pages arrive at most once per frame. `make check` looks for both.
-- Change the number in `selancar_bridge.h` with every change to that header. The app refuses to start with a Chromium built from another version.
+- Change the number in `nua_bridge.h` with every change to that header. The app refuses to start with a Chromium built from another version.
 
 ## Change our code or a patch
 Edit in `CHROMIUM_ROOT/src`, run `build.sh`, then `scripts/chromium/patch.sh --export` brings the changes back here. Or edit here and run `make dev`, or `patch.sh --renew` and `build.sh`. `--renew` gives the source exactly what is here and touches only files that differ, so little is built. It overwrites edits made in the source. A change to our own files builds in minutes.
 
-Keep each patch as small as a hook. Our own logic belongs in `chromium/selancar`.
+Keep each patch as small as a hook. Our own logic belongs in `chromium/nua`.
 
 ## H.264, HEVC and AAC
 
@@ -94,7 +94,7 @@ They are patented, so the build has no decoder or encoder of its own for them. T
 
 ## One click does one thing
 
-The plan has the rule. `selancar/click.cc` runs inside the page and looks at the press: what lay under the pointer, whose script or frame it was, and whether a real link was there. `bridge/one_click.cc` decides in the browser, for a new window in `holds_window` and for the page itself in `guard.cc`, because only there it is known which site is another one, what the person allowed, and whether an AI is at work. Chromium's own marks for ads are used, its pop-up blocker is not: it only knows windows without a click.
+The plan has the rule. `nua/click.cc` runs inside the page and looks at the press: what lay under the pointer, whose script or frame it was, and whether a real link was there. `bridge/one_click.cc` decides in the browser, for a new window in `holds_window` and for the page itself in `guard.cc`, because only there it is known which site is another one, what the person allowed, and whether an AI is at work. Chromium's own marks for ads are used, its pop-up blocker is not: it only knows windows without a click.
 
 The pages that try it are in `Tools/demo/clicks.py`. Add one there for each trick that gets through, and one for each real button that is held back. In an `onclick` say `window.open`, because `open` alone is `document.open` there and empties the page.
 
@@ -114,4 +114,4 @@ scripts/chromium/fetch.sh
 scripts/chromium/patch.sh               # says which patches do not fit any more
 scripts/chromium/build.sh arm64
 ```
-Fix a patch that does not fit in the source itself, then run `patch.sh --export`. Code that Chromium renamed or moved shows up as compile errors in `selancar/`.
+Fix a patch that does not fit in the source itself, then run `patch.sh --export`. Code that Chromium renamed or moved shows up as compile errors in `nua/`.

@@ -4,7 +4,7 @@ AI and connectors can put a card together from Nua's own parts. They describe it
 
 - **Version:** 1.0. Other versions fall back to text.
 - **Catalog:** `https://selancar.akalstack.com/a2ui/v1/catalog.json`, in the repository as [website/a2ui/v1/catalog.json](../website/a2ui/v1/catalog.json). It is a name, and Nua never loads it. The basic catalog of the standard and all others are not supported.
-- **Code:** `core/src/a2ui.rs` reads and checks, `Sources/Selancar/Assistant/ComposedCardView.swift` draws.
+- **Code:** `core/src/a2ui.rs` reads and checks, `Sources/Nua/Assistant/ComposedCardView.swift` draws.
 
 ## What is supported
 - **Messages:** `createSurface`, `updateComponents`, `updateDataModel` and `deleteSurface`.

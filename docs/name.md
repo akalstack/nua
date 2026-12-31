@@ -1,24 +1,48 @@
 # From Selancar to Nua
 
-The owner chose the name Nua on 2026-12-31. It is Irish for "new", and said "NOO-ah". The app has it from version 0.2.0 on, which is not released yet. The website and the code have it since 2026-12-31. The repository on GitHub and the address of the downloads keep the old name for now.
+The owner chose the name Nua on 2026-12-31. It is Irish for "new", and said "NOO-ah". The app has it from version 0.2.0 on, which is not released yet. The website, the repository on GitHub and all of the code have it since 2026-12-31. The address of the downloads keeps the old name.
 
-## Why the inner name stays
+## Inside it is Nua too
 
-**Inside, everything is still called selancar:** modules, folders, namespaces, patches, settings of the build and the program file. There are about 7,600 places. Nobody who uses the app sees them, and changing them would only add risk. New code follows its neighbours.
+First only what people see was renamed, because the inner name changes nothing for them. The owner then wanted the inside as well, so modules, folders, files, types, C++ namespaces and build targets, the Rust crate, environment variables (`NUA_…`), settings of the build and scripts are called Nua since the same day. `git log --follow` still finds what a file was before.
 
-Some of them must never change, because people would lose something:
+**A name that is saved on somebody's Mac, or that others know, stays.** With another one people would lose something, and nothing would say so. Such names are gathered in one file for each language, and code uses them from there:
+
+- `Sources/NuaCore/OldName.swift`
+- `core/src/old_name.rs`
+- `chromium/nua/old_name.h`
+
+`make check` runs `scripts/old_name.py`. It fails when the old name stands anywhere else, and when a line of its list is no longer needed. `python3 scripts/old_name.py --list` shows every place with its reason. **When it fails, use Nua.** Only a name that is already out there gets a new line.
+
+## What stays, and what would be lost
 
 | Stays | Why |
 | --- | --- |
 | App ID `com.akalstack.selancar` and those under it | Permissions of macOS, the default browser, updates, sites installed as apps |
-| Keychain names: "Selancar Safe Storage", `com.akalstack.selancar.*`, the access groups | Cookies, passwords, passkeys, keys of AI services, Always Here |
-| Data folder `~/Library/Application Support/Selancar`, and the settings of the app ID | Tabs, history, chats, everything else |
+| Keychain names: "Selancar Safe Storage" with the account "Selancar", `com.akalstack.selancar.*`, their labels, the access groups | Cookies, passwords, passkeys, keys of AI services, passwords of proxies, Always Here |
+| Data folder `~/Library/Application Support/Selancar` (also `CrProductDirName`), and the settings of the app ID | Tabs, history, chats, everything else |
+| The program file `Contents/MacOS/Selancar` | The Dock, macOS and installed sites lead to it, and so do scripts of people |
 | Folder `~/Applications/Selancar Apps.localized` | Sites installed as apps. Finder shows it as "Nua Apps" |
 | The update key, the feed `selancar-downloads.akalstack.com/appcast.xml`, the Gallery's address and key | Every installed version asks there |
-| `.selancartheme`, `.selancaraction`, `selancar-…` in skills, `selancar:` addresses, `selancarMacro` | Files that people have |
+| `.selancartheme`, `.selancaraction` and its type, `selancarTheme` and `selancarMacro` inside files, `selancar-…` in skills | Files that people have |
+| `selancar:` addresses | Bookmarks, history and the tabs of the last time |
+| `selancar` as the saved value of the standard theme, the standard icon, and of passwords that Nua keeps | The choice would fall back or not be read. In code it is `case nua = "selancar"` |
+| `selancar-` before the names of our themes | The chosen theme is saved with it |
+| `Selancar Chromium 1` before the saved state of a page | Every open tab would lose its way back and its place on the page |
+| `selancar_off` in the preferences of an extension | An extension would run again on sites where it was turned off |
 | "Selancar" as the maker in the Gallery's list and in themes | 0.1.x would take ours for one of somebody else. The app shows it as Nua, see `OurName.swift` |
 | `https://selancar.akalstack.com/a2ui/v1/catalog.json` | The name of the parts for cards, which AI programs know. It is never loaded by the app |
 | `selancar-mcp`, and the entry `selancar` in other AI apps | It is written in their settings. New entries are called `nua` |
+| The greeting `selancar` at the door for those apps, and `selancar-…` in the temporary folder, where the door lies for a long home folder | A helper that runs during an update, and the passes that apps were given |
+| `selancar` as the name of our tools, agent and provider inside an AI app (`mcp__selancar__…`) | Its saved chats and what was allowed there name them. As `nua` it would also be the same as our entry in the settings of that app |
+| `Resources/Command/selancar` and the link `selancar` | The command for the terminal, for who had it before 0.2.0 |
+| `selancar` in a site's rules for robots | Sites may have written it |
+| `selancar-command-`, `selancar-private-`, `selancar-video-` and `selancar-opencode-` in the temporary folder | A start removes by these names what an older one left when it ended suddenly |
+| `selancar-counter`, `selancar_counts`, and the Worker `selancar` of `website-old/` | They run at Cloudflare under these names, and the numbers so far are there |
+
+On the owner's Mac: `/Volumes/Drive/DeveloperData/selancar-chromium` with `selancar-made-from` inside, `selancar-rust`, the folders of releases, and `~/.ramu-signing/selancar/` with the keys. Another name would only mean hours of building, or a key that no script finds.
+
+What tells of the past keeps its words: older entries of the changelog, the findings of the stages, the notes of releases, and the old logo.
 
 ## The file of the app
 
@@ -32,7 +56,7 @@ Some of them must never change, because people would lose something:
 - The file name in a Terminal, for who updated, and the program file in both
 - "Selancar Safe Storage" and the other entries in Keychain Access, and in a question of macOS about them
 - The entry in the settings of AI apps that were connected before 0.2.0
-- `selancar-downloads.akalstack.com`, under a download and on the privacy page, and `akalstack/selancar` on GitHub
+- `selancar-downloads.akalstack.com`, under a download and on the privacy page, and links to `akalstack/selancar` on GitHub, which lead to `akalstack/nua`
 - Endings of files, and `selancar:` in the address of Settings
 - The one line after the update, the changelog of older versions, and the notes of earlier stages in this folder
 
@@ -52,9 +76,8 @@ Only with the owner's yes, in this order. The commands of a release are in [rele
 3. **The website:** version and address of the download, and without the line about the old name in 0.1.2, see [its README](../website/README.md#the-download).
 4. **The Gallery's list,** number 11, whose notes say Nua.
 
-On their own, whenever the owner wants:
+On its own, whenever the owner wants:
 
-- **The repository:** rename it on GitHub to `akalstack/nua` (Settings > General). Old links, clones and the list for protected video go on working, as long as nobody makes a new `akalstack/selancar`. Then change our links in `README.md`, `CONTRIBUTING.md`, `.github/`, `website/`, `GalleryApps.swift` and `PlaybackLists.swift`, and in each checkout `git remote set-url origin git@github.com:akalstack/nua.git`.
 - **akalstack.com** names Selancar in `README.md`, `scripts/og.html`, `src/components/apps.tsx`, `src/components/hero.tsx`, `src/pages/index.astro`, `privacy.astro`, `terms.astro` and `public/apps/selancar.svg`. It is another repository and gets its own change. So do profiles and posts elsewhere.
 
 ## The way back
@@ -62,6 +85,8 @@ On their own, whenever the owner wants:
 - **The old address:** `wrangler rollback f4c1a307-77f4-49b7-8c38-3d1c48e64617 --name selancar` brings the old website back there (its version of 2026-12-30). The new one can stay or be deleted with `wrangler delete --name nua`. Browsers remember the redirect for an hour.
 - **The counter:** `wrangler rollback --name selancar-counter`.
 - **The Gallery:** a list with a higher number and the old words. Apps take no lower number.
-- **The repository:** rename it back. GitHub then leads the other way.
+- **The repository** is `akalstack/nua` since 2026-12-31. GitHub leads old links, clones and the list for protected video there, as long as **nobody makes a new `akalstack/selancar`**. Renamed back, it leads the other way.
+- **The code:** `git revert` the commits "Move the code to folders and files called nua" and those right after it, the newest first. Nothing on people's Macs has to change for that, in either direction, because what is saved has the same names before and after.
+- **A checkout from before the rename** still builds. It puts its code into the shared Chromium as `selancar/`, and `patch.sh --renew` of a newer one takes that away again. Rust in another folder is found with `git config nua.rust`, which was `selancar.rust`.
 - **The update, for people who do not have it yet:** put the `appcast.xml` of 0.1.2 back.
 - **For who has it already:** the app never goes back by itself. By hand: quit Nua, put it in the Trash, load [0.1.2](https://selancar-downloads.akalstack.com/Selancar-0.1.2-arm64.dmg), and turn off automatic updates in it, or it gets 0.2.0 again.

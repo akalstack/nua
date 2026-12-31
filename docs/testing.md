@@ -17,7 +17,7 @@
 
 | Group | What it tests | How |
 | --- | --- | --- |
-| `rules` | Tabs, groups, addresses, files, import | `SelancarCore` alone, without the app |
+| `rules` | Tabs, groups, addresses, files, import | `NuaCore` alone, without the app |
 | `window` | Everything a person can reach, names for VoiceOver, contrast, AI that is off, memory that is given back | The real window, with pages that show nothing |
 | `movement` | How much is built and laid out while something moves | The real window, and it counts work instead of time |
 | `ai` | Chats, approvals, routines, connectors, several windows and profiles, pages that give orders | The real window, WebKit, the core, and a pretend AI |
@@ -42,7 +42,7 @@ The groups of `scripts/testing/map.ini` are files, so a new test file or a new f
 1. Style of the changed files, the layers, and the scripts, side by side.
 2. `rules`, which need only a small part of the build. When they fail, the app is not built.
 3. Builds, one after the other, because two at once need too much memory.
-4. The AI core and the window tests, side by side. Window tests wait most of the time, so there is a process for each core but one, from six to nine, with one test at a time in each. Up to three of them first get the files of `[in pairs]` in the map, which film something or count what is done while it moves, so never more than three films at once, and then take part in the rest. The runner deals the files out by how long they took the last time, so that all end at about the same time. Long films are in several files, because a file is never divided. `SELANCAR_LANES` sets another number of processes.
+4. The AI core and the window tests, side by side. Window tests wait most of the time, so there is a process for each core but one, from six to nine, with one test at a time in each. Up to three of them first get the files of `[in pairs]` in the map, which film something or count what is done while it moves, so never more than three films at once, and then take part in the rest. The runner deals the files out by how long they took the last time, so that all end at about the same time. Long films are in several files, because a file is never divided. `NUA_LANES` sets another number of processes.
 5. The files of `[alone]`, with no other window test beside them: they measure how long something takes, or need the whole Mac.
 
 **Waiting is what costs time**, not computing: on 2026-12-28 a process computed for a third of its time, and more than half of all time went into `window.rest()`. So the fades of a test window take a twentieth of their usual time. A test about a fade or a movement sets `shell.motion.override(.full)`, and all plays as it does for a person.
@@ -51,7 +51,7 @@ The groups of `scripts/testing/map.ini` are files, so a new test file or a new f
 
 **The core is built in two ways.** Tests and `make dev` use one that is optimized but not once more as a whole at the end. `make build` and a release do that too. The tests of the core itself do not force every file onto the disk (`core/.cargo/config.toml`): on a Mac that empties the memory of the whole disk each time, and was most of their time. The app always does it.
 
-**One screen.** A few processes run window tests at the same time, of one checkout or of several. Together they need about 350 MB each. Measurements and the engine check have the Mac for themselves. Another one waits up to 40 minutes and says for whom (`SELANCAR_TEST_WAIT` in seconds). macOS gives the place back when a process is gone, also after a crash.
+**One screen.** A few processes run window tests at the same time, of one checkout or of several. Together they need about 350 MB each. Measurements and the engine check have the Mac for themselves. Another one waits up to 40 minutes and says for whom (`NUA_TEST_WAIT` in seconds). macOS gives the place back when a process is gone, also after a crash.
 
 **You go first.** Builds and tests run at a lower priority than the apps you use, and take half the jobs while another checkout builds (`scripts/gently.sh`). Window tests hardly compute and mostly wait for a moment, so they run at the usual one: at the priority of a build macOS lets a wait of 20 ms take 150 ms, which made them take twice as long. `make bench`, `idle`, `memory` and the app of `make dev` do not.
 
@@ -71,7 +71,7 @@ Logs, pictures and the ten slowest tests of each process are in `.build/test/`.
 
 ## Nobody notices a run
 
-Somebody works on this Mac while tests run. Nothing of them may appear, sound, or take the front, the keyboard or the clipboard. [`HandsOff`](../Sources/Selancar/Development/HandsOff.swift) sees to that for window tests, the engine check and `--steps`, at the places in macOS that everything goes through, so it also holds for Chromium:
+Somebody works on this Mac while tests run. Nothing of them may appear, sound, or take the front, the keyboard or the clipboard. [`HandsOff`](../Sources/Nua/Development/HandsOff.swift) sees to that for window tests, the engine check and `--steps`, at the places in macOS that everything goes through, so it also holds for Chromium:
 
 | What | In a run |
 | --- | --- |
@@ -98,14 +98,14 @@ Rules for a new check:
 
 ## Write a test
 
-Put it as low as it can be: a rule into `SelancarCore`, what the AI may do into `core/`, and only what needs a window into `Tests/SelancarTests`.
+Put it as low as it can be: a rule into `NuaCore`, what the AI may do into `core/`, and only what needs a window into `Tests/NuaTests`.
 
 ### A rule
 
 ```swift
 import Testing
 
-@testable import SelancarCore
+@testable import NuaCore
 
 struct TabPickerTests {
     @Test(arguments: [("boards", ["Boards"]), ("zzz", [])])
@@ -119,11 +119,11 @@ Several inputs for one rule are `arguments`, so each fails by itself. Time is a 
 
 ### A window with made-up tabs
 
-`testWindow()`, `until` and `rest` are in `Tests/SelancarTests/AppTests.swift`. Everything with a window goes into `AppTests`, or it would run at the same time as the others.
+`testWindow()`, `until` and `rest` are in `Tests/NuaTests/AppTests.swift`. Everything with a window goes into `AppTests`, or it would run at the same time as the others.
 
 ```swift
 import AppKit
-import SelancarCore
+import NuaCore
 import Testing
 
 @testable import Nua
@@ -187,7 +187,7 @@ days.at("2026-12-01T09:00").await;
 
 ## What the pointer does
 
-`RealPointer` in `Tests/SelancarTests` takes the way of the real pointer: AppKit finds out what it is on. Use it for everything that lights up, has a name or changes the shape of the pointer. `Pointer` calls the views by itself and is only for tests about what a view does then. In the app `PointerLook` is the one place that decides what is below the pointer, and `KeyboardRing` when a ring shows. A new button needs nothing of its own for either.
+`RealPointer` in `Tests/NuaTests` takes the way of the real pointer: AppKit finds out what it is on. Use it for everything that lights up, has a name or changes the shape of the pointer. `Pointer` calls the views by itself and is only for tests about what a view does then. In the app `PointerLook` is the one place that decides what is below the pointer, and `KeyboardRing` when a ring shows. A new button needs nothing of its own for either.
 
 ## When a signed app is checked, or timers run late
 
@@ -197,7 +197,7 @@ days.at("2026-12-01T09:00").await;
 
 ## Look at it
 
-The app can play steps and take a picture of itself. All steps are in `Sources/Selancar/Development/Rehearsal.swift`.
+The app can play steps and take a picture of itself. All steps are in `Sources/Nua/Development/Rehearsal.swift`.
 
 ```sh
 make demo &   # local test pages
@@ -218,13 +218,13 @@ With options `make dev` makes an app of its own in `build/chromium-try`, without
 | `make typing` | Every letter in every input, with much made-up data. `ARGS=--busy` adds a page that loads and an AI that writes |
 | `make idle` | What an idle window uses, about six minutes |
 | `make memory` | What 100 sleeping tabs give back |
-| `make writes` | What each process and each file writes to the disk. Uses `build/chromium-arm64/Selancar.app` and the internet. `ARGS="ai --seconds 300"` for one scene and longer |
+| `make writes` | What each process and each file writes to the disk. Uses `build/chromium-arm64/Nua.app` and the internet. `ARGS="ai --seconds 300"` for one scene and longer |
 
 ## A test that fails now and then
 
 It is a bug, in the test or in the app. Run it alone, then its group. Look for a fixed time, for something left by the test before it, and for a value read before it is there. The usual cure is `until`.
 
-Does it only fail on GitHub? Its Macs are slower and do more at once. `SELANCAR_FILM_SLOWNESS=3 taskpolicy -b make test ONLY="…"` runs a test here on the slow cores, with movements as slow as there. One that looks at a movement needs enough looks, and not a fixed time: `watch` in `MotionRoom.swift` and `Film.record` see to that.
+Does it only fail on GitHub? Its Macs are slower and do more at once. `NUA_FILM_SLOWNESS=3 taskpolicy -b make test ONLY="…"` runs a test here on the slow cores, with movements as slow as there. One that looks at a movement needs enough looks, and not a fixed time: `watch` in `MotionRoom.swift` and `Film.record` see to that.
 
 If it cannot be found soon, the test goes into `[quarantine]` in `scripts/testing/map.ini`, with the reason and the date. It still runs and is still reported, but does not fail the run. Such a run is not remembered as passed. **The list is empty, and should stay that way.**
 

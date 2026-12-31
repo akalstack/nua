@@ -4,7 +4,7 @@ A browser for Mac with Apple silicon: Swift, SwiftUI and AppKit, an AI core in R
 
 ## Layers
 
-`Sources/Selancar` (windows, views, movements) uses `SelancarCore` (tabs, groups, files, import, without any interface), `SelancarEngine` (what a web engine must do; `SelancarWebKit` and `SelancarChromium` do it) and the AI core. A layer never knows the one above it, and `make test` fails when one does.
+`Sources/Nua` (windows, views, movements) uses `NuaCore` (tabs, groups, files, import, without any interface), `NuaEngine` (what a web engine must do; `NuaWebKit` and `NuaChromium` do it) and the AI core. A layer never knows the one above it, and `make test` fails when one does.
 
 ## Which test when
 
@@ -45,7 +45,7 @@ One line for each group. After a failure: the test, its file and line, what was 
 - **A fix begins with a test that fails** without it. See it fail.
 - **Test what a person or a caller sees**, not how the code does it. A test that repeats the code proves nothing.
 - **One reason to fail**, and the name is a sentence that says what is true: `` `a pinned tab stays when it is closed` ``.
-- **Put it as low as it can be.** A rule belongs into `SelancarCore`, where a test takes a millisecond. Only what needs a window gets one.
+- **Put it as low as it can be.** A rule belongs into `NuaCore`, where a test takes a millisecond. Only what needs a window gets one.
 - **Wait for a condition, never for a time**: `try await until("the answer") { … }`, `await window.rest()`.
 - **`try #require`, never `!` or `[0]` on what may be missing.** A crash ends all tests that come after.
 - **Made-up data only**, no real network. Pages come from `PretendAI.shared.pages`, an AI from `PretendAI`, times from a parameter.
@@ -55,6 +55,10 @@ One line for each group. After a failure: the test, its file and line, what was 
 ## When to look with your own eyes
 
 Tests do not see that something is ugly. After a change to how something looks or moves, take a picture in the light and the dark theme, see [Look at it](docs/testing.md#look-at-it), and measure movements with `make bench` before and after.
+
+## The name
+
+The browser was called Selancar until 0.1.2. Everything is called Nua now, but names that are saved on people's Macs or known to others stay, or somebody loses tabs, passwords or a connected app. They are in `OldName.swift`, `old_name.rs` and `old_name.h`. `make check` fails when the old name stands anywhere else. [docs/name.md](docs/name.md) says what would be lost. A new name that gets saved is written out as text, never made from the name of a type or a module.
 
 ## Never
 

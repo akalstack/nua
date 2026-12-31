@@ -15,7 +15,7 @@ Very welcome now:
 You need a Mac with Apple silicon, macOS 14 or later, Xcode with Swift 6.2 or later, and Rust.
 
 1. Install Rust 1.98 or later once from [rustup.rs](https://rustup.rs). `rustup update` brings an older one up to date
-2. `git clone https://github.com/akalstack/selancar.git && cd selancar`
+2. `git clone https://github.com/akalstack/nua.git && cd nua`
 3. `make dev`
 
 Intel may follow. `make build UNIVERSAL=1` makes an app for both kinds of Mac, after `rustup target add x86_64-apple-darwin`, but nobody tries it for now.
@@ -25,7 +25,7 @@ The first build takes a few minutes. You do not need an Apple Developer account 
 `make dev` in a terminal uses the same data as an installed Nua. Started by a script or by an AI that writes code, the app always begins empty and says so. To leave your data alone yourself, use `make dev ARGS="--scratch"`: it starts empty and forgets everything when it quits.
 
 - **Working on the core?** A change in it costs about 20 seconds before the app can use it. Only `make build` and a release optimize it once more as a whole, which takes minutes and changes nothing you would notice while you work.
-- **Rust in another folder?** `git config selancar.rust <folder>`, where the folder holds `rustup/` and `cargo/`. Finished builds of the core are then kept there and shared between checkouts.
+- **Rust in another folder?** `git config nua.rust <folder>`, where the folder holds `rustup/` and `cargo/`. Finished builds of the core are then kept there and shared between checkouts.
 - **Opening the package in Xcode** needs `make core` once before.
 - **Use the commands here instead of a plain `swift build`.** They tell Swift not to look into your Keychain for a login while it loads Sparkle.
 
@@ -33,22 +33,22 @@ The first build takes a few minutes. You do not need an Apple Developer account 
 
 ```
 Nua            the app: windows, views, movements, menus
-  SelancarCore      tabs, groups, addresses, files on disk, import. No interface code
-  SelancarEngine    what the app needs from any web engine
-    SelancarWebKit    the same with WebKit
-    SelancarChromium  the same with our Chromium, through the bridge in chromium/
-  SelancarAssistant what the app needs from an AI
+  NuaCore      tabs, groups, addresses, files on disk, import. No interface code
+  NuaEngine    what the app needs from any web engine
+    NuaWebKit    the same with WebKit
+    NuaChromium  the same with our Chromium, through the bridge in chromium/
+  NuaAssistant what the app needs from an AI
     core/             the AI part in Rust: talks to AI programs, and asks before they act
 ```
 
-A layer never knows the one above it. `make check` fails when one reaches around that, for example when WebKit is used outside `SelancarWebKit`.
+A layer never knows the one above it. `make check` fails when one reaches around that, for example when WebKit is used outside `NuaWebKit`.
 
 | You want to change | Start in |
 | --- | --- |
-| What tabs, groups or split views do | `Sources/SelancarCore`, with a test |
-| How something looks or moves | `Sources/Selancar`, in the folder of that part |
-| Import from a browser | `Sources/SelancarCore/Import` |
-| Updates | `Sources/Selancar/Updates` and [docs/releasing.md](docs/releasing.md) |
+| What tabs, groups or split views do | `Sources/NuaCore`, with a test |
+| How something looks or moves | `Sources/Nua`, in the folder of that part |
+| Import from a browser | `Sources/NuaCore/Import` |
+| Updates | `Sources/Nua/Updates` and [docs/releasing.md](docs/releasing.md) |
 | What AI may do | `core/` and [docs/ai-core.md](docs/ai-core.md) |
 | The website | `website/` |
 
@@ -85,7 +85,7 @@ Keep a pull request to one thing. Say what changed in plain words, and add a pic
 
 ## Rules of the code
 
-- **Layers.** No WebKit type outside `SelancarWebKit`. No interface code in `SelancarCore`.
+- **Layers.** No WebKit type outside `NuaWebKit`. No interface code in `NuaCore`.
 - **SwiftUI first.** Move a part to AppKit only when a measurement shows it is needed, and record that measurement.
 - **Large surfaces move in `StageView`.** They take their final place once, and Core Animation plays the way there. SwiftUI draws what is inside them.
 - **One way to AI.** The app talks to the core in `core/` and to nothing else. Every action of an AI passes the permission gate there. See [docs/ai-core.md](docs/ai-core.md).
@@ -96,7 +96,7 @@ Keep a pull request to one thing. Say what changed in plain words, and add a pic
 - **Springs live in `Motion.swift`.** Do not write durations or curves anywhere else.
 - **Every animation can be interrupted.** It continues from where it is, at the speed it has. Nobody waits for an animation, and keyboard actions are close to instant.
 - **Reduce Motion, Reduce Transparency, Increase Contrast and Differentiate Without Color** must keep working. Ask `DisplayNeeds.shared`, never the system, so tests and pictures can choose them.
-- **Selection, group and split rules live in `SelancarCore`.** Views only show the result, and every way to change something (pointer, keyboard, menu, VoiceOver) uses the same rule.
+- **Selection, group and split rules live in `NuaCore`.** Views only show the result, and every way to change something (pointer, keyboard, menu, VoiceOver) uses the same rule.
 - **Something held never loses its view.** AppKit stops sending the mouse to a hidden view, so a page in the hand turns invisible instead.
 - **Glass only for the sidebar**, because it also slides over the page. The tabs lie in front of it, never inside it. The command bar is blurred, everything else is solid.
 - **Measure motion changes** with `make bench`, before and after, on the same Mac.

@@ -45,10 +45,10 @@ Sorted on 2026-12-28 from everything below and in [the plan](PLAN.md).
 - [ ] **Listen for ten minutes with VoiceOver**, once with Increase Contrast too. Tests check what it is told: names, order, and what it says by itself. How that sounds nobody has heard. Listen to tabs, groups, the tab list and split view; the find bar and the Library; the question of a site and the line that says what was stopped; a chat with a card, the list of permissions, "Sent" and the other words for waiting messages; the task list and the live picture; Settings; the player and the **Solve** window
 
 ## Made-up data of tests in the real folder
-- [ ] **Look at your profiles in Nua.** On 2026-12-23 window tests wrote into `~/Library/Application Support/Nua`, the last time at 21:26, see [the findings](stage-4d-findings.md#tests-reached-the-real-selancar-folder). A profile "Work" or tabs with an address like `127.0.0.1` are from the tests. Tabs and profiles of your own from before may have been replaced there. Nothing in the folder was read, repaired or deleted since. If nothing of yours is in it, move the folder to the Trash while Nua is closed.
+- [ ] **Look at your profiles in Nua.** On 2026-12-23 window tests wrote into `~/Library/Application Support/Selancar`, the last time at 21:26, see [the findings](stage-4d-findings.md#tests-reached-the-real-selancar-folder). A profile "Work" or tabs with an address like `127.0.0.1` are from the tests. Tabs and profiles of your own from before may have been replaced there. Nothing in the folder was read, repaired or deleted since. If nothing of yours is in it, move the folder to the Trash while Nua is closed.
 
 ## Stage 0B
-- [ ] **The Chromium build for Intel. Deferred by the owner on 2026-12-23: Apple silicon first, all of it complete.** It was begun once with 160.0.8195.45 and got through 42,000 of 120,000 steps without an error. That begun build is gone, so it starts from the beginning: `JOBS=4 scripts/chromium/build.sh x64`, then `make build`, `scripts/chromium/bundle.sh x64`, and `ENGINE_ARCH=x86_64 APP=build/chromium-x64/Selancar.app scripts/check-engine.sh intel` for the check under Rosetta
+- [ ] **The Chromium build for Intel. Deferred by the owner on 2026-12-23: Apple silicon first, all of it complete.** It was begun once with 160.0.8195.45 and got through 42,000 of 120,000 steps without an error. That begun build is gone, so it starts from the beginning: `JOBS=4 scripts/chromium/build.sh x64`, then `make build`, `scripts/chromium/bundle.sh x64`, and `ENGINE_ARCH=x86_64 APP=build/chromium-x64/Nua.app scripts/check-engine.sh intel` for the check under Rosetta
 - [ ] Try the Chromium version by hand for a while, on real sites and with real input methods. So far a program typed and clicked on local test pages, behind a locked screen
 - [ ] A Mac or build machine with at least 32 GB of memory, for the last part of optimizing: Chromium as one piece while it is linked. 0.1.0 has everything else of an official build, also the training data for speed. This Mac has too little memory for the rest
 
@@ -134,7 +134,7 @@ What was built and tried is in [the findings](stage-4c-findings.md).
 ## Stage 4D
 What was built and tried is in [the findings](stage-4d-findings.md).
 
-- [x] A key pair for the Gallery, made on 2026-12-29. The private half lies outside the repository beside the key for updates, and is another one. Its public half is in `SelancarGalleryKey`. **Keep a copy in a second safe place**
+- [x] A key pair for the Gallery, made on 2026-12-29. The private half lies outside the repository beside the key for updates, and is another one. Its public half is in `NuaGalleryKey`. **Keep a copy in a second safe place**
 - [x] Put the Gallery's list online together with 0.1.0. Done on 2026-12-30, see [releasing.md](releasing.md#the-gallerys-list)
 - [ ] Say yes to the public repository `akalstack/nua-gallery`, right after 0.1.0. What it gets stands in the plan under **Honest and safe**
 - [ ] Read the 24 skills once, as a person who did not write them
@@ -271,7 +271,7 @@ Services that let Nua in only after you registered it or asked them. Until then 
 - [x] Extensions. Done with [Stage 4L](stage-4l-findings.md)
 - [x] An address and a host for the feed, the downloads and the website. Decided on 2026-12-24: Cloudflare, with `nua.akalstack.com` for the website and `selancar-downloads.akalstack.com` for the feed and the files. The store for files is there and empty
 - [x] Remove the pretend keychain when the app with Chromium is signed. Done on 2026-12-23. Only tests still use it
-- [x] Where the Gallery's list will be on the internet: `https://selancar-downloads.akalstack.com/gallery/`, decided on 2026-12-24. `SelancarGalleryAddress` has it since 2026-12-29. Nothing is there yet, and the app then uses the list it brings along
+- [x] Where the Gallery's list will be on the internet: `https://selancar-downloads.akalstack.com/gallery/`, decided on 2026-12-24. `NuaGalleryAddress` has it since 2026-12-29. Nothing is there yet, and the app then uses the list it brings along
 - [x] The same watcher for errors of a page with Chromium. Built with Stage 4S
 - [x] Built with Stage 4S. It waited for Chromium's bridge: muting a page, **Open Link in Work** in the menu of a link, and "Always open this site in" for a clicked link. All three work with WebKit. In the version with Chromium, typed addresses, tabs and links from other apps already follow the rule
 - [x] **Where the list of sites for protected playback is fetched from.** From this repository, which is public since 2026-12-24

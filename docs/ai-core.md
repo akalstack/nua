@@ -1,6 +1,6 @@
 # The AI core
 
-Everything about AI that is not interface lives in `core/`, written in Rust: chats, connections to AI, the browser actions, and the permission gate. The Mac app uses it as the Swift module `SelancarAI`. Section 5 of [the plan](PLAN.md) says what it has to do. This page says how it does it, how the app connects, and which choices were made.
+Everything about AI that is not interface lives in `core/`, written in Rust: chats, connections to AI, the browser actions, and the permission gate. The Mac app uses it as the Swift module `NuaAI`. Section 5 of [the plan](PLAN.md) says what it has to do. This page says how it does it, how the app connects, and which choices were made.
 
 - [State](#state)
 - [Build and test](#build-and-test)
@@ -47,9 +47,9 @@ cd core && cargo test --test it real_claude_code -- --ignored --nocapture
 
 `scripts/core.sh` calls `build-apple.sh` only when something in `core/` changed. Every make command and CI run it first, so a fresh checkout works with `make dev`.
 
-`build-apple.sh` makes two things that are not in git: `core/SelancarAI/SelancarAIFFI.xcframework` and `core/SelancarAI/Sources/SelancarAI/SelancarAI.swift`.
+`build-apple.sh` makes two things that are not in git: `core/NuaAI/NuaAIFFI.xcframework` and `core/NuaAI/Sources/NuaAI/NuaAI.swift`.
 
-On the Mac where this was built, Rust sits in `/Volumes/Drive/DeveloperData/selancar-rust`, and `git config selancar.rust` points to it. Its `built` folder holds finished builds and can be removed at any time. Each checkout builds in its own `core/target`, because Cargo mixes up checkouts that share one. To undo everything, remove that folder and run `git config --unset selancar.rust`.
+On the Mac where this was built, Rust sits in `/Volumes/Drive/DeveloperData/selancar-rust`, and `git config nua.rust` points to it. Its `built` folder holds finished builds and can be removed at any time. Each checkout builds in its own `core/target`, because Cargo mixes up checkouts that share one. To undo everything, remove that folder and run `git config --unset nua.rust`.
 
 ## Parts
 
@@ -92,7 +92,7 @@ An action always goes the same way, whichever AI asked for it:
 
 ## How the app uses it
 
-Add the package `core/SelancarAI` and import `SelancarAI`. The whole example is in `core/examples/swift/Sources/Example/main.swift`.
+Add the package `core/NuaAI` and import `NuaAI`. The whole example is in `core/examples/swift/Sources/Example/main.swift`.
 
 ```swift
 let core = try await Core.open(folder: path, first: profile, keys: keychain)   // `first` gets what is older than profiles
@@ -102,7 +102,7 @@ try await engine.shareTabs(chat: chat, tabs: [tab])          // the page in view
 try await engine.send(chat: chat, text: "…", attachments: [], delivery: .whenDone)
 ```
 
-The app does this in `Sources/Selancar/AI`: `AICore` holds the core for all profiles, `ProfileAI` everything of one profile for all its windows, `AICenter` its engine, `CoreChats` turns its events into what the chat shows, and `BrowserHands` is the `Browser`. What it needs from a page is in the [Stage 2 findings](stage-2-findings.md#what-an-engine-must-support).
+The app does this in `Sources/Nua/AI`: `AICore` holds the core for all profiles, `ProfileAI` everything of one profile for all its windows, `AICenter` its engine, `CoreChats` turns its events into what the chat shows, and `BrowserHands` is the `Browser`. What it needs from a page is in the [Stage 2 findings](stage-2-findings.md#what-an-engine-must-support).
 
 Everything that can take time is `async` and runs on the core's own threads, so all of it may be called from the main thread. The few calls without `async` (`stop`, `answer`, `pause`, `unpause`, `attachmentPath`) only touch memory.
 
@@ -344,7 +344,7 @@ OpenCode does the work for a model behind an address, and for a Claude or Codex 
 - **Which OpenCode:** the person's own first, unless they turned it off or it fails the proof, for example because it is too old. Then the one Nua fetched.
 - **Fetching it** (`apps/get.rs`) only happens after a click. One fixed version comes from its own releases on GitHub, about 114 MB. Size, SHA-256 and the signature of its makers are checked before it is ever started. It does not update itself: a new version comes with a new Nua.
 - **An empty home for each chat.** `HOME` and `TMPDIR` are a new folder among the temporary files, and it goes with the chat. The person's settings, plugins, tool servers and sign-ins take no part. The folder is not in Nua's own, because OpenCode tells the model its path, and that would hold the person's name.
-- **The key** is in the environment of that process. The configuration only says `{env:SELANCAR_MODEL_KEY}`. With a made-up key, it was in none of the files OpenCode wrote.
+- **The key** is in the environment of that process. The configuration only says `{env:NUA_MODEL_KEY}`. With a made-up key, it was in none of the files OpenCode wrote.
 - **The proof** is the same as for the apps, once for each version and style, because nothing of the person can change it.
 - **A tool that is not ours** ends the task at once, also when a small model only made up its name.
 - **Limits we add:** 60 steps, three equal steps with an equal result, and no more than two new tries when a service does not answer.
@@ -382,7 +382,7 @@ Measured on 2026-12-24 with version 2.6.7: it starts in 0.2 seconds, and the fir
 Claude Code in a terminal and other apps can work here, once the person connected them. `src/outside` has the parts: `callers` says who is there, `bridge` is the small program `selancar-mcp`, `talk` the protocol. `engine/outside.rs` gives each connection a chat of its own (`Record.outside`), and every step of it goes through the same broker as those of an AI app that Nua starts. `ToolSet.outside` picks the tools. The app opens the door with `Core.open_door` and says who signed a program (`OutsideWatcher.program`). [stage-4g-findings.md](stage-4g-findings.md) has what this protects against and what not.
 
 ### Replay
-`Browser.perform` gets the id of the step, and the app keeps a small picture under it (`Sources/Selancar/Replay`, `ReplayFiles` in `SelancarCore`). The core knows nothing of the pictures, so no AI can get one.
+`Browser.perform` gets the id of the step, and the app keeps a small picture under it (`Sources/Nua/Replay`, `ReplayFiles` in `NuaCore`). The core knows nothing of the pictures, so no AI can get one.
 
 ### Sign in for AI
 The tool `sign_in` takes only a tab. The core asks the app with `Browser.sign_in`, and the app looks at the page, the saved logins and the permissions of the person. `Ask` opens a card (`QuestionKind::SignIn`), which only the app closes with `turn_done`. The names on the card come from the app and never go through the core. [stage-4j-findings.md](stage-4j-findings.md) has what each hostile case meets.
