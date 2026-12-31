@@ -124,7 +124,7 @@ extension EngineCheck {
             rest = rest.replacing(/selancar:[\w\/]+/, with: " ").replacing(
                 /(https?:\/\/)?[\w-]+(\.[\w-]+)+(:\d+)?(\/\S*)?/, with: " ")
             // The command for the terminal, which stands alone as a name.
-            if rest.trimmed == "selancar" { return false }
+            if ["nua", "selancar"].contains(rest.trimmed) { return false }
             // How a skill is called in the input, which is made from its name.
             rest = rest.replacing(/\/[a-z0-9-]+/, with: " ")
             // How a date is written comes from macOS, which does not know the made-up language.

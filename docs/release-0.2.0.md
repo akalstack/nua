@@ -13,7 +13,7 @@ The first version with the name Nua and the new logo. **It is not published.** S
 ## Checklist
 
 - [x] **Tests:** 924 rules, 567 of the core, 730 window, 79 movement and 280 AI tests passed
-- [x] **The engine check.** Everything passed but the part with Claude Code, whose pretend model still used the old entry. Corrected, that part passed
+- [x] **The engine check:** passed. Before, three checks were wrong and not the app: two still expected the old name, and the one for the developer tools ended early when another part had left an empty tab
 - [x] **Google Cast** with a test receiver, and **warnings of dangerous sites**: passed
 - [x] **The published 0.1.2 updates to exactly this app,** also with the small update alone. The file stays `Selancar.app`, macOS shows Nua, and tabs, groups, pins, bookmarks, history, memory, themes, routines, profiles, settings and both commands are there. One line says the new name, once. Copies with the name, the key and the address of the test
 - [x] **Apple** accepted the app and the disk image. `spctl` says "Notarized Developer ID"

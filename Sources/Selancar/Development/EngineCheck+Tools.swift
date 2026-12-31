@@ -117,11 +117,14 @@ extension EngineCheck {
         // Not awaited: a page that stands still never answers.
         Task { _ = await say("setTimeout(() => { debugger }, 0); return ''", page) }
         await pause(1.5)
-        let before = store.tabs.tabs.count
+        let before = store.tabs.tabs.count, tab = store.activeID
         store.open(pages.appending(path: "page/1"), from: .keyboard)
         check(
             "a paused page leaves the window usable", await wait { !self.page.isLoading && store.tabs.tabs.count == before + 1 })
-        if let id = store.activeID { store.close(id, from: .keyboard) }
+        let other = store.activeID
+        // Back by itself, because an empty tab that another part left may be the one beside it.
+        if let tab { store.select(tab, from: .keyboard) }
+        if let other, other != tab { store.close(other, from: .keyboard) }
         shell.perform(.developerTools, from: .keyboard)
         check("closing them lets the page go on", await eventually { await self.width > 0 })
         check(
@@ -136,6 +139,7 @@ extension EngineCheck {
     }
 
     private func closing() async {
+        let tab = store.activeID
         let id = store.open(pages.appending(path: "page/4"), from: .keyboard)
         _ = await wait { !self.page.isLoading }
         shell.perform(.openConsole, from: .keyboard)
@@ -143,6 +147,8 @@ extension EngineCheck {
         weak let tools = page.engine.tools
         store.close(id, from: .keyboard)
         check("a closed tab leaves no tools behind", await wait(15) { tools?.window == nil })
+        // As above: another part may have left an empty tab, which has no page.
+        if let tab { store.select(tab, from: .keyboard) }
         // Those beside the first page would get the clicks of the parts after this one.
         if page.engine.tools != nil { shell.perform(.developerTools, from: .keyboard) }
         check("closed, the page has all of its place", await wait { self.page.engine.tools == nil && self.side() == nil })
