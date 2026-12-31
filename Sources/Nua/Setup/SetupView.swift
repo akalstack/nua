@@ -181,6 +181,14 @@ private struct Buttons: View {
     let model: SetupModel
 
     var body: some View {
+        // A small window has no room for the name of a profile beside Skip. Its goal can be read above.
+        ViewThatFits(in: .horizontal) {
+            row(title())
+            row(title(isShort: true))
+        }
+    }
+
+    private func row(_ words: String) -> some View {
         HStack(spacing: 8) {
             // The arrow itself stands on the left edge of the words above.
             way
@@ -191,7 +199,7 @@ private struct Buttons: View {
             {
                 QuietButton(title: say("Skip")) { model.skip() }
             }
-            MainButton(title: title) { model.next() }
+            MainButton(title: words) { model.next() }
                 .disabled(model.importer.state == .working || model.passwords.importing == .working || !model.canGoOn)
                 .opacity(model.canGoOn ? 1 : 0.45)
         }
@@ -213,10 +221,10 @@ private struct Buttons: View {
         }
     }
 
-    private var title: String {
+    private func title(isShort: Bool = false) -> String {
         switch model.step {
         case .bring:
-            model.hasImported ? say("Continue") : BringRows.button(model.bring)
+            model.hasImported ? say("Continue") : BringRows.button(model.bring, isShort: isShort)
         case .ready: say("Start browsing")
         default: say("Continue")
         }
@@ -249,7 +257,7 @@ private struct QuietButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).words(13, .medium).foregroundStyle(Theme.ink)
+            Text(title).words(13, .medium).foregroundStyle(Theme.ink).lineLimit(1).fixedSize()
                 .padding(.horizontal, 14).frame(height: 32)
                 .background(Rounded(Theme.buttonRadius).fill(Theme.field))
                 .contentShape(Rectangle())

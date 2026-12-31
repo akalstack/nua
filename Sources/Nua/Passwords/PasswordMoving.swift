@@ -59,7 +59,7 @@ final class PasswordMoving: Identifiable {
         let goal = goal, lock = Secret(password)
         // The list may close while macOS asks.
         let chosen = passwords.logins.saved.filter { logins.contains($0.id) }
-        let count = say(chosen.count, "1 password", "\(chosen.count) passwords")
+        let count = say(chosen.count, "1 password", "\(chosen.count.grouped()) passwords")
         guard await identify(say("move \(count) to another app")) else { return state = .choosing }
         let day = Date.now.formatted(.iso8601.year().month().day())
         guard

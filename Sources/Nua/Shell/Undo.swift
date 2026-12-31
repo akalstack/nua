@@ -11,7 +11,7 @@ extension ShellModel {
         guard !urls.isEmpty else { return }
         let library = space.library
         offerUndo(of: Task { await library.delete(urls) }) {
-            say(urls.count, "Deleted 1 page from the history", "Deleted \(urls.count) pages from the history")
+            say(urls.count, "Deleted 1 page from the history", "Deleted \(urls.count.grouped()) pages from the history")
         }
     }
 

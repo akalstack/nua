@@ -245,7 +245,7 @@ private struct Permissions: View {
 }
 
 /// Finds local apps by itself. For the rest: a name, an address and perhaps a key. Nothing is added before it was tried.
-private struct AddModel: View {
+struct AddModel: View {
     let center: AICenter
     let close: () -> Void
     @State private var local: [LocalApp] = []

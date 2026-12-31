@@ -210,16 +210,8 @@ struct SkillReview: View {
                 Spacer(minLength: 8)
                 if review.item == nil { NotReviewed() }
             }
-            if !isUpdate { Text(words.about).words(13).foregroundStyle(Theme.quiet).lineLimit(4) }
-            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 6) {
-                fact(say("Maker"), words.maker.isEmpty ? say("Not named") : OurName.shown(words.maker))
-                fact(say("Sites"), SkillCompare.sites(words.sites))
-                if !words.begins.isEmpty { fact(say("Begins"), words.begins.joined(separator: "\n")) }
-                fact(say("From"), origin(draft.source))
-                if !draft.skill.license.isEmpty { fact(say("License"), draft.skill.license) }
-            }
-            if review.item == nil { sites(named: draft) }
-            SkillCompare(old: review.old?.skill.words, new: words, maxHeight: 300)
+            // In a low window it scrolls, or the text would be left with no height at all.
+            FadingScroll(upTo: 480) { about(draft, review) }.frame(minHeight: 150)
             ForEach(warnings(draft), id: \.self) { warning in
                 Label(warning, sign: "exclamationmark.triangle").words(12).foregroundStyle(Theme.warning)
                     .fixedSize(horizontal: false, vertical: true)
@@ -242,6 +234,23 @@ struct SkillReview: View {
                 .buttonStyle(.main).keyboardShortcut(.defaultAction).disabled(isAdding)
             }
         }
+    }
+
+    private func about(_ draft: SkillDraft, _ review: Skills.Review) -> some View {
+        let words = draft.skill.words
+        return VStack(alignment: .leading, spacing: 12) {
+            if review.old == nil { Text(words.about).words(13).foregroundStyle(Theme.quiet).lineLimit(4) }
+            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 6) {
+                fact(say("Maker"), words.maker.isEmpty ? say("Not named") : OurName.shown(words.maker))
+                fact(say("Sites"), SkillCompare.sites(words.sites))
+                if !words.begins.isEmpty { fact(say("Begins"), words.begins.joined(separator: "\n")) }
+                fact(say("From"), origin(draft.source))
+                if !draft.skill.license.isEmpty { fact(say("License"), draft.skill.license) }
+            }
+            if review.item == nil { sites(named: draft) }
+            SkillCompare(old: review.old?.skill.words, new: words, maxHeight: 300)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Its text has web addresses, and it says nothing about sites. The person decides, and nothing is set before.
@@ -283,10 +292,10 @@ struct SkillReview: View {
 
     private func fact(_ name: String, _ text: String) -> some View {
         GridRow {
-            Text(name).foregroundStyle(Theme.quiet)
-            Text(text).foregroundStyle(Theme.ink).textSelection(.enabled).lineLimit(3)
+            Text(name).words(13).foregroundStyle(Theme.quiet)
+            Text(text).words(13).foregroundStyle(Theme.ink).textSelection(.enabled).lineLimit(3)
         }
-        .words(13).accessibilityElement(children: .combine)
+        .accessibilityElement(children: .combine)
     }
 
     private func several(_ review: Skills.Review) -> some View {

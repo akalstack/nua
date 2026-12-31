@@ -6,7 +6,7 @@ import Testing
 @testable import Nua
 
 /// Keeps made-up passwords in memory.
-private final class PretendPasswords: PasswordEngine {
+final class PretendPasswords: PasswordEngine {
     var passwordsChanged: () -> Void = {}
     var place: PasswordPlace?
     var saved: [String: NewLogin] = [:]

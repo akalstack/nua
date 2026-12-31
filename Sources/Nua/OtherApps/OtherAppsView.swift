@@ -115,7 +115,7 @@ private struct OutsideRow: View {
 }
 
 /// What it may do, what it did, and the way out.
-private struct OutsideDetails: View {
+struct OutsideDetails: View {
     let shell: ShellModel
     let apps: OtherApps
     let id: String
@@ -222,7 +222,7 @@ private struct OutsideDetails: View {
 }
 
 /// Shows exactly what changes in the other app before anything does. An app that is not known gets a text to copy.
-private struct ConnectOutside: View {
+struct ConnectOutside: View {
     let apps: OtherApps
     let known: KnownApp?
     let close: () -> Void

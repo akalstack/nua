@@ -200,6 +200,8 @@ struct ActivityList: View {
             }
         }
         .frame(width: 340)
+        // The small window grows with the list while AI works. macOS would leave it as low as the list can get.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func row(_ step: CoreStep) -> some View {

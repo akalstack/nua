@@ -396,7 +396,7 @@ private struct LoginRow: View {
     }
 }
 
-private struct LoginEditor: View {
+struct LoginEditor: View {
     let passwords: Passwords
     let login: SavedLogin?
     @State private var url: String
@@ -533,7 +533,7 @@ struct ImportState: View {
             }
         }
         if passwords.conflicts.count > 1 {
-            SettingRow(say("All \(passwords.conflicts.count)")) {
+            SettingRow(say("All \(passwords.conflicts.count.grouped())")) {
                 Button(say("Keep Mine")) { Task { await passwords.settleAll(takesNew: false) } }
                     .accessibilityLabel(say("Keep all of mine"))
                 Button(say("Use Imported")) { Task { await passwords.settleAll(takesNew: true) } }

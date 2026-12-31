@@ -93,7 +93,6 @@ final class OutsideWindow: NSObject, NSWindowDelegate {
         let panel = NSPanel(
             contentRect: .zero, styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered,
             defer: true)
-        panel.contentViewController = NSHostingController(rootView: view)
         panel.titlebarAppearsTransparent = true
         panel.titleVisibility = .hidden
         panel.title = say("Nua asks")
@@ -103,6 +102,14 @@ final class OutsideWindow: NSObject, NSWindowDelegate {
         panel.isMovableByWindowBackground = true
         panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         panel.level = .floating
+        // The card begins below the bar with its button. macOS leaves that bar out when it asks how high the card is, and
+        // would cut as much from its lower edge.
+        let host = NSHostingController(
+            rootView: view.fixedSize(horizontal: false, vertical: true)
+                .padding(.top, NSPanel.frameRect(forContentRect: .zero, styleMask: .titled).height)
+                .background(Theme.cardGround).background(Theme.surface))
+        host.safeAreaRegions = []
+        panel.contentViewController = host
         panel.delegate = self
         panel.center()
         (self.panel, self.closes) = (panel, closes)

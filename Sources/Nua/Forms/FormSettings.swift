@@ -91,7 +91,7 @@ private struct SavedFormRow: View {
     }
 }
 
-private struct AddressEditor: View {
+struct AddressEditor: View {
     let engine: any FormEngine
     @State var address: SavedAddress
     let saved: () async -> Void
@@ -142,7 +142,7 @@ private struct AddressEditor: View {
     }
 }
 
-private struct CardEditor: View {
+struct CardEditor: View {
     let engine: any FormEngine
     @State var card: SavedCard
     let saved: () async -> Void

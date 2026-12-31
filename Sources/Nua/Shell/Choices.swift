@@ -18,8 +18,11 @@ struct ChoiceMenu<Value: Hashable, Choices: View>: View {
                 Picker(title, selection: selection) { choices }.pickerStyle(.inline).labelsHidden()
             } label: {
                 HStack(spacing: 6) {
-                    Group(subviews: choices) { all in
-                        all.first { $0.containerValues.tag(for: Value.self) == selection.wrappedValue }
+                    // A long name, such as one of a profile, would push everything else over the edge.
+                    AtMost(width: 220) {
+                        Group(subviews: choices) { all in
+                            all.first { $0.containerValues.tag(for: Value.self) == selection.wrappedValue }
+                        }
                     }
                     Sign("chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.symbol)
                         .accessibilityHidden(true)
@@ -33,6 +36,21 @@ struct ChoiceMenu<Value: Hashable, Choices: View>: View {
         } else {
             Picker(title, selection: selection) { choices }.labelsHidden().fixedSize()
         }
+    }
+}
+
+/// One view, as wide as it wants to be up to this width.
+private struct AtMost: Layout {
+    let width: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let view = subviews.first else { return .zero }
+        let wanted = view.sizeThatFits(.unspecified)
+        return wanted.width <= width ? wanted : view.sizeThatFits(ProposedViewSize(width: width, height: proposal.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

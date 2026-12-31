@@ -281,7 +281,7 @@ private struct BookmarkList: View {
             .contextMenu(forSelectionType: Bookmark.ID.self) { ids in
                 let pages = pages(ids)
                 if !pages.isEmpty {
-                    Button(say(pages.count, "Open", "Open \(pages.count) Pages")) { shell.openFromLibrary(pages) }
+                    Button(say(pages.count, "Open", "Open \(pages.count.grouped()) Pages")) { shell.openFromLibrary(pages) }
                 }
                 if ids.count == 1, let one = ids.first.flatMap({ bookmarks[$0] }) { Button(say("Edit…")) { edited = one } }
                 if !bookmarks.folders.isEmpty {
@@ -342,7 +342,7 @@ extension Bookmark {
     fileprivate var inside: [Bookmark]? { isFolder ? children : nil }
 }
 
-private struct BookmarkForm: View {
+struct BookmarkForm: View {
     let shell: ShellModel
     let bookmark: Bookmark
     private var shelf: BookmarkShelf { shell.space.library.shelf }

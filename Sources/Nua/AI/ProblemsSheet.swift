@@ -13,32 +13,24 @@ struct ProblemsSheet: View {
     let close: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(problems.isEmpty ? say("Nothing Is Wrong with This Page") : say("What Is Wrong with This Page"))
-                .words(15, .semibold).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-            Text(
-                problems.isEmpty
-                    ? say(
-                        "Nua found no errors, and nothing that failed to load. If the page still does not work, loading it again or clearing what \(site) has saved often helps."
-                    )
-                    : site
-            )
-            .words(13).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.top, 3)
+        CardOverPage(
+            title: problems.isEmpty ? say("Nothing Is Wrong with This Page") : say("What Is Wrong with This Page"),
+            detail: problems.isEmpty
+                ? say(
+                    "Nua found no errors, and nothing that failed to load. If the page still does not work, loading it again or clearing what \(site) has saved often helps."
+                )
+                : site,
+            width: 460
+        ) {
             if !problems.isEmpty {
                 FadingScroll(upTo: 320) { list }
             }
-            HStack(spacing: 8) {
-                Button(say("Clear Data of This Site…"), action: clear)
-                Spacer(minLength: 0)
-                Button(say("Close"), action: close).keyboardShortcut(.cancelAction)
-                Button(say("Reload Page"), action: reload).buttonStyle(.main).keyboardShortcut(.defaultAction)
-            }
-            .padding(.top, 16)
+        } buttons: {
+            Button(say("Clear Data of This Site…"), action: clear)
+            Spacer(minLength: 0)
+            Button(say("Close"), action: close).keyboardShortcut(.cancelAction)
+            Button(say("Reload Page"), action: reload).buttonStyle(.main).keyboardShortcut(.defaultAction)
         }
-        .padding(20)
-        .frame(width: 460)
-        .background(Theme.surface)
-        .buttonStyle(.quiet)
     }
 
     private var list: some View {
@@ -56,7 +48,7 @@ struct ProblemsSheet: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 4)
     }
 }
 
@@ -69,8 +61,9 @@ extension ShellModel {
                     [PageProblem(failure)]
                 } else if let actions = page.engine as? any PageActions { await PageProblem.all(of: actions) } else { [] }
             guard window.attachedSheet == nil else { return }
-            let sheet = NSWindow(contentViewController: NSViewController())
-            let close = { window.endSheet(sheet) }
+            let close = { [weak window] in
+                if let window, let sheet = window.attachedSheet as? CardWindow { window.endSheet(sheet) }
+            }
             let view = ProblemsSheet(
                 site: page.url?.siteName ?? say("This page"), problems: found,
                 reload: {
@@ -81,10 +74,8 @@ extension ShellModel {
                     close()
                     self.clearSiteData()
                 }, close: close)
-            sheet.contentViewController = NSHostingController(rootView: view.ruledRing().themed(space.look))
-            sheet.styleMask = [.titled, .fullSizeContentView]
-            sheet.titlebarAppearsTransparent = true
-            sheet.appearance = window.appearance
+            let sheet = CardWindow(
+                over: window, motion: motion, ground: Theme.surface.ns(space.look.live), view.ruledRing().themed(space.look))
             await window.beginSheet(sheet)
         }
     }

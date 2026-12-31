@@ -101,7 +101,7 @@ struct MovingSheet: View {
     }
 
     private var count: String {
-        say(moving.logins.count, "1 password", "\(moving.logins.count) passwords")
+        say(moving.logins.count, "1 password", "\(moving.logins.count.grouped()) passwords")
     }
 
     private func tick(_ title: String, _ detail: String, isOn: Binding<Bool>) -> some View {
@@ -146,7 +146,7 @@ struct MovingSheet: View {
 
     private static func text(_ done: PasswordMoving.Done) -> String {
         if done.isDeleted { return say("The file is deleted.") }
-        let logins = say(done.logins, "1 password", "\(done.logins) passwords")
+        let logins = say(done.logins, "1 password", "\(done.logins.grouped()) passwords")
         return say("“\(done.file.lastPathComponent)” has \(logins).")
     }
 }

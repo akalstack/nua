@@ -176,10 +176,11 @@ struct BringRows: View {
     static func short(_ name: String, most: Int = 24) -> String { name.count > most ? name.prefix(most - 1) + "…" : name }
 
     /// What the main button does now.
-    static func button(_ model: BringModel) -> String {
+    /// - Parameter isShort: Without the name, where there is no room for it.
+    static func button(_ model: BringModel, isShort: Bool = false) -> String {
         if model.isWorking { return say("Importing…") }
         if model.needsFile || model.browser == nil { return say("Choose File…") }
-        guard model.showsGoal else { return say("Import") }
+        guard model.showsGoal, !isShort else { return say("Import") }
         return say("Import to \(short(model.goalName))")
     }
 

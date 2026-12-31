@@ -212,7 +212,7 @@ struct SearchEngineSettings: View {
     }
 }
 
-private struct SearchEngineForm: View {
+struct SearchEngineForm: View {
     let engine: SearchEngine?
     let search: SearchSettings
     @Environment(\.dismiss) private var dismiss

@@ -7,7 +7,8 @@ import NuaCore
 @Observable
 final class OtherApps {
     @ObservationIgnored unowned let shared: AICore
-    private(set) var all: [OutsideApp] = []
+    /// Only `read` and the test of the dialogs set them.
+    var all: [OutsideApp] = []
     private(set) var hasRead = false
     /// The first card of an app, one after the other.
     private(set) var asks: [OutsideAsk] = []

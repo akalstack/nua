@@ -317,6 +317,63 @@ extension AppTests {
             await end()
         }
 
+        @Test func `what is wrong with a page is seen as a whole`() async throws {
+            let (window, _, _) = try await start()
+            window.shell.store.open(try #require(URL(string: "https://a.example/")), from: .keyboard)
+            await window.rest()
+            let page = try #require(window.shell.store.activePage)
+            page.pretend(.couldNotLoad(try #require(URL(string: "https://a.example/")), reason: "The server does not answer"))
+            window.shell.showPageProblems()
+            try await until("the sheet") { window.attachedSheet != nil }
+            try await until("the problem", seconds: 6, sees: { "\(list(of: window)), \(window.attachedSheet?.frame ?? .zero)" }) {
+                list(of: window).seen > 30 && abs(list(of: window).hidden) < 1
+            }
+            close(window)
+            await end()
+        }
+
+        // MARK: In setup
+
+        /// Skip stands beside the longest button of setup, "Import to" with the name of a profile.
+        @Test(arguments: ["en", "id"], ["", "A name of a profile without an end"])
+        func `Skip keeps its word in one line beside a long button`(language: String, name: String) async throws {
+            let before = Language.current
+            defer { Language.current = before }
+            if language != "en" {
+                let file = sourceFile().appending(path: "../../../Languages/\(language).json").standardized
+                Language.current = try Language(code: language, file: Data(contentsOf: file))
+            }
+            let (window, _, _) = try await start()
+            window.setContentSize(window.contentMinSize)
+            window.showSetup()
+            let setup = try #require(window.setup)
+            for _ in 0..<12 where setup.step != .bring { setup.skip() }
+            // Without a browser on this Mac there is nothing to import from.
+            try #require(setup.step == .bring)
+            try await until("whether the browser can be read") { setup.bring.profile != nil || setup.bring.needsFile }
+            if let chrome = setup.bring.browsers.first(where: { $0.source == .chrome }) {
+                setup.bring.choose(chrome)
+                try await until("the names of Chrome's profiles") { setup.bring.profile != nil }
+            }
+            if !name.isEmpty { setup.bring.choose(.profile(center.addProfile(name).id)) }
+            await window.rest()
+            let tree = await AccessibilityTree.settled(try #require(window.contentView))
+            let word = say("Skip"), font = NSFont.systemFont(ofSize: 13, weight: .medium)
+            let skip = try #require(tree.items.first { $0.role == "Button" && $0.name == word }, "\(tree.description)")
+            let wide = (word as NSString).size(withAttributes: [.font: font]).width
+            #expect(skip.frame.width >= wide + 20, "\(skip.frame.width) for a word of \(wide)")
+            let main = try #require(
+                tree.items.last {
+                    $0.role == "Button" && $0.frame.minX > skip.frame.maxX && abs($0.frame.midY - skip.frame.midY) < 2
+                })
+            let back = try #require(tree.items.first { $0.role == "Button" && $0.name == say("Back") })
+            // The sheet of a small window is 376 wide and begins at 6, with 22 around its words.
+            let right = window.frame.minX + 6 + 376 - 22
+            #expect(main.frame.maxX < right + 1 && back.frame.maxX < skip.frame.minX, "\(back.frame) \(skip.frame) \(main.frame)")
+            setup.finish()
+            await end()
+        }
+
         // MARK: Nothing came
 
         @Test func `what was not there is neither a success nor an error`() async throws {

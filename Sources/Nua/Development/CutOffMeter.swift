@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Notices words of the browser that do not fit in their place, for looking at every screen in another language. Only a
-/// check of the language has it on.
+/// check of the language and a test of the dialogs have it on.
 struct CutOffMeter: ViewModifier {
-    static let isOn = LaunchOptions.languages != nil
+    static var isOn = LaunchOptions.languages != nil
 
     /// The height of all words in the width there is, and the width of them on one line.
     @State private var height: CGFloat = 0

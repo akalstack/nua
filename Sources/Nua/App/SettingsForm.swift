@@ -96,10 +96,18 @@ struct SettingsHeading: View {
             .padding(.vertical, -3)
             .accessibilityLabel(say("About \(title)")).accessibilityHint(about)
             .popover(isPresented: $isOpen, arrowEdge: .bottom) {
-                Text(about).words(12).foregroundStyle(Theme.ink).lineSpacing(2).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true).frame(width: 280, alignment: .leading).padding(14)
+                SettingsAbout(text: about)
             }
         }
+    }
+}
+
+struct SettingsAbout: View {
+    let text: String
+
+    var body: some View {
+        Text(text).words(12).foregroundStyle(Theme.ink).lineSpacing(2).multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true).frame(width: 280, alignment: .leading).padding(14)
     }
 }
 

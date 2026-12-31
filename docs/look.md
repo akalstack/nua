@@ -147,7 +147,7 @@ Something to look at before it is chosen is a `PictureCard`: the picture 12 roun
 
 ## Windows beside the browser
 
-The library and routines are a `PanelSheet`: the list on the ground, and a sheet with a title (`PanelHead`) and what is chosen. Buttons that need a chosen row are only there with one. What is filled in over a window is a `SheetForm`: a title, cards with `SettingField` and the other rows of Settings, and the main button at the right end. Where nothing is yet stands an `EmptyState`: a quiet symbol, one sentence and one way to begin.
+The library and routines are a `PanelSheet`: the list on the ground, and a sheet with a title (`PanelHead`) and what is chosen. Buttons that need a chosen row are only there with one. What is filled in over a window is a `SheetForm`: a title, cards with `SettingField` and the other rows of Settings, and the main button at the right end. It is never lower than its rows. `DialogTests` opens every sheet, card and small window as the app does, and a new one has to be added there. Where nothing is yet stands an `EmptyState`: a quiet symbol, one sentence and one way to begin.
 
 ## Cards over the page
 

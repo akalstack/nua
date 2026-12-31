@@ -143,6 +143,8 @@ extension AppTests {
 }
 ```
 
+A sheet, a card or a small window over the page goes into `Dialog` in `DialogTests.swift`, with a short and a long content. That test opens it as the app does, in a large and in the smallest window, in English and Indonesian, and finds what is cut. macOS sizes each kind in another way, so `fittingSize` alone proves nothing.
+
 `BlankPage` stands for a page: `store.models[id]?.page?.engine as? BlankPage` can be given a title, sound or unsent text.
 
 ### A pretend AI on a local page

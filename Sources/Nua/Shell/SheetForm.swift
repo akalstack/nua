@@ -19,6 +19,8 @@ struct SheetForm<Content: View, Buttons: View>: View {
                 .padding(.horizontal, Theme.formEdge).padding(.vertical, 16)
         }
         .frame(width: width, height: height)
+        // Never lower than its rows. A window opens as low as it may, and would squeeze them and cut the notes.
+        .fixedSize(horizontal: false, vertical: height == nil)
         .background(Theme.cardGround).background(Theme.surface)
         .asSheet()
         .buttonStyle(.quiet).tint(Theme.accent)
