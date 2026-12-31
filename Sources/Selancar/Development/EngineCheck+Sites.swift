@@ -358,7 +358,7 @@ extension EngineCheck {
 }
 
 /// Talks to Chromium's own tools, as the person's browser never does: only a check opens that door.
-private final class ToolsLine {
+final class ToolsLine {
     private let socket: URLSessionWebSocketTask
     private var number = 0
 
@@ -374,20 +374,32 @@ private final class ToolsLine {
         socket.resume()
     }
 
+    /// - Returns: What a script of the page gives back, when it is words.
+    func value(_ script: String, asPerson: Bool = false) async -> String? {
+        let values: [String: any Sendable] = ["expression": script, "returnByValue": true, "userGesture": asPerson]
+        let answer = await ask("Runtime.evaluate", values)
+        return ((answer?["result"] as? [String: Any])?["result"] as? [String: Any])?["value"] as? String
+    }
+
     /// - Returns: False when Chromium did not do it.
     func call(_ method: String, _ values: [String: any Sendable] = [:]) async -> Bool {
+        guard let answer = await ask(method, values) else { return false }
+        return answer["error"] == nil
+    }
+
+    private func ask(_ method: String, _ values: [String: any Sendable]) async -> [String: Any]? {
         number += 1
         let message: [String: Any] = ["id": number, "method": method, "params": values]
-        guard let data = try? JSONSerialization.data(withJSONObject: message) else { return false }
+        guard let data = try? JSONSerialization.data(withJSONObject: message) else { return nil }
         do {
             try await socket.send(.string(String(decoding: data, as: UTF8.self)))
             while true {
                 guard case .string(let text) = try await socket.receive(),
                     let answer = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any]
-                else { return false }
-                if answer["id"] as? Int == number { return answer["error"] == nil }
+                else { return nil }
+                if answer["id"] as? Int == number { return answer }
             }
-        } catch { return false }
+        } catch { return nil }
     }
 
     func close() { socket.cancel() }
