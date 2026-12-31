@@ -100,8 +100,8 @@ case " $* " in *" cast "*)
   address="$(ifconfig "${CAST_INTERFACE:-bridge100}" | awk '$1 == "inet" { print $2; exit }')"
   set -- "--media-router-cast-device-ips=$address:8010" "--cast-developer-certificate-path=$home/generated_root_cast_receiver.crt" --cast-log "$PWD/build/check/cast-receiver.log" "$@" ;;
 esac
-# A pretend key for passkeys can only be plugged in through Chromium's tools.
-case " $* " in *passkeys*) set -- --remote-debugging-port=0 "$@" ;; esac
+# A pretend key for passkeys can only be plugged in through Chromium's tools, and only they find the buttons of a warning.
+case " $* " in *passkeys* | *warnings*) set -- --remote-debugging-port=0 "$@" ;; esac
 # A site whose certificate nobody vouches for, and two that the list of dangerous sites would have.
 port="${CHECK_PORT:-8126}"
 python3 -B Tools/demo/locked.py $((port + 2)) "$home" & locked=$!
