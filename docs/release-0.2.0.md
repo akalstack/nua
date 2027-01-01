@@ -45,7 +45,7 @@ Looked at from outside right afterwards: the disk image, the small updates, the 
 
 - **From the public address too,** the published 0.1.2 in the virtual machine loaded the small update, became 0.2.0 and started with its tabs and history
 - The counter is version `7dc19e31`. Its deploy turned **Fail open** off on all three routes. It is on again
-- The website is version `11d2b48f`, with new pictures. They are sharp now: the page said they were shown smaller than they are
+- The website is version `11d2b48f`, with new pictures. They are sharp now: the page said they were shown smaller than they are. Since 2027-01-01 it is `40d93ee0`, with pictures of their own for phones, taken with four pixels for each point
 - The files, and what was online before, are in `/Volumes/Drive/DeveloperData/selancar-release-0.2.0`
 
 To stop it again, see [the way back](name.md#the-way-back).
