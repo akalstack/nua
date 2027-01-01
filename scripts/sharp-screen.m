@@ -1,5 +1,6 @@
 // A second screen with two pixels for each point, for as long as this runs. So pictures are sharp whatever screen is
-// attached, and when there is none. It prints "ready" once windows can go there, and ends with whoever started it.
+// attached, and when there is none. It is large enough for a window of 1200 by 768 at twice its size, see sharp-window.m.
+// It prints "ready" once windows can go there, and ends with whoever started it.
 //   clang -fobjc-arc -framework Cocoa scripts/sharp-screen.m -o sharp-screen && ./sharp-screen
 // macOS has no public way to make a screen, so this names the classes itself. Only for our own pictures, never in the app.
 #import <Cocoa/Cocoa.h>
@@ -31,22 +32,29 @@ int main(void) {
     CGVirtualDisplayDescriptor *about = [make(@"CGVirtualDisplayDescriptor") init];
     about.queue = dispatch_get_main_queue();
     about.name = @"Pictures of Nua";
-    about.maxPixelsWide = 3200;
-    about.maxPixelsHigh = 2000;
-    about.sizeInMillimeters = CGSizeMake(340, 212);
+    about.maxPixelsWide = 5120;
+    about.maxPixelsHigh = 3200;
+    about.sizeInMillimeters = CGSizeMake(600, 375);
     about.vendorID = 0x4e55;
     about.productID = 0x4e41;
-    about.serialNum = 1;
+    about.serialNum = 2;
     // The colors of sRGB, so pictures have the colors the app writes.
     about.redPrimary = CGPointMake(0.64, 0.33);
     about.greenPrimary = CGPointMake(0.30, 0.60);
     about.bluePrimary = CGPointMake(0.15, 0.06);
     about.whitePoint = CGPointMake(0.3127, 0.3290);
-    CGVirtualDisplay *screen = [make(@"CGVirtualDisplay") initWithDescriptor:about];
     CGVirtualDisplaySettings *settings = [make(@"CGVirtualDisplaySettings") init];
     settings.hiDPI = 1;
-    settings.modes = @[ [make(@"CGVirtualDisplayMode") initWithWidth:1600 height:1000 refreshRate:60] ];
-    if (!screen || ![screen applySettings:settings]) {
+    settings.modes = @[ [make(@"CGVirtualDisplayMode") initWithWidth:2560 height:1600 refreshRate:60] ];
+    // Right after another one ended macOS refuses for a moment.
+    CGVirtualDisplay *screen = nil;
+    for (int tries = 0; tries < 20; tries++) {
+      screen = [make(@"CGVirtualDisplay") initWithDescriptor:about];
+      if ([screen applySettings:settings]) break;
+      screen = nil;
+      [NSThread sleepForTimeInterval:0.5];
+    }
+    if (!screen) {
       fputs("macOS did not make a sharp screen.\n", stderr);
       return 1;
     }

@@ -90,7 +90,7 @@ What was built and tried is in [the findings](stage-3-findings.md), and the step
 
 - [ ] Keep a second copy of the real key for updates in another safe place, such as a password manager. The key was made on 2026-12-24 and lies on the owner's Mac, outside the repository
 - [x] Approve the public download. Done on 2026-12-30, with the link on https://nua.akalstack.com
-- [ ] Take the website's pictures again on a Retina screen, with `scripts/site-pictures.sh`. They show the app of 2026-12-27, but this Mac's display is not Retina, so they are a little soft. They are online since 2026-12-28
+- [x] Take the website's pictures again on a Retina screen. Not needed any more: since 2027-01-01 `scripts/site-pictures.sh` takes them with four pixels for each point on any Mac, and `scripts/site-sharp.mjs` looks whether each has enough for its place
 - [ ] Finish the contributor agreement before code of others is taken in. Its draft needs akalstack's legal name and a contact. Issues and ideas do not wait for it
 - [ ] Register "Nua" as a trademark, if you want to. Nothing waits for it. What was found about the name stands [below](#settled)
 - [ ] Two or three people who never saw Nua, for the first day: install, import, browse, update

@@ -372,7 +372,7 @@ footer a { color: inherit; padding-block: 10px; }
 .text li + li { margin-top: 8px; }
 
 @media (max-width: 760px) { .bar { position: absolute; } }
-/* The pictures for phones are small parts of the window, and would only get blurred. */
+/* The pictures for phones are small parts of the window. They have three pixels for each point up to this width. */
 @media (max-width: 700px) { .task figure { max-width: 440px; } }
 @media (max-width: 480px) {
   .top { gap: 16px; }
