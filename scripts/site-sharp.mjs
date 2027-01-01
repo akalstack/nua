@@ -111,7 +111,7 @@ const nap = (time) => new Promise((done) => setTimeout(done, time))
 let failed = 0
 async function look(door, [width, height, sharp], look) {
   const tab = await page(door), lines = []
-  await tab.send('Page.enable'); await tab.send('Network.enable'); await tab.send('Network.setCacheDisabled', { cacheDisabled: false })
+  await tab.send('Page.enable'); await tab.send('Network.enable'); await tab.send('Network.clearBrowserCache')
   await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: sharp, mobile: width < 1000 })
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: look }] })
   await tab.send('Page.navigate', { url: at })
