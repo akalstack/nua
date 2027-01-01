@@ -95,7 +95,7 @@ WRANGLER_SEND_METRICS=false wrangler deploy
 cd ..
 ```
 
-1. In Cloudflare's dashboard, look that **Fail open** is on for all routes of `selancar-counter`. A deploy can take it away. Without a paid plan a Worker runs 100,000 times a day. After that the files are then served without being counted, and not refused.
+1. In Cloudflare's dashboard, look that **Fail open** is on for all routes of `selancar-counter`. **A deploy takes it away:** on 2027-01-01 it was off on all three afterwards. Without a paid plan a Worker runs 100,000 times a day. After that the files are then served without being counted, and not refused.
 2. Look whether everything is still served. Cloudflare does not describe a Worker in front of an address that belongs to a bucket. It worked on 2026-12-30, and has to be looked at right away each time:
 
    ```sh

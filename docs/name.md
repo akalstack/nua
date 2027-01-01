@@ -1,6 +1,6 @@
 # From Selancar to Nua
 
-The owner chose the name Nua on 2026-12-31. It is Irish for "new", and said "NOO-ah". The app has it from version 0.2.0 on, which is not released yet. The website, the repository on GitHub and all of the code have it since 2026-12-31. The address of the downloads keeps the old name.
+The owner chose the name Nua on 2026-12-31. It is Irish for "new", and said "NOO-ah". The app has it from version 0.2.0 on, which is [out](release-0.2.0.md#published) since 2027-01-01. The website, the repository on GitHub and all of the code have it since 2026-12-31. The address of the downloads keeps the old name.
 
 ## Inside it is Nua too
 
@@ -65,16 +65,11 @@ What tells of the past keeps its words: older entries of the changelog, the find
 It is at nua.akalstack.com, a Worker named `nua` from `website/`. The Worker `selancar` from `website-old/` leads every page of selancar.akalstack.com there, with its path and what comes after `?`.
 
 - **The app loads nothing from selancar.akalstack.com.** Versions 0.1.x name it in links and in a header that says who asks. The list for protected video comes from GitHub, updates and the Gallery from selancar-downloads.akalstack.com. So nothing needs an exception.
-- The page gives version 0.1.2 and says that it still has the old name, until 0.2.0 is out.
+- The page gives version 0.2.0 since 2027-01-01.
 
 ## Publish 0.2.0
 
-Only with the owner's yes, in this order. The commands of a release are in [releasing.md](releasing.md#publish).
-
-1. **Counter:** `cd counter && wrangler deploy`, for the files called `Nua-…`. Look that **Fail open** is on for all three routes, and check it as [releasing.md](releasing.md#the-counter) says.
-2. **The release:** the disk image, the small updates, and `appcast.xml` last. Then the tag and the release on GitHub.
-3. **The website:** version and address of the download, and without the line about the old name in 0.1.2, see [its README](../website/README.md#the-download).
-4. **The Gallery's list,** number 11, whose notes say Nua.
+Done on 2027-01-01 with the owner's yes, in this order: the counter, the release with `appcast.xml` last, the website, and the Gallery's list number 11. [release-0.2.0.md](release-0.2.0.md#published) has what was looked at.
 
 On its own, whenever the owner wants:
 
@@ -83,10 +78,11 @@ On its own, whenever the owner wants:
 ## The way back
 
 - **The old address:** `wrangler rollback f4c1a307-77f4-49b7-8c38-3d1c48e64617 --name selancar` brings the old website back there (its version of 2026-12-30). The new one can stay or be deleted with `wrangler delete --name nua`. Browsers remember the redirect for an hour.
-- **The counter:** `wrangler rollback --name selancar-counter`.
-- **The Gallery:** a list with a higher number and the old words. Apps take no lower number.
+- **The counter:** `wrangler rollback f94771da-9d6e-476f-a714-7e282524974f --name selancar-counter`. That one does not count files called `Nua-…`. Look at **Fail open** afterwards.
+- **The website:** `wrangler rollback f09923ad-d33b-4b4c-89c7-79757993f1b9 --name nua` gives 0.1.2 again.
+- **The Gallery:** a list with the number 12 or higher and the old words. Apps take no lower number.
 - **The repository** is `akalstack/nua` since 2026-12-31. GitHub leads old links, clones and the list for protected video there, as long as **nobody makes a new `akalstack/selancar`**. Renamed back, it leads the other way.
 - **The code:** `git revert` the commits "Move the code to folders and files called nua" and those right after it, the newest first. Nothing on people's Macs has to change for that, in either direction, because what is saved has the same names before and after.
 - **A checkout from before the rename** still builds. It puts its code into the shared Chromium as `selancar/`, and `patch.sh --renew` of a newer one takes that away again. Rust in another folder is found with `git config nua.rust`, which was `selancar.rust`.
-- **The update, for people who do not have it yet:** put the `appcast.xml` of 0.1.2 back.
+- **The update, for people who do not have it yet:** put the `appcast.xml` of 0.1.2 back. It is in `/Volumes/Drive/DeveloperData/selancar-release-0.2.0/before`, with the Gallery's list 10.
 - **For who has it already:** the app never goes back by itself. By hand: quit Nua, put it in the Trash, load [0.1.2](https://selancar-downloads.akalstack.com/Selancar-0.1.2-arm64.dmg), and turn off automatic updates in it, or it gets 0.2.0 again.
